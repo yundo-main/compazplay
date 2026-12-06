@@ -7,7 +7,7 @@ import compazUrl from "./assets/compaz-icon.png";
 import { AboutDialog } from "@ping9/editor";
 import type { CSSProperties, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useState } from "react";
-import type { EduSession } from "./auth";
+import { PORTAL_URL, type EduSession } from "./auth";
 
 export interface EduNavItem {
   readonly key: string;
@@ -124,6 +124,16 @@ export function EduShell({ session, nav, items, onSignOut, children }: {
     return (
       <div className="edu-shell edu-shell-bare">
         <header className="edu-topbar">
+          <a
+            className="edu-portal-back"
+            href={PORTAL_URL}
+            aria-label="compazplay 메인 포털로 돌아가기"
+            title="compazplay 메인 포털로 돌아가기"
+          >
+            <span className="edu-portal-back-arrow" aria-hidden="true">←</span>
+            <img src={compazUrl} alt="" className="edu-portal-back-icon" />
+            <span className="edu-portal-back-label">compazplay</span>
+          </a>
           <a className="edu-topbar-brand" href="#/dashboard">
             {/* 아이콘은 PING9에 관하여를 열고, 글자는 대시보드로 간다 (E6.137) */}
             <button type="button" className="edu-brand-icon has-tip" aria-label="PING9에 관하여"
@@ -145,6 +155,16 @@ export function EduShell({ session, nav, items, onSignOut, children }: {
   return (
     <div className="edu-shell">
       <aside className="edu-side" style={{ "--edu-side-w": `${sideWidth}px` } as CSSProperties}>
+        <a
+          className="edu-portal-back"
+          href={PORTAL_URL}
+          aria-label="compazplay 메인 포털로 돌아가기"
+          title="compazplay 메인 포털로 돌아가기"
+        >
+          <span className="edu-portal-back-arrow" aria-hidden="true">←</span>
+          <img src={compazUrl} alt="" className="edu-portal-back-icon" />
+          <span className="edu-portal-back-label">compazplay</span>
+        </a>
         <a className="edu-side-brand" href="#/dashboard">
           <button type="button" className="edu-brand-icon has-tip" aria-label="PING9에 관하여"
             onClick={(event) => { event.preventDefault(); setAboutOpen(true); }}>

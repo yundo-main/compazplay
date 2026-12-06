@@ -4,7 +4,8 @@
 
 import heroUrl from "@ping9/editor/assets/panel-penguin.png";
 import { useState } from "react";
-import { signInAsGuest, signInWithEmail, signInWithGithub, signInWithGoogle, signUpWithEmail, supabase } from "./auth";
+import compazUrl from "./assets/compaz-icon.png";
+import { PORTAL_URL, signInAsGuest, signInWithEmail, signInWithGithub, signInWithGoogle, signUpWithEmail, supabase } from "./auth";
 import { requestStudent } from "./classes";
 
 // 소셜 버튼의 브랜드 마크 — 공식 단순 로고의 SVG 패스 (E6.13 후속)
@@ -103,6 +104,10 @@ export function AuthPage({ mode, onDone }: {
             </p>
           </>
         )}
+        <a className="edu-auth-portal" href={PORTAL_URL} title="compazplay 메인 포털로 돌아가기">
+          <img src={compazUrl} alt="" />
+          <span>← compazplay 포털로 돌아가기</span>
+        </a>
         </div>
       </div>
     </div>

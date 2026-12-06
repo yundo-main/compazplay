@@ -10,6 +10,10 @@ import { resolveCookieDomainForHost } from "@compazplay/sso";
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
+export const PORTAL_URL = (
+  (import.meta.env.VITE_PORTAL_URL as string | undefined)?.trim() || "https://www.compazplay.com"
+).replace(/\/+$/, "");
+
 const cookieDomain =
   typeof window !== "undefined" ? resolveCookieDomainForHost(window.location.hostname, undefined) : undefined;
 

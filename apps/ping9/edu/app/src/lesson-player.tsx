@@ -4,7 +4,8 @@
 import { grade, type GradeResult, type Lesson } from "@ping9/edu-core";
 import { EditorApp, simulator } from "@ping9/editor";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { signOut, type EduSession } from "./auth";
+import compazUrl from "./assets/compaz-icon.png";
+import { PORTAL_URL, signOut, type EduSession } from "./auth";
 import { checkLabel } from "./check-label";
 import { recordAttempt } from "./classes";
 import { clearLessonState, pullLessonState, pushLessonState } from "./lesson-state";
@@ -270,6 +271,15 @@ function SimPlayer({ lesson, nextLesson, session, onExit, onPassed, onNext }: Pl
               aboutDesc="PING9 Edu — 네트워크 단계별 학습사이트"
               topbarStart={
                 <div className="edu-tb">
+                  <a
+                    className="edu-portal-icon-btn has-tip"
+                    href={PORTAL_URL}
+                    aria-label="compazplay 포털로 돌아가기"
+                    title="compazplay 포털로 돌아가기"
+                  >
+                    <img src={compazUrl} alt="" />
+                    <i className="tb-tip tb-tip-l" role="tooltip">compazplay로 돌아가기</i>
+                  </a>
                   <button type="button" className="edu-tb-back" onClick={onExit}>← 목록</button>
                   <span className="edu-tb-unit">{UNIT_TITLES[lesson.unit] ?? lesson.unit}</span>
                   <b className="edu-tb-title">{lesson.title}</b>
@@ -335,6 +345,15 @@ function QuizPlayer({ lesson, nextLesson, session, onExit, onPassed, onNext }: P
   return (
     <div className="edu-player edu-quiz">
       <div className="edu-topbar">
+        <a
+          className="edu-portal-icon-btn has-tip"
+          href={PORTAL_URL}
+          aria-label="compazplay 포털로 돌아가기"
+          title="compazplay 포털로 돌아가기"
+        >
+          <img src={compazUrl} alt="" />
+          <i className="tb-tip tb-tip-l" role="tooltip">compazplay로 돌아가기</i>
+        </a>
         <button type="button" className="edu-tb-back" onClick={onExit}>← 목록</button>
         <span className="edu-tb-unit">{UNIT_TITLES[lesson.unit] ?? lesson.unit}</span>
         <b className="edu-tb-title">{lesson.title}</b>

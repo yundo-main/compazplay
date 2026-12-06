@@ -3,6 +3,8 @@
 
 import { EditorApp, IconExport, IconImport, type MenuActions } from "@ping9/editor";
 import { useRef } from "react";
+import compazUrl from "./assets/compaz-icon.png";
+import { PORTAL_URL } from "./auth";
 
 export function FreePractice() {
   // 모바일에선 조작이 어려워 안내를 띄운다 — 배너는 900px 이하에서만 보인다 (E6.158)
@@ -24,6 +26,15 @@ export function FreePractice() {
                   <button type="button" className="edu-tb-btn has-tip" onClick={() => actions.current?.exportTopology()}><IconExport /> 내보내기<i className="tb-tip" role="tooltip">토폴로지를 JSON 파일로 저장합니다</i></button>
                   <button type="button" className="edu-tb-btn has-tip" onClick={() => fileInput.current?.click()}><IconImport /> 가져오기<i className="tb-tip" role="tooltip">저장한 토폴로지 JSON을 불러옵니다</i></button>
                   <a className="edu-tb-btn" href="#/dashboard">← 대시보드</a>
+                  <a
+                    className="edu-portal-icon-btn has-tip"
+                    href={PORTAL_URL}
+                    aria-label="compazplay 포털로 돌아가기"
+                    title="compazplay 포털로 돌아가기"
+                  >
+                    <img src={compazUrl} alt="" />
+                    <i className="tb-tip" role="tooltip">compazplay로 돌아가기</i>
+                  </a>
                   <input ref={fileInput} type="file" accept=".json,application/json" hidden aria-label="가져올 파일"
                     onChange={(event) => {
                       const file = event.currentTarget.files?.[0];

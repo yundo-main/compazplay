@@ -52,7 +52,21 @@ body { margin: 0; font-family: var(--sans); color: var(--ink); min-width: 0; ove
 .edu-side-brand img { width: 36px; height: 36px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
 .edu-wordmark { font-size: 18px; font-weight: 900; letter-spacing: .3px; }
 .edu-wordmark i { font-style: normal; color: var(--cyan); }
-.edu-side-nav { display: flex; flex-direction: column; gap: 4px; }
+.edu-side-nav { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; }
+/* compazplay 메인 포털 복귀 버튼·아이콘 */
+.edu-portal-back { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.26); color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .01em; transition: background .15s, border-color .15s; }
+.edu-portal-back:hover { background: rgba(255,255,255,.26); border-color: rgba(255,232,174,.78); }
+.edu-portal-back-icon { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; border: 1.5px solid rgba(246,214,142,.85); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.edu-portal-back-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edu-portal-back-arrow { font-size: 12px; opacity: .85; flex: none; }
+.edu-topbar .edu-portal-back { padding: 4px 10px; font-size: 11.5px; }
+.edu-topbar .edu-portal-back-icon { width: 20px; height: 20px; }
+.edu-portal-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.14); border: 1.5px solid rgba(246,214,142,.78); padding: 0; flex: none; text-decoration: none; transition: background .15s, transform .15s, border-color .15s; }
+.edu-portal-icon-btn:hover { background: rgba(255,255,255,.28); border-color: #f8de9d; transform: scale(1.05); }
+.edu-portal-icon-btn img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block; }
+.edu-auth-portal { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; margin-top: 14px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); font-size: 12px; font-weight: 700; text-decoration: none; transition: border-color .15s; }
+.edu-auth-portal:hover { border-color: var(--ink); }
+.edu-auth-portal img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
 /* 사이드바 그룹 머리글 (E6.158) */
 .edu-side-group { display: block; margin: 12px 4px 2px; font-size: 10px; font-weight: 800; letter-spacing: .08em; color: rgba(255,255,255,.45); }
 .edu-side-group:first-child { margin-top: 0; }
@@ -291,7 +305,7 @@ a.edu-btn { display: inline-block; text-decoration: none; }
   .edu-shell { flex-direction: column; min-height: auto; }
   .edu-side { position: static; width: auto; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 10px 14px; }
   .edu-side-resize { display: none; }
-  .edu-side-nav { flex-direction: row; }
+  .edu-side-nav { flex-direction: row; overflow-y: visible; }
   .edu-side-foot { margin-top: 0; margin-left: auto; padding-top: 0; border-top: none; flex-direction: row; align-items: center; }
   .edu { padding: 18px 16px 56px; }
 }
