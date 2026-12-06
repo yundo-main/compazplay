@@ -136,7 +136,7 @@ test("resolveMetadataBase safely normalizes bare domains and invalid strings", (
   assert.equal(resolveMetadataBase(undefined).origin, "https://compazplay.com");
 });
 
-test("mergePortalSites includes linux and sw direct SSO sites without duplicates", () => {
+test("mergePortalSites includes linux, sw, and data direct SSO sites without duplicates", () => {
   const dbOnlyPing9: PortalSite[] = [
     {
       id: "db-ping9",
@@ -156,7 +156,7 @@ test("mergePortalSites includes linux and sw direct SSO sites without duplicates
   const merged = mergePortalSites(dbOnlyPing9);
   assert.deepEqual(
     merged.map((s) => s.slug),
-    ["ping9-edu", "linux", "sw"]
+    ["ping9-edu", "linux", "sw", "data"]
   );
   assert.equal(merged.find((s) => s.slug === "ping9-edu")?.url, "https://ping9.compazplay.com");
   assert.equal(
@@ -165,6 +165,7 @@ test("mergePortalSites includes linux and sw direct SSO sites without duplicates
   );
   assert.equal(merged.find((s) => s.slug === "linux")?.url, "https://linux.compazplay.com");
   assert.equal(merged.find((s) => s.slug === "sw")?.url, "https://sw.compazplay.com");
+  assert.equal(merged.find((s) => s.slug === "data")?.url, "https://data.compazplay.com");
 
   const withCustomSw: PortalSite[] = [
     ...dbOnlyPing9,

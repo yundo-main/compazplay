@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme" content="teal-zones">
+<title>Step 2: 통계 기반의 데이터 정제 · 데이터 분석</title>
+<style>/* 테마: teal-zones — 상단 탭형, 라이트/다크 자동. 외부 폰트 미사용 */
+:root{
+  color-scheme:light dark;
+  --bg:#f5f7f8;--card:#ffffff;--ink:#15212b;--muted:#5a6a76;--line:#d7dfe4;--grid:#e8eef1;
+  --accent:#0e6e78;--accent-soft:#dff0f1;
+  --c1:#7a5a14;--c1s:#f6eedb;--c2:#4b4f9e;--c2s:#e7e8f7;--c3:#0e6e78;--c3s:#dff0f1;--c4:#9c3d5a;--c4s:#f7e3ea;--c5:#3f6b2a;--c5s:#e5f0dc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f161b;--card:#16212a;--ink:#e3eaee;--muted:#93a4af;--line:#2a3842;--grid:#1b2831;
+  --accent:#5cc3cc;--accent-soft:#163a3f;
+  --c1:#e0b65c;--c1s:#33290f;--c2:#a4a8f0;--c2s:#24264a;--c3:#5cc3cc;--c3s:#163a3f;--c4:#ec8eab;--c4s:#3e1c28;--c5:#9fd17f;--c5s:#1f3317;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);line-height:1.7;font-size:1rem;
+  font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+a{color:var(--accent)}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.bar{display:none}
+
+/* 홈(제목 띠) */
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:2.4rem 0 2rem}
+header.top .in{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top .eyebrow{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;letter-spacing:.08em;color:var(--accent)}
+header.top h1{margin:.3rem 0 0;font-size:clamp(1.625rem,4.2vw,2.6rem);line-height:1.3;letter-spacing:-.01em}
+header.top .tag{margin:.5rem 0 0;color:var(--muted)}
+
+/* 탭 막대 (스크롤바는 숨기고 가로 스크롤은 유지) */
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;align-items:stretch;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs .home{flex:none;display:flex;align-items:center;padding:0 12px 0 0;margin-right:6px;font-weight:700;font-size:.8125rem;text-decoration:none;color:var(--muted);border-right:1px solid var(--line)}
+nav.tabs ol{list-style:none;margin:0;padding:0;display:flex;gap:2px}
+nav.tabs li a{display:block;white-space:nowrap;padding:.8rem .9rem;font-size:.9rem;font-weight:600;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+nav.tabs li a:hover{color:var(--ink)}
+nav.tabs li a.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+
+/* 탭 본문: JS가 켜지면 한 섹션만 표시 */
+main{padding:1.6rem 0 3rem}
+.js section.card{display:none}
+.js section.card.on{display:block}
+section.card{margin:0 0 1.5rem}
+section.card>h2{margin:0 0 1.1rem;padding-bottom:.55rem;border-bottom:2px solid var(--ink);font-size:1.625rem;line-height:1.35}
+section.card h3{margin:1.8rem 0 .6rem;font-size:1.25rem}
+section.card h4{margin:1.3rem 0 .4rem;font-size:1rem}
+p,li{font-size:1rem}
+.key{background:var(--accent-soft);border-left:6px solid var(--accent);border-radius:0 10px 10px 0;padding:.7rem 1rem;margin:1rem 0}
+.key b{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;color:var(--accent);margin-right:.5rem}
+blockquote{margin:1rem 0;padding:.4rem 1rem;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c1);border-radius:10px;color:var(--muted)}
+blockquote>:first-child{margin-top:.3rem}blockquote>:last-child{margin-bottom:.3rem}
+code{font-size:.875em;background:var(--grid);padding:.1em .4em;border-radius:5px}
+.codebox{position:relative;margin:1rem 0}
+.codebox pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow:auto;font-size:.8125rem;line-height:1.6}
+.codebox pre code{background:none;padding:0;font-size:inherit}
+.copybtn{position:absolute;top:8px;right:8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--muted);cursor:pointer}
+.copybtn:hover{color:var(--accent);border-color:var(--accent)}
+.lang{position:absolute;top:10px;right:64px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;color:var(--muted)}
+.tbl{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--grid);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+details.fold{margin:1rem 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 1rem}
+details.fold summary{cursor:pointer;padding:.7rem 0;font-weight:600;color:var(--accent)}
+li.task{list-style:none;margin-left:-1.3rem}li.task input{margin-right:.5rem;accent-color:var(--accent)}
+img{max-width:100%;border-radius:10px}
+
+/* 탭 하단 이전·다음 */
+.tabnav{display:flex;justify-content:space-between;gap:12px;margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.tabnav button{flex:0 1 auto;font:inherit;font-size:.9rem;font-weight:600;padding:.55rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.tabnav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.tabnav button:disabled{opacity:.4;cursor:default}
+
+/* 단계 간 이동 */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0 0}
+.pager a{display:block;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.pager .next{text-align:right}
+
+/* 포털 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:1.4rem}
+.step{position:relative;display:block;padding:1rem 1.1rem 1rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;overflow:hidden}
+.step::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--sc,var(--c3))}
+.step:hover{border-color:var(--sc,var(--c3))}
+.step .no{display:inline-block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:.1rem .6rem;border-radius:999px;color:var(--sc,var(--c3));background:var(--scs,var(--c3s))}
+.step h2{margin:.5rem 0 .2rem;font-size:1.25rem}
+.step p{margin:.2rem 0;color:var(--muted);font-size:.9rem}
+.step .tech{margin-top:.4rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.step:nth-child(5n+1){--sc:var(--c1);--scs:var(--c1s)}.step:nth-child(5n+2){--sc:var(--c2);--scs:var(--c2s)}
+.step:nth-child(5n+3){--sc:var(--c3);--scs:var(--c3s)}.step:nth-child(5n+4){--sc:var(--c4);--scs:var(--c4s)}
+.step:nth-child(5n+5){--sc:var(--c5);--scs:var(--c5s)}
+
+@media(max-width:640px){section.card>h2{font-size:1.25rem}.pager{grid-template-columns:1fr}.tabnav button{flex:1}}
+
+/* 드롭다운 묶음 */
+nav.tabs .grp{position:relative}
+nav.tabs .gbtn{display:block;white-space:nowrap;padding:.8rem .9rem;font:inherit;font-size:.9rem;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
+nav.tabs .gbtn:hover{color:var(--ink)}
+nav.tabs .gbtn.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+nav.tabs .gbtn .car{font-size:.7rem;margin-left:.15rem}
+nav.tabs .menu{display:none;list-style:none;margin:0;padding:6px;min-width:220px;max-width:min(420px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);z-index:30}
+nav.tabs .menu.open{display:block;position:fixed}
+nav.tabs .menu li a{white-space:normal;padding:.5rem .8rem;border-bottom:0;border-radius:7px;font-weight:500}
+nav.tabs .menu li a:hover{background:var(--grid);color:var(--ink)}
+nav.tabs .menu li a.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+
+/* 영역 드롭다운: 사전준비 ▾ | 일반 스테이지 ▾ | 복습 ▾ */
+nav.tabs ol.zones{display:flex;align-items:stretch;gap:2px}
+nav.tabs .zone .gbtn{display:flex;flex-wrap:wrap;align-items:center;gap:0 .15rem;min-width:9.5rem;text-align:left;padding:.55rem 1rem .5rem}
+nav.tabs .zone .gbtn .zn::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--zc,var(--accent));margin-right:.45rem}
+nav.tabs .zone .gbtn .cur{flex-basis:100%;max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;font-weight:500;color:var(--muted);min-height:1.1em}
+nav.tabs .zone .gbtn.on{border-bottom-color:var(--zc,var(--accent))}
+nav.tabs .z-pre{--zc:var(--c1)}nav.tabs .z-main{--zc:var(--c3)}nav.tabs .z-post{--zc:var(--c2)}
+nav.tabs .menu .mh{padding:.5rem .8rem .2rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;letter-spacing:.06em;color:var(--muted)}
+nav.tabs .menu .mh:not(:first-child){margin-top:.3rem;border-top:1px solid var(--line)}
+
+/* 레이아웃 정리: 배너는 모눈 배경이 보이게, 탭 막대·본문은 패널로 구분 */
+header.top{background:transparent;border-bottom:0;padding:2.4rem 0 1.5rem}
+header.top .in{display:block}
+header.top h1{margin-top:.35rem}
+nav.tabs{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+nav.tabs .in{align-items:center}
+nav.tabs .home{align-self:stretch}
+main.wrap{padding-top:1.4rem;padding-bottom:3rem}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.6rem 1.8rem 1.4rem;margin:0 0 1.2rem}
+section.card>h2{border-bottom-color:var(--accent)}
+.pager{margin-top:0}
+@media(max-width:640px){header.top{padding:1.6rem 0 1rem}section.card{padding:1.1rem 1rem}}
+
+/* 탭 막대도 모눈 배경: 모눈을 화면에 고정해 배너·탭 막대·본문이 같은 격자로 이어지게 함 */
+body,nav.tabs{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+nav.tabs{box-shadow:none}
+nav.tabs .zone .gbtn{background:transparent}
+nav.tabs .zone .gbtn.on{background:var(--accent-soft)}
+
+/* 용어 정리·퀴즈·자격증 태그 (모든 테마 공통 규약: .glossary .quiz .opts .exp .qscore .tagfilter .chip) */
+.chip{display:inline-block;margin:0 .2rem .1rem 0;padding:.05rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.5;color:var(--accent);background:var(--accent-soft);vertical-align:middle;white-space:nowrap}
+.tagfilter{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}
+.tagfilter button{font:inherit;font-size:.82rem;font-weight:600;padding:.25rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.tagfilter button:hover{border-color:var(--accent);color:var(--accent)}
+.tagfilter button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.glossary td:first-child{white-space:nowrap}
+.card{counter-reset:q}
+.quiz{counter-increment:q;margin:.9rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card))}
+.quiz .q{margin:0 0 .6rem;font-weight:700}
+.quiz .q::before{content:"Q" counter(q) ". ";color:var(--accent)}
+.quiz .opts{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.quiz .opts button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.quiz:not(.done) .opts button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.quiz .opts button.ok{border-color:#2f7d3a;background:rgba(47,125,58,.14);font-weight:700}
+.quiz .opts button.bad{border-color:#b3372f;background:rgba(179,55,47,.14)}
+.quiz.done .opts button{cursor:default}
+.quiz .exp{display:none;margin-top:.7rem;padding:.6rem .8rem;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:.9rem}
+.quiz.done .exp{display:block}
+.qscore{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .6rem;font-weight:700;color:var(--accent)}
+.qscore .qreset{font:inherit;font-size:.8rem;font-weight:600;padding:.2rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.qscore .qreset:hover{border-color:var(--accent);color:var(--accent)}
+
+/* SVG 도식 (인라인): 글자는 본문 색, 강조는 테마 변수 사용 */
+figure.diagram{margin:1.1rem 0;text-align:center}
+figure.diagram svg{max-width:100%;height:auto;color:var(--ink)}
+figure.diagram figcaption{margin-top:.4rem;font-size:.82rem;color:var(--muted)}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="cp-data-strip" style="background:var(--grid);border-bottom:1px solid var(--line);font-size:.82rem"><div style="max-width:1120px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><a href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:var(--ink)"><img src="../assets/compaz-icon.png" alt="" style="width:20px;height:20px;border-radius:999px;object-fit:cover;border:1px solid var(--line)"><span>compazplay</span></a><span style="opacity:.45">/</span><a href="../index.html" style="text-decoration:none;font-weight:600;color:var(--accent)">← 메트리카 평원 지도</a><span style="opacity:.45">/</span><span style="color:var(--muted)">STEP 02 · 통계 기반 데이터 정제</span></div></div></div>
+
+<header class="top"><div class="in"><div class="eyebrow">STEP 02</div><h1>Step 2: 통계 기반의 데이터 정제</h1></div></header>
+<nav class="tabs" id="tabs"><div class="in"><a class="home" href="../index.html">← 데이터 분석</a><ol class="zones"><li class="zone grp z-main"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">일반 스테이지</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#c1">개요</a></li><li><a href="#c2">구성</a></li><li class="mh">Stage 1~5</li><li><a href="#stage1">Stage 1 · 데이터 사이언티스트 핵심역량이란 무엇인가</a></li><li><a href="#stage2">Stage 2 · 판다스 기초 + 데이터 첫 진단</a></li><li><a href="#stage3">Stage 3 · 기술통계로 데이터 파악  이상치 탐지</a></li><li><a href="#stage4">Stage 4 · 분위 프로파일로 변수 구조 읽기</a></li><li><a href="#stage5">Stage 5 · 분포 시각화: 데이터를 눈으로 읽는 법</a></li><li class="mh">Stage 6~9</li><li><a href="#stage6">Stage 6 · 표본설계 · 추정 · 실무 샘플링</a></li><li><a href="#stage7">Stage 7 · [같이 실습] 데이터셋 정제하기</a></li><li><a href="#stage8">Stage 8 · 지저분한 데이터를 분석 가능한 데이터로 — 실습 지시서</a></li><li><a href="#stage9">Stage 9 · 정리 교안</a></li></ul></li></ol></div></nav>
+<main class="wrap">
+<section class="card" id="c1"><h2>개요</h2><p>기초 파이썬부터 판다스 진단, 기술통계, 시각화, 샘플링, 종합 정제 실습까지 — 통계적 근거로 데이터를 정제하는 감각을 익힙니다.</p></section><section class="card" id="c2"><h2>구성</h2><ul><li>Stage 1 — 데이터 사이언티스트 핵심역량이란 무엇인가</li><li>Stage 2 — 판다스 기초 + 데이터 첫 진단</li><li>Stage 3 — 기술통계로 데이터 파악 → 이상치 탐지</li><li>Stage 4 — 분위 프로파일로 변수 구조 읽기 (심화)</li><li>Stage 5 — 분포 시각화: 데이터를 눈으로 읽는 법</li><li>Stage 6 — 표본설계 · 추정 · 실무 샘플링</li><li>Stage 7 — [같이 실습] 데이터셋 정제하기</li><li>Stage 8 — [자율 실습] 지저분한 데이터를 분석 가능한 데이터로</li><li>Stage 9 — 정리 교안</li></ul></section><section class="card" id="stage1"><h2>Stage 1 · 데이터 사이언티스트 핵심역량이란 무엇인가</h2><h3>개요</h3>
+<h5>— "왜 전처리인가"를 직접 터지는 에러로 체험하기</h5>
+<blockquote><p><b>본 Stage는 8시간(Step 2) 과정의 문을 여는 시간입니다.</b></p></blockquote>
+<p>새로운 기법을 많이 배우는 시간이 아니라, <b>"오늘 하루 왜 이걸 배우는지"를 몸으로 이해하는</b> 시간입니다. 하자투성이 데이터를 그대로 모델에 넣어 <b>진짜 에러</b>를 보고, 그 에러를 하나씩 없애는 여정이 오늘의 전부라는 걸 각인시킵니다.</p>
+<blockquote></blockquote>
+<h3>도입</h3>
+<h4>"데이터 사이언티스트는 하루 종일 무슨 일을 할까요?"</h4>
+<p>수업을 이 질문으로 엽니다. 많은 수강생이 데이터 사이언티스트라고 하면 <b>화려한 AI 모델을 만들고 정확도를 끌어올리는 사람</b>을 떠올립니다. 하지만 실제 현장은 다릅니다.</p>
+<blockquote><p>여러 업계 조사에서 공통적으로 나오는 이야기가 있습니다.</p></blockquote>
+<p><b>데이터 사이언티스트가 쓰는 시간의 약 70~80%는 '모델링'이 아니라 '데이터를 정리하고 다듬는 일'에 들어간다</b>는 것입니다. 화려한 모델은 마지막 20%일 뿐이고, 나머지는 지저분한 데이터와 씨름하는 시간입니다.</p>
+<blockquote></blockquote>
+<p>이 사실을 먼저 던지면, 오늘 배우는 '전처리'가 왜 데이터 사이언스의 <b>핵심 중의 핵심</b>인지 자연스럽게 받아들여집니다.</p>
+<h5>오늘의 목표 선언</h5>
+<p>칠판/슬라이드에 이렇게 적고 시작합니다.</p>
+<div class="codebox"><pre><code>[오늘의 미션]
+지저분한 이커머스 데이터 한 개를
+ 머신러닝 모델에 그대로 넣을 수 있는 &#x27;완성 데이터&#x27;로 바꾼다.
+
+증거: 지금은 이 데이터를 모델에 넣으면 &#x27;에러&#x27;가 난다.
+      오늘 8시간이 끝나면 &#x27;학습 성공&#x27;으로 바뀐다.</code></pre><button class="copybtn" type="button">복사</button></div>
+<h3>파트 1 · 데이터 사이언티스트의 핵심역량 4가지</h3>
+<p>데이터 사이언티스트의 일을 한 문장으로 요약하면 이렇습니다.</p>
+<blockquote><p><b>"쓸 수 없는 데이터를, 쓸 수 있는 데이터로 바꾼 다음, 거기서 가치를 뽑아낸다."</b></p></blockquote>
+<p>이 과정을 4개의 힘으로 나눠서 설명합니다. <b>그리고 이 4가지가 오늘 하루의 Stage 구성과 그대로 일치한다</b>는 점을 강조합니다. 즉, 이 4가지가 곧 오늘의 지도입니다.</p>
+<h4>1. 데이터를 '파악'하는 힘 — 데이터의 실체를 안다</h4>
+<p>가장 먼저 필요한 능력은 <b>데이터를 있는 그대로 파악하는 것</b>입니다. 요리로 치면, 재료를 다듬기 전에 냉장고를 열어 <b>뭐가 있고, 뭐가 상했고, 양이 얼마나 되는지 확인하는 단계</b>입니다.</p>
+<ul><li><b>수치로 파악:</b> 평균, 중앙값, 최댓값, 사분위수 같은 숫자로 데이터의 윤곽을 잡습니다. 예를 들어 "고객 나이의 평균이 45세인데 최댓값이 999세다?"  뭔가 잘못됐다는 신호입니다.</li><li><b>눈으로 파악:</b> 히스토그램, 박스플롯 같은 그림으로 숫자만으로는 안 보이는 <b>분포의 모양</b>과 <b>튀는 값</b>을 확인합니다.</li></ul>
+<blockquote><p>이 능력이 없으면 데이터에 무슨 문제가 있는지도 모른 채 모델을 돌리게 됩니다.</p></blockquote>
+<p><b>문제를 발견하지 못하면 고칠 수도 없습니다.</b></p>
+<blockquote></blockquote>
+<p><i>오늘 Stage 2·3·5에서 다룹니다.</i></p>
+<h4>2. 데이터를 '고치는' 힘 — 정제(Cleaning)</h4>
+<p>파악을 통해 문제를 발견했다면, 이제 <b>고쳐야</b> 합니다. 현실의 데이터에는 반드시 하자가 있습니다.</p>
+<div class="tbl"><table><tr><th>대표적인 하자</th><th>예시</th></tr><tr><td>빈칸(결측치)</td><td>나이 칸이 비어 있음</td></tr><tr><td>이상한 값(이상치)</td><td>나이가 999세</td></tr><tr><td>잘못된 자료형</td><td>금액이 <code>"230,310원"</code> 같은 글자로 저장됨</td></tr><tr><td>표기 불일치</td><td>같은 '서울'을 <code>서울</code> / <code>SEOUL</code> 로 제각각 입력</td></tr><tr><td>중복</td><td>같은 주문이 두 번 들어감</td></tr></table></div>
+<blockquote><p>데이터를 고치는 일은 지루하고 티도 안 나지만, <b>여기서 대충 하면 뒤의 모든 분석이 무너집니다.</b></p></blockquote>
+<p>"Garbage In, Garbage Out(쓰레기를 넣으면 쓰레기가 나온다)"는 데이터 분석의 제1원칙입니다.</p>
+<blockquote></blockquote>
+<p><i>오늘 Stage 6에서 집중적으로 다룹니다.</i></p>
+<h4>3. 데이터를 '다듬는' 힘 — 변환(Transformation)</h4>
+<p>깨끗해진 데이터라도, 그대로는 모델이 잘 이해하지 못하는 경우가 많습니다. 모델이 이해하기 좋은 형태로 <b>다듬는</b> 과정이 필요합니다.</p>
+<ul><li><b>스케일 맞추기:</b> 나이는 20~70, 총구매액은 수십만 단위입니다. 이 둘을 그대로 두면 모델이 "숫자가 큰 총구매액이 더 중요하다"고 착각할 수 있습니다. 값의 크기를 비슷한 범위로 맞춰줍니다.</li><li><b>치우침 완화:</b> 총구매액처럼 한쪽으로 길게 늘어진 분포는 로그 변환으로 완만하게 만듭니다.</li></ul>
+<blockquote><p>같은 데이터라도 어떻게 다듬느냐에 따라 모델 성능이 크게 달라집니다.</p></blockquote>
+<p><i>오늘 Stage 7에서 다룹니다.</i></p>
+<h4>4. 모델로 '넘기는' 힘 — 완성(Ready for ML)</h4>
+<p>마지막으로, 데이터를 <b>머신러닝 모델이 먹을 수 있는 최종 형태</b>로 만듭니다.</p>
+<ul><li><b>범주형 인코딩:</b> <code>남</code>/<code>여</code> 같은 글자를 모델이 읽을 수 있도록 숫자로 바꿉니다.</li><li><b>파생변수 생성:</b> 원본에 없던 유용한 정보를 새로 만듭니다. (예: <code>총구매액 ÷ 구매횟수 = 고객단가</code>)</li><li><b>학습/평가 분리:</b> 데이터를 훈련용과 시험용으로 나눕니다.</li></ul>
+<blockquote><p>이 단계까지 마쳐야 비로소 "완성 데이터"입니다.</p></blockquote>
+<p><b>오늘 우리가 만들 최종 결과물이 바로 이것입니다.</b></p>
+<blockquote></blockquote>
+<p><i>오늘 Stage 8에서 다룹니다.</i></p>
+<h5>정리 — 4가지 힘 = 오늘의 지도</h5>
+<div class="tbl"><table><tr><th>핵심역량</th><th>한 줄 요약</th><th>오늘 Stage</th></tr><tr><td>1 파악</td><td>데이터의 실체를 안다</td><td>Stage 2·3·5</td></tr><tr><td>2 정제</td><td>하자를 고친다</td><td>Stage 6</td></tr><tr><td>3 변환</td><td>모델이 좋아하는 형태로 다듬는다</td><td>Stage 7</td></tr><tr><td>4 완성</td><td>모델에 넣을 수 있게 마무리한다</td><td>Stage 8</td></tr></table></div>
+<h3>파트 2 · 오프닝 데모: "그냥 넣어보면 어떻게 될까?"</h3>
+<p>이 파트가 <b>Stage 1의 심장</b>입니다. 여기서 학습자가 "아, 정제를 안 하면 진짜로 안 되는구나"를 몸으로 느끼게 만듭니다.</p>
+<h4>먼저, 오늘의 데이터를 봅시다</h4>
+<p>우리가 오늘 하루 종일 다룰 데이터는 어느 이커머스 쇼핑몰의 <b>고객 데이터</b>입니다. 목표는 각 고객이 다시 구매할지(재구매 여부)를 예측하는 것입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd
+
+df = pd.read_csv(&#x27;ecommerce_raw.csv&#x27;)
+df.head()</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="tbl"><table><tr><th>고객ID</th><th>나이</th><th>성별</th><th>지역</th><th>가입경로</th><th>구매횟수</th><th>최근구매경과일</th><th>평균체류시간</th><th>총구매액</th><th>재구매여부</th></tr><tr><td>C0000</td><td>58.0</td><td>남</td><td>인천</td><td>광고</td><td>6</td><td>65</td><td>21.1</td><td>230,310원</td><td>0</td></tr><tr><td>C0001</td><td>57.0</td><td>F</td><td>대구</td><td>검색</td><td>5</td><td>182</td><td>5.5</td><td>299,995원</td><td>0</td></tr><tr><td>C0002</td><td>20.0</td><td>남</td><td>경기</td><td>추천</td><td>5</td><td>241</td><td>14.8</td><td>167,410원</td><td>0</td></tr><tr><td>C0003</td><td>42.0</td><td>남</td><td>대구</td><td>추천</td><td>6</td><td>24</td><td>4.7</td><td>284,826원</td><td>1</td></tr><tr><td>C0004</td><td><b>999.0</b></td><td>남</td><td>인천</td><td>추천</td><td>6</td><td>83</td><td><b>NaN</b></td><td>373,674원</td><td>0</td></tr></table></div>
+<p>눈썰미 좋은 학습자는 벌써 <code>999</code>(나이), <code>NaN</code>(빈칸), <code>F</code>와 <code>남</code>이 섞인 성별, <code>230,310원</code>(글자로 된 금액)을 찾아냅니다. 이 "이상함"이 바로 오늘 없앨 하자들입니다. 하지만 아직 고치지 말고, <b>일단 모델에 넣어봅니다.</b></p>
+<blockquote></blockquote>
+<p>우리가 쓸 모델은 가장 기본적인 분류 모델인 로지스틱 회귀(Logistic Regression)입니다. 지금은 모델이 뭔지 몰라도 됩니다. 그냥 "데이터를 넣으면 학습하는 상자" 정도로만 이해하면 됩니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>from sklearn.linear_model import LogisticRegression
+
+# 예측할 대상(정답): 재구매여부
+y = df[&#x27;재구매여부&#x27;]</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>이제 이 상자에 데이터를 넣어보겠습니다. <b>세 번 시도하고, 세 번 다 실패합니다.</b> 그 실패가 오늘의 지도입니다.</p>
+<h4>시도 1 — 데이터를 그냥 통째로 넣기</h4>
+<p>가장 순진한 시도입니다. 정답(<code>재구매여부</code>)과 식별자(<code>고객ID</code>)만 빼고, 나머지를 전부 모델에 넣습니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># 고객ID(식별자)와 재구매여부(정답)를 뺀 나머지 = 입력 데이터
+X = df.drop(columns=[&#x27;고객ID&#x27;, &#x27;재구매여부&#x27;])
+
+model = LogisticRegression()
+model.fit(X, y)   # 학습 시작!</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>결과:</b></p>
+<div class="codebox"><pre><code>ValueError: could not convert string to float: &#x27;남&#x27;</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>에러 해부 — 왜 이런 일이?</h5>
+<p>이 에러를 그냥 "에러 났네" 하고 넘어가면 안 됩니다. <b>한 줄 한 줄 뜯어봅니다.</b></p>
+<ul><li>에러 메시지를 한국어로 옮기면: <b>"문자열 <code>'남'</code>을 실수(float)로 변환할 수 없습니다."</b></li><li>즉, 모델이 <code>'남'</code>이라는 <b>글자</b>를 만나서 멈춘 것입니다.</li></ul>
+<p><b>왜 모델은 글자를 못 읽을까요?</b> 머신러닝 모델은 결국 내부에서 <b>수학 계산(곱셈, 덧셈)</b>만 합니다. <code>키 × 가중치 + 편향</code> 같은 식을 수없이 반복하는 게 학습의 실체입니다. 그런데 <code>'남'</code>이라는 글자는 곱하거나 더할 수가 없습니다.</p>
+<p>이걸 직접 확인해볼 수 있습니다. 사이킷런이 내부에서 하려던 일이 바로 이것입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>float(&#x27;25&#x27;)      #  25.0   (숫자로 된 글자는 변환 성공)
+float(&#x27;남&#x27;)       #   ValueError: could not convert string to float: &#x27;남&#x27;</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>핵심:</b> 모델은 숫자만 먹습니다. <code>남</code>/<code>여</code>, <code>서울</code>/<code>부산</code> 같은 <b>범주형(문자) 데이터는 반드시 숫자로 바꿔줘야</b> 합니다.</p></blockquote>
+<ul><li>이 문제는 Stage 6(표기 통일)와 Stage 8(범주형 인코딩)에서 해결합니다.*</li></ul>
+<h4>시도 2 — 그럼 숫자 컬럼만 골라서 넣자</h4>
+<p>"아, 글자가 문제구나. 그럼 처음부터 숫자인 컬럼만 넣으면 되겠네!" 자연스러운 다음 시도입니다. 숫자처럼 보이는 컬럼 4개만 골라서 넣어봅니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># 숫자 컬럼만 선택
+X = df[[&#x27;나이&#x27;, &#x27;구매횟수&#x27;, &#x27;최근구매경과일&#x27;, &#x27;평균체류시간&#x27;]]
+
+model = LogisticRegression()
+model.fit(X, y)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>결과:</b></p>
+<div class="codebox"><pre><code>ValueError: Input X contains NaN.</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>에러 해부 — NaN이 뭐길래?</h5>
+<ul><li><code>NaN</code>은 <b>Not a Number</b>의 약자로, 쉽게 말해 "빈칸"입니다. 아까 표에서 <code>평균체류시간</code>이 비어 있던 그 칸입니다.</li><li>메시지를 옮기면: <b>"입력 데이터 X에 빈칸(NaN)이 들어 있습니다."</b></li></ul>
+<p><b>빈칸이 왜 그렇게 큰 문제일까요?</b> 빈칸 하나가 계산 전체를 오염시키기 때문입니다. NaN은 어떤 계산에 끼어들든 <b>결과를 통째로 NaN으로 만들어버립니다.</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>import numpy as np
+
+1 + np.nan                       #  nan   (멀쩡한 1도 NaN에 오염됨)
+np.array([1, 2, np.nan]).mean()  #  nan   (평균 계산이 통째로 망가짐)
+np.array([1, 2, np.nan]).sum()   #  nan   (합계도 마찬가지)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><code>1 + 빈칸</code>의 답은 무엇일까요? 알 수 없습니다. 그래서 결과도 "알 수 없음(NaN)"이 됩니다. 이 오염이 학습 계산 전체로 퍼지기 때문에, 사이킷런은 아예 <b>"빈칸이 있으면 학습을 시작하지 않겠다"</b>며 안전장치로 막아버립니다.</p>
+<blockquote><p><b>핵심:</b> 데이터에 빈칸(결측치)이 하나라도 있으면 모델은 학습을 거부합니다.</p></blockquote>
+<p>빈칸은 <b>채우거나(대치) 지워야(제거)</b> 합니다.</p>
+<blockquote></blockquote>
+<ul><li>이 문제는 Stage 6(결측치 처리)에서 해결합니다.*</li></ul>
+<h4>시도 3 — "총구매액도 숫자잖아?" (함정)</h4>
+<p>"숫자 컬럼만 넣었더니 빈칸이 문제였구나. 그건 나중에 해결하고… 근데 <code>총구매액</code>도 숫자니까 같이 넣어보자!" 그럴듯하지만, <b>함정</b>입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>X = df[[&#x27;나이&#x27;, &#x27;구매횟수&#x27;, &#x27;최근구매경과일&#x27;, &#x27;평균체류시간&#x27;, &#x27;총구매액&#x27;]]
+
+model = LogisticRegression()
+model.fit(X, y)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>결과:</b></p>
+<div class="codebox"><pre><code>ValueError: could not convert string to float: &#x27;230,310원&#x27;</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>에러 해부 — 눈에는 숫자, 컴퓨터에는 글자</h5>
+<p>시도 1과 똑같은 종류의 에러입니다. 그런데 이번엔 <code>'남'</code>이 아니라 <code>'230,310원'</code>이 문제입니다. <b>분명 금액인데 왜?</b></p>
+<p><code>230,310원</code>은 사람 눈에는 숫자지만, 컴퓨터에게는 <b>글자 덩어리</b>입니다. 왜냐하면 안에 쉼표(<code>,</code>)와 <code>원</code>이라는 글자가 섞여 있기 때문입니다. 이런 값이 하나라도 있으면 그 컬럼 전체가 <b>문자열(object) 타입</b>이 됩니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># 사람 눈엔 똑같은 &#x27;금액&#x27;이지만…
+pd.Series([&#x27;230,310원&#x27;, &#x27;299,995원&#x27;]).dtype   #  object  (문자열!)
+pd.Series([230310, 299995]).dtype             #  int64   (진짜 숫자)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><code>dtype</code>은 데이터의 자료형을 뜻합니다. <code>object</code>는 "글자"를, <code>int64</code>/<code>float64</code>는 "숫자"를 의미합니다.</p></blockquote>
+<p>(아주 최신 버전의 판다스에서는 <code>object</code> 대신 <code>str</code>로 표시되기도 하지만 의미는 같습니다: <b>글자입니다.</b>)</p>
+<blockquote></blockquote>
+<p><b>교훈:</b> 데이터를 볼 때 <b>눈으로 숫자처럼 보인다고 진짜 숫자인 게 아닙니다.</b> 반드시 <code>df.dtypes</code>로 자료형을 확인해야 합니다. 이게 데이터 사이언티스트의 기본 습관입니다.</p>
+<ul><li>이 문제는 Stage 6(자료형 변환)에서 해결합니다.*</li></ul>
+<h4>잠깐 — 에러(트레이스백) 읽는 법</h4>
+<p>초보자가 가장 무서워하는 것이 바로 이 <b>빨갛고 긴 에러 덩어리</b>입니다. 하지만 읽는 법만 알면 하나도 무섭지 않습니다. 시도 1의 진짜 에러 화면은 이렇게 생겼습니다.</p>
+<div class="codebox"><pre><code>Traceback (most recent call last):
+  File &quot;.../_logistic.py&quot;, line 1191, in fit
+    X, y = validate_data(...)
+  File &quot;.../validation.py&quot;, line 2919, in validate_data
+    X, y = check_X_y(X, y, ...)
+  File &quot;.../validation.py&quot;, line 1314, in check_X_y
+    X = check_array(...)
+  ...
+  File &quot;.../generic.py&quot;, line 2039, in __array__
+    arr = np.asarray(values, dtype=dtype)
+ValueError: could not convert string to float: &#x27;남&#x27;        여기!</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>읽는 순서와 요령:</b></p>
+<ol><li><b>맨 아래 줄부터 봅니다.</b> 중간의 파일 경로들은 "에러가 어디를 거쳐 왔는지"를 보여주는 이동 경로일 뿐입니다. <b>진짜 원인은 항상 맨 마지막 줄</b>에 있습니다.</li><li><b>마지막 줄의 형식은 <code>에러종류: 설명</code>입니다.</b> 여기서는 <code>ValueError</code>(값이 잘못됨) + <code>could not convert string to float: '남'</code>(설명).</li><li>그 설명이 곧 해결의 실마리입니다.  "아, 글자 <code>남</code>이 문제구나. 숫자로 바꿔야겠다."</li></ol>
+<h4>세 개의 에러 = 오늘의 지도</h4>
+<p>지금까지 만난 세 에러를 한 표로 정리합니다. <b>이 표가 오늘 하루의 커리큘럼 그 자체입니다.</b></p>
+<div class="tbl"><table><tr><th>시도</th><th>에러 메시지</th><th>진짜 원인</th><th>오늘 해결하는 Stage</th></tr><tr><td>1</td><td><code>could not convert string to float: '남'</code></td><td>범주형(글자) 데이터를 못 읽음</td><td>Stage 6 정제 + Stage 8 인코딩</td></tr><tr><td>2</td><td><code>Input X contains NaN</code></td><td>빈칸(결측치)이 있음</td><td>Stage 6 결측치 처리</td></tr><tr><td>3</td><td><code>could not convert string to float: '230,310원'</code></td><td>자료형이 글자(object)임</td><td>Stage 6 자료형 변환</td></tr></table></div>
+<blockquote><p><b>마무리 한 문장:</b></p></blockquote>
+<p>"오늘 우리는 이 세 개의 에러를 하나씩 없앨 겁니다. 그리고 Stage 9가 끝나면, <b>지금 터졌던 바로 이 코드가 에러 없이 돌아갑니다.</b>"</p>
+<blockquote></blockquote>
+<h4>미리 보는 결말</h4>
+<p>시간이 되면, Stage 9 끝의 모습을 30초만 미리 보여줘도 좋습니다. 오늘의 여정이 어디로 향하는지 각인됩니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ── 8시간 뒤, 우리가 만들 완성본으로 다시 넣으면 ──
+model = LogisticRegression(max_iter=1000).fit(X_train, y_train)
+print(&quot;정확도:&quot;, model.score(X_test, y_test))
+#  학습 성공!  정확도: 0.762</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>"지금은 빨간 에러지만, 오늘 끝나면 이 초록색 성공 메시지를 여러분 손으로 만들게 됩니다."</p></blockquote>
+<h3>파트 3 · 오늘의 하자 지도</h3>
+<p>이제 오늘 우리가 없앨 하자들의 <b>전체 목록</b>을 공개합니다. 이 지도를 슬라이드 한 켠이나 인쇄물로 띄워두고, <b>Stage가 끝날 때마다 하나씩 지워나갑니다.</b> 진도가 눈에 보여서 성취감이 큽니다.</p>
+<div class="tbl"><table><tr><th>#</th><th>하자</th><th>어떤 증상?</th><th>없애는 Stage</th></tr><tr><td>1</td><td><b>결측치</b></td><td><code>나이</code>, <code>평균체류시간</code>에 빈칸(NaN)</td><td>Stage 6</td></tr><tr><td>2</td><td><b>이상치</b></td><td><code>나이 = 999</code> 같은 비정상 값</td><td>Stage 3·6</td></tr><tr><td>3</td><td><b>자료형 오류</b></td><td><code>총구매액</code>이 <code>"230,310원"</code> 글자</td><td>Stage 6</td></tr><tr><td>4</td><td><b>표기 불일치</b></td><td>남/여  M/F, 서울  SEOUL</td><td>Stage 6</td></tr><tr><td>5</td><td><b>중복 행</b></td><td>같은 고객이 두 번 입력됨</td><td>Stage 6</td></tr><tr><td>6</td><td><b>스케일 불균형</b></td><td><code>총구매액</code>(수십만) vs <code>나이</code>(수십)</td><td>Stage 7</td></tr><tr><td>7</td><td><b>범주형 미인코딩</b></td><td>글자를 모델이 못 읽음</td><td>Stage 8</td></tr><tr><td>8</td><td><b>파생변수 부재</b></td><td>원본만으로는 신호가 부족</td><td>Stage 8</td></tr></table></div>
+<h4>판다스 30초 예고</h4>
+<p>오늘 이 모든 작업을 할 때 쓰는 도구가 판다스(pandas)입니다.</p>
+<ul><li>판다스는 <b>파이썬으로 엑셀 같은 표 데이터를 다루는 도구</b>입니다.</li><li>엑셀을 코드로 조작한다고 생각하면 쉽습니다. 다만 엑셀보다 훨씬 빠르고, 자동화가 되고, 몇만 줄도 순식간에 처리합니다.</li><li>우리가 방금 쓴 <code>df</code>가 바로 판다스의 표(DataFrame)입니다.</li></ul>
+<blockquote><p>자세한 사용법은 바로 다음 Stage 2에서 배웁니다. 지금은 "표를 다루는 도구구나" 정도면 충분합니다.</p></blockquote>
+<h3>실습</h3>
+<h4>실습 목표</h4>
+<p><b>설명을 듣는 것과 직접 터뜨리는 것은 완전히 다릅니다.</b> 학습자가 직접 에러 3종을 재현하며, "아 진짜 안 되네"를 손으로 확인합니다.</p>
+<h4>실습 코드 (Colab에 그대로 붙여넣기)</h4>
+<div class="codebox"><span class="lang">python</span><pre><code># ── 준비 ──
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+df = pd.read_csv(&#x27;ecommerce_raw.csv&#x27;)
+y = df[&#x27;재구매여부&#x27;]
+
+# ── STEP 1. 데이터를 눈으로 관찰하기 ──
+df.head()          # 1 표를 보고 이상한 값 3가지를 찾아보세요
+df.dtypes          # 2 &#x27;총구매액&#x27;의 타입이 왜 object일까요?
+df.isna().sum()    # 3 빈칸이 있는 컬럼은 무엇인가요?
+
+# ── STEP 2. 에러를 직접 재현하기 ──
+# 시도 1: 통째로 넣기  무슨 에러가 나나요?
+X = df.drop(columns=[&#x27;고객ID&#x27;, &#x27;재구매여부&#x27;])
+LogisticRegression().fit(X, y)</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">python</span><pre><code># 시도 2: 숫자 컬럼만 넣기  이번엔 무슨 에러가 나나요?
+X = df[[&#x27;나이&#x27;, &#x27;구매횟수&#x27;, &#x27;최근구매경과일&#x27;, &#x27;평균체류시간&#x27;]]
+LogisticRegression().fit(X, y)</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">python</span><pre><code># 시도 3: 총구매액 추가  어떤 값 때문에 에러가 나나요?
+X = df[[&#x27;나이&#x27;, &#x27;구매횟수&#x27;, &#x27;최근구매경과일&#x27;, &#x27;평균체류시간&#x27;, &#x27;총구매액&#x27;]]
+LogisticRegression().fit(X, y)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>확인 질문 (학습자에게 물어보기)</h4>
+<ol><li>세 번의 시도에서 각각 어떤 에러가 났나요? 에러 메시지의 <b>맨 마지막 줄</b>을 읽어보세요.</li><li>시도 1의 <code>'남'</code>, 시도 3의 <code>'230,310원'</code> — 이 둘의 공통점은 무엇인가요? (힌트: 자료형)</li><li>시도 2의 에러는 어떤 하자 때문인가요? 하자 지도에서 찾아보세요.</li></ol>
+<h3>마무리</h3>
+<h4>오늘 Stage 1 핵심 3줄 요약</h4>
+<ol><li>데이터 사이언티스트의 본업은 <b>모델링이 아니라 데이터를 쓸 수 있게 만드는 것</b>이다.</li><li>하자 데이터를 그대로 모델에 넣으면 <b>① 글자 ② 빈칸 ③ 자료형</b> 문제로 반드시 터진다.</li><li>이 세 에러를 하나씩 없애는 것이 <b>오늘 8시간의 여정</b>이다.</li></ol>
+<h4>과제</h4>
+<p><b>[과제 1] 에러-하자 짝짓기</b> 오늘 만난 세 개의 에러를, 하자 지도의 어떤 항목 때문인지 각각 짝지어 보세요. 그리고 그 하자를 "어떻게 고치면 될지" 자기 생각을 한 줄씩 적어보세요. (정답은 Stage 6에 공개됩니다)</p>
+<p><b>[과제 2] 내 데이터 돌아보기</b> 여러분의 실무나 전공에서 다뤄본(또는 다룰) 데이터를 하나 떠올려 보세요. 그 데이터에도 오늘 배운 8가지 하자 중 어떤 것이 있을 것 같나요? 한 문단으로 적어보세요.</p>
+<p><b>[과제 3 · 선택] 트레이스백 연습</b> Colab에서 일부러 에러를 하나 내보고(예: 없는 컬럼 이름 사용), 트레이스백의 <b>맨 마지막 줄</b>을 읽어 무슨 에러인지 스스로 해석해 보세요.</p>
+<h4>다음 Stage 예고</h4>
+<blockquote><p><b>Stage 2 · 판다스 기초 + 데이터 첫 진단</b></p></blockquote>
+<p>"오늘은 에러를 눈으로만 봤죠? 다음 시간엔 판다스로 이 데이터를 직접 <b>진단</b>합니다. 의사가 청진기로 몸을 살피듯, <code>info()</code>·<code>isna()</code>·<code>value_counts()</code> 같은 도구로 하자를 하나하나 찾아냅니다. 오늘 표에서 눈으로 찾았던 이상한 값들을, 다음 시간엔 <b>코드로 정확히 잡아냅니다.</b>"</p>
+<blockquote></blockquote></section><section class="card" id="stage2"><h2>Stage 2 · 판다스 기초 + 데이터 첫 진단</h2><h3>개요</h3>
+<h5>— 눈으로 본 이상함을, 코드로 정확히 잡아내기</h5>
+<blockquote><p><b>Stage 1에서는</b> 하자 데이터를 모델에 넣어 “분석이 안되는 "을 봤고, 표를 눈으로 훑으며 이상한 값들을 어렴풋이 느꼈습니다.</p></blockquote>
+<p><b>Stage 2에서는</b> 그 "느낌"을 <b>코드로 된 증거</b>로 바꿉니다. 의사가 청진기·엑스레이로 몸을 진단하듯, 판다스라는 도구로 데이터의 하자를 하나하나 정확히 짚어냅니다. 오늘 아직 <b>고치지는 않습니다.</b> 진단이 먼저, 치료(정제)는 Stage 6입니다. 정확히 진단해야 정확히 고칠 수 있으니까요.</p>
+<blockquote></blockquote>
+<h4>Stage 개요</h4>
+<div class="tbl"><table><tr><th>항목</th><th>내용</th></tr><tr><td><b>Stage</b></td><td>Step 2 - Stage 2</td></tr><tr><td><b>소요 시간</b></td><td>60분</td></tr><tr><td><b>선수 지식</b></td><td>Stage 1(에러 3종의 원인), 파이썬 기초</td></tr><tr><td><b>실습 환경</b></td><td>Google Colab</td></tr><tr><td><b>핵심 메시지</b></td><td>"데이터를 고치기 전에, 먼저 정확히 진단하라. 판다스는 그 진단 도구다."</td></tr><tr><td><b>이 Stage의 산출물</b></td><td>8가지 하자를 전부 코드로 찾아내고, 하자 지도에  표시 완료</td></tr></table></div>
+<h3>도입</h3>
+<h4>Stage 1 복습 — "우리가 만난 세 개의 벽"</h4>
+<p>지난 시간, 하자 데이터를 그대로 모델에 넣었더니 세 번 터졌습니다.</p>
+<div class="tbl"><table><tr><th>에러</th><th>원인</th></tr><tr><td><code>could not convert string to float: '남'</code></td><td>글자(범주형)를 못 읽음</td></tr><tr><td><code>Input X contains NaN</code></td><td>빈칸(결측치)이 있음</td></tr><tr><td><code>could not convert string to float: '230,310원'</code></td><td>자료형이 글자임</td></tr></table></div>
+<blockquote><p>그때 우리는 표를 <b>눈으로</b> 보고 "999가 있네?", "빈칸이 있네?" 하고 넘어갔습니다.</p></blockquote>
+<p>하지만 데이터가 810줄, 10만 줄이 되면 눈으로는 못 찾습니다. <b>코드로 진단해야</b> 합니다.</p>
+<blockquote></blockquote>
+<h4>오늘의 목표</h4>
+<div class="codebox"><pre><code>[오늘의 미션]
+판다스를 배워서, 하자 지도의 8가지 문제를
+&#x27;눈&#x27;이 아니라 &#x27;코드&#x27;로 전부 찾아낸다.
+
+ 결측치는 어디에 몇 개? 중복은 몇 줄? 이상한 값은?
+   전부 명령어 한 줄로 잡아낸다.</code></pre><button class="copybtn" type="button">복사</button></div>
+<h3>파트 1 · 판다스와 친해지기</h3>
+<h4>판다스(pandas)란?</h4>
+<blockquote><p><b>판다스는 파이썬으로 표(表) 데이터를 다루는 도구입니다.</b></p></blockquote>
+<p>한마디로 "코드로 조작하는 엑셀"이라고 생각하면 됩니다.</p>
+<blockquote></blockquote>
+<p>엑셀과 뭐가 다를까요?</p>
+<div class="tbl"><table><tr><th></th><th>엑셀</th><th>판다스</th></tr><tr><td>조작 방식</td><td>마우스로 클릭</td><td>코드로 명령</td></tr><tr><td>처리 속도</td><td>수만 줄부터 버벅임</td><td>수백만 줄도 순식간</td></tr><tr><td>자동화</td><td>어려움 (매번 수작업)</td><td>코드 한 번이면 반복 자동</td></tr><tr><td>재현성</td><td>뭘 눌렀는지 기록 안 남음</td><td>코드가 곧 작업 기록</td></tr></table></div>
+<blockquote><p>데이터 사이언티스트가 엑셀 대신 판다스를 쓰는 이유는, "똑같은 정제 작업을 매번 재현하고 자동화"할 수 있기 때문입니다. 오늘 짠 정제 코드는 다음 달 새 데이터에도 그대로 돌릴 수 있습니다.</p></blockquote>
+<h4>판다스의 두 가지 그릇: DataFrame과 Series</h4>
+<p>판다스에는 데이터를 담는 그릇이 딱 두 종류 있습니다. 이 둘만 이해하면 절반은 끝납니다.</p>
+<h5>DataFrame — 표 전체 (2차원)</h5>
+<p>행과 열이 있는 <b>표 전체</b>입니다. 엑셀의 시트 한 장이라고 보면 됩니다. 우리가 Stage 1에서 쓴 <code>df</code>가 바로 DataFrame입니다.</p>
+<div class="codebox"><pre><code>      고객ID    나이   성별  ...    이 표 전체가 DataFrame
+0     C0000    58.0   남   ...
+1     C0001    57.0   F    ...
+2     C0002    20.0   남   ...</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>Series — 한 개의 열 (1차원)</h5>
+<p>DataFrame에서 <b>컬럼 하나만 쏙 뽑은 것</b>이 Series입니다. 표의 한 열입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;나이&#x27;]    # &#x27;나이&#x27; 열 하나만 = Series</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><pre><code>0     58.0
+1     57.0
+2     20.0
+...
+Name: 나이, dtype: float64</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>핵심 한 줄:DataFrame = 표 전체</b>, <b>Series = 표의 열 하나.</b></p></blockquote>
+<p>앞으로 나오는 모든 명령은 이 둘 중 하나에 붙습니다.</p>
+<blockquote></blockquote>
+<h3>파트 2 · 데이터 첫인상 파악하기</h3>
+<p>새 데이터를 받으면 가장 먼저 하는 일이 있습니다. <b>"이게 대체 어떤 데이터인가"를 파악하는 것</b>입니다. 소개팅에서 첫인상을 보듯, 데이터의 크기·구조·자료형을 빠르게 훑습니다.</p>
+<p>여기서 쓰는 <b>5대 진단 명령</b>을 배웁니다.</p>
+<h4>① <code>read_csv()</code> — 데이터 불러오기</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd
+
+df = pd.read_csv(&#x27;ecommerce_raw.csv&#x27;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><code>pd.read_csv()</code>는 CSV 파일을 읽어서 <b>DataFrame으로</b> 만들어줍니다.</li><li>이제 <code>df</code> 안에 표 전체가 들어 있습니다. 앞으로 모든 작업은 이 <code>df</code>에 합니다.</li></ul>
+<blockquote><p>한글이 깨지면 <code>pd.read_csv('파일.csv', encoding='utf-8-sig')</code> 또는 <code>encoding='cp949'</code>를 시도합니다.</p></blockquote>
+<h4>② <code>shape</code> — 데이터의 크기 (몇 행 × 몇 열?)</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>df.shape</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><pre><code>(810, 10)</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><b>(행 개수, 열 개수)</b> 형태로 알려줍니다. 우리 데이터는 <b>810행, 10열</b>입니다.</li><li><b>벌써 첫 번째 단서:</b> 원래 고객이 800명이라고 알고 있는데 810행이 나왔습니다. <b>10줄이 더 많습니다.</b> 왜일까요? ( 중복 행일 가능성! 파트 4에서 확인합니다)</li></ul>
+<h4>③ <code>head()</code> / <code>tail()</code> / <code>sample()</code> — 실제 값 엿보기</h4>
+<p>표가 실제로 어떻게 생겼는지 몇 줄만 봅니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df.head()      # 위에서 5줄
+df.tail()      # 아래에서 5줄
+df.sample(5)   # 무작위 5줄</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><code>df.head()</code> 결과:</p>
+<div class="tbl"><table><tr><th>고객ID</th><th>나이</th><th>성별</th><th>지역</th><th>가입경로</th><th>구매횟수</th><th>최근구매경과일</th><th>평균체류시간</th><th>총구매액</th><th>재구매여부</th></tr><tr><td>C0000</td><td>58.0</td><td>남</td><td>인천</td><td>광고</td><td>6</td><td>65</td><td>21.1</td><td>230,310원</td><td>0</td></tr><tr><td>C0001</td><td>57.0</td><td><b>F</b></td><td>대구</td><td>검색</td><td>5</td><td>182</td><td>5.5</td><td>299,995원</td><td>0</td></tr><tr><td>C0002</td><td>20.0</td><td>남</td><td>경기</td><td>추천</td><td>5</td><td>241</td><td>14.8</td><td>167,410원</td><td>0</td></tr><tr><td>C0003</td><td>42.0</td><td>남</td><td>대구</td><td>추천</td><td>6</td><td>24</td><td>4.7</td><td>284,826원</td><td>1</td></tr><tr><td>C0004</td><td><b>999.0</b></td><td>남</td><td>인천</td><td>추천</td><td>6</td><td>83</td><td><b>NaN</b></td><td>373,674원</td><td>0</td></tr></table></div>
+<blockquote><p><b>왜 세 가지나 필요할까요?</b></p>
+<ul><li><code>head()</code>: 데이터의 시작 부분과 컬럼 이름을 빠르게 확인</li><li><code>tail()</code>: 파일 끝에 이상한 값(합계 행, 빈 줄)이 붙어 있는지 확인</li><li><code>sample()</code>: 앞뒤만 보면 놓치는 <b>중간의 다양성</b>을 무작위로 확인</li></ul>
+<p>앞 5줄만 봐도 벌써 <code>F</code>(성별), <code>999</code>(나이), <code>NaN</code>(빈칸), <code>230,310원</code>(글자 금액)이 보입니다. 하지만 이건 "우연히 앞에 있어서" 본 겁니다. <b>전체에 몇 개인지는 아직 모릅니다.</b></p></blockquote>
+<h4>④ <code>info()</code> — 데이터의 건강검진표</h4>
+<p><b>가장 중요한 명령입니다.</b> 데이터의 전체 구조를 한 화면에 요약해줍니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df.info()</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><pre><code>&lt;class &#x27;pandas.core.frame.DataFrame&#x27;&gt;
+RangeIndex: 810 entries, 0 to 809
+Data columns (total 10 columns):
+ #   Column        Non-Null Count  Dtype
+---  ------        --------------  -----
+ 0   고객ID          810 non-null    object
+ 1   나이            750 non-null    float64    810이 아니라 750?!
+ 2   성별            810 non-null    object
+ 3   지역            810 non-null    object
+ 4   가입경로          810 non-null    object
+ 5   구매횟수          810 non-null    int64
+ 6   최근구매경과일       810 non-null    int64
+ 7   평균체류시간        765 non-null    float64    여기도 765?!
+ 8   총구매액          810 non-null    object     금액인데 object(글자)?!
+ 9   재구매여부         810 non-null    int64
+dtypes: float64(2), int64(3), object(5)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>이 한 화면에서 <b>세 가지 하자의 단서</b>가 동시에 잡힙니다.</p>
+<ul><li><b><code>Non-Null Count</code>(빈칸 아닌 개수):</b> 전체 810줄인데 <code>나이</code>는 750, <code>평균체류시간</code>은 765만 값이 있습니다.  <b>나머지는 빈칸(결측치)!</b> (나이 60개, 체류시간 45개)</li><li><b><code>Dtype</code>(자료형):</b> <code>총구매액</code>이 <code>object</code>, 즉 <b>글자</b>로 저장돼 있습니다. 금액인데 숫자가 아닙니다! (Stage 1 시도 3의 에러 원인)</li></ul>
+<h4>⑤ <code>describe()</code> — 숫자 컬럼의 요약 통계</h4>
+<p>숫자 컬럼들의 평균·최솟값·최댓값 등을 한 번에 계산해줍니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df.describe()</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><pre><code>         나이   구매횟수  최근구매경과일  평균체류시간  재구매여부
+count   750.0    810.0      810.0        765.0      810.0
+mean     53.2      6.0      175.1          7.9        0.4
+std      99.4      2.3      104.9          8.0        0.5
+min      18.0      1.0        1.0          0.0        0.0
+25%      30.0      4.0       83.0          2.2        0.0
+50%      43.0      6.0      171.0          5.5        0.0
+75%      56.0      7.0      266.0         11.1        1.0
+max     999.0     13.0      364.0         60.2        1.0</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>각 줄의 의미(자세한 통계는 Stage 3에서):</p>
+<div class="tbl"><table><tr><th>항목</th><th>뜻</th></tr><tr><td><code>count</code></td><td>값의 개수 (빈칸 제외)</td></tr><tr><td><code>mean</code></td><td>평균</td></tr><tr><td><code>std</code></td><td>표준편차 (값이 얼마나 퍼져 있나)</td></tr><tr><td><code>min</code>/<code>max</code></td><td>최솟값 / 최댓값</td></tr><tr><td><code>25%</code>/<code>50%</code>/<code>75%</code></td><td>사분위수 (50%는 중앙값)</td></tr></table></div>
+<p>여기서도 하자가 튀어나옵니다.</p>
+<ul><li><b><code>나이</code>의 <code>max</code>가 999입니다.</b> 999살 사람은 없죠.  <b>이상치!</b></li><li><b><code>나이</code>의 <code>std</code>(표준편차)가 99.4입니다.</b> 사람 나이가 이렇게 퍼질 수 없습니다. 999 몇 개가 통계를 통째로 망가뜨린 겁니다.</li><li><b><code>총구매액</code>이 표에 아예 없습니다.</b> <code>describe()</code>는 숫자 컬럼만 계산하는데, 총구매액이 글자(object)라서 <b>빠졌습니다.</b> 이것도 자료형 하자의 증거입니다.</li><li>(보너스) <code>재구매여부</code>의 <code>mean</code>이 0.4  전체 고객의 <b>약 40%가 재구매</b>한다는 뜻입니다. 나중에 모델을 평가할 때 쓸 유용한 정보입니다.</li></ul>
+<h3>파트 3 · 원하는 데이터만 꺼내기</h3>
+<p>진단을 하려면 <b>원하는 부분만 골라내는 기술</b>이 필요합니다. "나이가 999인 행만 보여줘" 같은 걸 할 수 있어야 하니까요.</p>
+<h4>① 컬럼 선택 — 열 골라내기</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;나이&#x27;]                 # 컬럼 1개  Series (1차원)
+df[[&#x27;나이&#x27;, &#x27;총구매액&#x27;]]    # 컬럼 여러 개  DataFrame (2차원)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>자주 하는 실수:</b> 컬럼 여러 개를 고를 땐 대괄호가 <b>두 겹</b>입니다 <code>df[['A','B']]</code>. 바깥 <code>[]</code>는 "선택해줘", 안쪽 <code>[]</code>는 "이 목록을"이라는 뜻입니다.</p></blockquote>
+<h4>② <code>loc</code> / <code>iloc</code> — 행 골라내기</h4>
+<div class="tbl"><table><tr><th>방법</th><th>기준</th><th>예시</th></tr><tr><td><code>iloc</code></td><td><b>위치</b>(번호)</td><td><code>df.iloc[0]</code> (첫 번째 행)</td></tr><tr><td><code>loc</code></td><td><b>라벨/조건</b></td><td><code>df.loc[0, '나이']</code> (0번 행의 나이)</td></tr></table></div>
+<div class="codebox"><span class="lang">python</span><pre><code>df.iloc[0]           # 첫 번째 행 전체
+df.iloc[0:5]         # 0~4번 행 (5줄)
+df.loc[0, &#x27;나이&#x27;]    # 0번 행의 &#x27;나이&#x27; 값  58.0
+df.loc[0:4, [&#x27;나이&#x27;, &#x27;성별&#x27;]]   # 0~4번 행의 나이·성별만</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>지금은 "<code>iloc</code>는 번호로, <code>loc</code>는 이름·조건으로 고른다" 정도만 기억하면 됩니다.</p></blockquote>
+<h4>③ 불리언 인덱싱 — 조건으로 골라내기</h4>
+<p><b>진단의 핵심 무기입니다.</b> "조건에 맞는 행만" 골라냅니다.</p>
+<p>원리는 2단계입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># 1단계: 조건을 주면 True/False 목록이 나온다
+df[&#x27;나이&#x27;] &gt; 100
+# 0    False
+# 1    False
+# 4     True    999는 100보다 크니까 True
+# ...
+
+# 2단계: 그 True/False 목록을 df에 씌우면, True인 행만 남는다
+df[df[&#x27;나이&#x27;] &gt; 100]</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>이걸로 아까 발견한 이상치를 <b>직접 꺼내볼 수</b> 있습니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df[df[&#x27;나이&#x27;] == 999]      # 나이가 999인 행만 보기  8줄이 나온다
+df[df[&#x27;총구매액&#x27;].isna()]   # 총구매액이 빈칸인 행만 (조건에 isna도 가능)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h3>파트 4 · 하자 진단: 탐정 놀이</h3>
+<p>이제 무기를 다 갖췄으니, <b>하자 지도의 문제들을 하나씩 코드로 잡아냅니다.</b> 각 하자마다 전담 진단 도구가 있습니다.</p>
+<h4>진단 도구 4종 세트</h4>
+<div class="tbl"><table><tr><th>도구</th><th>찾아내는 하자</th></tr><tr><td><code>isna().sum()</code></td><td>결측치 (빈칸)</td></tr><tr><td><code>duplicated().sum()</code></td><td>중복 행</td></tr><tr><td><code>value_counts()</code></td><td>범주 표기 불일치</td></tr><tr><td><code>describe()</code> / 불리언 인덱싱</td><td>이상치</td></tr></table></div>
+<h5>진단 1 — 결측치: "빈칸이 어디에 몇 개?"</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df.isna().sum()</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><pre><code>고객ID          0
+나이           60       60개 비어 있음!
+성별            0
+지역            0
+가입경로         0
+구매횟수         0
+최근구매경과일     0
+평균체류시간      45       45개 비어 있음!
+총구매액         0
+재구매여부        0</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><code>isna()</code>는 각 칸이 빈칸인지 True/False로 표시하고, <code>.sum()</code>은 True(=빈칸)의 개수를 셉니다.</li><li><b>결과:</b> <code>나이</code>에 60개, <code>평균체류시간</code>에 45개의 빈칸이 있습니다.</li><li><b>하자 지도 1번(결측치) 확정.</b> Stage 1 시도 2의 <code>Input X contains NaN</code> 에러가 바로 이것 때문이었습니다.</li></ul>
+<h5>진단 2 — 중복: "똑같은 행이 몇 줄?"</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df.duplicated().sum()</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><pre><code>10</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><code>duplicated()</code>는 앞에 이미 나온 것과 완전히 똑같은 행을 True로 표시하고, <code>.sum()</code>으로 셉니다.</li><li><b>결과:</b> 완전히 중복된 행이 <b>10줄</b>입니다. (파트 2에서 "810행인데 왜 800명이 아니지?" 했던 그 10줄!)</li><li><b>교차 확인</b> — 다른 각도로도 검증해봅니다:</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;고객ID&#x27;].nunique()   # 고유한 고객ID 개수
+#  800</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>전체 810행인데 고유 ID는 800개  <b>10개가 중복.</b> 두 방법이 같은 답을 가리킵니다.</p>
+<ul><li><b>하자 지도 5번(중복) 확정.</b></li></ul>
+<h5>진단 3 — 표기 불일치: "같은 뜻인데 다르게 쓴 값?"</h5>
+<p>범주형(글자) 컬럼은 <code>value_counts()</code>로 <b>어떤 값이 몇 개씩 있는지</b> 셉니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;성별&#x27;].value_counts()</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><pre><code>남    368
+여    342
+F     54       ???
+M     46       ???</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><b>결과:</b> 성별이 <code>남</code>/<code>여</code>여야 하는데 <code>F</code>/<code>M</code>이 섞여 있습니다. <b>같은 여자를 <code>여</code>와 <code>F</code>로 제각각</b> 입력한 겁니다. 값이 2종이어야 하는데 4종입니다.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;지역&#x27;].value_counts()</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><pre><code>인천     174
+부산     161
+경기     153
+대구     146
+서울     136
+SEOUL     40       &#x27;서울&#x27;과 &#x27;SEOUL&#x27;이 따로!</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><b>결과:</b> <code>서울</code>과 <code>SEOUL</code>이 다른 값으로 잡혔습니다. 사람에겐 같은 서울이지만, 컴퓨터에겐 완전히 다른 두 지역입니다.</li><li><b>하자 지도 4번(표기 불일치) 확정.</b> 이대로 두면 "서울 고객"을 분석할 때 SEOUL 40명이 통째로 누락됩니다.</li></ul>
+<blockquote><p><b>왜 <code>value_counts()</code>가 최고의 진단 도구일까요?</b> 범주형 컬럼은 <code>describe()</code>로는 안 보입니다. <code>value_counts()</code>를 찍어야 비로소 "어떤 값들이 실제로 들어 있는지"가 드러나고, 표기 불일치·오타·예상 못 한 값이 튀어나옵니다.</p></blockquote>
+<h5>진단 4 — 이상치: "말도 안 되는 값?"</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;나이&#x27;].describe()</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><pre><code>count    750.0
+mean      53.2       평균 나이가 53세?
+std       99.4       표준편차 99는 비정상
+min       18.0
+max      999.0       999살?!</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><b>결과:</b> <code>max</code>가 999입니다. 불리언 인덱싱으로 직접 확인:</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[df[&#x27;나이&#x27;] == 999]        #  8줄
+(df[&#x27;나이&#x27;] == 999).sum()    #  8</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>이상치의 위력을 체감</b>해봅니다. 999 8개를 빼면 평균이 어떻게 바뀔까요?</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;나이&#x27;].mean()                    #  53.2  (999 포함)
+df[df[&#x27;나이&#x27;] &lt; 100][&#x27;나이&#x27;].mean()   #  43.0  (999 제외)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>단 8개의 이상치가 평균을 <b>43세  53세</b>로 10살이나 끌어올렸습니다. <b>이상치를 방치하면 데이터 전체의 통계가 거짓말을 합니다.</b></p></blockquote>
+<ul><li><b>하자 지도 2번(이상치) 확정.</b></li></ul>
+<h4>하자 지도 업데이트</h4>
+<p>Stage 2를 마치면, Stage 1의 하자 지도가 이렇게 채워집니다. <b>진단 완료 = </b></p>
+<div class="tbl"><table><tr><th>#</th><th>하자</th><th>진단 도구</th><th>진단 결과</th><th>상태</th></tr><tr><td>1</td><td>결측치</td><td><code>isna().sum()</code></td><td>나이 60, 체류시간 45</td><td>발견</td></tr><tr><td>2</td><td>이상치</td><td><code>describe()</code></td><td>나이 999 (8개)</td><td>발견</td></tr><tr><td>3</td><td>자료형 오류</td><td><code>info()</code>/<code>dtypes</code></td><td>총구매액이 object</td><td>발견</td></tr><tr><td>4</td><td>표기 불일치</td><td><code>value_counts()</code></td><td>남/여/F/M, 서울/SEOUL</td><td>발견</td></tr><tr><td>5</td><td>중복 행</td><td><code>duplicated().sum()</code></td><td>10줄</td><td>발견</td></tr><tr><td>6</td><td>스케일 불균형</td><td>(Stage 5 시각화에서)</td><td>—</td><td>대기</td></tr><tr><td>7</td><td>범주형 미인코딩</td><td>(이미 확인됨)</td><td>글자 데이터 다수</td><td>대기</td></tr><tr><td>8</td><td>파생변수 부재</td><td>(Stage 8에서)</td><td>—</td><td>대기</td></tr></table></div>
+<h3>실습</h3>
+<h4>실습 목표</h4>
+<p>학습자가 직접 진단 도구를 써서, 하자를 <b>스스로</b> 찾아냅니다. "발견의 쾌감"을 느끼게 하는 게 핵심입니다.</p>
+<h4>실습 코드 (Colab)</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd
+df = pd.read_csv(&#x27;ecommerce_raw.csv&#x27;)
+
+# ── STEP 1. 첫인상 파악 ──
+df.shape           # 1 몇 행 몇 열인가요?
+df.info()          # 2 빈칸 있는 컬럼과, object 타입 컬럼을 찾아보세요
+df.describe()      # 3 max가 이상한 컬럼이 있나요?
+
+# ── STEP 2. 진단 도구로 하자 잡기 ──
+df.isna().sum()             # 4 결측치는 어디에 몇 개?
+df.duplicated().sum()       # 5 중복은 몇 줄?
+df[&#x27;가입경로&#x27;].value_counts()  # 6 가입경로엔 표기 불일치가 없나요? (성별·지역과 비교)
+
+# ── STEP 3. 조건으로 직접 꺼내보기 ──
+df[df[&#x27;나이&#x27;] == 999]        # 7 나이 999인 행은 몇 줄인가요?</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>확인 질문</h4>
+<ol><li><code>info()</code>에서 <code>Non-Null Count</code>가 810이 아닌 컬럼은 무엇이고, 그게 무슨 뜻인가요?</li><li><code>가입경로</code>에는 표기 불일치가 있었나요, 없었나요? (성별·지역과 비교해보세요 — <b>하자가 없는 컬럼을 확인하는 것도 진단입니다</b>)</li><li><code>총구매액</code>은 왜 <code>describe()</code> 결과에 나오지 않았을까요?</li><li>지금까지 찾은 하자를 하자 지도에서  표시해보세요.</li></ol>
+<h3>마무리</h3>
+<h4>오늘 Stage 2 핵심 3줄 요약</h4>
+<ol><li><b>판다스</b>는 코드로 다루는 엑셀이고, 그릇은 <b>DataFrame(표)</b>과 <b>Series(열)</b> 둘뿐이다.</li><li>새 데이터를 받으면 <b><code>info()</code>  <code>describe()</code>  <code>value_counts()</code></b> 순서로 진단한다.</li><li><code>isna</code>·<code>duplicated</code>·<code>value_counts</code>·불리언 인덱싱으로 <b>하자 5종을 코드로 발견</b>했다.</li></ol>
+<h4>과제</h4>
+<p><b>[과제 1] 진단 리포트 작성</b><code>ecommerce_raw.csv</code>를 진단해서, 발견한 하자를 표로 정리하세요. 각 하자에 대해 ①어떤 도구로 발견했는지 ②몇 개인지 ③Stage 1의 어떤 에러와 연결되는지를 적습니다.</p>
+<p><b>[과제 2] <code>value_counts()</code> 옵션 탐구</b><code>df['성별'].value_counts()</code>에 <code>normalize=True</code> 옵션을 넣으면 무엇이 달라지나요? 직접 실행해보고, 어떤 상황에서 유용할지 한 줄로 적어보세요. (힌트: 개수 대신 비율)</p>
+<p><b>[과제 3 · 선택] 나만의 진단</b><code>평균체류시간</code>과 <code>총구매액</code>에도 이상치가 있는지 <code>describe()</code>로 확인해보세요. <code>max</code> 값이 합리적인가요?</p>
+<h4>다음 Stage 예고</h4>
+<blockquote><p><b>Stage 3 · 기술통계로 데이터 파악  이상치 탐지</b></p></blockquote>
+<p>"오늘 <code>describe()</code>에서 나이 999를 '눈치챘'죠. 다음 시간엔 이걸 <b>정식으로</b> 잡습니다. 평균·중앙값·사분위수가 정확히 뭔지 배우고, <b>IQR 규칙</b>이라는 공식으로 '어디까지가 정상이고 어디부터가 이상치인지' 경계를 계산합니다. <code>max</code>가 999인 걸 눈으로 보는 것과, '정상 범위는 여기까지다'라고 수학적으로 선을 긋는 건 다릅니다. 다음 시간에 그 선을 긋습니다."</p>
+<blockquote></blockquote>
+<h4>부록 C · 판다스 진단 치트시트</h4>
+<div class="codebox"><span class="lang">python</span><pre><code># ── 첫인상 ──
+df.shape                 # (행, 열) 크기
+df.head() / df.tail()    # 앞/뒤 5줄
+df.sample(5)             # 무작위 5줄
+df.info()                # 결측치 + 자료형 한눈에 
+df.describe()            # 숫자 컬럼 요약 통계
+df.dtypes                # 컬럼별 자료형
+
+# ── 진단 ──
+df.isna().sum()          # 컬럼별 결측치 개수
+df.duplicated().sum()    # 중복 행 개수
+df[&#x27;col&#x27;].value_counts() # 범주값 빈도 (표기 불일치 발견)
+df[&#x27;col&#x27;].nunique()      # 고유값 개수
+
+# ── 선택·필터 ──
+df[&#x27;col&#x27;]                # 컬럼 1개 (Series)
+df[[&#x27;A&#x27;, &#x27;B&#x27;]]           # 컬럼 여러 개 (DataFrame)
+df.iloc[0]               # 위치로 행 선택
+df.loc[0, &#x27;col&#x27;]         # 라벨로 값 선택
+df[df[&#x27;col&#x27;] &gt; 100]      # 조건으로 행 필터 </code></pre><button class="copybtn" type="button">복사</button></div></section><section class="card" id="stage3"><h2>Stage 3 · 기술통계로 데이터 파악  이상치 탐지</h2><h3>개요</h3>
+<h5>— "정상은 어디까지인가"를 숫자로 선 긋기</h5>
+<blockquote><p><b>Stage 2에서는</b> <code>describe()</code>로 나이의 <code>max</code>가 999인 걸 <b>눈치챘습니다.Stage 3에서는</b> 그 눈치를 <b>공식</b>으로 바꿉니다. 평균·중앙값·사분위수가 정확히 뭔지 배우고, <b>IQR 규칙</b>으로 "어디까지가 정상이고 어디부터가 이상치인지" 경계선을 수학적으로 긋습니다.</p></blockquote>
+<p>그리고 중요한 반전 하나 — <b>IQR에 걸린다고 다 지우면 안 됩니다.</b> 오류인 이상치와, 지우면 안 되는 진짜 극단값을 구별하는 법까지 배웁니다.</p>
+<blockquote></blockquote>
+<h3>도입</h3>
+<h4>Stage 2 복습 — "눈치챈 999"</h4>
+<p>지난 시간 <code>df['나이'].describe()</code>를 찍었더니 이랬습니다.</p>
+<div class="codebox"><pre><code>mean     53.2       평균 나이가 53세?
+std      99.4       표준편차 99?
+max     999.0       999살?!</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><code>max</code>가 999인 걸 <b>눈으로</b> 봤죠. 그런데 이런 질문이 남습니다.</p>
+<ul><li>나이 999는 확실히 이상하지만, <b>80은? 90은? 어디까지가 정상</b>인가요?</li><li>체류시간이 60분인 손님은 이상한 걸까요, 그냥 오래 머문 걸까요?</li></ul>
+<blockquote><p>"눈으로 봐서 이상하다"와 "정상 범위는 여기까지라고 계산했다"는 완전히 다릅니다.</p></blockquote>
+<p>오늘은 <b>감이 아니라 공식</b>으로 정상과 이상의 경계를 긋습니다.</p>
+<blockquote></blockquote>
+<h4>오늘의 목표</h4>
+<div class="codebox"><pre><code>[오늘의 미션]
+① 데이터를 숫자로 요약하는 법을 배운다 (평균/중앙값/표준편차/사분위수)
+② IQR 규칙으로 &#x27;이상치 경계선&#x27;을 계산한다
+③ 오류(999)와 진짜 극단값(헤비유저)을 구별한다</code></pre><button class="copybtn" type="button">복사</button></div>
+<h3>파트 1 · 대푯값: 평균 vs 중앙값</h3>
+<p>데이터가 810줄이면 다 볼 수 없습니다. "이 데이터를 대표하는 숫자 하나"로 요약해야 합니다. 이걸 <b>대푯값</b>이라고 합니다. 가장 흔한 두 가지가 평균과 중앙값입니다.</p>
+<h4>평균(mean) — 값들의 무게중심</h4>
+<p>모든 값을 더해서 개수로 나눈 값입니다. 우리가 아는 그 "평균"입니다.</p>
+<p>$$\text{평균} = \frac{\text{모든 값의 합}}{\text{값의 개수}}$$</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;나이&#x27;].mean()   #  53.2</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li>평균은 <b>모든 값을 반영</b>합니다. 그래서 대표성이 좋습니다.</li><li><b>하지만 약점이 있습니다.</b> 극단적으로 큰 값(999) 하나가 평균을 통째로 끌고 갑니다. 시소 위에 코끼리 한 마리가 올라간 격입니다.</li></ul>
+<h4>중앙값(median) — 줄 세워 한가운데</h4>
+<p>값을 <b>크기 순으로 줄 세웠을 때 정확히 가운데</b> 있는 값입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;나이&#x27;].median()   #  43.0</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li>중앙값은 <b>순서</b>만 봅니다. 가운데 있는 값이 뭐냐만 중요하지, 맨 끝 값이 100이든 999든 상관없습니다.</li><li>그래서 <b>이상치에 흔들리지 않습니다.</b></li></ul>
+<h4>대결 — 999는 누구를 흔드는가?</h4>
+<p>같은 나이 데이터에서 평균과 중앙값을 비교해봅니다.</p>
+<div class="tbl"><table><tr><th></th><th>999 포함</th><th>999 제외</th></tr><tr><td><b>평균(mean)</b></td><td><b>53.2</b></td><td>43.0</td></tr><tr><td><b>중앙값(median)</b></td><td><b>43.0</b></td><td>43.0</td></tr></table></div>
+<p>이 표에 <b>오늘 파트 1의 모든 것</b>이 담겨 있습니다.</p>
+<ul><li><b>평균은 999 8개 때문에 43  53으로 10살이나 뛰었습니다.</b> 이상치에 크게 흔들렸습니다.</li><li><b>중앙값은 999가 있든 없든 43으로 요지부동입니다.</b> 이상치를 완벽하게 무시했습니다.</li><li><b>결정적 관찰:</b> 이상치가 섞인 상태의 <b>중앙값(43)</b>이, 이상치를 다 제거한 뒤의 <b>진짜 평균(43)</b>과 정확히 일치합니다. 즉, <b>중앙값은 오염된 데이터에서도 "진짜 대푯값"을 알아서 짚어냅니다.</b></li></ul>
+<h4>보너스 진단법 — 평균 vs 중앙값의 간격</h4>
+<p>평균과 중앙값을 비교하면 <b>분포의 치우침(왜도)</b>까지 알 수 있습니다.</p>
+<div class="tbl"><table><tr><th>관계</th><th>의미</th></tr><tr><td>평균 ≈ 중앙값</td><td>좌우 대칭 분포</td></tr><tr><td>평균 &gt; 중앙값</td><td><b>오른쪽으로 긴 꼬리</b> (큰 값들이 평균을 끌어올림)</td></tr><tr><td>평균 &lt; 중앙값</td><td>왼쪽으로 긴 꼬리</td></tr></table></div>
+<p>우리 데이터에 적용하면:</p>
+<div class="codebox"><span class="lang">python</span><pre><code># 평균체류시간
+mean = 7.92,  median = 5.5    평균 &gt; 중앙값  오른쪽으로 치우침!
+# 총구매액
+mean ≈ 283,000,  median ≈ 250,000   역시 오른쪽 치우침</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>이 "오른쪽으로 긴 꼬리" 신호는 <b>Stage 7 로그 변환의 복선</b>입니다. 이런 분포는 로그 변환으로 펴줍니다. 지금은 "평균이 중앙값보다 크면 오른쪽으로 치우쳤구나"만 기억하세요.</p></blockquote>
+<h3>파트 2 · 산포: 분산과 표준편차</h3>
+<h4>왜 평균만으론 부족한가?</h4>
+<p>두 반의 시험 평균이 똑같이 60점이라고 합시다.</p>
+<ul><li>A반: 모두 58~62점 (다들 비슷)</li><li>B반: 절반은 20점, 절반은 100점 (극과 극)</li></ul>
+<p><b>평균은 같지만 완전히 다른 반</b>입니다. 평균만 보면 이 차이를 놓칩니다. 그래서 "값들이 얼마나 퍼져 있나"를 재는 숫자가 필요합니다. 이것이 <b>산포</b>입니다.</p>
+<h4>분산(variance)과 표준편차(std)</h4>
+<p>산포를 재는 아이디어는 간단합니다. "각 값이 평균에서 얼마나 떨어져 있나"를 계산해 평균 내는 겁니다.</p>
+<ul><li><b>분산(var):</b> 각 값과 평균의 차이를 <b>제곱해서</b> 평균 낸 값</li><li><b>표준편차(std):</b> 분산에 <b>제곱근</b>을 씌운 값</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;나이&#x27;].var()   #  9886.4
+df[&#x27;나이&#x27;].std()   #  99.43</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>그냥 차이를 더하면 평균보다 큰 값(+)과 작은 값(−)이 상쇄되어 0이 됩니다. 그래서 <b>제곱해서 전부 양수로</b> 만듭니다. 부수 효과로, 멀리 떨어진 값일수록 제곱 때문에 <b>훨씬 크게 반영</b>됩니다. 그리고 제곱을 하면 단위가 "나이²"이 되어 해석이 어려우니, <b>제곱근을 씌워 원래 단위(살)로 되돌린 것이 표준편차</b>입니다. 그래서 실무에선 표준편차를 주로 씁니다.</p>
+<blockquote><p>(참고: 판다스의 <code>var()</code>·<code>std()</code>는 기본적으로 표본 기준 n−1로 나눕니다. 모집단 기준이 필요하면 <code>ddof=0</code>을 줍니다. 입문 단계에선 넘어가도 됩니다.)</p></blockquote>
+<h4>이상치가 표준편차를 폭발시킨다</h4>
+<p>표준편차는 평균보다 <b>이상치에 훨씬 더 약합니다.</b> 제곱 때문입니다.</p>
+<div class="tbl"><table><tr><th></th><th>999 포함</th><th>999 제외</th></tr><tr><td>표준편차(std)</td><td><b>99.43</b></td><td>15.21</td></tr></table></div>
+<p><b>8개의 999가 표준편차를 15  99로 6배 넘게 부풀렸습니다.</b> 왜 이렇게까지?</p>
+<div class="codebox"><pre><code>정상 값의 편차:  60 - 43 = 17     제곱하면    289
+이상치의 편차:  999 - 43 = 956    제곱하면  913,936   (약 3000배!)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>편차를 제곱하기 때문에, 이상치 하나가 정상값 <b>수천 개</b>에 맞먹는 영향을 줍니다. 그래서 <b>이상치가 있으면 평균도 표준편차도 믿을 수 없습니다.</b></p></blockquote>
+<h4>그렇다면 이상치는 어떻게 찾지?</h4>
+<p>여기서 중요한 딜레마가 생깁니다.</p>
+<blockquote><p>이상치를 찾으려고 평균·표준편차를 쓰면  <b>이상치가 그 평균·표준편차를 이미 오염시켜 놨습니다.</b></p></blockquote>
+<p>범인을 잡으려는 탐정이, 범인이 조작한 증거를 보고 있는 셈입니다.</p>
+<blockquote></blockquote>
+<p>그래서 <b>이상치에 흔들리지 않는 도구</b>로 이상치를 찾아야 합니다. 그게 바로 다음에 배울 사분위수(IQR)입니다. 사분위수는 중앙값처럼 순서 기반이라, 이상치가 있어도 끄떡없습니다.</p>
+<h3>파트 3 · 사분위수와 IQR</h3>
+<h4>사분위수(Quartile) — 데이터를 4등분</h4>
+<p>값을 크기순으로 줄 세운 뒤, <b>4등분하는 세 지점</b>입니다.</p>
+<div class="codebox"><pre><code>최솟값 ──── Q1 ──── Q2 ──── Q3 ──── 최댓값
+    (하위 25%)  (중앙값)  (상위 25%)</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="tbl"><table><tr><th>이름</th><th>위치</th><th>의미</th></tr><tr><td><b>Q1</b> (1사분위수)</td><td>하위 25% 지점</td><td>이보다 작은 값이 전체의 25%</td></tr><tr><td><b>Q2</b> (2사분위수)</td><td>50% 지점</td><td>= <b>중앙값</b></td></tr><tr><td><b>Q3</b> (3사분위수)</td><td>하위 75% 지점</td><td>이보다 작은 값이 전체의 75%</td></tr></table></div>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;나이&#x27;].quantile([0.25, 0.5, 0.75])
+# 0.25    30.0     Q1
+# 0.50    43.0     Q2 (중앙값)
+# 0.75    56.0     Q3</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>우리가 이미 <code>describe()</code>에서 본 <code>25% / 50% / 75%</code>가 바로 이 사분위수입니다.</p></blockquote>
+<h4>IQR(사분위 범위) — 가운데 50%의 폭</h4>
+<p><b>Q3에서 Q1을 뺀 값</b>입니다. 데이터의 <b>가운데 절반이 퍼진 폭</b>을 뜻합니다.</p>
+<p>$$\text{IQR} = Q3 - Q1$$</p>
+<div class="codebox"><span class="lang">python</span><pre><code>q1, q3 = df[&#x27;나이&#x27;].quantile([0.25, 0.75])
+iqr = q3 - q1
+# Q1 = 30,  Q3 = 56    IQR = 26</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li>IQR = 26은 "나이의 가운데 50% 고객이 30세~56세, 즉 26살 폭 안에 몰려 있다"는 뜻입니다.</li><li><b>핵심 장점:</b> IQR은 양 끝의 극단값을 계산에 넣지 않습니다. 가운데 50%만 봅니다. 그래서 <b>이상치가 있어도 IQR은 안정적</b>입니다.</li></ul>
+<p>우리 데이터의 Q1(30)·Q3(56)은 <b>999들이 포함된 채로</b> 계산된 값입니다. 그런데도 멀쩡하죠. 999 8개는 상위 약 1%라서 75% 지점(Q3)을 밀어내지 못하기 때문입니다. 이처럼 사분위수는 <b>자기 안에 이상치가 있어도 그것에 오염되지 않습니다.</b> 그래서 "이상치로 이상치를 찾는" 모순 없이 안전하게 쓸 수 있습니다.</p>
+<blockquote></blockquote>
+<h3>파트 4 · IQR 규칙으로 이상치 경계 긋기</h3>
+<h4>IQR 규칙 (Tukey's Fences)</h4>
+<p>이제 IQR을 이용해 <b>정상 범위의 울타리</b>를 칩니다. 공식은 이렇습니다.</p>
+<p>$$\text{정상 범위} = [; Q1 - 1.5 \times \text{IQR}, \quad Q3 + 1.5 \times \text{IQR} ;]$$</p>
+<p>이 범위를 <b>벗어나는 값</b>이 이상치 후보입니다.</p>
+<ul><li><b>하한</b> = Q1 − 1.5 × IQR</li><li><b>상한</b> = Q3 + 1.5 × IQR</li></ul>
+<p>통계학자 존 튜키(John Tukey)가 제안한 관례입니다. 좌우 대칭에 가까운 분포에서 이 범위는 전체의 약 99.3%를 포함합니다. 즉 이 울타리 밖은 자연스럽게 나오기 힘든 <b>약 0.7%의 드문 값</b>이라는 뜻입니다. 더 엄격하게 잡고 싶으면 1.5 대신 3.0을 쓰기도 합니다(극단 이상치). 1.5는 절대 법칙이 아니라 <b>합리적인 기본값</b>입니다.</p>
+<blockquote></blockquote>
+<h4>적용 1 — 나이 (명백한 오류 이상치)</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>q1, q3 = df[&#x27;나이&#x27;].quantile([0.25, 0.75])
+iqr = q3 - q1
+상한 = q3 + 1.5 * iqr    # 56 + 1.5*26 = 95
+하한 = q1 - 1.5 * iqr    # 30 - 1.5*26 = -9
+
+이상치 = df[(df[&#x27;나이&#x27;] &gt; 상한) | (df[&#x27;나이&#x27;] &lt; 하한)]
+len(이상치)                    #  8
+sorted(이상치[&#x27;나이&#x27;].unique()) #  [999.0]</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>결과 해석:</b></p>
+<ul><li>정상 범위: <b>−9살 ~ 95살</b>. (하한이 음수라 의미 없으니, 사실상 "95살 초과"가 이상치)</li><li>걸린 값: <b>오직 999뿐, 정확히 8개.</b></li><li>정상적인 최고령 고객(69세 등)은 95살 미만이라 <b>멀쩡히 통과</b>했습니다.</li></ul>
+<blockquote><p>IQR 규칙이 <b>오류값(999)만 정확히 집어내고, 진짜 고령 고객은 건드리지 않았습니다.</b> 이게 우리가 원하던 "정상과 이상의 경계선"입니다.  <b>이건 명백한 오류이므로 Stage 6에서 처리합니다.</b></p></blockquote>
+<h4>적용 2 — 평균체류시간 (지우면 안 되는 극단값!)</h4>
+<p>같은 규칙을 체류시간에 적용하면, <b>전혀 다른 상황</b>이 벌어집니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>q1, q3 = df[&#x27;평균체류시간&#x27;].quantile([0.25, 0.75])
+iqr = q3 - q1
+상한 = q3 + 1.5 * iqr    # 11.1 + 1.5*8.9 = 24.45
+
+이상치 = df[df[&#x27;평균체류시간&#x27;] &gt; 상한]
+len(이상치)   #  32  (전체의 약 4.2%)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>결과 해석:</b></p>
+<ul><li>상한 24.45분을 넘는 고객이 32명(4.2%)이나 됩니다.</li><li>그런데 이 값들은 <b>오류가 아닙니다.</b> 사이트에 40분, 60분 머무른 고객은 <b>충분히 있을 수 있습니다.</b> 오히려 <b>가장 열심히 둘러본 헤비유저</b>일 가능성이 높습니다.</li></ul>
+<blockquote><p><b>여기서 IQR을 맹신하면 큰 실수를 합니다.</b></p></blockquote>
+<p>"이상치니까 지우자"며 32명을 삭제하면, <b>가장 가치 있는 고객들을 통째로 버리는</b> 셈입니다. 999(나이)는 지워야 하지만, 60분(체류시간)은 지키는 게 맞습니다.</p>
+<blockquote></blockquote>
+<h4>오늘의 핵심 — IQR은 '후보'를 찾을 뿐, 판단은 사람이 한다</h4>
+<div class="tbl"><table><tr><th>컬럼</th><th>IQR이 잡은 것</th><th>정체</th><th>어떻게?</th></tr><tr><td>나이</td><td>999 (8개)</td><td><b>오류</b> (불가능한 값)</td><td>제거/수정</td></tr><tr><td>평균체류시간</td><td>24분 초과 (32개)</td><td><b>진짜 헤비유저</b></td><td><b>유지</b></td></tr><tr><td>총구매액</td><td>71만원 초과 (13개)</td><td><b>진짜 VIP</b></td><td><b>유지</b></td></tr></table></div>
+<h3>실습</h3>
+<h4>실습 목표</h4>
+<p>IQR 규칙을 직접 계산해 이상치 후보를 잡아내고, <b>"이건 오류일까 진짜 값일까"를 스스로 판단</b>해봅니다.</p>
+<h4>실습 코드 (Colab)</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd
+df = pd.read_csv(&#x27;ecommerce_raw.csv&#x27;)
+
+# ── STEP 1. 대푯값 비교 ──
+print(&#x27;나이 평균  :&#x27;, df[&#x27;나이&#x27;].mean())    # 1 999에 흔들린 값
+print(&#x27;나이 중앙값:&#x27;, df[&#x27;나이&#x27;].median())  # 2 흔들리지 않은 값
+
+# ── STEP 2. IQR로 이상치 경계 긋기 (나이) ──
+q1, q3 = df[&#x27;나이&#x27;].quantile([0.25, 0.75])
+iqr = q3 - q1
+상한 = q3 + 1.5 * iqr
+하한 = q1 - 1.5 * iqr
+print(f&#x27;정상 범위: {하한} ~ {상한}&#x27;)
+
+이상치 = df[(df[&#x27;나이&#x27;] &gt; 상한) | (df[&#x27;나이&#x27;] &lt; 하한)]
+print(&#x27;이상치 개수:&#x27;, len(이상치))          # 3 몇 개가 걸리나요?
+
+# ── STEP 3. 체류시간에도 적용해보기 ──
+q1, q3 = df[&#x27;평균체류시간&#x27;].quantile([0.25, 0.75])
+상한 = q3 + 1.5 * (q3 - q1)
+print(&#x27;체류시간 이상치 개수:&#x27;, (df[&#x27;평균체류시간&#x27;] &gt; 상한).sum())  # 4 이건 지워야 할까요?</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>확인 질문</h4>
+<ol><li>나이의 평균과 중앙값 중, 이상치에 흔들린 건 무엇인가요? 그 이유는?</li><li>나이 IQR로 걸린 8개는 오류인가요, 진짜 값인가요? 어떻게 판단했나요?</li><li>체류시간 IQR로 걸린 값들도 지워야 할까요? 나이와 뭐가 다른가요?</li><li><b>함정 질문:</b> <code>총구매액</code>에도 IQR을 적용하려면 뭐가 먼저 필요할까요? (힌트: Stage 2에서 총구매액은 <code>describe()</code>에 안 나왔죠)</li></ol>
+<h3>마무리</h3>
+<h4>오늘 Stage 3 핵심 3줄 요약</h4>
+<ol><li><b>평균</b>은 이상치에 흔들리고, <b>중앙값·사분위수</b>는 버틴다. 이상치가 의심되면 둘을 나란히 본다.</li><li><b>IQR 규칙</b> <code>[Q1 − 1.5·IQR, Q3 + 1.5·IQR]</code>로 이상치 후보의 경계를 계산한다.</li><li><b>IQR은 후보를 알려줄 뿐, 지울지는 사람이 판단한다.</b> 999(오류)는 지우고, 헤비유저(극단값)는 지킨다.</li></ol>
+<h4>과제</h4>
+<p><b>[과제 1] 세 컬럼 이상치 리포트</b><code>나이</code>, <code>평균체류시간</code>, <code>총구매액</code> 세 컬럼에 IQR 규칙을 적용해, 각각 이상치가 몇 개인지 표로 정리하세요.</p>
+<ul><li><code>총구매액</code>은 아직 글자(object)입니다. 아래 코드로 <b>미리 숫자로 바꾼 뒤</b> 적용하세요. (제대로 된 변환은 Stage 6에서 배웁니다)</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;총구매액_num&#x27;] = df[&#x27;총구매액&#x27;].str.replace(&#x27;,&#x27;, &#x27;&#x27;).str.replace(&#x27;원&#x27;, &#x27;&#x27;).astype(float)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>[과제 2] 판단 연습 — 지울까 말까?</b> 과제 1에서 찾은 각 컬럼의 이상치에 대해, "지워야 할 오류"인지 "지키면 안 되는 진짜 값"인지 판단하고, <b>그 근거를 한 줄씩</b> 적으세요.</p>
+<p><b>[과제 3 · 선택] 규칙 바꿔보기</b> IQR 배수를 1.5 대신 3.0으로 바꾸면 나이 이상치가 몇 개로 줄어드나요? 왜 그럴까요?</p>
+<h4>다음 Stage 예고</h4>
+<blockquote><p><b>Stage 5 · 분포 시각화로 데이터 파악</b></p></blockquote>
+<p>"오늘은 이상치를 <b>숫자</b>로 잡았죠. 다음 시간엔 <b>눈으로</b> 봅니다. 히스토그램·박스플롯을 그리면, 오늘 계산한 IQR과 이상치가 <b>그림 한 장에 그대로 나타납니다.</b> 박스플롯의 상자가 바로 Q1~Q3이고, 삐져나온 점이 바로 오늘의 이상치입니다. 그리고 '평균 &gt; 중앙값이면 오른쪽으로 치우쳤다'고 했던 걸, 히스토그램으로 직접 확인합니다. 숫자로 안 것을 그림으로 확인하는 시간입니다."</p>
+<blockquote></blockquote>
+<h4>부록 C · 기술통계 치트시트</h4>
+<div class="codebox"><span class="lang">python</span><pre><code># ── 대푯값 ──
+df[&#x27;col&#x27;].mean()      # 평균 (이상치에 약함)
+df[&#x27;col&#x27;].median()    # 중앙값 (이상치에 강함)
+df[&#x27;col&#x27;].mode()      # 최빈값 (가장 많이 나온 값)
+
+# ── 산포 ──
+df[&#x27;col&#x27;].var()       # 분산
+df[&#x27;col&#x27;].std()       # 표준편차 (퍼진 정도)
+df[&#x27;col&#x27;].min()       # 최솟값
+df[&#x27;col&#x27;].max()       # 최댓값
+
+# ── 사분위수 ──
+df[&#x27;col&#x27;].quantile(0.25)              # Q1
+df[&#x27;col&#x27;].quantile(0.75)              # Q3
+df[&#x27;col&#x27;].quantile([0.25, 0.5, 0.75]) # 한 번에
+
+# ── IQR 이상치 탐지 (복붙용 템플릿) ──
+q1, q3 = df[&#x27;col&#x27;].quantile([0.25, 0.75])
+iqr = q3 - q1
+상한 = q3 + 1.5 * iqr
+하한 = q1 - 1.5 * iqr
+이상치 = df[(df[&#x27;col&#x27;] &gt; 상한) | (df[&#x27;col&#x27;] &lt; 하한)]</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>기억할 것:</b> IQR은 이상치 <b>후보</b>를 찾아줄 뿐. 지울지 말지는 <b>"오류인가, 진짜 값인가"</b>를 판단해서 결정한다.</p></blockquote></section><section class="card" id="stage4"><h2>Stage 4 · 분위 프로파일로 변수 구조 읽기</h2><h3>개요</h3>
+<h5>— 16개 분위수 하나로 데이터의 '지문'을 읽는다</h5>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>위치</b> Step 2 · Stage 4 심화 · <b>입력</b> <code>diagnostic_dataset.csv</code> (2,000행 × 10열) <b>핵심 메시지</b> "<code>describe()</code>의 5개 분위수(min·25·50·75·max)로는 부족하다. <b>양 끝을 촘촘히</b> 보면 센티넬·검열·이상치가, <b>중간을 보면</b> 뭉침·치우침이 드러난다. 분위 프로파일 한 장이 곧 진단서다."</p>
+<blockquote></blockquote>
+<h4>왜 분위 프로파일인가</h4>
+<p>Stage 3에서 <code>describe()</code>로 나이의 <code>max=999</code>를 잡아냈습니다. 하지만 <code>describe()</code>가 보여주는 분위수는 min·25%·50%·75%·max <b>다섯 개</b>뿐입니다. 이걸로는 놓치는 구조가 많습니다.</p>
+<ul><li>상위 1%에만 몰린 이상치는 <code>max</code>만 봐서는 크기를 모릅니다  <b>q99와 max를 함께</b> 봐야 합니다.</li><li>하위 85%가 전부 0인 대출금액은 <code>25%·50%·75%</code>가 다 0이라 "이상 없음"처럼 보입니다  <b>더 촘촘한 하위 분위</b>가 필요합니다.</li><li>100에 값이 쌓인 검열 데이터는 <code>75%</code>만 봐서는 모릅니다  <b>q85·q95·q97·q99</b>를 봐야 뭉침이 보입니다.</li></ul>
+<p>그래서 실무에서는 다음 <b>16개 분위수</b>를 한 번에 뽑아 봅니다.</p>
+<div class="codebox"><pre><code>min · q01 · q03 · q05 · q15 · q25 · q30 · q45 · q50 · q55 · q70 · q85 · q95 · q97 · q99 · max</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>양 끝(min·q01·q99·max)은 촘촘하게, 중간은 적당히 배치해 <b>이상치·뭉침·치우침을 한눈에</b> 봅니다. 여기에 평균(mean)과 결측 수(n)를 더하면, 새 데이터를 받았을 때 가장 먼저 만드는 <b>진단표</b>가 완성됩니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>QS = [0, 0.01, 0.03, 0.05, 0.15, 0.25, 0.30, 0.45,
+      0.50, 0.55, 0.70, 0.85, 0.95, 0.97, 0.99, 1.0]
+prof = df.select_dtypes(&quot;number&quot;).quantile(QS).T</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>프로파일 '지문' 읽는 법 — 어디를 보는가</h4>
+<div class="tbl"><table><tr><th>볼 곳</th><th>무엇을 잡아내나</th></tr><tr><td><b>min · max</b></td><td>999999 같은 센티넬, 불가능값</td></tr><tr><td><b>q01·q99  min·max 간격</b></td><td>극단 이상치(q99와 max 사이 큰 점프)</td></tr><tr><td><b>min~q50이 같은 값(0)</b></td><td>zero-inflated / 바닥 뭉침</td></tr><tr><td><b>q50~max가 같은 값</b></td><td>천장 검열(top-coding)</td></tr><tr><td><b>분위가 전부 딱 떨어지는 수</b></td><td>라운드 스파이크·이산 뭉침</td></tr><tr><td><b>mean ≫ median</b></td><td>우편향(로그 후보) / zero-inflated</td></tr><tr><td><b>n &lt; 전체 행수</b></td><td>결측</td></tr><tr><td><b>프로파일에 아예 없는 컬럼</b></td><td>문자(object) 타입</td></tr></table></div>
+<p>이 관점으로 아래 9가지 대표 구조를 판별합니다. 각 구조는 프로파일에 <b>고유한 지문</b>을 남깁니다.</p>
+<h4>9가지 데이터 구조 — 지문 · 판별 · 처리</h4>
+<h5>구조 ① 센티넬(특이 코드) — 예: <code>나이</code></h5>
+<p><code>999999</code>, <code>-999999</code>, <code>-1</code> 처럼 결측이나 오류를 <b>숫자로 코딩</b>해 둔 값입니다. 옛 시스템·설문에서 "미상 = 9999"처럼 약속해 둔 흔적입니다.</p>
+<ul><li><b>지문:</b> <code>min = -999999</code>, <code>q99·max = 999999</code>. 정상 분위(q01~q97)와 동떨어진 극단에 값이 존재.</li><li><b>왜 위험한가:</b> 그대로 두면 평균·표준편차가 폭발합니다. 나이 평균이 수천~수만이 나오면 센티넬을 의심하세요.</li><li><b>처리:</b> 도메인 정상범위(예: 나이 15~100) 밖은 <b>NaN으로</b> 바꾼 뒤, 결측 처리 단계에서 다룹니다. 절대 0이나 평균으로 성급히 채우지 않습니다 — 원인을 먼저 확인.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;나이&quot;] = df[&quot;나이&quot;].replace([999999, -999999], np.nan)
+df.loc[(df[&quot;나이&quot;] &lt; 15) | (df[&quot;나이&quot;] &gt; 100), &quot;나이&quot;] = np.nan</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>구조 ② Zero-inflated(0 과잉) — 예: <code>대출금액</code></h5>
+<p>전체의 80~90%가 <b>정확히 0</b>인데 평균은 꽤 높은 구조입니다. 대출금액·기부금·클레임액·특정 상품 구매액처럼 "대부분은 0이고 소수만 큰 값"인 변수에서 흔합니다.</p>
+<ul><li><b>지문:</b> <code>min ~ q85</code>가 전부 0, <code>q95</code>부터 갑자기 큰 값. <code>mean ≫ median(=0)</code>.</li><li><b>핵심 관점:</b> 여기서 0은 결측이 아니라 <b>"대출 안 받음"이라는 의미 있는 값</b>입니다. 지우면 안 됩니다.</li><li><b>처리:</b> "여부(0/1)"와 "금액(양수인 경우만)"을 <b>분리</b>합니다. 금액 부분은 우편향이 심하므로 로그를 씌웁니다. 통계 모델에서는 이런 구조를 위한 별도 기법(Tweedie, hurdle, zero-inflated 모델)도 있습니다.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;대출여부&quot;]    = (df[&quot;대출금액&quot;] &gt; 0).astype(int)
+df[&quot;대출금액_log&quot;] = np.where(df[&quot;대출금액&quot;] &gt; 0, np.log1p(df[&quot;대출금액&quot;]), 0)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>구조 ③ 정규분포(정상 분산) — 예: <code>키</code></h5>
+<p>값이 중앙에 몰리고 좌우로 자연스럽게 퍼진, 가장 다루기 쉬운 구조입니다.</p>
+<ul><li><b>지문:</b> 분위가 median을 기준으로 <b>좌우 대칭·균등 간격</b>. <code>mean ≈ median</code>. 극단 점프 없음.</li><li><b>처리:</b> 특별 정제는 거의 불필요. 스케일이 다른 변수와 함께 모델에 넣을 때만 <b>표준화(z-score)</b> 정도. 이 구조가 많을수록 분석이 편합니다.</li></ul>
+<h5>구조 ④ 대부분 0/1 + 소수 오염 — 예: <code>클릭여부</code></h5>
+<p>사실상 이진(0/1) 변수인데 <code>2</code>, <code>9</code> 같은 <b>잘못 입력·미상 코드</b>가 소수 섞인 경우입니다.</p>
+<ul><li><b>지문:</b> <code>q00 ~ q97</code>이 전부 0 또는 1인데 <code>q99·max</code>에 2·9 같은 낯선 값. <code>value_counts()</code>로 확인하면 0/1이 대다수, 나머지는 극소수.</li><li><b>처리:</b> 0/1 외 값을 규칙에 따라 정리합니다(9=미상  NaN, 2=오입력  원자료 검토). 범주형 인코딩 전에 반드시 정리해야 모델이 엉뚱한 카테고리를 학습하지 않습니다.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;클릭여부&quot;] = df[&quot;클릭여부&quot;].where(df[&quot;클릭여부&quot;].isin([0, 1]), np.nan)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>구조 ⑤ 문자로 된 숫자 — 예: <code>소득</code></h5>
+<p><code>"1,200,000"</code>, <code>"3,050원"</code>처럼 쉼표·단위가 섞여 <b>object(문자) 타입</b>으로 저장된 숫자입니다.</p>
+<ul><li><b>지문:</b> <b>프로파일 표에 아예 나타나지 않습니다.</b> <code>select_dtypes("number")</code>가 문자 컬럼을 빼기 때문입니다. "왜 이 컬럼이 describe에 없지?"가 곧 신호입니다.</li><li><b>처리:</b> 쉼표·단위를 제거하고 <code>pd.to_numeric(..., errors="coerce")</code>로 숫자화합니다. 변환 실패하는 텍스트("미상" 등)는 자동으로 NaN이 되어 결측으로 잡힙니다.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;소득&quot;] = pd.to_numeric(df[&quot;소득&quot;].str.replace(&quot;,&quot;, &quot;&quot;, regex=False), errors=&quot;coerce&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>구조 ⑥ 라운드 스파이크(이산 뭉침) — 예: <code>설문점수</code></h5>
+<p>연속처럼 보이지만 값이 <code>0,10,20,…,100</code>처럼 <b>딱 떨어지는 숫자에 몰린</b> 구조입니다. 사람들이 "대충 70점"처럼 10단위로 반올림해 답하거나, 나이를 5·10단위로 적을 때 생깁니다(age heaping).</p>
+<ul><li><b>지문:</b> 모든 분위수가 라운드 숫자(10의 배수)로 나옵니다. <code>value_counts()</code>를 찍으면 특정 값에 빈도가 몰려 있습니다.</li><li><b>처리:</b> 진짜 연속이 아니므로 연속 가정 모델(선형회귀 등)에 그대로 넣을 때 주의합니다. <b>구간(범주)</b> 또는 <b>순서형</b>으로 다루는 편이 안전할 수 있습니다. 최소한 이 성질을 인지하고 분석해야 합니다.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;설문_구간&quot;] = pd.cut(df[&quot;설문점수&quot;], [-1, 30, 60, 100], labels=[&quot;낮음&quot;,&quot;보통&quot;,&quot;높음&quot;])</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>구조 ⑦ 결측(NaN) — 예: <code>세션수</code></h5>
+<p>값이 비어 있는 구조. 가장 흔하지만, 프로파일의 <code>n</code>(유효 개수)이 전체 행수보다 작은지로 한눈에 잡힙니다.</p>
+<ul><li><b>지문:</b> <code>n &lt; 전체 행수</code>. 결측 수 열이 0보다 큼.</li><li><b>처리:</b> 결측의 <b>성격</b>에 따라 다릅니다. 무작위 결측이면 중앙값/평균 대치, 치우친 분포면 중앙값, 결측 자체가 의미를 가지면(MNAR) <b>지표(is_missing)로 보존</b>합니다. 대치 전에 이상치·센티넬을 먼저 정리해야 대치값이 정확합니다.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;세션수&quot;] = df[&quot;세션수&quot;].fillna(df[&quot;세션수&quot;].median())</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>구조 ⑧ 로그 필요(극심한 격차) — 예: <code>매출</code></h5>
+<p>값의 규모 차이가 수백~수천 배라, 소수의 큰 값이 분포를 지배하는 구조입니다. 매출·자산·조회수·도시 인구 등에서 전형적입니다.</p>
+<ul><li><b>지문:</b> <code>max / median</code>이 수백 배 이상. <code>q99</code>와 <code>max</code> 사이도 큰 점프. <code>mean ≫ median</code>, 왜도(skew)가 크게 양수.</li><li><b>처리:</b> <b>로그 변환</b>(<code>np.log1p</code>)으로 분포를 펴줍니다. 로그 후 왜도가 0에 가까워지고, 모델이 큰 값에 휘둘리지 않습니다. 단, 결과를 보고할 때는 <b>원래 단위로 역변환(<code>expm1</code>)</b>해 해석해야 합니다.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;매출_log&quot;] = np.log1p(df[&quot;매출&quot;])   # 보고 시 np.expm1로 역변환</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>구조 ⑨ 검열/천장 뭉침(top-coding) — 예: <code>사용률</code></h5>
+<p><code>100%</code>, <code>상한 1억</code> 같은 <b>상한(또는 하한)에 값이 쌓인</b> 구조입니다. 측정 한계, 상한 정책, "100 이상은 100으로 기록" 같은 절단(censoring)에서 생깁니다.</p>
+<ul><li><b>지문:</b> <code>q85 ~ max</code>가 전부 같은 값(예: 100). 하한에도 뭉치면 <code>min ~ q05</code>가 0.</li><li><b>주의:</b> 진짜 100인지, "100 이상이 잘려서 100으로 기록된" 것인지 <b>도메인 확인</b>이 필요합니다. 그대로 평균 내면 실제보다 과소추정됩니다.</li><li><b>처리:</b> 상한 도달 여부를 <b>지표로 보존</b>해 모델이 "여기서 잘렸다"는 정보를 알게 합니다. 통계적으로는 Tobit 같은 검열 회귀를 쓰기도 합니다.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;사용률_상한도달&quot;] = (df[&quot;사용률&quot;] &gt;= 100).astype(int)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>토론 — 이 데이터를 어떻게 처리할까</h4>
+<p>정답보다 <b>근거</b>가 중요합니다. 팀과 함께 논의하세요.</p>
+<ol><li>센티넬(999999)을 왜 결측으로 바꾸고, 0이나 평균으로 채우면 안 되는가?</li><li>Zero-inflated 대출금액에서 '0 포함 전체 평균'과 '대출자만의 평균' 중 무엇을 보고해야 하나? 상황별로 답이 다른 이유는?</li><li>라운드 스파이크 설문점수를 연속변수로 회귀에 넣어도 되는가? 구간/순서형이 나은 경우는?</li><li>검열된 사용률(100 뭉침)을 그대로 평균 내면 어떤 방향으로 왜곡되는가?</li><li>로그 변환한 매출로 분석한 결과를, 비전문가 이해관계자에게 원래 단위로 어떻게 전달하나?</li><li>문자 소득의 '미상'을 NaN 처리한 뒤, 이 결측은 무작위(MCAR)인가? 소득이 높거나 낮은 사람이 응답을 회피했다면?</li></ol>
+<h4>구조  처리 요약표</h4>
+<div class="tbl"><table><tr><th>#</th><th>구조</th><th>프로파일 signature</th><th>처리 방법</th></tr><tr><td>1</td><td>센티넬 코드</td><td>min/max = ±999999</td><td>정상범위 밖  NaN</td></tr><tr><td>2</td><td>Zero-inflated</td><td>q00~q85=0, mean≫median</td><td>여부(0/1) + 금액(양수만 로그) 분리</td></tr><tr><td>3</td><td>정규분포</td><td>대칭·균등 간격</td><td>표준화(필요 시)</td></tr><tr><td>4</td><td>이진+오염</td><td>q99·max에 2,9 등</td><td>0/1 외 값  NaN/규칙</td></tr><tr><td>5</td><td>문자 숫자</td><td>프로파일에서 누락(object)</td><td>쉼표 제거  to_numeric</td></tr><tr><td>6</td><td>라운드 스파이크</td><td>분위가 10단위에 딱 떨어짐</td><td>구간/순서형으로</td></tr><tr><td>7</td><td>결측</td><td>n &lt; 전체 행수</td><td>중앙값/지표 대치</td></tr><tr><td>8</td><td>로그 필요</td><td>max/median 수백 배</td><td>log1p 변환(보고 시 역변환)</td></tr><tr><td>9</td><td>검열/천장</td><td>q85~max 동일값</td><td>상한도달 지표 보존</td></tr></table></div>
+<h4>마무리</h4>
+<ol><li><b>분위 프로파일(16분위 + mean + n)</b> 한 장이면 변수의 구조가 대부분 드러난다.</li><li>각 구조는 프로파일에 <b>고유한 지문</b>을 남긴다 — 양 끝은 센티넬·검열·이상치, 중간은 뭉침·치우침.</li><li><b>판별이 처리를 결정한다.</b> 같은 "이상해 보이는 값"도 센티넬이면 제거, zero-inflated의 0이면 보존, 검열이면 지표화 — 처리가 완전히 다르다.</li><li>도구는 Stage 3(사분위·IQR)의 확장일 뿐이지만, 관점은 훨씬 넓어진다. <b>새 데이터를 만나면 가장 먼저 분위 프로파일을 찍는 습관</b>을 들이자.</li></ol>
+<blockquote><p>함께 제공되는 실습 노트북(<code>Day1_Stage 4 심화_실습_분위프로파일.ipynb</code>)에서 각 구조를 직접 판별·처리하며 익히세요.</p></blockquote></section><section class="card" id="stage5"><h2>Stage 5 · 분포 시각화: 데이터를 눈으로 읽는 법</h2><h3>개요</h3>
+<h5>— "어떤 데이터를, 어떤 그래프로, 무엇을 보는가"</h5>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>위치</b> Step 2 · Stage 5 심화 · <b>실습 데이터</b> <code>ecommerce_raw.csv</code>, <code>diagnostic_dataset.csv</code>, <code>ecommerce_customers.csv</code><b>핵심 메시지</b> "숫자는 요약하고, 그림은 드러낸다. 하지만 <b>아무 그래프나</b> 그린다고 보이는 게 아니다. <b>데이터의 종류(숫자/범주, 한 변수/두 변수)와 던지는 질문</b>에 맞는 그래프를 골라야, 그제서야 데이터가 말을 하기 시작한다."</p>
+<blockquote></blockquote>
+<p>이 문서는 Stage 5 기본 내용을 크게 확장한 <b>시각화 실전 안내서</b>입니다. 히스토그램·박스플롯·산점도·히트맵에 더해, <b>바이올린·ECDF·hexbin·그룹 비교·교차표</b> 같은 실무 도구와, Stage 4 심화에서 배운 <b>9가지 데이터 구조가 그래프에서 어떻게 보이는지</b>까지 다룹니다.</p>
+<h4>0. 왜 시각화인가 — 요약의 한계</h4>
+<p>Stage 3에서 이런 예를 봤습니다. 두 반의 시험 평균이 똑같이 60점이라도, A반은 모두 58~62점(가운데 봉우리 하나)이고 B반은 절반이 20점·절반이 100점(양 끝 봉우리 둘)일 수 있습니다. <b>평균이라는 숫자 하나는 이 둘을 구별하지 못합니다.</b></p>
+<p>통계학의 고전적 예로 <b>앤스콤 콰르텟(Anscombe's Quartet)</b> 이 있습니다. 평균·분산·상관계수가 <b>완전히 똑같은</b> 네 데이터셋이, 그림으로 그리면 전혀 다른 모양(직선/곡선/이상치 하나가 만든 가짜 상관)을 보입니다. <b>"통계값이 같아도 그림은 다르다."</b></p>
+<blockquote><p>숫자(평균·표준편차)는 데이터를 <b>요약</b>하며 그 과정에서 정보를 잃습니다. 시각화는 그 잃어버린 정보 — <b>분포의 모양, 봉우리 개수, 이상치, 관계의 형태</b> — 를 되살립니다. 그래서 새 데이터를 만나면 <b>분위 프로파일(Stage 4 심화)  시각화(Stage 5)</b> 순서로 눈으로 확인하는 것이 표준입니다.</p></blockquote>
+<h4>1. 시각화 도구 선택 지도 — "질문  그래프"</h4>
+<p>그래프를 고르는 기준은 딱 두 가지입니다. <b>① 변수가 몇 개인가(1개/2개/여러 개)</b>, <b>② 각 변수가 숫자형인가 범주형인가.</b> 여기에 "무엇을 보고 싶은가"를 얹으면 그래프가 정해집니다.</p>
+<div class="tbl"><table><tr><th>상황</th><th>던지는 질문</th><th>추천 그래프</th></tr><tr><td><b>숫자 1개</b></td><td>값이 어떻게 퍼져 있나? 봉우리·꼬리·이상치는?</td><td>히스토그램 · KDE · 박스플롯 · 바이올린 · ECDF</td></tr><tr><td><b>범주 1개</b></td><td>각 범주가 몇 개씩? 표기 문제는?</td><td>막대(빈도) 그래프</td></tr><tr><td><b>숫자  숫자</b></td><td>두 값이 함께 움직이나?</td><td>산점도 (겹치면 hexbin/투명도)</td></tr><tr><td><b>범주  숫자</b></td><td>그룹마다 분포가 다른가?</td><td>그룹 박스플롯 · 바이올린 · 막대(평균)</td></tr><tr><td><b>범주  범주</b></td><td>두 범주가 연관 있나?</td><td>교차표 히트맵 · 누적 막대</td></tr><tr><td><b>여러 변수</b></td><td>무엇이 무엇과 관련?</td><td>상관 히트맵 · pairplot</td></tr></table></div>
+<p>아래에서 각각을 <b>"코드  어떻게 읽나  주의점"</b> 순서로 봅니다.</p>
+<h4>2. 한 변수 · 숫자형 — 분포의 모양 보기</h4>
+<p>한 숫자 변수의 "생김새"를 보는 도구는 다섯 가지가 있고, 각각 강점이 다릅니다. 보통 <b>히스토그램 + 박스플롯</b>을 함께 그립니다.</p>
+<h5>2-1. 히스토그램 — 분포의 모양(가장 기본)</h5>
+<p>값의 범위를 여러 구간(bin)으로 나눠, 각 구간에 값이 <b>몇 개</b> 들어가는지 막대로 그립니다. "값이 어디에 많이 몰려 있나"를 보여줍니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>import matplotlib.pyplot as plt
+df[&quot;매출&quot;].hist(bins=50)         # bins = 막대 개수
+plt.title(&quot;매출 분포&quot;); plt.xlabel(&quot;매출&quot;); plt.ylabel(&quot;빈도&quot;); plt.show()</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>같은 데이터도 분포 모양은 천차만별입니다.</b> 아래 세 가지가 실무에서 가장 자주 만나는 형태입니다.</p>
+<ul><li><b>정규(왼쪽):</b> 가운데 봉우리 하나, 좌우 대칭. 가장 다루기 쉬움.</li><li><b>우편향(가운데):</b> 봉우리가 왼쪽, 오른쪽으로 꼬리가 긺. 매출·소득·조회수에서 전형적  <b>로그 변환 후보</b>.</li><li><b>Zero-inflated(오른쪽):</b> 0에 거대한 막대 하나, 나머지는 낮게 퍼짐.  <b>여부/금액 분리</b>.</li></ul>
+<p><b>읽는 법 요약:</b></p>
+<div class="tbl"><table><tr><th>모양</th><th>의미</th></tr><tr><td>가운데 봉우리 1개, 대칭</td><td>정규분포에 가까움 (다루기 쉬움)</td></tr><tr><td>오른쪽으로 꼬리가 긺</td><td>right-skewed (평균 &gt; 중앙값)  로그 고려</td></tr><tr><td>봉우리가 2개</td><td>서로 다른 두 집단이 섞여 있을 수 있음</td></tr><tr><td>한 값에만 막대가 치솟음</td><td>0 과잉·검열·센티넬 의심</td></tr></table></div>
+<blockquote><p><b>bins 함정:</b> 막대 개수를 너무 적게(5개) 잡으면 뭉개지고, 너무 많이(200개) 잡으면 들쭉날쭉해집니다. 보통 <b>20~50</b> 사이에서 몇 번 바꿔 보며 데이터가 잘 보이는 값을 고릅니다.</p></blockquote>
+<h5>2-2. 평균 vs 중앙값을 그림 위에 얹기</h5>
+<p>히스토그램에 평균·중앙값 선을 그으면 <b>치우침(왜도)</b> 이 한눈에 보입니다. Stage 3에서 "평균 &gt; 중앙값이면 오른쪽으로 치우침"이라고 배운 그 규칙의 <b>시각적 증거</b>입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>ax = df[&quot;평균체류시간&quot;].hist(bins=45)
+ax.axvline(df[&quot;평균체류시간&quot;].mean(),   color=&quot;red&quot;,   lw=2, label=&quot;평균&quot;)
+ax.axvline(df[&quot;평균체류시간&quot;].median(), color=&quot;green&quot;, lw=2, label=&quot;중앙값&quot;)
+ax.legend(); plt.show()</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>빨간 선(평균)이 초록 선(중앙값)보다 <b>오른쪽</b>에 있으면, 소수의 큰 값이 평균을 끌어올린 것 — 오른쪽으로 치우친 분포입니다.</p>
+<h5>2-3. 로그 변환으로 치우침 펴기</h5>
+<p>우편향이 심하면(값의 격차가 수백 배) 히스토그램이 <b>맨 왼쪽에 다 뭉쳐</b> 아무것도 안 보입니다. 이때 로그를 씌우면 분포가 펴져 모양이 드러납니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>import numpy as np
+np.log1p(df[&quot;매출&quot;]).hist(bins=45)   # log1p = log(1+x), 0도 안전</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>왼쪽(원 스케일)은 한 막대에 다 뭉쳐 있지만, 오른쪽(로그 후)은 <b>종 모양</b>이 드러납니다. 분석·모델링은 로그 값으로 하되, <b>결과를 보고할 때는 <code>np.expm1</code>로 원래 단위로 되돌려</b> 설명합니다.</p>
+<blockquote><p>히스토그램의 <b>x축 자체를 로그 스케일</b>로 바꾸는 방법(<code>plt.xscale("log")</code>)도 있습니다. 데이터를 바꾸지 않고 보기만 로그로 하는 방식입니다.</p></blockquote>
+<h5>2-4. 박스플롯 — 사분위수와 이상치</h5>
+<p>박스플롯은 Stage 3의 <b>사분위수·IQR을 그대로 그림</b>으로 옮긴 것입니다. 분포의 모양은 안 보이지만, <b>이상치를 잡는 데는 최고</b>입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df.boxplot(column=&quot;매출&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="tbl"><table><tr><th>박스플롯 부분</th><th>Stage 3 개념</th></tr><tr><td>상자(box)의 양 끝</td><td>Q1(하위 25%) ~ Q3(상위 75%)</td></tr><tr><td>상자 안의 선</td><td>중앙값(Q2)</td></tr><tr><td>상자의 길이</td><td><b>IQR</b> (Q3 − Q1)</td></tr><tr><td>수염(whisker)</td><td>정상 범위의 끝 (1.5×IQR 울타리)</td></tr><tr><td>수염 밖의 점</td><td><b>이상치 후보</b></td></tr></table></div>
+<blockquote><p>박스플롯의 점(이상치)은 <b>무조건 지우라는 신호가 아닙니다.</b> "여기 튀는 값이 있다"고 알려줄 뿐, 오류인지 진짜 극단값(VIP)인지는 Stage 3처럼 <b>판단</b>해야 합니다.</p></blockquote>
+<h5>2-5. 바이올린 플롯 — 박스 + 분포 모양</h5>
+<p>박스플롯은 사분위는 보여주지만 "봉우리가 몇 개인지"는 못 보여줍니다. <b>바이올린 플롯</b>은 박스플롯에 <b>분포 밀도(KDE)</b> 를 좌우로 덧입혀, 사분위와 모양을 <b>한 번에</b> 보여줍니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>import seaborn as sns
+sns.violinplot(data=cust, x=&quot;membership&quot;, y=&quot;total_purchase&quot;)
+plt.yscale(&quot;log&quot;)   # 매출이 우편향이라 로그축 권장</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>왼쪽 박스플롯은 등급별 중앙값·이상치를, 오른쪽 바이올린은 거기에 더해 <b>각 등급 분포의 두께(어디에 사람이 몰렸는지)</b> 까지 보여줍니다. 예컨대 브론즈는 아래쪽이 볼록(대부분 소액), 플래티넘은 위쪽이 볼록(대부분 고액)합니다.</p>
+<h5>2-6. ECDF — 누적분포(분위수를 직접 읽기)</h5>
+<p>ECDF(경험적 누적분포)는 "<b>값 x 이하가 전체의 몇 %인가</b>"를 그립니다. 히스토그램의 bins 선택 고민이 없고, <b>분위수를 그래프에서 바로</b> 읽을 수 있어 실무에서 점점 많이 씁니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>import numpy as np
+x = np.sort(df[&quot;매출&quot;]); y = np.arange(1, len(x)+1) / len(x)
+plt.plot(x, y); plt.xlabel(&quot;매출&quot;); plt.ylabel(&quot;누적 비율&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>세로축에서 0.5를 그으면 <b>중앙값</b>, 0.9를 그으면 <b>q90</b>을 x축에서 바로 읽습니다. <b>곡선이 왼쪽에서 가파르게 오르고 오른쪽에서 완만하면 우편향</b>입니다(대부분 작은 값, 소수 큰 값). Stage 4 심화의 분위 프로파일을 그래프로 본 것과 같습니다.</p>
+<h4>3. 한 변수 · 범주형 — 빈도 막대</h4>
+<p>범주형(글자) 변수는 히스토그램 대신 <b>각 범주가 몇 개인지</b> 막대로 셉니다. <code>value_counts()</code> + 막대가 기본입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;지역&quot;].value_counts().plot.bar()</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>범주 막대는 <b>표기 불일치를 잡는 진단 도구</b>이기도 합니다. 위 그림에서 <code>서울</code>과 <code>SEOUL</code>이 <b>따로</b> 막대로 서 있는 게 보이죠(빨강). Stage 2에서 <code>value_counts()</code>로 찾았던 그 하자를, 그림으로 보면 더 명확합니다.</p></blockquote>
+<p><b>읽는 팁:</b></p>
+<ul><li>막대를 <b>빈도순으로 정렬</b>하면 주요 범주가 한눈에 들어옵니다(<code>.sort_values()</code>).</li><li>범주가 아주 많으면(수십 개) 상위 N개만 보고 나머지는 "기타"로 묶습니다.</li><li>예상보다 범주가 많으면(성별이 4종?) <b>표기 불일치·오타</b>를 의심합니다.</li></ul>
+<h4>4. 두 변수 · 숫자  숫자 — 산점도</h4>
+<p>두 숫자 변수를 각각 x·y축에 놓고 각 관측치를 점 하나로 찍습니다. <b>점들이 이루는 패턴</b>으로 관계를 봅니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df.plot.scatter(x=&quot;구매횟수&quot;, y=&quot;총구매액&quot;, alpha=0.3)</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="tbl"><table><tr><th>패턴</th><th>의미</th></tr><tr><td>우상향</td><td>양의 관계 (하나가 크면 다른 것도 큼)</td></tr><tr><td>우하향</td><td>음의 관계</td></tr><tr><td>무작위 흩어짐</td><td>관계 없음</td></tr><tr><td>곡선</td><td>비선형 관계 (상관계수로는 안 잡힘!)</td></tr></table></div>
+<blockquote><p><b>겹침(overplotting) 문제:</b> 점이 수천 개면 서로 겹쳐 뭉개집니다. 해결책 — <b>투명도</b>(<code>alpha=0.1</code>)를 낮추거나, <b>hexbin</b>(<code>df.plot.hexbin</code>)/2D 밀도로 "얼마나 몰렸는지"를 색으로 표현하거나, 점 위에 <b>추세선</b>을 얹습니다. 위 그림 오른쪽처럼 투명도 + 추세선을 얹으면 관계가 뚜렷해집니다.</p></blockquote>
+<h4>5. 두 변수 · 범주  숫자 — 그룹 비교</h4>
+<p>"등급별 매출이 다른가?", "지역별 체류시간이 다른가?"처럼 <b>범주별로 숫자 분포를 비교</b>할 때 씁니다. 앞서 본 <b>그룹 박스플롯·바이올린</b>(2-5)이 바로 이 용도입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>sns.boxplot(data=cust, x=&quot;membership&quot;, y=&quot;total_purchase&quot;); plt.yscale(&quot;log&quot;)
+# 또는 그룹별 평균 막대 + 오차막대
+cust.groupby(&quot;membership&quot;)[&quot;total_purchase&quot;].mean().plot.bar()</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>읽는 법:</b> 상자(중앙값·IQR)의 <b>높이가 그룹마다 다르면</b> 그 범주가 숫자에 영향을 준다는 신호입니다. 브론즈플래티넘으로 갈수록 상자가 위로 올라가면 "등급이 높을수록 매출이 크다"는 관계가 눈에 보입니다. 이는 Stage 5 기본의 <b>상관 히트맵을 그룹 관점</b>에서 본 것입니다.</p>
+<blockquote><p>평균 막대만 그리면 그룹 간 <b>퍼짐(분산) 차이</b>를 놓칩니다. 가능하면 박스/바이올린으로 분포째 비교하세요.</p></blockquote>
+<h4>6. 두 변수 · 범주  범주 — 교차표 히트맵</h4>
+<p>두 범주형의 연관은 <b>교차표(crosstab)</b> 를 만들어 히트맵으로 봅니다. "지역별 가입경로 선호가 다른가?" 같은 질문입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>ct = pd.crosstab(df[&quot;지역&quot;], df[&quot;가입경로&quot;], normalize=&quot;index&quot;)   # 행 비율
+sns.heatmap(ct, annot=True, fmt=&quot;.2f&quot;, cmap=&quot;Blues&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>읽는 법:</b> 특정 칸의 색이 유독 진하면 그 (지역, 가입경로) 조합이 많다는 뜻입니다. 행별로 비율을 정규화하면 "각 지역 안에서 어떤 채널이 우세한가"를 비교할 수 있습니다. 누적 막대(<code>crosstab().plot.bar(stacked=True)</code>)로도 같은 정보를 봅니다.</p>
+<h4>7. 여러 변수 한눈에 — 상관 히트맵 &amp; pairplot</h4>
+<p>변수가 여러 개면 짝마다 산점도를 그리기 번거롭습니다. <b>상관계수</b>(−1~+1, 두 변수의 직선 관계 강도)를 색 표로 만든 것이 히트맵입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>cols = [&quot;구매횟수&quot;, &quot;최근구매경과일&quot;, &quot;평균체류시간&quot;, &quot;총구매액&quot;, &quot;재구매여부&quot;]
+sns.heatmap(df[cols].corr(), annot=True, cmap=&quot;RdBu_r&quot;, vmin=-1, vmax=1, center=0)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>이 한 장에서 세 가지를 읽습니다:</b></p>
+<ol><li><b>타깃(재구매여부)과 뭐가 관련?</b> — 맨 아래 줄에서 절댓값이 큰 변수(구매횟수 +, 최근구매경과일 −)가 예측에 유용.</li><li><b>서로 겹치는 변수?</b> — 두 변수 상관이 0.7 이상이면 거의 같은 정보(다중공선성).</li><li><b>아무와도 무관한 변수?</b> — 모든 상관이 0 근처면 예측 기여가 낮을 가능성.</li></ol>
+<blockquote><p><b>상관계수의 함정 두 가지.</b> ① 상관계수는 <b>직선 관계</b>만 잰다 — U자형 곡선은 상관 0으로 나오니 <b>산점도도 함께</b> 봐야 한다. ② <b>상관 ≠ 인과.</b> 아이스크림 판매와 익사 사고는 상관이 높지만(둘 다 여름에 증가) 인과는 아니다.</p></blockquote>
+<ul><li><b>pairplot</b>(<code>sns.pairplot(df[cols])</code>)은 모든 변수 쌍의 산점도 + 대각선 히스토그램을 격자로 그려, 변수가 5~6개 이하일 때 전체 관계를 한 번에 훑기 좋습니다.</li></ul>
+<h4>8. 특수 구조는 그래프에서 '어떻게 보이나' (Stage 4 심화 연결)</h4>
+<p>Stage 4 심화에서 분위 프로파일로 잡아낸 9가지 구조는, 시각화하면 <b>고유한 그림 모양</b>으로 나타납니다. 프로파일(숫자)과 그래프(그림)를 <b>함께</b> 보면 진단이 확실해집니다.</p>
+<div class="tbl"><table><tr><th>구조</th><th>그래프에서의 모습</th><th>어떤 그래프로</th></tr><tr><td><b>센티넬(±999999)</b></td><td>정상값에서 아주 멀리 떨어진 점 하나</td><td>박스플롯(멀리 뜬 점)·히스토그램(끝의 외딴 막대)</td></tr><tr><td><b>Zero-inflated</b></td><td>0에 거대한 막대 + 나머지 낮게</td><td>히스토그램</td></tr><tr><td><b>정규분포</b></td><td>좌우 대칭 종 모양</td><td>히스토그램·바이올린</td></tr><tr><td><b>이진+오염</b></td><td>0·1 막대 두 개 + 멀리 작은 막대(2,9)</td><td>막대(value_counts)</td></tr><tr><td><b>문자 숫자</b></td><td>아예 안 그려짐(숫자가 아님)</td><td>— (먼저 <code>to_numeric</code>)</td></tr><tr><td><b>라운드 스파이크</b></td><td>특정 값에만 이빨처럼 솟은 막대</td><td>막대(value_counts)</td></tr><tr><td><b>결측</b></td><td>그래프에서 조용히 빠짐(개수 감소)</td><td>결측 자체는 <code>isna().sum()</code>/막대로</td></tr><tr><td><b>로그 필요</b></td><td>왼쪽에 다 뭉침  로그 후 종모양</td><td>히스토그램(원/로그 비교)</td></tr><tr><td><b>검열/천장</b></td><td>상한 값에 막대가 치솟음</td><td>히스토그램</td></tr></table></div>
+<p><b>검열(top-coding)</b> 과 <b>라운드 스파이크</b>는 특히 그림으로 봐야 확실합니다.</p>
+<p>위: <code>사용률</code>의 히스토그램. <b>100에 막대가 비정상적으로 치솟아</b> 있습니다 — 값이 상한에서 잘린(검열된) 신호입니다. 그대로 평균 내면 실제보다 과소추정됩니다.</p>
+<p>위: <code>설문점수</code>의 값 빈도 막대. <b>10단위에만 이빨처럼</b> 막대가 서 있습니다 — 연속처럼 보여도 사실은 11개 값에 뭉친 이산 변수. 히스토그램의 bins를 잘게 잡으면 이 "빗살" 모양이 드러납니다.</p>
+<h4>9. 자주 하는 시각화 실수 &amp; 팁</h4>
+<ul><li><b>bins를 한 번만 그리고 판단하지 말 것.</b> 20·40·80으로 바꿔 보며 모양이 안정적인지 확인.</li><li><b>우편향 데이터에 선형 축 고집.</b> 값 격차가 크면 <code>plt.yscale("log")</code>나 로그 변환으로 봐야 모양이 보인다.</li><li><b>잘린 y축으로 과장.</b> 막대그래프의 y축을 0이 아닌 값에서 시작하면 차이가 과장된다 — 막대는 0부터.</li><li><b>overplotting 방치.</b> 점 수천 개는 투명도·hexbin·표본추출로 겹침을 풀어야 진짜 밀도가 보인다.</li><li><b>평균 하나로 그룹 비교.</b> 분포째(박스/바이올린) 비교해야 퍼짐 차이를 안 놓친다.</li><li><b>상관 히트맵만 믿기.</b> 곡선 관계·이상치가 만든 가짜 상관은 산점도로 교차 확인.</li><li><b>색 남용.</b> 의미 없는 무지개색보다, 강조할 하나만 색을 주고 나머지는 회색이 더 잘 읽힌다.</li><li><b>한글 깨짐.</b> Colab에서 <code>!pip install koreanize-matplotlib -q; import koreanize_matplotlib</code> 한 줄로 해결.</li></ul>
+<h4>10. 시각화 치트시트 (배포용)</h4>
+<div class="codebox"><span class="lang">python</span><pre><code># ── 한글 폰트 (Colab 맨 위 1회) ──
+!pip install koreanize-matplotlib -q
+import koreanize_matplotlib
+import matplotlib.pyplot as plt, seaborn as sns, numpy as np
+
+# ── 한 변수: 숫자 분포 ──
+df[&quot;col&quot;].hist(bins=40)                 # 히스토그램 (모양)
+df.boxplot(column=&quot;col&quot;)                # 박스플롯 (사분위·이상치)
+sns.violinplot(data=df, y=&quot;col&quot;)        # 바이올린 (모양+사분위)
+x=np.sort(df[&quot;col&quot;]); plt.plot(x, np.arange(1,len(x)+1)/len(x))   # ECDF
+np.log1p(df[&quot;col&quot;]).hist(bins=40)       # 우편향이면 로그 후 보기
+
+# ── 한 변수: 범주 빈도 ──
+df[&quot;cat&quot;].value_counts().plot.bar()
+
+# ── 두 변수 ──
+df.plot.scatter(x=&quot;A&quot;, y=&quot;B&quot;, alpha=0.2)          # 숫자숫자
+df.plot.hexbin(x=&quot;A&quot;, y=&quot;B&quot;, gridsize=30)         # 겹침 심할 때
+sns.boxplot(data=df, x=&quot;cat&quot;, y=&quot;num&quot;)            # 범주숫자
+sns.heatmap(pd.crosstab(df.c1, df.c2), annot=True) # 범주범주
+
+# ── 여러 변수 ──
+sns.heatmap(df.corr(numeric_only=True), annot=True, cmap=&quot;RdBu_r&quot;, vmin=-1, vmax=1, center=0)
+sns.pairplot(df[cols])
+
+# ── 꾸미기 ──
+plt.title(&quot;제목&quot;); plt.xlabel(&quot;x&quot;); plt.ylabel(&quot;y&quot;)
+plt.yscale(&quot;log&quot;)     # 축 로그
+plt.tight_layout(); plt.show()</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>읽는 법 4줄:</b> ①히스토그램에서 봉우리·꼬리 방향(치우침)을 본다. ②박스/바이올린에서 사분위와 이상치·모양을 본다. ③산점도·그룹박스에서 관계를 본다. ④히트맵에서 타깃과 관련 깊은 변수를 찾는다. <b>그리고 언제나 Stage 4 심화의 분위 프로파일과 짝지어 본다.</b></p></blockquote>
+<h4>마무리</h4>
+<ol><li>그래프 선택은 <b>변수 개수(1/2/다) × 종류(숫자/범주) × 질문</b>으로 결정된다.</li><li>한 숫자 변수는 <b>히스토그램 + 박스플롯</b>이 기본, 여기에 바이올린·ECDF를 더하면 모양·이상치·분위를 다 본다.</li><li>관계는 <b>산점도(숫자숫자)·그룹박스(범주숫자)·히트맵(여러 변수)</b> 으로 본다. 겹침·곡선·가짜 상관에 주의.</li><li>Stage 4 심화의 <b>9가지 구조는 그래프에서 고유한 모양</b>으로 드러난다 — 검열은 상한 뭉침, 라운드 스파이크는 빗살, 로그 필요는 왼쪽 뭉침.</li><li><b>분위 프로파일(숫자)과 시각화(그림)를 함께</b> 보는 습관이, 데이터를 빠르고 정확하게 읽는 지름길이다.</li></ol>
+<blockquote><p>함께 제공되는 실습 노트북에서 각 그래프를 직접 그리고 "무엇이 보이는지" 확인하세요.</p></blockquote></section><section class="card" id="stage6"><h2>Stage 6 · 표본설계 · 추정 · 실무 샘플링</h2><h3>개요</h3>
+<h5>— "일부로 전체를 말하는 법", 그리고 현업에서 매일 쓰는 도구들</h5>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>위치</b> Step 2 · Stage 6 (기초 강화 + 실무 확장) · <b>실습 데이터</b> <code>ecommerce_customers.csv</code> (2,000명 = 모집단) <b>핵심 메시지</b> "전수조사는 거의 불가능하다. 우리는 늘 <b>표본</b>으로 전체를 추정한다. 그래서 ①어떻게 뽑고(설계) ②얼마나 믿고(신뢰구간) ③몇 개나 뽑을지(표본크기) 를 아는 것이 데이터 사이언티스트의 기본기이자, A/B 테스트·여론조사·모델 학습까지 이어지는 <b>매일 쓰는 실무</b>다."</p>
+<blockquote></blockquote>
+<p>이 문서는 기존 Stage 6(모집단/표본·편향·SE·CLT·층화)에 <b>통계 기초를 더 다지고</b>, 현업에서 자주 쓰는 <b>신뢰구간·표본크기 결정·부트스트랩·train/test split·불균형 데이터 샘플링</b>을 추가한 확장판입니다.</p>
+<div class="tbl"><table><tr><th>파트</th><th>내용</th><th>성격</th></tr><tr><td>1</td><td>모집단·표본·모수·통계량 (용어 기초)</td><td>기초</td></tr><tr><td>2</td><td>표본 편향 — 실무 3대 함정</td><td>기초+실무</td></tr><tr><td>3</td><td>확률 표본추출 4방법 vs 비확률 표본</td><td>기초</td></tr><tr><td>4</td><td>표준오차(SE)와 √n 법칙</td><td>기초</td></tr><tr><td>5</td><td><b>신뢰구간</b> — "평균 ± 오차"의 진짜 의미</td><td>실무 핵심</td></tr><tr><td>6</td><td><b>표본크기 결정</b> — "몇 명 뽑아야?"</td><td>실무 핵심</td></tr><tr><td>7</td><td>중심극한정리(CLT)</td><td>기초</td></tr><tr><td>8</td><td><b>부트스트랩</b> — 공식 없이 신뢰구간</td><td>실무</td></tr><tr><td>9</td><td>층화추출 + <b>train/test split</b></td><td>실무</td></tr><tr><td>10</td><td><b>불균형 데이터 샘플링</b> (언더/오버)</td><td>실무</td></tr><tr><td>11</td><td>실수 &amp; 체크리스트 · 치트시트</td><td>—</td></tr></table></div>
+<h4>1. 모집단 · 표본 · 모수 · 통계량 — 용어부터 정확히</h4>
+<p>통계적 추론의 모든 문장은 이 네 단어로 이루어집니다. 헷갈리면 이후가 다 흔들리니 먼저 못 박습니다.</p>
+<div class="tbl"><table><tr><th>용어</th><th>뜻</th><th>기호</th><th>예</th></tr><tr><td><b>모집단</b>(population)</td><td>알고 싶은 전체 집단</td><td>—</td><td>우리 쇼핑몰 <b>전체 고객</b></td></tr><tr><td><b>모수</b>(parameter)</td><td>모집단의 참값(보통 모름)</td><td>모평균 μ, 모비율 p</td><td>전체 고객의 진짜 평균 매출</td></tr><tr><td><b>표본</b>(sample)</td><td>실제로 관측한 일부</td><td>—</td><td>무작위로 뽑은 200명</td></tr><tr><td><b>통계량/추정량</b>(statistic)</td><td>표본으로 계산한 값</td><td>표본평균 x̄, 표본비율 p̂</td><td>그 200명의 평균 매출</td></tr></table></div>
+<p>핵심 구도는 이렇습니다. <b>모수 μ는 고정돼 있지만 우리는 모른다. 표본에서 x̄를 계산해 μ를 추정한다.</b> 그런데 표본은 뽑을 때마다 달라지므로 x̄도 매번 조금씩 다릅니다 — 이 "추정의 흔들림"을 다루는 것이 Stage 6 전체의 주제입니다.</p>
+<ul><li><b>점추정(point estimate):</b> μ ≈ x̄ 처럼 값 하나로 찍는 것. 간단하지만 "얼마나 정확한지"를 말하지 못한다.</li><li><b>구간추정(interval estimate):</b> "μ는 대략 [30만, 35만] 사이" 처럼 <b>범위와 확신 정도</b>를 함께 말하는 것  <b>신뢰구간</b>(파트 5). 실무 보고는 거의 항상 구간추정입니다.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd, numpy as np
+df = pd.read_csv(&quot;ecommerce_customers.csv&quot;)           # 2,000명 = 모집단
+mu = df[&quot;total_purchase&quot;].mean()                      # 모평균(오늘은 전수라 알 수 있음)
+sample = df.sample(200, random_state=42)              # 표본 200명
+x_bar = sample[&quot;total_purchase&quot;].mean()               # 표본평균(추정량)
+print(f&quot;모평균 μ = {mu:,.0f}   |   표본평균 x̄ = {x_bar:,.0f}&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>실무 감각:</b> 현실에선 μ를 절대 못 봅니다(전수조사 불가). 오늘은 2,000명을 "모집단"이라 부르며 μ를 알 수 있는 특수 상황이라, 추정이 얼마나 잘 맞는지 <b>정답과 대조</b>하며 배울 수 있습니다.</p></blockquote>
+<h4>2. 표본 편향 — 현업 3대 함정</h4>
+<p>표본이 모집단을 대표하지 못하면, 아무리 잘 계산해도 결론이 <b>체계적으로 틀립니다.</b> 이것이 <b>편향(bias)</b> 이고, 실무에서 가장 자주·가장 크게 사고가 나는 지점입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># 편의추출: 방문 많은 상위 200명만 뽑아 매출 추정
+biased = df.nlargest(200, &quot;visit_count&quot;)[&quot;total_purchase&quot;].mean()
+print(f&quot;진짜 평균 {mu:,.0f}    편의추출 {biased:,.0f}  ({biased/mu:.1f}배 과대추정)&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>실무에서 반복되는 3대 편향:</b></p>
+<ol><li><b>자기선택 편향(self-selection):</b> 설문·리뷰는 "의견이 강한 사람"만 참여  별점이 양극단으로 쏠림. 앱 만족도 조사를 앱을 자주 켜는 헤비유저에게만 돌리면 만족도가 부풀려집니다.</li><li><b>생존자 편향(survivorship):</b> 실패한 케이스가 데이터에서 빠짐. "성공한 스타트업의 공통점"만 보면, 같은 행동을 하고 망한 회사는 안 보여 잘못된 교훈을 얻습니다. 이탈 고객을 빼고 "현재 고객"만 분석하면 이탈 원인을 놓칩니다.</li><li><b>무응답 편향(non-response):</b> 응답을 거부한 사람이 특정 성향  소득 문항을 고소득자가 건너뛰면 평균 소득이 낮게 추정됩니다.</li></ol>
+<blockquote><p><b>가장 중요한 원칙:</b> <b>편향은 표본을 키워도 사라지지 않습니다.</b> 편향된 방식으로 100만 명을 뽑아도 여전히 틀립니다. <b>무작위성은 정확도(편향 제거)를, 표본크기는 정밀도(흔들림 감소)를 담당</b>합니다 — 둘은 다른 문제입니다.</p></blockquote>
+<h4>3. 확률 표본추출 4방법 vs 비확률 표본</h4>
+<p>"무작위성"을 확보하는 대표적 방법 네 가지입니다. 공통점은 <b>모든 대상이 뽑힐 확률을 알 수 있다(확률 표본)</b> 는 것입니다.</p>
+<div class="tbl"><table><tr><th>방법</th><th>방식</th><th>언제</th><th>Pandas</th></tr><tr><td><b>단순무작위</b>(SRS)</td><td>모두 같은 확률로</td><td>기본</td><td><code>df.sample(n)</code></td></tr><tr><td><b>층화추출</b>(stratified)</td><td>집단(층)별 비율 맞춰</td><td>집단 간 차이 클 때</td><td>층별 <code>sample</code> 후 결합</td></tr><tr><td><b>계통추출</b>(systematic)</td><td>일정 간격 k번째마다</td><td>정렬된 목록, 주기성 없을 때</td><td><code>df.iloc[::k]</code></td></tr><tr><td><b>군집추출</b>(cluster)</td><td>몇 개 군집을 통째로</td><td>지점·지역 단위 조사</td><td>군집 선택 후 전체</td></tr></table></div>
+<div class="codebox"><span class="lang">python</span><pre><code>srs   = df.sample(200, random_state=7)                                    # 단순무작위
+strat = df.groupby(&quot;membership&quot;, group_keys=False).apply(                # 층화(등급별 10%)
+            lambda g: g.sample(frac=0.1, random_state=7))
+k = len(df) // 200
+systematic = df.iloc[::k]                                                 # 계통</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>비확률 표본의 위험:</b> 편의추출(구하기 쉬운 것), 눈덩이추출(지인 소개) 등은 확률을 알 수 없어 <b>대표성을 보장하지 못합니다.</b> 빠르고 싸지만 결론을 일반화할 수 없습니다. "우리 앱 리뷰 1,000개 분석"은 편리하지만 자기선택 편향 덩어리라는 걸 늘 기억하세요.</p></blockquote>
+<h4>4. 표준오차(SE)와 √n 법칙</h4>
+<p>같은 모집단에서 표본을 뽑을 때마다 표본평균 x̄는 조금씩 다릅니다. 그 <b>흔들림의 크기</b>가 표준오차(Standard Error)입니다.</p>
+<p>$$\text{SE} = \frac{\sigma}{\sqrt{n}} \quad(\sigma:\ \text{모표준편차},\ n:\ \text{표본크기})$$</p>
+<div class="codebox"><span class="lang">python</span><pre><code>pop = df[&quot;total_purchase&quot;]; SIG = pop.std()
+rng = np.random.default_rng(7)
+for n in [10, 30, 100, 400]:
+    means = [rng.choice(pop, n, replace=False).mean() for _ in range(2000)]
+    print(f&quot;n={n:4d}: 이론 SE {SIG/np.sqrt(n):&gt;9,.0f}  |  실측 {np.std(means):&gt;9,.0f}&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>핵심은 <code>√n</code>입니다.</b> 표본을 <b>4배</b> 키우면 SE는 <b>절반</b>으로 줄어듭니다. 바꿔 말하면, 정밀도를 2배 높이려면 표본은 4배가 필요합니다 — <b>수확체감</b>. 이 사실이 파트 6(표본크기 결정)의 근거가 됩니다.</p>
+<blockquote><p><b>정확도 ≠ 정밀도.</b> SE(정밀도)는 n으로 줄지만, 편향(정확도)은 무작위 설계로만 잡힙니다. 표본을 아무리 키워도 편향은 그대로 — 둘 다 필요합니다.</p></blockquote>
+<h4>5. 신뢰구간 — "평균 ± 오차"의 진짜 의미  (실무 핵심)</h4>
+<p>점추정(x̄ = 33만원)만 보고하면 "얼마나 믿을 수 있는지"를 말하지 못합니다. 실무 보고는 거의 항상 <b>신뢰구간(confidence interval)</b> 으로 합니다.</p>
+<p>$$\text{95% CI} = \bar{x} \pm 1.96 \times \text{SE}, \qquad \text{SE} = \frac{s}{\sqrt{n}}$$</p>
+<p>(s는 표본표준편차. 1.96은 정규분포에서 가운데 95%를 담는 값. 90%면 1.645, 99%면 2.576.)</p>
+<div class="codebox"><span class="lang">python</span><pre><code>from scipy import stats
+s = df.sample(200, random_state=1)[&quot;total_purchase&quot;]
+m, se = s.mean(), s.std(ddof=1) / np.sqrt(len(s))
+lo, hi = m - 1.96*se, m + 1.96*se
+print(f&quot;표본평균 {m:,.0f}    95% CI = [{lo:,.0f},  {hi:,.0f}]&quot;)
+# scipy 한 줄로도:
+print(stats.t.interval(0.95, len(s)-1, loc=m, scale=se))</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>신뢰구간을 어떻게 해석하나?</b> 아래 그림은 같은 모집단에서 표본 25개를 뽑아 각각 95% CI를 그린 것입니다.</p>
+<ul><li>초록 구간은 <b>진짜 평균(점선)을 포함</b>, 빨강은 빗나갔습니다. 25개 중 약 1~2개(≈5%)가 빗나갑니다.</li><li><b>올바른 해석:</b> "같은 방식으로 표본을 여러 번 뽑아 CI를 만들면, 그중 <b>95%가 진짜 평균을 포함</b>한다."</li><li><b>흔한 오해():</b> "이 구간 안에 진짜 평균이 있을 확률이 95%다." 진짜 평균은 고정값이라 확률의 대상이 아닙니다. 확률은 <b>구간을 만드는 절차</b>에 붙습니다.</li></ul>
+<blockquote><p><b>실무 감각:</b> "이번 캠페인 전환율은 12.3%였다"보다 "<b>12.3% (95% CI 10.8~13.8%)</b>"가 훨씬 신뢰받는 보고입니다. 표본이 작을수록 구간이 넓어져 "아직 확실치 않다"를 정직하게 전달합니다.</p></blockquote>
+<p><b>비율(전환율·클릭률)의 신뢰구간</b> 도 실무에서 매우 자주 씁니다.</p>
+<p>$$\hat{p} \pm 1.96\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$</p>
+<div class="codebox"><span class="lang">python</span><pre><code>p_hat = df[&quot;repurchase&quot;].mean()          # 재구매율(비율)
+n = len(df)
+se_p = np.sqrt(p_hat*(1-p_hat)/n)
+print(f&quot;재구매율 {p_hat:.1%}  95% CI = [{p_hat-1.96*se_p:.1%}, {p_hat+1.96*se_p:.1%}]&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>6. 표본크기 결정 — "몇 명 뽑아야 하나?"  (실무 핵심)</h4>
+<p>"설문 몇 명 돌려요?", "A/B 테스트 며칠 돌려야 해요?"는 실무에서 가장 자주 받는 질문입니다. 답은 <b>원하는 오차범위(margin of error)에서 거꾸로 계산</b>합니다.</p>
+<p>$$n = \left(\frac{1.96 \times \sigma}{E}\right)^2 \quad(E:\ \text{원하는 오차범위})$$</p>
+<p>비율(여론조사)이면 최악의 경우 p=0.5를 넣어:</p>
+<p>$$n = \frac{1.96^2 \times 0.25}{E^2} \quad\Rightarrow\quad E{=}\pm3%\text{p면 } n \approx 1{,}067$$</p>
+<p>이것이 여론조사가 늘 "약 1,000명 조사, 오차 ±3%p"인 이유입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>def n_for_margin(sigma, E, z=1.96):
+    return int(np.ceil((z*sigma/E)**2))
+sigma = df[&quot;total_purchase&quot;].std()
+for E in [50000, 30000, 20000, 10000]:
+    print(f&quot;오차범위 ±{E:,}원 이내  최소 표본 n = {n_for_margin(sigma, E):,}명&quot;)
+
+# 비율(전환율) 오차 ±p%p 에 필요한 표본
+def n_for_proportion(E, z=1.96, p=0.5):
+    return int(np.ceil(z**2 * p*(1-p) / E**2))
+print(&quot;전환율 오차 ±3%p &quot;, n_for_proportion(0.03), &quot;명&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>곡선이 처음엔 급하게 떨어지다 완만해집니다. <b>작은 표본에선 조금만 더 뽑아도 오차가 확 줄지만, 이미 큰 표본에선 두 배로 늘려도 오차가 조금밖에 안 줄어듭니다</b>(√n 수확체감). 그래서 "무한정 많이"가 아니라 <b>목표 정밀도에 맞는 최소 표본</b>을 정하는 게 비용 대비 효율적입니다.</p>
+<blockquote><p>A/B 테스트의 표본크기는 여기에 <b>검출하려는 효과크기·검정력(power)</b> 이 더해집니다(Step 3 주제). 하지만 뼈대는 똑같습니다 — "작은 차이를 확신하려면 큰 표본이 필요하다."</p></blockquote>
+<h4>7. 중심극한정리(CLT) — 모든 추론의 토대</h4>
+<blockquote><p><b>CLT:</b> 모집단 분포가 어떻든, <b>표본평균들의 분포는 표본크기가 커질수록 정규분포에 가까워진다.</b> 평균은 모평균, 표준편차는 SE(=σ/√n).</p></blockquote>
+<p>우리 매출 데이터는 왜도 +3.93으로 심하게 치우쳤습니다. 그런데도 표본평균은 정규가 됩니다.</p>
+<p>왼쪽(모집단)은 오른쪽으로 심하게 꼬리를 끄는데, 오른쪽(표본평균 2,000개의 분포)은 <b>종 모양(정규)</b> 입니다. 왜도가 3.93  0.5 근처로 줄었습니다.</p>
+<blockquote><p><b>왜 이게 결정적인가:</b> CLT 덕분에 우리는 데이터가 정규가 아니어도 <b>표본평균에 정규 기반 도구(신뢰구간·t검정·z검정)를 쓸 수 있습니다.</b> 파트 5의 신뢰구간, 내일 배울 가설검정·A/B 테스트가 <b>전부 CLT 위에</b> 서 있습니다.</p>
+<p>CLT는 <b>표본평균</b>에 대한 이야기지 개별 데이터가 정규가 된다는 게 아닙니다. 또 표본이 너무 작거나(n&lt;30 안팎) 모집단이 극단적으로 치우치면 수렴이 느립니다.</p></blockquote>
+<h4>8. 부트스트랩 — 공식 없이 신뢰구간 만들기  (실무)</h4>
+<p>파트 5의 CI 공식은 "평균"처럼 공식이 있는 경우에만 씁니다. 그런데 <b>중앙값·비율의 차이·상위 10% 경계·복잡한 지표</b>는 공식이 없거나 어렵습니다. 이때 실무에서 압도적으로 많이 쓰는 것이 <b>부트스트랩</b>입니다.</p>
+<p>아이디어는 단순합니다. <b>가진 표본에서 복원추출로 재표본을 수천 번 만들고, 매번 지표를 계산해 그 분포를 본다.</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>rng = np.random.default_rng(0)
+s = df.sample(200, random_state=1)[&quot;total_purchase&quot;].values
+boot = np.array([rng.choice(s, len(s), replace=True).mean() for _ in range(5000)])
+lo, hi = np.percentile(boot, [2.5, 97.5])          # 백분위수로 95% CI
+print(f&quot;부트스트랩 95% CI = [{lo:,.0f}, {hi:,.0f}]&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>재표본 평균 5,000개의 분포를 그리고, 아래·위 2.5%를 잘라 <b>95% 신뢰구간</b>을 얻습니다. <b>공식을 전혀 안 쓰고</b> 컴퓨터의 힘으로 불확실성을 추정하는 것 — 중앙값이든 무슨 지표든 <code>mean</code>을 바꾸기만 하면 됩니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># 중앙값의 신뢰구간도 똑같이! (공식은 복잡하지만 부트스트랩은 한 줄)
+boot_med = np.array([rng.choice(s, len(s), replace=True).mean() for _ in range(5000)])
+# .mean()  np.median 으로 바꾸면 중앙값 CI</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>부트스트랩은 "표본이 모집단을 닮았다"는 가정 위에서 동작합니다. 표본이 편향됐으면 부트스트랩도 편향을 그대로 물려받습니다 — <b>좋은 표본이 먼저</b>입니다.</p></blockquote>
+<h4>9. 층화추출 + train/test split — 대표성 있게 나누기 (실무)</h4>
+<p><b>층화추출</b>은 집단 간 차이가 클 때 각 집단을 비율대로 대표시켜 <b>더 정밀한</b> 추정을 줍니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>sizes = df[&quot;membership&quot;].value_counts()
+alloc = {m: int(round(200 * sizes[m] / len(df))) for m in sizes.index}   # 비례 배분
+rng = np.random.default_rng(1)
+srs   = [rng.choice(pop, 200, replace=False).mean() for _ in range(2000)]
+strat = []
+for _ in range(2000):
+    parts = [df[df.membership==m][&quot;total_purchase&quot;].sample(alloc[m]).values for m in alloc]
+    strat.append(np.concatenate(parts).mean())
+print(f&quot;단순무작위 추정 표준편차 {np.std(srs):,.0f}&quot;)
+print(f&quot;층화추출   추정 표준편차 {np.std(strat):,.0f}   더 정밀&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>이 원리가 머신러닝의 <b>train/test split</b> 에 그대로 쓰입니다. 데이터를 학습용·평가용으로 나눌 때, <b>타깃 비율을 양쪽에 똑같이</b> 맞추는 <b>층화 분할</b>이 표준입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>from sklearn.model_selection import train_test_split
+train, test = train_test_split(
+    df, test_size=0.2, random_state=42,
+    stratify=df[&quot;repurchase&quot;])          #  재구매 비율을 train/test에 동일하게
+print(&quot;전체 재구매율:&quot;, df[&quot;repurchase&quot;].mean().round(3))
+print(&quot;train:&quot;, train[&quot;repurchase&quot;].mean().round(3), &quot;| test:&quot;, test[&quot;repurchase&quot;].mean().round(3))</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><code>stratify</code>를 안 쓰면 우연히 test에 재구매 고객이 몰리거나 빠져서 <b>평가가 왜곡</b>됩니다. 분류 문제에선 거의 항상 <code>stratify=y</code>를 씁니다. 여론조사가 성별·연령으로 층화하는 것과 정확히 같은 원리입니다.</p></blockquote>
+<h4>10. 불균형 데이터 샘플링 — 언더/오버샘플링 (실무)</h4>
+<p>현업 데이터는 타깃이 심하게 치우친 경우가 많습니다(사기 거래 0.1%, 이탈 5%, 불량 2%). 이런 <b>불균형 데이터</b>를 그대로 학습하면 모델이 "전부 정상"이라고만 해도 정확도가 높게 나와, 정작 중요한 소수 클래스를 못 잡습니다.</p>
+<p><b>샘플링으로 균형을 맞추는</b> 두 방향이 있습니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># 예: 재구매(1)를 소수 클래스라고 가정
+major = df[df.repurchase == 0]
+minor = df[df.repurchase == 1]
+
+# (A) 언더샘플링 — 다수 클래스를 소수에 맞춰 줄임 (데이터 큼, 버려도 될 때)
+under = pd.concat([major.sample(len(minor), random_state=0), minor])
+
+# (B) 오버샘플링 — 소수 클래스를 복원추출로 늘림 (데이터 적을 때)
+over = pd.concat([major, minor.sample(len(major), replace=True, random_state=0)])
+
+print(&quot;원본:&quot;, df.repurchase.value_counts().to_dict())
+print(&quot;언더:&quot;, under.repurchase.value_counts().to_dict())
+print(&quot;오버:&quot;, over.repurchase.value_counts().to_dict())</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><b>언더샘플링:</b> 다수 클래스를 버려 균형을 맞춤. 데이터가 충분할 때. 정보 손실 주의.</li><li><b>오버샘플링:</b> 소수 클래스를 복제/합성해 늘림. 단순 복제는 과적합 위험  <b>SMOTE</b>(합성) 같은 기법을 실무에서 많이 씀(<code>imbalanced-learn</code> 라이브러리).</li></ul>
+<blockquote><p><b>철칙:</b> 리샘플링은 <b>train 세트에만</b> 적용합니다. test 세트는 <b>현실 비율 그대로</b> 둬야 진짜 성능을 잽니다. split  (train만) 리샘플링 순서를 지키세요. 안 그러면 같은 샘플이 train·test에 겹쳐 성능이 부풀려집니다(누수).</p></blockquote>
+<h4>11. 자주 하는 실수 &amp; 실무 체크리스트</h4>
+<p><b>실수 모음</b></p>
+<ul><li>편향된 표본을 키워서 해결하려 함  크기로는 편향이 안 줄어든다.</li><li>점추정만 보고  항상 신뢰구간(범위)과 함께 보고.</li><li>신뢰구간을 "진짜 값이 여기 있을 확률 95%"로 오해  확률은 절차에 붙는다.</li><li>리샘플링을 split 전에 적용  데이터 누수. train에만.</li><li><code>random_state</code>(seed) 미지정  결과 재현 불가. 항상 고정.</li><li>분류 데이터를 <code>stratify</code> 없이 split  평가 왜곡.</li></ul>
+<p><b>표본 설계 체크리스트</b></p>
+<ul><li class="task"><label><input type="checkbox"> <span>모집단을 명확히 정의했는가? (누구에 대해 말하려는가)</span></label></li><li class="task"><label><input type="checkbox"> <span>표본이 무작위인가? 자기선택·생존자·무응답 편향은 없는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>원하는 오차범위에서 표본크기를 계산했는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>추정값을 신뢰구간과 함께 보고했는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>재현을 위해 <code>random_state</code>를 고정했는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>(ML) split에 <code>stratify</code>를 썼고, 리샘플링은 train에만 했는가?</span></label></li></ul>
+<h4>12. 치트시트 (배포용)</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>import numpy as np, pandas as pd
+from scipy import stats
+from sklearn.model_selection import train_test_split
+
+# ── 표본추출 ──
+df.sample(n, random_state=42)                              # 단순무작위
+df.groupby(&quot;g&quot;, group_keys=False).apply(lambda x: x.sample(frac=0.1))  # 층화
+df.iloc[::k]                                               # 계통
+
+# ── 표준오차 · 신뢰구간(평균) ──
+se = s.std(ddof=1)/np.sqrt(len(s))
+ci = stats.t.interval(0.95, len(s)-1, loc=s.mean(), scale=se)
+
+# ── 신뢰구간(비율) ──
+se_p = np.sqrt(p*(1-p)/n);  ci_p = (p-1.96*se_p, p+1.96*se_p)
+
+# ── 표본크기 결정 ──
+n = (1.96*sigma/E)**2                # 평균, 오차 E
+n = 1.96**2 * 0.25 / E**2            # 비율, 오차 E (최악 p=0.5)
+
+# ── 부트스트랩 CI ──
+boot = [np.random.choice(s, len(s), replace=True).mean() for _ in range(5000)]
+lo, hi = np.percentile(boot, [2.5, 97.5])
+
+# ── train/test 층화 분할 ──
+train, test = train_test_split(df, test_size=0.2, stratify=df[&quot;y&quot;], random_state=42)
+
+# ── 불균형: 언더/오버 (train에만!) ──
+under = pd.concat([major.sample(len(minor)), minor])
+over  = pd.concat([major, minor.sample(len(major), replace=True)])</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>마무리 — 5줄 요약</h4>
+<ol><li>우리는 늘 <b>표본으로 모수를 추정</b>한다. 모수는 고정, 표본평균은 흔들린다.</li><li><b>편향은 크기로 못 고친다</b> — 무작위성=정확도, 표본크기=정밀도.</li><li><b>신뢰구간</b>으로 "평균 ± 오차"를 보고하라. 확률은 값이 아니라 절차에 붙는다.</li><li><b>표본크기</b>는 원하는 오차범위에서 거꾸로 계산한다(√n 수확체감).</li><li><b>CLT</b>가 이 모든 추론의 토대이고, <b>부트스트랩·층화 split·불균형 샘플링</b>은 매일 쓰는 실무 도구다.  Step 3 가설검정·A/B 테스트로 직결.</li></ol>
+<blockquote><p>함께 제공되는 실습 노트북에서 신뢰구간·표본크기·부트스트랩·split을 직접 계산하며 익히세요.</p></blockquote></section><section class="card" id="stage7"><h2>Stage 7 · [같이 실습] 데이터셋 정제하기</h2><h3>개요</h3>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>단계 / Stage</b> Step 2 · Stage 7  ·  <b>소요</b> 60분  ·  <b>형태</b> 가이드 실습(강사 시연  학습자 따라하기·빈칸) <b>준비물</b> Stage 1~6 노트북  ·  <b>입력</b> <code>ecommerce_customers.csv</code>  ·  <b>산출물</b> <code>ecommerce_customers_clean.csv</code><b>비고</b> v2 실습 Stage — Stage 1~6에서 배운 정제 기법을 <b>모두 반영</b>해, 지저분한 원본을 <b>분석 가능한 깨끗한 데이터셋으로</b> 만드는 것이 오늘의 목표. <b>Stage 8 자율 실습</b>의 리허설.</p>
+<blockquote></blockquote>
+<h4>학습목표</h4>
+<p>이 Stage를 마치면 학습자는 다음을 할 수 있습니다.</p>
+<ol><li>데이터의 <b>품질 문제를 진단</b>해 “수정 목록”을 만들 수 있다.</li><li><b>이상치·결측·타입·파생</b>을 순서대로 처리해 데이터를 정제할 수 있다.</li><li>처리 전후를 <b>검증</b>하고, 분석 가능한 <b>깨끗한 데이터셋 파일</b>을 산출할 수 있다.</li></ol>
+<p><b>핵심 키워드</b> <code>품질 진단</code> · <code>이상치 정리</code> · <code>결측 처리</code> · <code>파생변수</code> · <code>정제 검증·저장</code></p>
+<h4>Stage 흐름</h4>
+<div class="tbl"><table><tr><th>#</th><th>단계</th><th>시간</th><th>산출</th></tr><tr><td>0</td><td>도입 — 오늘의 산출물</td><td>3분</td><td>목표: 깨끗한 CSV</td></tr><tr><td>1</td><td><b>STEP 1. 진단</b> — 품질 리포트 만들기</td><td>10분</td><td>수정 목록</td></tr><tr><td>2</td><td><b>STEP 2. 이상치 정리</b></td><td>10분</td><td>오류 제거</td></tr><tr><td>3</td><td><b>STEP 3. 결측 처리</b></td><td>12분</td><td>결측 0(또는 지표화)</td></tr><tr><td>4</td><td><b>STEP 4. 파생변수 + 타입 정리</b></td><td>10분</td><td>분석용 컬럼</td></tr><tr><td>5</td><td><b>STEP 5. 검증 + 저장</b></td><td>10분</td><td><code>..._clean.csv</code></td></tr><tr><td>6</td><td>정리 + Stage 8 예고</td><td>5분</td><td>—</td></tr></table></div>
+<blockquote><p><b>여는 말(멘트 예시):</b> “오늘의 목표는 딱 하나 — 지저분한 원본을 <b>바로 분석에 쓸 수 있는 깨끗한 데이터셋</b>으로 만드는 겁니다. Stage 1~6에서 배운 결측·이상치 처리를 <b>전부 동원</b>해서요. 끝나면 여러분 손으로 만든 <code>ecommerce_customers_clean.csv</code>가 남습니다. 다음 시간엔 이걸 <b>혼자서</b> 더 지저분한 데이터로 해봅니다.”</p></blockquote>
+<blockquote><p><b>실습 규칙:</b> ‍ <b>함께</b> ·  <b>직접</b>(빈칸) ·  <b>체크포인트</b>.</p></blockquote>
+<h4>0. 도입 — 오늘의 산출물</h4>
+<p><b>입력</b> <code>ecommerce_customers.csv</code> (문제 있는 원본)  <b>출력</b> <code>ecommerce_customers_clean.csv</code> (분석 가능)</p>
+<p>정제 순서(중요):</p>
+<div class="codebox"><pre><code>진단  ① 이상치(오류) 정리  ② 결측 처리  ③ 파생·타입  검증  저장</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">python</span><pre><code># ‍ 함께: 시작
+import pandas as pd, numpy as np
+from scipy.stats import skew
+from sklearn.impute import KNNImputer
+df = pd.read_csv(&quot;ecommerce_customers.csv&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>STEP 1. 진단 — 품질 리포트 만들기</h4>
+<p><b>미션:</b> 고칠 것이 무엇인지 <b>목록</b>을 만든다. 진단 없이는 정제도 없다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ‍ 함께: 규모·중복·결측·이상 신호
+print(&quot;규모:&quot;, df.shape)
+print(&quot;중복 행:&quot;, df.duplicated().sum())
+print(&quot;결측 행:&quot;, df.isna().any(axis=1).sum())
+df.isna().sum()[df.isna().sum() &gt; 0]                 # 컬럼별 결측
+print(&quot;age min/max:&quot;, df[&quot;age&quot;].min(), df[&quot;age&quot;].max())
+print(&quot;age 왜도:&quot;, round(skew(df[&quot;age&quot;].dropna()), 2))</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>체크포인트 (검증됨)</b></p>
+<div class="codebox"><pre><code>규모: (2000, 14) | 중복 행: 0 | 결측 행: 313
+결측: age 60 · region 30 · avg_session_min 100 · satisfaction 147
+age min/max: 3.0 / 199.0      불가능값(오류)
+age 왜도: +1.86               오류가 통계를 왜곡</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">python</span><pre><code>#  직접: &#x27;수정 목록&#x27;을 주석으로 정리하세요
+# TODO 1) age 이상치(3세·199세)  ______
+# TODO 2) 결측 4개 컬럼  ______
+# TODO 3) satisfaction 결측은 MNAR  ______</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>“진단 결과 = <b>수정 목록</b>입니다: ① 나이 오류, ② 결측 4개 컬럼(중 satisfaction은 MNAR), ③ 중복은 없음. 이제 하나씩 처리합니다.”</p></blockquote>
+<h4>STEP 2. 이상치 정리</h4>
+<p><b>미션:</b> <b>오류는 제거</b>하되, <b>진짜 극단값(VIP)은 보존</b>한다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ‍ 함께: 나이 오류만 도메인 규칙(15~100세)으로 NaN 처리
+before = ((df[&quot;age&quot;] &lt; 15) | (df[&quot;age&quot;] &gt; 100)).sum()
+df.loc[(df[&quot;age&quot;] &lt; 15) | (df[&quot;age&quot;] &gt; 100), &quot;age&quot;] = np.nan
+print(f&quot;제거한 나이 오류: {before}건&quot;)
+print(&quot;정리 후 age 왜도:&quot;, round(skew(df[&quot;age&quot;].dropna()), 2))</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>체크포인트 (검증됨)</b></p>
+<div class="codebox"><pre><code>제거한 나이 오류: 3건
+정리 후 age 왜도: +0.27      +1.86 에서 정규 회복! (오류 3개가 범인)</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">python</span><pre><code>#  직접: 매출(total_purchase)의 최댓값을 확인하고, &#x27;지울지 말지&#x27; 판단하세요
+print(df[&quot;total_purchase&quot;].max())   # 4,978,900  VIP일까 오류일까?
+# 답: 물리적으로 가능한 금액  진짜 극단값(VIP)  보존!</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>판단 훈련:</b> “나이 199세는 <b>불가능 = 오류  제거(NaN)</b>. 매출 498만 원은 <b>가능 = 진짜 VIP  보존</b>. 이 구분이 핵심입니다. 오류 3개만 정리했는데 왜도가 정규로 돌아왔죠?”</p></blockquote>
+<blockquote><p><b>주의:</b> 나이 오류를 <b>NaN으로</b> 바꾼 이유 — 다음 STEP에서 다른 결측과 <b>함께 대치</b>하기 위해. (이상치  결측  대치 순서)</p></blockquote>
+<h4>STEP 3. 결측 처리</h4>
+<p><b>미션:</b> 결측을 채우되, <b>MNAR은 함부로 채우지 않는다</b>. 이상치 정리 후 대치해야 정확하다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ‍ 함께 ①: MNAR(만족도)은 &#x27;지표&#x27;로 보존 — Stage 5의 교훈
+df[&quot;sat_missing&quot;] = df[&quot;satisfaction&quot;].isna()
+
+# ‍ 함께 ②: 수치형은 KNN 대치 (이상치 정리 후라 이웃이 정확)
+num_cols = [&quot;age&quot;, &quot;visit_count&quot;, &quot;order_count&quot;, &quot;avg_session_min&quot;, &quot;total_purchase&quot;]
+df[num_cols] = KNNImputer(n_neighbors=5).fit_transform(df[num_cols])</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">python</span><pre><code>#  직접: 범주형 region의 결측을 최빈값으로 채우세요
+df[&quot;region&quot;] = df[&quot;region&quot;].fillna(______)     # 힌트: df[&quot;region&quot;].mode()[0]</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>체크포인트 (검증됨)</b></p>
+<div class="codebox"><pre><code>수치형 결측: 0 | region 결측: 0
+satisfaction 결측 147개  지표(sat_missing)로 보존 (평균 대치 , MNAR)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>왜 이렇게:</b> “만족도는 불만족자가 응답을 건너뛴 <b>MNAR</b>이라, 평균으로 채우면 편향을 키웁니다. 그래서 <b>채우지 않고 지표로</b> 남깁니다. 나머지 수치형은 이상치 정리 후 <b>KNN</b>으로 맥락에 맞게 채웁니다.”</p></blockquote>
+<h4>STEP 4. 파생변수 + 타입 정리</h4>
+<p><b>미션:</b> 분석에 바로 쓸 <b>파생 컬럼</b>을 만들고 <b>타입</b>을 바로잡는다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ‍ 함께: 타입 정리 + 파생변수
+df[&quot;age&quot;] = df[&quot;age&quot;].round().astype(int)                      # 실수정수
+df[&quot;log_purchase&quot;] = np.log(df[&quot;total_purchase&quot;])             # 치우친 매출 로그변환
+df[&quot;age_group&quot;] = pd.cut(df[&quot;age&quot;], bins=[0,29,39,49,120],
+                         labels=[&quot;20대이하&quot;,&quot;30대&quot;,&quot;40대&quot;,&quot;50대이상&quot;])  # 연령대</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">python</span><pre><code>#  직접: 재구매 여부를 읽기 쉬운 라벨로 만들어 보세요
+df[&quot;repurchase_label&quot;] = df[&quot;repurchase&quot;].map(______)   # 힌트: {1:&quot;재구매&quot;, 0:&quot;미재구매&quot;}</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>체크포인트 (검증됨)</b></p>
+<div class="codebox"><pre><code>age dtype: int64 | 추가 컬럼: sat_missing, log_purchase, age_group</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>파생변수의 가치:</b> “<code>log_purchase</code>(Step 4 회귀용), <code>age_group</code>(그룹 분석용), <code>sat_missing</code>(결측 정보 활용) — 원본에 없던 <b>분석 무기</b>를 만들어 둡니다. 정제는 ‘고치기’를 넘어 ‘쓸모 있게 만들기’입니다.”</p></blockquote>
+<h4>STEP 5. 검증 + 저장</h4>
+<p><b>미션:</b> 정제가 잘 됐는지 <b>전후 비교로 검증</b>하고 파일로 <b>저장</b>한다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ‍ 함께: 최종 검증
+print(&quot;최종 규모:&quot;, df.shape)                          # 컬럼 늘어남(파생)
+print(&quot;수치형 결측:&quot;, df[num_cols].isna().sum().sum())   # 0 이어야
+print(&quot;age 왜도:&quot;, round(skew(df[&quot;age&quot;]), 2))           # 정규 회복
+print(&quot;매출 보존(최댓값):&quot;, f&quot;{df[&#x27;total_purchase&#x27;].max():,.0f}&quot;)  # VIP 그대로
+
+# 저장 (한글 안 깨짐)
+df.to_csv(&quot;ecommerce_customers_clean.csv&quot;, index=False, encoding=&quot;utf-8-sig&quot;)
+print(&quot;저장 완료: ecommerce_customers_clean.csv&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>체크포인트 (검증됨)</b></p>
+<div class="codebox"><pre><code>최종 규모: (2000, 17)           14 + 파생 3개
+수치형 결측: 0
+age 왜도: +0.27                 회복
+매출 보존(최댓값): 4,978,900     VIP 보존됨
+저장 완료: ecommerce_customers_clean.csv</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">python</span><pre><code>#  직접: 저장한 파일을 다시 불러와 결측이 없는지 확인하세요
+clean = pd.read_csv(&quot;ecommerce_customers_clean.csv&quot;)
+print(clean.isna().sum().sum())   # satisfaction 결측 147만 남아야(지표 보존)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>마무리:</b> “원본의 문제(오류·결측)를 <b>모두 반영</b>해 깨끗한 데이터셋을 만들었습니다. 규모는 2,000행 그대로, 컬럼은 파생으로 늘었고, 나이 왜도는 회복, VIP는 보존. <b>이 파일 하나가 오늘의 결과물</b>이고, 앞으로 모든 분석의 출발점입니다.”</p></blockquote>
+<h4>6. 정리 + Stage 8 예고</h4>
+<h5>오늘의 정제 체크리스트 (재사용 가능)</h5>
+<ol><li><b>진단</b> — 규모·중복·결측·이상 신호</li><li><b>이상치</b> — 오류는 제거(NaN), 진짜 극단값은 보존</li><li><b>결측</b> — 이상치 정리 후 대치, MNAR은 지표로</li><li><b>파생·타입</b> — 로그변환·그룹·라벨, 타입 정리</li><li><b>검증·저장</b> — 전후 비교 후 <code>..._clean.csv</code></li></ol>
+<blockquote><p>“이 5단계는 <b>어떤 데이터에도</b> 통하는 정제 표준입니다. 데이터만 바뀔 뿐 순서는 같아요.”</p></blockquote>
+<h5>▶ 다음 Stage — Stage 8 [자율 실습] 「지저분한 데이터를 분석 가능한 데이터로」</h5>
+<ul><li>오늘 데이터는 <b>결측·이상치</b> 정도였지만, 다음 데이터(<code>messy_customer_orders_raw.csv</code>)는 <b>훨씬 지저분</b>합니다 — 날짜 형식 6종, 통화기호 섞인 금액, 성별·지역 표기 제각각, 중복 행까지.</li><li>오늘의 <b>5단계 체크리스트</b>를 무기로, <b>여러분 힘으로</b> 정제합니다. <b>자율 실습 지시서</b>와 <b>정답 노트북</b>이 제공됩니다.</li></ul>
+<h5>예습 과제(선택)</h5>
+<p>오늘 만든 정제 과정을 <b>함수</b>(<code>def clean_dataset(df): ... return df</code>)로 묶어 보세요. Stage 8에서 새 데이터에 바로 적용할 수 있습니다.</p>
+<h4>부록 — 전체 정제 파이프라인 (복습용, 한 셀)</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd, numpy as np
+from sklearn.impute import KNNImputer
+
+df = pd.read_csv(&quot;ecommerce_customers.csv&quot;)
+
+df = df.drop_duplicates().reset_index(drop=True)                 # 중복
+df.loc[(df[&quot;age&quot;]&lt;15)|(df[&quot;age&quot;]&gt;100), &quot;age&quot;] = np.nan           # 이상치(오류)
+df[&quot;sat_missing&quot;] = df[&quot;satisfaction&quot;].isna()                    # MNAR 지표
+num = [&quot;age&quot;,&quot;visit_count&quot;,&quot;order_count&quot;,&quot;avg_session_min&quot;,&quot;total_purchase&quot;]
+df[num] = KNNImputer(n_neighbors=5).fit_transform(df[num])       # 수치 대치
+df[&quot;region&quot;] = df[&quot;region&quot;].fillna(df[&quot;region&quot;].mode()[0])       # 범주 대치
+df[&quot;age&quot;] = df[&quot;age&quot;].round().astype(int)                        # 타입
+df[&quot;log_purchase&quot;] = np.log(df[&quot;total_purchase&quot;])                # 파생
+df[&quot;age_group&quot;] = pd.cut(df[&quot;age&quot;], [0,29,39,49,120],
+                         labels=[&quot;20대이하&quot;,&quot;30대&quot;,&quot;40대&quot;,&quot;50대이상&quot;])
+
+df.to_csv(&quot;ecommerce_customers_clean.csv&quot;, index=False, encoding=&quot;utf-8-sig&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><i>이 실습의 모든 체크포인트는 <code>ecommerce_customers.csv</code>에서 실행·검증했으며, 산출물 <code>ecommerce_customers_clean.csv</code>(2,000행 × 17열)를 생성합니다.</i></p></section><section class="card" id="stage8"><h2>Stage 8 · 지저분한 데이터를 분석 가능한 데이터로 — 실습 지시서</h2><h3>개요</h3>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>단계 / Stage</b> Step 2 · Stage 8  ·  <b>소요</b> 60분  ·  <b>형태</b> 자율 실습(개인/팀) <b>입력 데이터</b> <code>messy_customer_orders_raw.csv</code> (1,252행 × 12열)  ·  <b>산출물</b> <code>messy_orders_clean.csv</code> + 정제 리포트</p>
+<blockquote></blockquote>
+<h4>미션</h4>
+<p>한 커머스 회사가 <b>여러 소스에서 긁어모은</b> 고객·주문 원본 데이터를 넘겼습니다. 형식이 제각각이고 오류·중복·결측이 뒤섞여 <b>그대로는 분석이 불가능</b>합니다.</p>
+<p><b>당신의 임무:</b> Stage 7에서 익힌 <b>정제 5단계</b>를 무기로, 이 원본을 <b>분석 가능한 깨끗한 데이터셋</b>으로 만들고 저장하라.</p>
+<blockquote><p>정답은 하나가 아닙니다. <b>합리적인 판단과 그 근거</b>가 중요합니다. 막히면 Stage 7 교안의 체크리스트와 아래 힌트를 참고하세요.</p></blockquote>
+<h4>데이터 소개</h4>
+<div class="tbl"><table><tr><th>컬럼</th><th>의미</th><th>원본 상태(예상)</th></tr><tr><td>고객번호</td><td>고객 ID</td><td>대체로 정상</td></tr><tr><td>이름</td><td>고객명</td><td>일부 결측</td></tr><tr><td>가입일</td><td>가입 날짜</td><td><b>형식 6종 이상 혼재</b></td></tr><tr><td>나이</td><td>나이</td><td>단위(‘세’)·불가능값 섞임</td></tr><tr><td>성별</td><td>성별</td><td><b>표기 제각각</b>(M/여자/female…)</td></tr><tr><td>지역</td><td>거주 지역</td><td><b>표기 제각각</b>(광역시/영문/오타)</td></tr><tr><td>구매금액</td><td>총 구매액</td><td>통화기호·텍스트 섞임</td></tr><tr><td>구매횟수</td><td>주문 횟수</td><td>음수·비정상값</td></tr><tr><td>만족도</td><td>1~5 만족도</td><td>범위 밖 값·텍스트</td></tr><tr><td>채널</td><td>유입 채널</td><td>표기 제각각</td></tr><tr><td>이메일</td><td>이메일</td><td>일부 형식 오류·placeholder</td></tr><tr><td>전화번호</td><td>전화번호</td><td>형식 제각각</td></tr><tr><td>(행 전체)</td><td>—</td><td><b>중복 행 존재</b></td></tr></table></div>
+<h4>수행 과제 (5단계)</h4>
+<h5>STEP 1. 진단</h5>
+<ul><li class="task"><label><input type="checkbox"> <span><code>shape</code>, <code>info()</code>, <code>head()</code>로 규모·타입·생김새 파악</span></label></li><li class="task"><label><input type="checkbox"> <span><code>duplicated().sum()</code>으로 <b>중복 행</b> 개수 확인</span></label></li><li class="task"><label><input type="checkbox"> <span><code>isna().sum()</code>으로 컬럼별 <b>결측</b> 확인</span></label></li><li class="task"><label><input type="checkbox"> <span>각 컬럼의 <code>value_counts()</code> / <code>unique()</code>로 <b>표기 문제</b> 파악  <b>수정 목록</b> 작성</span></label></li></ul>
+<h5>STEP 2. 구조 정리</h5>
+<ul><li class="task"><label><input type="checkbox"> <span><b>중복 행 제거</b></span></label></li><li class="task"><label><input type="checkbox"> <span>문자열 컬럼의 <b>앞뒤 공백</b> 제거</span></label></li></ul>
+<h5>STEP 3. 값 정제 (컬럼별)</h5>
+<ul><li class="task"><label><input type="checkbox"> <span><b>나이</b> — ‘세’ 등 단위 제거  숫자화  <b>불가능값</b>(0, 999, 음수, 범위 밖) 처리</span></label></li><li class="task"><label><input type="checkbox"> <span><b>성별</b> — 모든 표기를 <b>2가지</b>(예: 남/여)로 통일</span></label></li><li class="task"><label><input type="checkbox"> <span><b>지역</b> — ‘광역시/특별시’ 접미사·영문·오타를 <b>표준 지역명</b>으로 통일</span></label></li><li class="task"><label><input type="checkbox"> <span><b>구매금액</b> — 통화기호(₩)·‘원’·쉼표 제거  숫자화, <b>텍스트/극단 오류</b> 처리</span></label></li><li class="task"><label><input type="checkbox"> <span><b>구매횟수</b> — 숫자화, <b>음수·비정상 대값</b> 처리</span></label></li><li class="task"><label><input type="checkbox"> <span><b>만족도</b> — 숫자화, <b>1~5 범위 밖</b> 값 처리</span></label></li><li class="task"><label><input type="checkbox"> <span><b>채널</b> — 대소문자·영문/한글 표기를 <b>표준 범주</b>로 통일</span></label></li><li class="task"><label><input type="checkbox"> <span><b>가입일</b> — 여러 날짜 형식을 <b>하나의 날짜 타입</b>으로 통일</span></label></li><li class="task"><label><input type="checkbox"> <span><b>이메일</b> — 형식 검증, 무효/placeholder 처리</span></label></li><li class="task"><label><input type="checkbox"> <span><b>전화번호</b> — <b>하나의 형식</b>(예: 010-XXXX-XXXX)으로 통일, 무효값 처리</span></label></li></ul>
+<h5>STEP 4. 결측·파생</h5>
+<ul><li class="task"><label><input type="checkbox"> <span>정제 후 남은 <b>결측</b> 처리 방침 결정(대치 vs 지표 vs 보류) — <b>근거 명시</b></span></label></li><li class="task"><label><input type="checkbox"> <span>유용한 <b>파생변수</b> 1개 이상 추가(예: 가입연도, 연령대, 이메일유효여부)</span></label></li></ul>
+<h5>STEP 5. 검증·저장</h5>
+<ul><li class="task"><label><input type="checkbox"> <span>각 컬럼의 <code>unique()</code>/<code>dtype</code>으로 <b>정제 결과 검증</b></span></label></li><li class="task"><label><input type="checkbox"> <span><code>messy_orders_clean.csv</code>로 <b>저장</b>(<code>encoding="utf-8-sig"</code>)</span></label></li><li class="task"><label><input type="checkbox"> <span>무엇을 어떻게 고쳤는지 <b>정제 리포트</b>(표 또는 주석) 작성</span></label></li></ul>
+<h4>힌트 (기법)</h4>
+<ul><li>문자 치환·공백: <code>df[c].str.replace(...)</code>, <code>df[c].str.strip()</code></li><li>숫자화(오류는 NaN): <code>pd.to_numeric(df[c], errors="coerce")</code></li><li>표기 통일: <b>매핑 딕셔너리</b> + <code>.map()</code> 또는 <code>.replace()</code></li><li>접미사 제거: 정규식 <code>str.replace(r"(광역시|특별시)$", "", regex=True)</code></li><li>여러 날짜 형식: <code>pd.to_datetime(..., errors="coerce", format="mixed")</code> (한글 날짜는 먼저 <code>년/월/일</code>을 로 치환)</li><li>이메일 검증: 정규식 <code>str.match(r"^[\w.+-]+@[\w-]+\.[\w.-]+$")</code></li><li>전화번호: <code>re.sub(r"\D", "", s)</code>로 숫자만 추출 후 자릿수·접두 확인</li><li>범위 밖 처리: <code>df.loc[조건, c] = np.nan</code></li></ul>
+<blockquote><p><b>판단 포인트:</b> ‘불가능값’(나이 999, 금액 9천만, 만족도 10)은 <b>오류</b>로 처리하되, 기준(도메인 범위)을 스스로 정하고 <b>근거를 남기세요.</b> 정답 코드보다 <b>판단의 논리</b>가 평가 대상입니다.</p></blockquote>
+<h4>산출물</h4>
+<ol><li><b><code>messy_orders_clean.csv</code></b> — 정제된 데이터셋</li><li><b>정제 노트북(.ipynb)</b> — 단계별 코드</li><li><b>정제 리포트</b> — 컬럼별 “무엇이 문제였고 어떻게 고쳤나”(3~5줄 표)</li></ol>
+<h4>자가 점검 체크포인트 (완성도 확인)</h4>
+<p>정제가 잘 됐다면 대략 다음과 같아야 합니다(값은 판단에 따라 다소 다를 수 있음).</p>
+<div class="tbl"><table><tr><th>항목</th><th>기대</th></tr><tr><td>중복</td><td>40행 제거  <b>약 1,212행</b></td></tr><tr><td>성별</td><td>고유값 <b>2개</b>(남/여)</td></tr><tr><td>지역</td><td>고유값 <b>약 9개</b>(광역시 없이, 한글 통일, ‘부사’ 오타 교정)</td></tr><tr><td>채널</td><td>고유값 <b>약 5개</b>(SNS/광고/추천/검색/직접)</td></tr><tr><td>구매금액</td><td>숫자 타입, 최댓값이 <b>수백만 원대</b>(9천만 오류 제거)</td></tr><tr><td>만족도</td><td><b>1~5</b>만 존재</td></tr><tr><td>구매횟수</td><td>음수·9999 제거</td></tr><tr><td>가입일</td><td><b>날짜 타입</b>으로 통일</td></tr><tr><td>전화번호</td><td><b>010-XXXX-XXXX</b> 형식(무효는 결측)</td></tr></table></div>
+<blockquote><p>이 표는 “정도”를 확인하는 용도입니다. 처리 기준(대치 여부, 이상치 경계 등)에 따라 숫자는 달라질 수 있으며, <b>근거가 타당하면 정답</b>입니다.</p></blockquote>
+<h4>제출</h4>
+<p>정제된 CSV + 노트북 + 리포트. <b>정답보다 ‘판단과 근거’</b>를 봅니다. 막힌 부분은 어떻게 접근했는지 함께 적어 주세요.</p></section><section class="card" id="stage9"><h2>Stage 9 · 정리 교안</h2><h3>개요</h3>
+<h5>— "지저분한 데이터에서 신뢰할 수 있는 결론까지", 하루의 여정을 한 장으로</h5>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>위치</b> Step 2 · Stage 9 (정리·평가) · <b>소요</b> 60분 · <b>형태</b> 리뷰 강의 + 25문항 평가 <b>핵심 메시지</b> "Stage 1~6는 따로 배운 다섯 개의 기술이 아니다. <b>진단  정제  변환  추론</b>이라는 하나의 흐름이다. 오늘은 그 흐름을 다시 꿰고, 어디서 무엇을 왜 했는지 스스로 설명할 수 있는지 점검한다."</p>
+<blockquote></blockquote>
+<h4>0. 오늘의 목표</h4>
+<ol><li>Stage 1~6를 <b>하나의 파이프라인</b>으로 다시 연결한다.</li><li>각 Stage의 <b>핵심 개념·도구·판단 기준</b>을 한 문장으로 말할 수 있다.</li><li><b>자주 하는 실수</b>를 총정리하고, <b>핵심 코드 치트시트</b>를 손에 쥔다.</li><li><b>25문항 평가</b>로 스스로 얼마나 이해했는지 확인한다.</li></ol>
+<h4>1. 전체 여정 — 다섯 Stage를 하나의 흐름으로</h4>
+<div class="codebox"><pre><code>[Stage 1]              [Stage 2]           [Stage 3]            [Stage 5]           [Stage 6]
+왜 전처리인가       코드로 진단       숫자로 이상치     눈으로 확인      표본으로 추론
+(에러로 체감)        (info·isna)       (통계·IQR)         (시각화)          (SE·CLT·CI)
+     │                   │                 │                  │                 │
+  &quot;안 돼!&quot;           &quot;여기 하자&quot;       &quot;여기까지 정상&quot;     &quot;이렇게 생김&quot;     &quot;이만큼 믿는다&quot;</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>한 문장으로 요약하면: <b>하자 데이터를 그대로 넣으면 터진다는 걸 몸으로 느끼고(1)  무엇이 문제인지 코드로 진단하고(2)  정상과 이상의 경계를 숫자로 긋고(3)  그림으로 확인하고(4)  일부 표본으로 전체를 신뢰도 있게 추정하는(5)</b> 여정입니다.</p>
+<p>이는 데이터 사이언티스트 4대 핵심역량 — <b>파악  정제  변환  완성</b> — 중 앞의 '파악'과 '이해'에 해당하며, Stage 7·8(정제 실습)와 Step 3(추론·모델링)의 토대가 됩니다.</p>
+<h4>2. Stage별 핵심 요약</h4>
+<h5>Stage 1 · 왜 전처리인가 — 에러로 체감하기</h5>
+<p>하자 데이터를 로지스틱 회귀에 그대로 넣으면 <b>세 번 터집니다.</b></p>
+<div class="tbl"><table><tr><th>에러</th><th>진짜 원인</th></tr><tr><td><code>could not convert string to float: '남'</code></td><td>범주형(글자) 데이터</td></tr><tr><td><code>Input X contains NaN</code></td><td>결측치</td></tr><tr><td><code>could not convert string to float: '230,310원'</code></td><td>자료형이 글자(object)</td></tr></table></div>
+<ul><li><b>핵심:</b> 모델은 <b>숫자만</b> 먹는다. 데이터 사이언티스트 시간의 <b>70~80%는 모델링이 아니라 데이터 정리</b>에 들어간다.</li><li><b>트레이스백 읽는 법:</b> 빨간 덩어리는 <b>맨 아랫줄부터</b>. <code>에러종류: 설명</code> — 그 설명이 해결의 실마리.</li></ul>
+<h5>Stage 2 · 판다스 기초 + 데이터 첫 진단</h5>
+<p>눈으로 본 이상함을 <b>코드로 된 증거</b>로 바꾼다. 진단 도구 4종:</p>
+<div class="tbl"><table><tr><th>도구</th><th>찾는 것</th></tr><tr><td><code>df.info()</code></td><td>결측(Non-Null) + 자료형(Dtype) 한 번에</td></tr><tr><td><code>df.isna().sum()</code></td><td>컬럼별 결측 개수</td></tr><tr><td><code>df.duplicated().sum()</code></td><td>중복 행</td></tr><tr><td><code>df["c"].value_counts()</code></td><td>범주 표기 불일치(남/F, 서울/SEOUL)</td></tr></table></div>
+<ul><li><b>핵심:</b> 새 데이터를 받으면 무조건 <code>info()</code>  <code>describe()</code>  <code>value_counts()</code> 순서로 진단. <b>하자가 없는 컬럼을 확인하는 것도 진단.</b></li></ul>
+<h5>Stage 3 · 기술통계  이상치 탐지 (IQR)</h5>
+<p>'정상은 어디까지인가'를 <b>공식</b>으로 긋는다.</p>
+<ul><li><b>평균 vs 중앙값:</b> 평균은 이상치에 흔들리고(999 8개가 4353), 중앙값·사분위수는 버틴다.</li><li><b>표준편차 폭발:</b> 편차를 <b>제곱</b>하므로 이상치 하나가 정상값 수천 개에 맞먹는다.</li><li><b>IQR 규칙:</b> 정상 범위 = <code>[Q1 − 1.5·IQR, Q3 + 1.5·IQR]</code>, IQR = Q3 − Q1.</li><li><b>결정적 반전:</b> IQR은 이상치 <b>후보</b>를 알려줄 뿐. 나이 999는 오류라 제거하지만, 체류시간 60분·매출 90만원은 <b>진짜 VIP라 보존</b>한다. <b>판단은 사람의 몫.</b></li><li><b>(심화) 분위 프로파일:</b> min·q01·…·q99·max 16분위로 보면 센티넬(±999999)·zero-inflated·검열·로그필요 등 <b>9가지 구조의 지문</b>이 드러난다.</li></ul>
+<h5>Stage 5 · 분포 시각화</h5>
+<p>숫자로 안 것을 <b>눈으로</b> 확인한다. 그래프는 <b>변수 개수 × 종류 × 질문</b>으로 고른다.</p>
+<div class="tbl"><table><tr><th>상황</th><th>그래프</th></tr><tr><td>숫자 1개</td><td>히스토그램·박스플롯·바이올린·ECDF</td></tr><tr><td>범주 1개</td><td>빈도 막대</td></tr><tr><td>숫자숫자</td><td>산점도(겹치면 hexbin)</td></tr><tr><td>범주숫자</td><td>그룹 박스/바이올린</td></tr><tr><td>여러 변수</td><td>상관 히트맵·pairplot</td></tr></table></div>
+<ul><li><b>핵심:</b> 히스토그램=모양(치우침), 박스플롯=사분위·이상치, 산점도=관계, 히트맵=여러 변수 관계.</li><li><b>주의:</b> 상관계수는 <b>직선 관계만</b> 재고 <b>인과가 아니다.</b> 우편향 데이터는 <b>로그</b>로 펴서 본다.</li></ul>
+<h5>Stage 6 · 표본설계 · 추정 · 실무 샘플링</h5>
+<p>일부(표본)로 전체(모집단)를 추정한다.</p>
+<ul><li><b>편향:</b> 표본이 모집단을 대표 못 하면 결론이 체계적으로 틀린다. <b>크기로는 못 고친다</b>(무작위성=정확도, 크기=정밀도).</li><li><b>표준오차 SE = σ/√n:</b> 표본 4배  SE 절반(√n 수확체감).</li><li><b>신뢰구간:</b> <code>x̄ ± 1.96·SE</code>. "같은 방식 반복 시 95%가 참값 포함"(확률은 절차에 붙는다).</li><li><b>표본크기 결정:</b> 원하는 오차범위에서 거꾸로 계산(여론조사 ~1,000명·±3%p).</li><li><b>CLT:</b> 모집단이 치우쳐도 <b>표본평균 분포는 정규</b>  모든 추론(신뢰구간·검정·A/B)의 토대.</li><li><b>(실무) 부트스트랩·층화 split·불균형 샘플링:</b> 공식 없는 CI, 대표성 있는 train/test 분할, 소수 클래스 균형.</li></ul>
+<h4>3. 통합 개념맵 — 하자에서 결론까지</h4>
+<div class="codebox"><pre><code>지저분한 데이터
+   │  ① 진단  (Stage 2: info·isna·duplicated·value_counts / Stage 4 심화: 분위 프로파일)
+   ▼
+&#x27;하자 지도&#x27;  ── 결측 · 이상치 · 자료형 · 표기불일치 · 중복 · 특이구조
+   │  ② 이해  (Stage 3: 통계·IQR로 정상/이상 경계 / Stage 5: 시각화로 모양 확인)
+   ▼
+&#x27;무엇을 어떻게 고칠지 결정&#x27;  ── 오류는 제거, 진짜값은 보존, 치우침은 로그
+   │  ③ 정제·변환  (Stage 6~8에서 실행)
+   ▼
+분석 가능한 깨끗한 데이터
+   │  ④ 추론  (Stage 6: 표본·SE·신뢰구간·CLT)
+   ▼
+신뢰할 수 있는 결론 (± 오차)  Step 3 가설검정·A/B·모델링</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>관통하는 3원칙:</b></p>
+<ol><li><b>진단 없이 정제 없다.</b> 무엇이 문제인지 먼저 코드로 확인한다.</li><li><b>같은 '이상한 값'도 구조가 다르면 처리가 다르다.</b> 센티넬은 제거, zero-inflated의 0은 보존, 검열은 지표화.</li><li><b>추정에는 항상 불확실성이 따른다.</b> 점추정이 아니라 신뢰구간으로 말한다.</li></ol>
+<h4>4. 자주 하는 실수 총정리</h4>
+<div class="tbl"><table><tr><th>Stage</th><th>실수</th><th>바로잡기</th></tr><tr><td>1</td><td>에러를 겁내고 안 읽음</td><td>맨 아랫줄부터 읽으면 원인이 보인다</td></tr><tr><td>2</td><td><code>describe()</code>만 보고 "이상 없음" 판단</td><td>범주형은 <code>value_counts()</code>, 결측은 <code>isna()</code>로 별도 확인</td></tr><tr><td>3</td><td>이상치를 무조건 삭제</td><td>오류인지 진짜 극단값(VIP)인지 판단 먼저</td></tr><tr><td>3</td><td>이상치 있는데 평균·표준편차 신뢰</td><td>중앙값·IQR 등 이상치에 강한 통계 사용</td></tr><tr><td>4</td><td>히스토그램 bins 하나로 판단</td><td>20·40·80 바꿔보고, 우편향은 로그로</td></tr><tr><td>4</td><td>상관계수만 믿음</td><td>곡선 관계·가짜 상관은 산점도로 교차 확인, 상관≠인과</td></tr><tr><td>5</td><td>편향을 표본 크기로 해결하려 함</td><td>편향은 무작위 설계로만 잡힌다</td></tr><tr><td>5</td><td>점추정만 보고</td><td>항상 신뢰구간(범위)과 함께 보고</td></tr><tr><td>5</td><td>신뢰구간을 "참값이 있을 확률"로 오해</td><td>확률은 값이 아니라 절차에 붙는다</td></tr><tr><td>5</td><td>split에 <code>stratify</code> 미사용 / 리샘플링을 test에도</td><td><code>stratify=y</code>, 리샘플링은 train에만</td></tr></table></div>
+<h4>5. 핵심 코드 치트시트 (Stage 1~6 총정리)</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd, numpy as np
+from scipy import stats
+
+# ── 진단 (Stage 2) ──
+df.shape; df.info(); df.describe()
+df.isna().sum()                     # 결측
+df.duplicated().sum()               # 중복
+df[&quot;c&quot;].value_counts()              # 표기 불일치
+
+# ── 기술통계·이상치 (Stage 3) ──
+df[&quot;c&quot;].median()                    # 이상치에 강한 대푯값
+q1, q3 = df[&quot;c&quot;].quantile([.25, .75]); iqr = q3 - q1
+상한, 하한 = q3 + 1.5*iqr, q1 - 1.5*iqr
+이상치 = df[(df[&quot;c&quot;] &gt; 상한) | (df[&quot;c&quot;] &lt; 하한)]
+# (심화) 분위 프로파일
+df.select_dtypes(&quot;number&quot;).quantile([0,.01,.05,.25,.5,.75,.95,.99,1]).T
+
+# ── 시각화 (Stage 5) ──
+df[&quot;c&quot;].hist(bins=40)               # 히스토그램
+df.boxplot(column=&quot;c&quot;)              # 박스플롯
+df.plot.scatter(x=&quot;A&quot;, y=&quot;B&quot;, alpha=.2)   # 산점도
+import seaborn as sns; sns.heatmap(df.corr(numeric_only=True), annot=True, cmap=&quot;RdBu_r&quot;, vmin=-1, vmax=1)
+np.log1p(df[&quot;c&quot;])                   # 우편향  로그
+
+# ── 표본·추정 (Stage 6) ──
+df.sample(n, random_state=42)       # 무작위 표본
+se = s.std(ddof=1)/np.sqrt(len(s))  # 표준오차
+ci = stats.t.interval(0.95, len(s)-1, loc=s.mean(), scale=se)   # 신뢰구간
+n = (1.96*sigma/E)**2               # 표본크기 결정
+boot = [np.random.choice(s, len(s), replace=True).mean() for _ in range(5000)]  # 부트스트랩
+from sklearn.model_selection import train_test_split
+train, test = train_test_split(df, test_size=.2, stratify=df[&quot;y&quot;], random_state=42)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>6. 자가 점검 — 이 질문에 답할 수 있는가?</h4>
+<ul><li class="task"><label><input type="checkbox"> <span>하자 데이터를 모델에 넣으면 나는 <b>에러 3종</b>과 각 원인을 말할 수 있다.</span></label></li><li class="task"><label><input type="checkbox"> <span><code>info()</code>·<code>isna()</code>·<code>duplicated()</code>·<code>value_counts()</code>가 각각 무엇을 진단하는지 안다.</span></label></li><li class="task"><label><input type="checkbox"> <span>평균과 중앙값 중 이상치에 강한 것과 그 이유를 설명할 수 있다.</span></label></li><li class="task"><label><input type="checkbox"> <span>IQR 규칙으로 이상치 경계를 계산하고, <b>삭제할지 판단</b>할 수 있다.</span></label></li><li class="task"><label><input type="checkbox"> <span>히스토그램·박스플롯·산점도·히트맵이 각각 무엇을 보는지 안다.</span></label></li><li class="task"><label><input type="checkbox"> <span>우편향 데이터를 왜·어떻게 로그 변환하는지 안다.</span></label></li><li class="task"><label><input type="checkbox"> <span>표본 편향이 크기로 안 줄어드는 이유를 설명할 수 있다.</span></label></li><li class="task"><label><input type="checkbox"> <span>SE = σ/√n, 신뢰구간의 올바른 해석, CLT의 의미를 말할 수 있다.</span></label></li><li class="task"><label><input type="checkbox"> <span>표본크기를 오차범위에서 거꾸로 계산할 수 있다.</span></label></li><li class="task"><label><input type="checkbox"> <span>(심화) 분위 프로파일로 9가지 구조를 판별하고, 부트스트랩·stratify split을 쓸 수 있다.</span></label></li></ul>
+<h4>7. 평가 안내 — 25문항 4지선다</h4>
+<p>오늘의 이해도를 <b>25문항 객관식</b>으로 점검합니다(Stage별 5문항). 함께 제공되는 <b>Google Apps Script(<code>Day1_정리평가_25문항.gs</code>)</b> 를 실행하면 채점 기능이 있는 Google Form 퀴즈가 자동 생성됩니다.</p>
+<ul><li>실행 방법: <a href="https://script.google.com/">script.google.com</a>  새 프로젝트  <code>.gs</code> 내용 붙여넣기  <code>createQuizForm</code> 실행  로그에 뜬 폼 URL 열기.</li><li>각 문항 4점, 총 100점. 정답·오답 피드백이 포함되어 있습니다.</li></ul>
+<h4>마무리 — Step 2 한 줄 결론</h4>
+<blockquote><p><b>"쓸 수 없는 데이터를, 신뢰할 수 있는 결론으로."</b></p></blockquote>
+<p>진단으로 문제를 찾고, 통계와 그림으로 정상과 이상을 가르고, 표본으로 전체를 추정한다 — 이 다섯 걸음이 모든 데이터 분석의 출발점이다.</p>
+<blockquote></blockquote>
+<p><b>다음 여정:</b> Stage 7·8에서 이 진단을 바탕으로 <b>직접 정제</b>하고, Step 3에는 오늘의 표본·CLT 위에서 <b>가설검정·A/B 테스트·모델링</b>으로 나아간다.</p></section>
+<div class="pager"><a class="prev" href="../01_data_analysis/index.html"><small>← 이전</small>Step 1 데이터 분석 기초</a><a class="next" href="../03_hypothesis/index.html"><small>다음 →</small>Step 3 가설 역량</a></div>
+</main>
+<script>(function(){
+document.querySelectorAll('.copybtn').forEach(function(b){b.addEventListener('click',function(){
+var t=b.parentNode.querySelector('code').innerText;
+function ok(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1200)}
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){})}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}})});
+var key='chk:'+location.pathname;var boxes=[].slice.call(document.querySelectorAll('li.task input'));
+try{var s=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach(function(b,i){if(s[i]!==undefined)b.checked=s[i]})}catch(_){}
+boxes.forEach(function(b){b.addEventListener('change',function(){try{localStorage.setItem(key,JSON.stringify(boxes.map(function(x){return x.checked})))}catch(_){}})});
+})();
+
+/* 퀴즈 · 자격증 태그 필터 */
+(function(){
+function score(card){var sc=card&&card.querySelector('.qs');if(!sc)return;var qs=card.querySelectorAll('.quiz'),done=0,ok=0;
+  qs.forEach(function(q){if(q.getAttribute('data-done')){done++;if(q.getAttribute('data-ok'))ok++}});
+  sc.textContent='풀이 '+done+' / '+qs.length+' · 정답 '+ok}
+document.querySelectorAll('.quiz').forEach(function(q){
+  var ans=q.getAttribute('data-ans'),bs=[].slice.call(q.querySelectorAll('.opts button'));
+  bs.forEach(function(b,i){b.addEventListener('click',function(){
+    if(q.getAttribute('data-done'))return;
+    q.setAttribute('data-done','1');var right=ans!==null&&String(i)===ans;
+    if(right)q.setAttribute('data-ok','1');
+    b.classList.add(right?'ok':'bad');
+    if(!right&&ans!==null&&bs[+ans])bs[+ans].classList.add('ok');
+    q.classList.add('done');score(q.closest('.card'))})})});
+document.querySelectorAll('.qreset').forEach(function(r){r.addEventListener('click',function(){
+  var card=r.closest('.card');
+  card.querySelectorAll('.quiz').forEach(function(q){q.removeAttribute('data-done');q.removeAttribute('data-ok');q.classList.remove('done');
+    q.querySelectorAll('.opts button').forEach(function(b){b.classList.remove('ok','bad')})});
+  score(card)})});
+document.querySelectorAll('.card').forEach(function(card){score(card);
+  var items=[].slice.call(card.querySelectorAll('[data-tags]')),set={};
+  items.forEach(function(it){(it.getAttribute('data-tags')||'').split(' ').forEach(function(t){if(t)set[t]=1})});
+  var tags=Object.keys(set);if(!tags.length)return;
+  var bar=document.createElement('div');bar.className='tagfilter';
+  function mk(label,tag){var b=document.createElement('button');b.type='button';b.textContent=label;
+    b.addEventListener('click',function(){[].slice.call(bar.children).forEach(function(x){x.classList.toggle('on',x===b)});
+      items.forEach(function(it){var has=!tag||(' '+it.getAttribute('data-tags')+' ').indexOf(' '+tag+' ')>=0;it.style.display=has?'':'none'})});return b}
+  var all=mk('전체 보기',null);all.classList.add('on');bar.appendChild(all);
+  tags.forEach(function(t){bar.appendChild(mk(t,t))});
+  var h=card.querySelector('h2');if(h)h.insertAdjacentElement('afterend',bar)});
+})();
+</script>
+<script>(function(){
+var nav=document.getElementById('tabs');
+var links=[].slice.call(document.querySelectorAll('nav.tabs a[href^="#"]'));
+var secs=[].slice.call(document.querySelectorAll('section.card'));
+if(!links.length||!secs.length)return;
+var byId={};links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a});
+var gbtns=[].slice.call(document.querySelectorAll('nav.tabs .gbtn'));
+var cur=-1;
+function idx(h){for(var i=0;i<secs.length;i++){if('#'+secs[i].id===h)return i}return 0}
+function closeMenus(){gbtns.forEach(function(b){b.setAttribute('aria-expanded','false');b.nextElementSibling.classList.remove('open')})}
+function show(i,push){
+  if(i<0||i>=secs.length)return;
+  cur=i;var id=secs[i].id;
+  secs.forEach(function(s,k){s.classList.toggle('on',k===i)});
+  links.forEach(function(a){a.classList.toggle('on',a===byId[id])});
+  gbtns.forEach(function(b){b.classList.toggle('on',!!(byId[id]&&b.nextElementSibling.contains(byId[id])))});
+  gbtns.forEach(function(b){var c=b.querySelector('.cur');if(c){var inside=b.nextElementSibling.contains(byId[id]);c.textContent=inside?byId[id].textContent:''}});
+  var el=byId[id].closest('.grp');el=el?el.querySelector('.gbtn'):byId[id];
+  var box=el.closest('.in');if(box){var er=el.getBoundingClientRect(),br=box.getBoundingClientRect();box.scrollLeft+=er.left-br.left-box.clientWidth/3}
+  if(push){try{history.replaceState(null,'','#'+id)}catch(_){location.hash=id}}
+  var top=nav.offsetTop;if(window.scrollY>top)window.scrollTo(0,top);
+}
+secs.forEach(function(s,k){
+  var bar=document.createElement('div');bar.className='tabnav';
+  var p=document.createElement('button');p.type='button';p.textContent='← 이전 탭';p.disabled=k===0;
+  var n=document.createElement('button');n.type='button';n.textContent='다음 탭 →';n.disabled=k===secs.length-1;
+  p.onclick=function(){show(k-1,true)};n.onclick=function(){show(k+1,true)};
+  bar.appendChild(p);bar.appendChild(n);s.appendChild(bar);
+});
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=idx(a.getAttribute('href'));closeMenus();show(k,true)})});
+gbtns.forEach(function(b){b.addEventListener('click',function(e){
+  e.stopPropagation();var m=b.nextElementSibling,open=m.classList.contains('open');closeMenus();
+  if(!open){var r=b.getBoundingClientRect();m.classList.add('open');
+    var w=m.offsetWidth;m.style.top=r.bottom+'px';m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+    b.setAttribute('aria-expanded','true')}})});
+document.addEventListener('click',closeMenus);
+window.addEventListener('resize',closeMenus);
+nav.querySelector('.in').addEventListener('scroll',closeMenus);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeMenus();return}
+  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){show(cur+1,true);e.preventDefault()}
+  if(e.key==='ArrowLeft'){show(cur-1,true);e.preventDefault()}
+});
+window.addEventListener('hashchange',function(){show(idx(location.hash),false)});
+show(location.hash?idx(location.hash):0,false);
+})();
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

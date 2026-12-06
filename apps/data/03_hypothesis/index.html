@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme" content="teal-zones">
+<title>Step 3: 가설 역량 · 데이터 분석</title>
+<style>/* 테마: teal-zones — 상단 탭형, 라이트/다크 자동. 외부 폰트 미사용 */
+:root{
+  color-scheme:light dark;
+  --bg:#f5f7f8;--card:#ffffff;--ink:#15212b;--muted:#5a6a76;--line:#d7dfe4;--grid:#e8eef1;
+  --accent:#0e6e78;--accent-soft:#dff0f1;
+  --c1:#7a5a14;--c1s:#f6eedb;--c2:#4b4f9e;--c2s:#e7e8f7;--c3:#0e6e78;--c3s:#dff0f1;--c4:#9c3d5a;--c4s:#f7e3ea;--c5:#3f6b2a;--c5s:#e5f0dc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f161b;--card:#16212a;--ink:#e3eaee;--muted:#93a4af;--line:#2a3842;--grid:#1b2831;
+  --accent:#5cc3cc;--accent-soft:#163a3f;
+  --c1:#e0b65c;--c1s:#33290f;--c2:#a4a8f0;--c2s:#24264a;--c3:#5cc3cc;--c3s:#163a3f;--c4:#ec8eab;--c4s:#3e1c28;--c5:#9fd17f;--c5s:#1f3317;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);line-height:1.7;font-size:1rem;
+  font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+a{color:var(--accent)}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.bar{display:none}
+
+/* 홈(제목 띠) */
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:2.4rem 0 2rem}
+header.top .in{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top .eyebrow{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;letter-spacing:.08em;color:var(--accent)}
+header.top h1{margin:.3rem 0 0;font-size:clamp(1.625rem,4.2vw,2.6rem);line-height:1.3;letter-spacing:-.01em}
+header.top .tag{margin:.5rem 0 0;color:var(--muted)}
+
+/* 탭 막대 (스크롤바는 숨기고 가로 스크롤은 유지) */
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;align-items:stretch;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs .home{flex:none;display:flex;align-items:center;padding:0 12px 0 0;margin-right:6px;font-weight:700;font-size:.8125rem;text-decoration:none;color:var(--muted);border-right:1px solid var(--line)}
+nav.tabs ol{list-style:none;margin:0;padding:0;display:flex;gap:2px}
+nav.tabs li a{display:block;white-space:nowrap;padding:.8rem .9rem;font-size:.9rem;font-weight:600;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+nav.tabs li a:hover{color:var(--ink)}
+nav.tabs li a.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+
+/* 탭 본문: JS가 켜지면 한 섹션만 표시 */
+main{padding:1.6rem 0 3rem}
+.js section.card{display:none}
+.js section.card.on{display:block}
+section.card{margin:0 0 1.5rem}
+section.card>h2{margin:0 0 1.1rem;padding-bottom:.55rem;border-bottom:2px solid var(--ink);font-size:1.625rem;line-height:1.35}
+section.card h3{margin:1.8rem 0 .6rem;font-size:1.25rem}
+section.card h4{margin:1.3rem 0 .4rem;font-size:1rem}
+p,li{font-size:1rem}
+.key{background:var(--accent-soft);border-left:6px solid var(--accent);border-radius:0 10px 10px 0;padding:.7rem 1rem;margin:1rem 0}
+.key b{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;color:var(--accent);margin-right:.5rem}
+blockquote{margin:1rem 0;padding:.4rem 1rem;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c1);border-radius:10px;color:var(--muted)}
+blockquote>:first-child{margin-top:.3rem}blockquote>:last-child{margin-bottom:.3rem}
+code{font-size:.875em;background:var(--grid);padding:.1em .4em;border-radius:5px}
+.codebox{position:relative;margin:1rem 0}
+.codebox pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow:auto;font-size:.8125rem;line-height:1.6}
+.codebox pre code{background:none;padding:0;font-size:inherit}
+.copybtn{position:absolute;top:8px;right:8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--muted);cursor:pointer}
+.copybtn:hover{color:var(--accent);border-color:var(--accent)}
+.lang{position:absolute;top:10px;right:64px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;color:var(--muted)}
+.tbl{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--grid);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+details.fold{margin:1rem 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 1rem}
+details.fold summary{cursor:pointer;padding:.7rem 0;font-weight:600;color:var(--accent)}
+li.task{list-style:none;margin-left:-1.3rem}li.task input{margin-right:.5rem;accent-color:var(--accent)}
+img{max-width:100%;border-radius:10px}
+
+/* 탭 하단 이전·다음 */
+.tabnav{display:flex;justify-content:space-between;gap:12px;margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.tabnav button{flex:0 1 auto;font:inherit;font-size:.9rem;font-weight:600;padding:.55rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.tabnav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.tabnav button:disabled{opacity:.4;cursor:default}
+
+/* 단계 간 이동 */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0 0}
+.pager a{display:block;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.pager .next{text-align:right}
+
+/* 포털 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:1.4rem}
+.step{position:relative;display:block;padding:1rem 1.1rem 1rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;overflow:hidden}
+.step::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--sc,var(--c3))}
+.step:hover{border-color:var(--sc,var(--c3))}
+.step .no{display:inline-block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:.1rem .6rem;border-radius:999px;color:var(--sc,var(--c3));background:var(--scs,var(--c3s))}
+.step h2{margin:.5rem 0 .2rem;font-size:1.25rem}
+.step p{margin:.2rem 0;color:var(--muted);font-size:.9rem}
+.step .tech{margin-top:.4rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.step:nth-child(5n+1){--sc:var(--c1);--scs:var(--c1s)}.step:nth-child(5n+2){--sc:var(--c2);--scs:var(--c2s)}
+.step:nth-child(5n+3){--sc:var(--c3);--scs:var(--c3s)}.step:nth-child(5n+4){--sc:var(--c4);--scs:var(--c4s)}
+.step:nth-child(5n+5){--sc:var(--c5);--scs:var(--c5s)}
+
+@media(max-width:640px){section.card>h2{font-size:1.25rem}.pager{grid-template-columns:1fr}.tabnav button{flex:1}}
+
+/* 드롭다운 묶음 */
+nav.tabs .grp{position:relative}
+nav.tabs .gbtn{display:block;white-space:nowrap;padding:.8rem .9rem;font:inherit;font-size:.9rem;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
+nav.tabs .gbtn:hover{color:var(--ink)}
+nav.tabs .gbtn.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+nav.tabs .gbtn .car{font-size:.7rem;margin-left:.15rem}
+nav.tabs .menu{display:none;list-style:none;margin:0;padding:6px;min-width:220px;max-width:min(420px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);z-index:30}
+nav.tabs .menu.open{display:block;position:fixed}
+nav.tabs .menu li a{white-space:normal;padding:.5rem .8rem;border-bottom:0;border-radius:7px;font-weight:500}
+nav.tabs .menu li a:hover{background:var(--grid);color:var(--ink)}
+nav.tabs .menu li a.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+
+/* 영역 드롭다운: 사전준비 ▾ | 일반 스테이지 ▾ | 복습 ▾ */
+nav.tabs ol.zones{display:flex;align-items:stretch;gap:2px}
+nav.tabs .zone .gbtn{display:flex;flex-wrap:wrap;align-items:center;gap:0 .15rem;min-width:9.5rem;text-align:left;padding:.55rem 1rem .5rem}
+nav.tabs .zone .gbtn .zn::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--zc,var(--accent));margin-right:.45rem}
+nav.tabs .zone .gbtn .cur{flex-basis:100%;max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;font-weight:500;color:var(--muted);min-height:1.1em}
+nav.tabs .zone .gbtn.on{border-bottom-color:var(--zc,var(--accent))}
+nav.tabs .z-pre{--zc:var(--c1)}nav.tabs .z-main{--zc:var(--c3)}nav.tabs .z-post{--zc:var(--c2)}
+nav.tabs .menu .mh{padding:.5rem .8rem .2rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;letter-spacing:.06em;color:var(--muted)}
+nav.tabs .menu .mh:not(:first-child){margin-top:.3rem;border-top:1px solid var(--line)}
+
+/* 레이아웃 정리: 배너는 모눈 배경이 보이게, 탭 막대·본문은 패널로 구분 */
+header.top{background:transparent;border-bottom:0;padding:2.4rem 0 1.5rem}
+header.top .in{display:block}
+header.top h1{margin-top:.35rem}
+nav.tabs{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+nav.tabs .in{align-items:center}
+nav.tabs .home{align-self:stretch}
+main.wrap{padding-top:1.4rem;padding-bottom:3rem}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.6rem 1.8rem 1.4rem;margin:0 0 1.2rem}
+section.card>h2{border-bottom-color:var(--accent)}
+.pager{margin-top:0}
+@media(max-width:640px){header.top{padding:1.6rem 0 1rem}section.card{padding:1.1rem 1rem}}
+
+/* 탭 막대도 모눈 배경: 모눈을 화면에 고정해 배너·탭 막대·본문이 같은 격자로 이어지게 함 */
+body,nav.tabs{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+nav.tabs{box-shadow:none}
+nav.tabs .zone .gbtn{background:transparent}
+nav.tabs .zone .gbtn.on{background:var(--accent-soft)}
+
+/* 용어 정리·퀴즈·자격증 태그 (모든 테마 공통 규약: .glossary .quiz .opts .exp .qscore .tagfilter .chip) */
+.chip{display:inline-block;margin:0 .2rem .1rem 0;padding:.05rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.5;color:var(--accent);background:var(--accent-soft);vertical-align:middle;white-space:nowrap}
+.tagfilter{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}
+.tagfilter button{font:inherit;font-size:.82rem;font-weight:600;padding:.25rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.tagfilter button:hover{border-color:var(--accent);color:var(--accent)}
+.tagfilter button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.glossary td:first-child{white-space:nowrap}
+.card{counter-reset:q}
+.quiz{counter-increment:q;margin:.9rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card))}
+.quiz .q{margin:0 0 .6rem;font-weight:700}
+.quiz .q::before{content:"Q" counter(q) ". ";color:var(--accent)}
+.quiz .opts{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.quiz .opts button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.quiz:not(.done) .opts button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.quiz .opts button.ok{border-color:#2f7d3a;background:rgba(47,125,58,.14);font-weight:700}
+.quiz .opts button.bad{border-color:#b3372f;background:rgba(179,55,47,.14)}
+.quiz.done .opts button{cursor:default}
+.quiz .exp{display:none;margin-top:.7rem;padding:.6rem .8rem;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:.9rem}
+.quiz.done .exp{display:block}
+.qscore{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .6rem;font-weight:700;color:var(--accent)}
+.qscore .qreset{font:inherit;font-size:.8rem;font-weight:600;padding:.2rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.qscore .qreset:hover{border-color:var(--accent);color:var(--accent)}
+
+/* SVG 도식 (인라인): 글자는 본문 색, 강조는 테마 변수 사용 */
+figure.diagram{margin:1.1rem 0;text-align:center}
+figure.diagram svg{max-width:100%;height:auto;color:var(--ink)}
+figure.diagram figcaption{margin-top:.4rem;font-size:.82rem;color:var(--muted)}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="cp-data-strip" style="background:var(--grid);border-bottom:1px solid var(--line);font-size:.82rem"><div style="max-width:1120px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><a href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:var(--ink)"><img src="../assets/compaz-icon.png" alt="" style="width:20px;height:20px;border-radius:999px;object-fit:cover;border:1px solid var(--line)"><span>compazplay</span></a><span style="opacity:.45">/</span><a href="../index.html" style="text-decoration:none;font-weight:600;color:var(--accent)">← 메트리카 평원 지도</a><span style="opacity:.45">/</span><span style="color:var(--muted)">STEP 03 · 가설 역량</span></div></div></div>
+
+<header class="top"><div class="in"><div class="eyebrow">STEP 03</div><h1>Step 3: 가설 역량</h1></div></header>
+<nav class="tabs" id="tabs"><div class="in"><a class="home" href="../index.html">← 데이터 분석</a><ol class="zones"><li class="zone grp z-main"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">일반 스테이지</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#c1">개요</a></li><li><a href="#c2">구성</a></li><li class="mh">Stage 1~4</li><li><a href="#stage1">Stage 1 · 가설검정 기초 — &quot;우연&quot;과 &quot;진짜 효과&quot; 구분하기</a></li><li><a href="#stage2">Stage 2 · p-value와 의사결정의 리스크 관리</a></li><li><a href="#stage3">Stage 3 · 카이제곱검정 — 그룹 간 반응과 선호도 차이 분석</a></li><li><a href="#stage4">Stage 4 · 엑셀 교차분석 실습 &amp; 마케팅 데이터 검정</a></li><li class="mh">Stage 5~8</li><li><a href="#stage5">Stage 5 · 구글시트로 하는 t-검정 실습 — 마케팅 이메일 A/B</a></li><li><a href="#stage6">Stage 6 · A/B 테스트 설계 — 지표 정의 및 표본 크기 산정</a></li><li><a href="#stage7">Stage 7 · A/B 테스트 실행과 현업에서 빠지는 5가지 함정</a></li><li><a href="#stage8">Stage 8 · t-검정 완전 정복 &amp; 검정력 깊이 보기 (보충)</a></li></ul></li></ol></div></nav>
+<main class="wrap">
+<section class="card" id="c1"><h2>개요</h2><p>가설검정의 기초부터 p-value, 카이제곱, t-검정, 교차분석, A/B 테스트 설계·실행까지 — "우연"과 "진짜 효과"를 구분하는 실무 검정을 다룹니다.</p></section><section class="card" id="c2"><h2>구성</h2><ul><li>Stage 1 — 가설검정 기초: 우연과 진짜 효과 구분하기</li><li>Stage 2 — p-value와 의사결정의 리스크 관리</li><li>Stage 3 — 카이제곱검정: 그룹 간 반응·선호도 차이 분석</li><li>Stage 4 — 엑셀 교차분석 실습 &amp; 마케팅 데이터 검정</li><li>Stage 5 — 구글시트 t-검정 실습: 마케팅 이메일 A/B</li><li>Stage 6 — A/B 테스트 설계: 지표 정의·표본 크기</li><li>Stage 7 — A/B 테스트 실행과 현업의 5가지 함정</li><li>Stage 8 — (보충) t-검정 완전 정복 &amp; 검정력</li></ul></section><section class="card" id="stage1"><h2>Stage 1 · 가설검정 기초 — &quot;우연&quot;과 &quot;진짜 효과&quot; 구분하기</h2><h3>개요</h3>
+<blockquote><p><b>이 교안 사용법</b></p></blockquote>
+<p>이 자료는 강의를 들으며, 그리고 강의가 끝난 뒤 혼자 복습할 때 읽는 학습 노트입니다. 수식이나 복잡한 계산은 없습니다. 대신 "데이터를 믿고 결정을 내려도 될까?"를 판단하는 사고방식을 익히는 데 집중합니다. 각 장 끝의 <b> 잠깐 정리</b>와 마지막의 <b>복습 문제</b>를 꼭 활용하세요.</p>
+<blockquote></blockquote>
+<h4>오늘 배우는 것</h4>
+<p>이 시간이 끝나면 여러분은 다음을 할 수 있게 됩니다.</p>
+<ol><li>평균이나 비율 같은 <b>단순한 숫자 비교가 왜 우리를 속이는지</b> 이해한다.</li><li><b>법정 재판 비유</b>로 귀무가설(H_0)과 대립가설(H_1)이 무엇인지 자기 말로 설명한다.</li><li>내 업무의 기획서 문장을 검증 가능한 '가설 문장'으로 바꿀 수 있다.</li></ol>
+<h5>오늘 딱 하나만 기억한다면</h5>
+<blockquote><p><b>"숫자가 크다고 진짜가 아니다. 그 차이가 '우연'일 가능성을 따져봐야 한다."</b></p>
+<p>데이터로 판단한다는 건 = 눈앞의 성과가 진짜 실력(신호)인지 운(소음)인지 가려내는 일입니다.</p></blockquote>
+<h4>1장. 숫자에 속지 마세요 — '데이터 착시 현상'</h4>
+<h5>먼저 이 질문부터</h5>
+<p>어느 날 A/B 테스트 결과가 이렇게 나왔습니다.</p>
+<ul><li><b>A안 전환율: 3.1%</b></li><li><b>B안 전환율: 3.5%</b></li></ul>
+<p>B안이 0.4%p 더 높네요. 자, 여러분이 결정권자라면 <b>바로 B안으로 바꾸시겠습니까?</b></p>
+<p>대부분 "높은 쪽이니까 B안?"이라고 생각하기 쉽습니다. 그런데 여기서 잠깐 멈춰야 합니다. 그 0.4%p 차이가 <b>진짜 B안이 더 좋아서</b> 생긴 걸까요, 아니면 <b>그냥 그날 운이 좋아서</b> 생긴 걸까요? 이 질문에 답하는 게 오늘 배울 내용의 전부입니다.</p>
+<h5>표본이 작으면 숫자가 '춤춘다'</h5>
+<p>두 가지 상황을 비교해 봅시다. 똑같이 "B안이 더 높다"는 결과지만, 믿음이 가는 정도는 완전히 다릅니다.</p>
+<p><b>상황 A — 10명에게만 보여준 경우</b></p>
+<div class="tbl"><table><tr><th></th><th>보여준 사람</th><th>구매한 사람</th><th>전환율</th></tr><tr><td>A안</td><td>10명</td><td>0명</td><td><b>0%</b></td></tr><tr><td>B안</td><td>10명</td><td>1명</td><td><b>10%</b></td></tr></table></div>
+<p>숫자만 보면 "B안이 무려 10%p나 높다!"입니다. 그런데 실제로 벌어진 일은 그냥 <b>B안 쪽에 마음 정한 손님이 한 명 더 있었던 것</b>뿐입니다. 만약 그 한 명이 마침 화장실에 가느라 안 샀다면? 전환율은 10%에서 0%로 곤두박질칩니다. <b>단 한 사람 때문에 결과가 완전히 뒤집히는</b> 겁니다.</p>
+<p>이게 바로 '표본이 작으면 숫자가 춤춘다'는 뜻입니다. 사람 수가 적으면, 우연히 한두 명이 어떻게 행동하느냐에 따라 숫자가 크게 요동칩니다.</p>
+<p><b>상황 B — 10,000명에게 보여준 경우</b></p>
+<div class="tbl"><table><tr><th></th><th>보여준 사람</th><th>구매한 사람</th><th>전환율</th></tr><tr><td>A안</td><td>10,000명</td><td>310명</td><td><b>3.1%</b></td></tr><tr><td>B안</td><td>10,000명</td><td>350명</td><td><b>3.5%</b></td></tr></table></div>
+<p>이제 훨씬 믿음이 갑니다. 여기서는 한 사람이 사고 안 사고가 전체 숫자를 흔들지 못하니까요. 하지만! 그렇다고 "1만 명이나 봤으니 3.5%가 무조건 진짜"라고 단정할 수 있을까요? <b>그것도 아직 모릅니다.</b> 0.4%p라는 이 차이도, 여전히 우연으로 생겼을 가능성이 남아 있습니다.</p>
+<h5>그래서 핵심은?</h5>
+<blockquote><p>데이터 분석의 핵심은 <b>숫자의 크기 그 자체</b>가 아닙니다.</p></blockquote>
+<p>"이 차이가 순전히 운(우연)으로 일어났을 가능성이 얼마나 되는가?"를 따지는 것입니다.</p>
+<blockquote></blockquote>
+<p>같은 "B안이 높다"라도, 10명 기준이면 우연일 가능성이 매우 크고, 1만 명 기준이면 우연일 가능성이 줄어듭니다. 우리는 이 '우연일 가능성'을 감(感)이 아니라 <b>확률로 계산</b>하는 법을 앞으로 배우게 됩니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>작은 표본의 큰 차이(상황 A의 10%p)는 대부분 <b>우연</b>입니다.</li><li>큰 표본이라도 차이가 자동으로 '진짜'가 되는 건 아닙니다.</li><li>볼 것은 숫자의 크기가 아니라 "우연일 가능성"입니다.</li></ul></blockquote>
+<h4>2장. 모든 데이터는 '신호 + 소음'이다</h4>
+<h5>라디오 주파수를 떠올려 보세요</h5>
+<p>라디오 주파수를 정확히 못 맞추면 '지직-' 하는 잡음 사이로 음악이 희미하게 섞여 들립니다. 이때 우리 귀에 들어오는 소리는 두 가지가 섞인 겁니다. 진짜 듣고 싶은 <b>음악</b>, 그리고 아무 의미 없는 <b>잡음</b>.</p>
+<p>데이터도 정확히 똑같습니다. 우리가 보는 모든 숫자는 두 가지가 섞여 있습니다.</p>
+<ul><li><b>신호(Signal)</b> = 진짜 효과로 생긴 변화 (라디오의 음악)</li><li><b>소음(Noise)</b> = 우연·무작위로 생긴 변동 (라디오의 잡음)</li></ul>
+<blockquote><p><b>데이터 = 신호(진짜 효과) + 소음(우연한 변동)</b></p></blockquote>
+<p>예를 들어 새 기능을 출시했더니 반응이 좋았다고 합시다. 이 좋은 반응은 정말 기능이 훌륭해서(신호)일 수도 있지만, 하필 그날 관심 많은 고객이 몰렸거나, 경쟁사가 잠깐 쉬어서(소음)일 수도 있습니다. 겉으로 보이는 숫자만으로는 둘을 구분할 수 없습니다.</p>
+<h5>'우연'은 생각보다 자주 일어납니다 — 동전 이야기</h5>
+<p>"에이, 우연이 그렇게 자주 일어나겠어?"라고 생각할 수 있습니다. 동전으로 확인해 봅시다.</p>
+<p>동전을 던져 <b>앞면이 연속으로 나올 확률</b>을 하나씩 계산해 보겠습니다. 곱셈만 쓰니 걱정 마세요.</p>
+<div class="tbl"><table><tr><th>던진 횟수</th><th>계산</th><th>모두 앞면일 확률</th></tr><tr><td>1번</td><td>1/2</td><td>50%</td></tr><tr><td>2번</td><td>1/2 × 1/2</td><td>25%</td></tr><tr><td>3번</td><td>1/2 × 1/2 × 1/2</td><td>12.5%</td></tr><tr><td><b>4번</b></td><td>1/2 × 1/2 × 1/2 × 1/2</td><td><b>약 6.25%</b></td></tr></table></div>
+<p>동전을 4번 던져서 4번 모두 앞면이 나올 확률이 6.25%입니다. 다시 말해, <b>16번 중 1번꼴</b>로 일어난다는 뜻이에요. 생각보다 훨씬 자주 일어나죠?</p>
+<p>여기서 얻는 교훈은 이렇습니다. <b>"우연히" 좋은 결과가 몇 번 연달아 나오는 일은 드물지 않습니다.</b> 그러니 좋은 성과를 봤을 때 "이건 실력이야!"라고 바로 믿기보다, "혹시 동전 4연속 앞면 같은 우연은 아닐까?"라고 한 번 의심해 보는 습관이 필요합니다.</p>
+<h5>그래서 '가설검정'이 필요합니다</h5>
+<p>바로 이 지점에서 가설검정(Hypothesis Test)이 등장합니다. 정의는 간단합니다.</p>
+<blockquote><p><b>가설검정이란?</b></p></blockquote>
+<p>내 눈앞의 성과가 <b>'소음(우연)'인지 '진짜 신호(효과)'인지 가려내는 검증 절차</b>입니다. 쉽게 말해, <b>소음을 걸러내는 필터</b>입니다.</p>
+<blockquote></blockquote>
+<p>가설검정은 이렇게 질문합니다. <b>"만약 아무 효과가 없었다면(순전히 운이었다면), 지금 같은 결과가 나올 수 있었을까? 나온다면 얼마나 자주 나올까?"</b> 만약 "운으로는 도저히 이런 결과가 안 나온다"는 답이 나오면, 그제야 우리는 "이건 진짜 효과다"라고 인정합니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>모든 데이터 = <b>신호(진짜 효과)</b> + <b>소음(우연)</b>.</li><li>우연(동전 4연속 = 6.25%)은 생각보다 자주 일어납니다.</li><li>가설검정 = 소음을 걷어내고 진짜 신호만 남기는 <b>필터</b>.</li></ul></blockquote>
+<h4>3장. 법정 재판으로 배우는 가설검정</h4>
+<p>가설검정의 논리는 <b>법정 재판과 완전히 똑같습니다.</b> 이 비유 하나만 확실히 이해하면 오늘 강의의 핵심을 다 잡은 겁니다.</p>
+<h5>판사는 일단 '무죄'로 시작합니다</h5>
+<p>법정에 새로운 피고인이 섰습니다. 판사는 처음에 이 사람을 유죄로 볼까요, 무죄로 볼까요? 정답은 <b>무죄</b>입니다. 확실한 증거가 나오기 전까지는 죄가 없다고 봅니다. 이것이 그 유명한 <b>무죄 추정의 원칙</b>입니다.</p>
+<p>왜 이렇게 할까요? 만약 반대로 '일단 유죄로 보고 시작'한다면, 억울한 사람이 쏟아질 겁니다. 그래서 아주 신중하게, <b>확실한 증거가 있을 때만</b> 유죄로 판단하는 겁니다.</p>
+<h5>통계도 똑같이 '효과 없음'으로 시작합니다</h5>
+<p>새로운 B안을 들고 오면, 통계는 일단 이렇게 의심부터 합니다. <b>"에이, 효과 없겠지. 그냥 우연일 거야."</b> 이 소극적이고 보수적인 기본 입장을 귀무가설(H_0)이라고 부릅니다.</p>
+<ul><li><b>귀무가설($H_0$, Null Hypothesis):</b> "차이가 <b>없다</b> / 효과가 <b>없다</b> / 그냥 우연이다"</li><li>이름 풀이: '귀무(歸無)' = '없음(無)으로 돌아간다', 즉 "차이가 없다"는 뜻입니다.</li></ul>
+<p>반대로, 우리가 재판에서 진짜 밝히고 싶은 건 '유죄'죠. 통계에서 우리가 진짜 증명하고 싶은 주장, "B안은 진짜 효과가 있다!"를 대립가설(H_1)이라고 부릅니다.</p>
+<ul><li><b>대립가설($H_1$, Alternative Hypothesis):</b> "차이가 <b>있다</b> / 효과가 <b>있다</b>"</li><li>우리가 데이터로 <b>입증하고 싶은</b> 바로 그 주장입니다.</li></ul>
+<h5>한눈에 보는 대응표</h5>
+<div class="tbl"><table><tr><th>구분</th><th>법정 재판</th><th>비즈니스 가설검정</th></tr><tr><td><b>피고인</b></td><td>용의자</td><td>내가 만든 <b>새로운 B안 (변화)</b></td></tr><tr><td><b>기본 입장</b></td><td>무죄 추정 ("죄가 없다")</td><td><b>귀무가설 H_0</b> ("효과 없다 / 우연이다")</td></tr><tr><td><b>입증 목표</b></td><td>유죄 판결 ("증거가 명백하다")</td><td><b>대립가설 H_1</b> ("진짜 효과가 있다")</td></tr><tr><td><b>판단 기준</b></td><td>합리적 의심이 없는 증거</td><td>데이터 분석 결과 (p-value)</td></tr></table></div>
+<h5>가장 중요한 포인트 — "증명 책임은 검사에게 있다"</h5>
+<p>재판에서 피고인이 스스로 무죄를 증명하는 게 아닙니다. <b>검사가 유죄라는 증거를 충분히 내놓아야</b> 비로소 판결이 뒤집힙니다.</p>
+<p>통계도 똑같습니다. 데이터가 "우연으로는 도저히 이런 결과가 안 나온다"는 충분한 증거를 보여줘야만, 그제야 귀무가설(효과 없음)을 버리고 대립가설(효과 있음)을 채택합니다. 증거가 부족하면? 그냥 "효과 있다고 말할 근거가 부족하다"에서 멈춥니다.</p>
+<p>그래서 통계에서는 절대 "효과가 없음을 증명했다"고 말하지 않습니다. 재판에서 증거 불충분으로 풀려난 사람이 '결백을 증명한' 게 아니라 '유죄라고 할 증거가 부족했던' 것과 똑같습니다. <b>이 미묘한 차이가 통계적 사고의 핵심</b>입니다.</p>
+<h5>그럼 '충분한 증거'는 어떻게 판단하나요? (p-value 맛보기)</h5>
+<p>재판의 판단 기준이 '합리적 의심이 없는 증거'라면, 통계의 판단 기준은 p-value(유의확률)입니다. 오늘은 딱 이 한 줄만 기억하세요.</p>
+<blockquote><p><b>p-value = "효과가 없다(우연이다)고 가정했을 때, 지금 같은 결과가 나올 확률"</b></p></blockquote>
+<p>이 확률이 아주 작으면(예: 5%보다 작으면)  "우연치고는 너무 말이 안 되는데?  진짜 효과다!"라고 판단합니다. 반대로 이 확률이 크면  "이 정도는 우연으로도 충분히 나올 수 있네  아직 못 믿겠다"가 됩니다. 구체적인 계산법은 <b>다음 시간</b>에 배웁니다. 오늘은 개념만 알면 충분합니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>귀무가설(H_0)</b> = "효과 없다 / 우연이다" (무죄 추정, 항상 여기서 출발).</li><li><b>대립가설(H_1)</b> = "진짜 효과 있다" (우리가 증명하고 싶은 것, 유죄 입증).</li><li>데이터가 충분한 증거를 보여줘야만 H_0를 버립니다. 증명 책임은 '검사(데이터)'에게 있습니다.</li><li>판단 기준은 <b>p-value</b>(우연일 확률). 작을수록 '진짜 효과'라는 신호.</li></ul></blockquote>
+<h4>4장. 기획서 문장을 '가설'로 바꾸는 3단계</h4>
+<p>이제 배운 논리를 실제 업무에 써먹어 봅시다. 현업 기획서는 대부분 "~하면 ~좋아질 것이다"라는 막연한 문장으로 되어 있습니다. 이걸 검증 가능한 가설로 바꾸는 데는 3단계면 충분합니다.</p>
+<h5>1단계 — 무엇을 측정할지 정한다 (타겟 &amp; 지표)</h5>
+<p><b>"누가"의 "어떤 지표"를 변화시키려는지</b> 구체적인 숫자로 못 박습니다. 이게 가장 중요하고, 가장 많이 실수하는 단계입니다.</p>
+<ul><li>나쁜 예: "매출이 늘 것이다", "반응이 좋아질 것이다"  너무 막연해서 측정 불가</li><li>좋은 예: "결제 페이지 방문자의 <b>결제 버튼 클릭률</b>", "가입 후 <b>3일 내 재방문율</b>"</li></ul>
+<blockquote><p><b>팁:</b> "이걸 숫자로 셀 수 있나?"를 자문하세요. 셀 수 없으면 아직 지표가 아닙니다.</p></blockquote>
+<h5>2단계 — 귀무가설(H_0)을 세운다</h5>
+<p>3장에서 배운 '무죄 추정'입니다. 출발점은 항상 "차이가 없다"입니다.</p>
+<blockquote><p><b>H_0:</b> 새로운 방식과 기존 방식은 (그 지표에) <b>차이가 없다.</b> (A = B)</p></blockquote>
+<h5>3단계 — 대립가설(H_1)을 세운다</h5>
+<p>내가 진짜 주장하고 싶은 것, 즉 증명하고 싶은 것을 씁니다.</p>
+<blockquote><p><b>H_1:</b> 새로운 방식이 기존과 <b>차이가 있다</b> (A \neq B) 또는 <b>더 높다</b> (B &gt; A)</p></blockquote>
+<h5>예시로 한 번에 보기</h5>
+<blockquote><p><b>기획서 문장:</b> <i>"결제 버튼 색상을 빨간색으로 바꾸면 매출이 늘 것이다."</i></p>
+<p>3단계로 변환</p>
+<ul><li><b>1단계 (타겟·지표):</b> 결제 페이지 방문자의 <b>'결제 버튼 클릭률'</b></li><li><b>2단계 — 귀무가설(H_0):</b> 버튼 색상을 바꿔도 클릭률에 차이가 <b>없다.</b></li><li><b>3단계 — 대립가설(H_1):</b> 빨간색 버튼이 기존 버튼보다 클릭률이 <b>더 높다.</b></li></ul></blockquote>
+<p>이렇게 세 문장으로 정리하면, 두루뭉술하던 기획서가 <b>데이터로 검증 가능한 질문</b>으로 바뀝니다.</p>
+<h5>'더 높다' vs '다르다' — 방향을 정할까 말까?</h5>
+<p>대립가설을 쓸 때 두 가지 방식이 있습니다.</p>
+<ul><li><b>"더 높다" (B &gt; A):</b> 미리 "빨간 게 더 좋을 것"이라는 <b>방향이 분명할 때</b> 사용</li><li><b>"다르다" (A \neq B):</b> 어느 쪽이 좋을지 <b>모를 때</b> 사용 (더 높을 수도, 낮을 수도)</li></ul>
+<p>처음에는 방향을 함부로 단정하기 어려우니 <b>"다르다"로 두는 것이 안전</b>합니다. 확신이 있을 때만 "더 높다"로 좁히면 됩니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>1단계: <b>측정 가능한 지표</b>로 좁히기 (가장 중요!)</li><li>2단계: H_0 = "차이 없다" (항상 여기서 출발)</li><li>3단계: H_1 = "차이 있다 / 더 높다" (증명하고 싶은 주장)</li></ul></blockquote>
+<h4>5장. 직접 해보기 — "내 현업 과제 가설 세우기"</h4>
+<p>배운 3단계로 여러분의 실제 프로젝트를 가설로 바꿔볼 차례입니다. 거창한 프로젝트가 아니어도 좋습니다. 지금 하고 있거나 하려는 일 — 배너 교체, 메일 제목 변경, 할인 쿠폰 무엇이든 하나 떠올려 보세요.</p>
+<h5>먼저 완성된 예시부터 보기</h5>
+<blockquote><p><b>프로젝트 개요:</b> 메인 배너 이미지 교체<b>측정 지표:</b> 배너 클릭률<b>귀무가설(H_0):</b> 배너를 바꾸어도 클릭률에 <b>차이가 없다.대립가설(H_1):</b> 새로 바꾼 배너가 기존 배너보다 클릭률이 <b>더 높다.</b></p></blockquote>
+<h5>이제 내 차례 (빈칸을 채워보세요)</h5>
+<blockquote><p><b>내 프로젝트 개요:</b> _______________________________________________<b>측정 지표:</b> _______________________________________________</p></blockquote>
+<p><i>(숫자로 셀 수 있는 것으로! 예: 클릭률, 구매 전환율, 재방문율)</i><b>귀무가설(H_0):</b> ___________________을(를) 바꾸어도 ___________________에 <b>차이가 없다.대립가설(H_1):</b> 새로 바꾼 ___________________이(가) 기존보다 ___________________이(가) <b>더 높다 / 다르다.</b></p>
+<blockquote></blockquote>
+<h5>작성 후 스스로 점검하기</h5>
+<ul><li class="task"><label><input type="checkbox"> <span>측정 지표가 <b>숫자로 셀 수 있는 것</b>인가? ("좋아진다" 같은 막연한 표현 )</span></label></li><li class="task"><label><input type="checkbox"> <span>귀무가설을 "차이가 없다"로 세웠는가? (실수로 "효과 있다"로 쓰지 않았는지)</span></label></li><li class="task"><label><input type="checkbox"> <span>대립가설의 대상이 <b>측정 지표와 일치</b>하는가? (지표는 클릭률인데 가설은 매출 )</span></label></li></ul>
+<h4>오늘의 핵심 한눈에 정리</h4>
+<div class="tbl"><table><tr><th>개념</th><th>쉬운 설명</th><th>오늘의 비유</th></tr><tr><td><b>데이터 착시</b></td><td>표본이 작으면 숫자가 크게 요동친다</td><td>손님 1명에 전환율이 10%p 출렁</td></tr><tr><td><b>신호(Signal)</b></td><td>진짜 효과로 생긴 변화</td><td>라디오의 음악</td></tr><tr><td><b>소음(Noise)</b></td><td>우연·운으로 생긴 변동</td><td>라디오의 '지직' 잡음</td></tr><tr><td><b>가설검정</b></td><td>성과가 신호인지 소음인지 가려내는 절차</td><td>소음을 걸러내는 필터 / 재판</td></tr><tr><td><b>귀무가설 H_0</b></td><td>"차이 없다 / 우연이다" (출발점)</td><td>무죄 추정</td></tr><tr><td><b>대립가설 H_1</b></td><td>"진짜 효과 있다" (증명 목표)</td><td>유죄 입증</td></tr><tr><td><b>p-value</b></td><td>우연이라 가정했을 때 이 결과가 나올 확률</td><td>판결을 뒤집는 증거의 세기</td></tr></table></div>
+<blockquote><p><b> 오늘의 One Big Idea 다시 한번</b></p></blockquote>
+<p>"숫자가 크다고 진짜가 아니다. 그 차이가 <b>우연일 가능성</b>을 따져봐야 한다. 그리고 우리는 판사처럼, <b>확실한 증거가 있을 때만</b> '효과 있다'고 판결한다."</p>
+<blockquote></blockquote>
+<h4>스스로 점검하는 복습 문제</h4>
+<p>먼저 답을 생각해 본 뒤, 아래 정답과 맞춰보세요.</p>
+<p><b>문제 1.</b> 10명에게 A안·B안을 보여줬더니 A안은 0명, B안은 1명이 구매했습니다(0% vs 10%). "B안이 10%p 높으니 무조건 B안이다"라는 판단이 위험한 이유는 무엇일까요?</p>
+<p><b>문제 2.</b> 동전을 4번 던져 4번 모두 앞면이 나올 확률은 약 몇 %일까요? 그리고 이 사실이 우리에게 주는 교훈은?</p>
+<p><b>문제 3.</b> "데이터 = ( ) + ( )" 빈칸에 들어갈 두 단어는?</p>
+<p><b>문제 4.</b> 다음 중 귀무가설(H_0)은 어느 쪽일까요? (가) "새 배너가 기존보다 클릭률이 더 높다" (나) "새 배너를 써도 클릭률에 차이가 없다"</p>
+<p><b>문제 5.</b> 아래 기획서 문장을 3단계(지표 / H_0 / H_1)로 바꿔보세요. <i>"팝업 안내창을 띄우면 이벤트 참여가 늘 것이다."</i></p>
+<p>정답 확인하기 (클릭)</p>
+<p><b>정답 1.</b> 표본이 10명으로 너무 작기 때문입니다. 단 한 명의 행동에 따라 전환율이 0%10%로 크게 뒤집힐 수 있어, 이 차이는 진짜 효과가 아니라 우연(소음)일 가능성이 매우 큽니다.</p>
+<p><b>정답 2.</b> 약 <b>6.25%</b>(= 1/2 × 1/2 × 1/2 × 1/2 = 1/16, 16번 중 1번). 교훈: <b>우연히 좋은 결과가 몇 번 연달아 나오는 일은 드물지 않으므로</b>, 좋은 성과를 봐도 "혹시 우연은 아닐까?"라고 한 번 의심해야 한다.</p>
+<p><b>정답 3.</b> <b>신호(Signal, 진짜 효과)</b> + <b>소음(Noise, 우연한 변동)</b></p>
+<p><b>정답 4.</b> <b>(나)</b>. 귀무가설은 항상 "차이가 없다 / 효과가 없다"라는 보수적인 출발점입니다. (가)는 우리가 증명하고 싶은 대립가설(H_1)입니다.</p>
+<p><b>정답 5 (예시):</b></p>
+<ul><li><b>측정 지표:</b> 이벤트 페이지 방문자의 <b>이벤트 참여율(참여 버튼 클릭률)</b></li><li><b>귀무가설(H_0):</b> 팝업 안내창을 띄워도 이벤트 참여율에 <b>차이가 없다.</b></li><li><b>대립가설(H_1):</b> 팝업 안내창을 띄우면 참여율이 기존보다 <b>더 높다.</b></li></ul>
+<h4>이것만은 오해하지 마세요</h4>
+<p>첫 시간부터 많은 사람이 헷갈리는 4가지입니다. 미리 짚고 갑시다.</p>
+<ol><li><b>"귀무가설을 채택했다 = 효과가 없음이 증명됐다"</b>  </li></ol>
+<p>정확히는 "효과가 있다고 말할 증거가 부족하다"는 뜻입니다. 증거 불충분으로 풀려난 것이 '결백 증명'은 아닌 것과 같습니다.</p>
+<ol><li><b>"p-value = B안이 진짜일 확률"</b>  </li></ol>
+<p>p-value는 "효과가 없다(우연이다)고 가정했을 때, 이런 결과가 나올 확률"입니다. "B안이 옳을 확률"이 아닙니다.</p>
+<ol><li><b>"표본이 크기만 하면 무조건 믿을 수 있다"</b>  </li></ol>
+<p>표본이 커도 <b>한쪽으로 치우치게(편향되게) 모았다면</b>(예: 특정 시간대·특정 채널만) 신뢰할 수 없습니다. '얼마나 모았나'만큼 '어떻게 모았나'도 중요합니다.</p>
+<ol><li><b>"통계적으로 차이가 있다 = 비즈니스적으로 중요하다"</b>  </li></ol>
+<p>둘은 다릅니다. 표본이 아주 크면 0.01%p 같은 미세한 차이도 '통계적으로는 유의'하게 나올 수 있지만, 그게 실제로 남는 장사인지는 별개의 판단입니다.</p>
+<h4>용어 사전</h4>
+<div class="tbl"><table><tr><th>용어</th><th>뜻</th></tr><tr><td><b>표본(Sample) / 표본 크기(n)</b></td><td>실제로 관찰한 데이터(사람)의 집합과 그 개수</td></tr><tr><td><b>전환율(Conversion Rate)</b></td><td>방문·노출 대비 원하는 행동(구매·클릭 등)을 한 비율</td></tr><tr><td><b>신호(Signal)</b></td><td>진짜 효과로 인한 변화</td></tr><tr><td><b>소음(Noise)</b></td><td>우연·무작위로 생기는 변동</td></tr><tr><td><b>가설검정(Hypothesis Test)</b></td><td>성과가 신호인지 소음인지 판별하는 통계 절차</td></tr><tr><td><b>귀무가설(H_0)</b></td><td>"차이가 없다 / 우연이다"라는 기본(보수적) 입장</td></tr><tr><td><b>대립가설(H_1)</b></td><td>"진짜 효과가 있다"라는, 증명하고자 하는 주장</td></tr><tr><td><b>p-value(유의확률)</b></td><td>우연이라고 가정했을 때 지금 같은 결과가 나올 확률 <i>(다음 시간에 자세히)</i></td></tr><tr><td><b>A/B 테스트</b></td><td>두 가지 안(A·B)을 나눠 보여주고 성과를 비교하는 실험 방법</td></tr></table></div>
+<h4>다음 시간에는</h4>
+<p>오늘은 <b>올바른 질문(가설)을 세우는 법</b>까지 배웠습니다. 다음 시간에는 그 가설을 실제 데이터로 <b>어떻게 '판결'하는지</b> 배웁니다.</p>
+<ul><li>오늘 이름만 나온 p-value(유의확률)의 정체와 계산 감각</li><li>'우연일 확률'을 판단하는 기준선, <b>유의수준(보통 5%)</b></li><li>오늘 여러분이 세운 가설을 실제 데이터로 검증하는 첫 실습</li></ul>
+<blockquote><p>오늘 5장에서 만든 여러분의 가설을 잘 보관해 두세요. <b>다음 시간에 직접 검증해 봅니다!</b></p></blockquote>
+<p><i>본 자료는 모듈 1 · Stage 1(가설검정 기초) 수강생 학습용 교안입니다.</i></p></section><section class="card" id="stage2"><h2>Stage 2 · p-value와 의사결정의 리스크 관리</h2><h3>개요</h3>
+<blockquote><p><b>이 교안 사용법</b></p></blockquote>
+<p>지난 Stage 1에서 우리는 현업 기획안을 '검증 가능한 가설'로 바꾸는 법을 배웠습니다. 이번 시간의 질문은 딱 하나입니다. <b>"그래서, 이 결과를 믿고 돈을 써도 될까?"</b> 수강생들이 가장 무서워하는 두 용어 — <b>p-value</b>와 <b>1종/2종 오류</b> — 를 수식 없이 비즈니스 언어로 완전히 새로 배웁니다. 각 장 끝의 <b> 잠깐 정리</b>와 마지막 <b>복습 문제</b>를 꼭 활용하세요.</p>
+<blockquote></blockquote>
+<h4>오늘 배우는 것</h4>
+<p>이 시간이 끝나면 여러분은 다음을 할 수 있게 됩니다.</p>
+<ol><li>p-value를 수식이 아니라 "순전히 운(우연)일 확률"로 직관적으로 이해한다.</li><li>유의수준 5%(\alpha = 0.05)의 <b>비즈니스적 의미</b>와 리스크 기준을 설명한다.</li><li><b>1종 오류</b>와 <b>2종 오류</b>를 기회비용·매몰비용 관점에서 비교해, 상황에 맞는 의사결정 기준을 세운다.</li></ol>
+<h5>오늘 딱 하나만 기억한다면</h5>
+<blockquote><p><b>"통계 수치 하나만 보고 결정하지 않는다. 그 결정이 틀렸을 때의 '비용'까지 함께 본다."</b></p>
+<p>p-value는 리스크를 알려주는 계기판일 뿐, 핸들을 꺾는 건 결국 <b>비즈니스 판단</b>입니다.</p></blockquote>
+<h4>1장. p-value — "이게 운일 확률입니다"</h4>
+<h5>통계 책의 어려운 정의는 잊으세요</h5>
+<p>통계 책을 펼치면 p-value를 이렇게 설명합니다.</p>
+<blockquote><p><i>"귀무가설이 참일 때, 관측된 통계량 이상의 극단적인 값이 나올 확률"</i></p></blockquote>
+<p>읽자마자 머리가 아프죠? 이 문장은 <b>지금 다 잊으셔도 됩니다.</b> 대신 딱 한 문장만 기억하세요.</p>
+<blockquote><p><b>p-value = "아무 효과도 없었는데, 순전히 운(우연)으로 이 정도 결과가 찍혔을 확률"</b></p></blockquote>
+<p>즉, "우리가 바꾼 게 사실은 아무 효과가 없었다고 쳤을 때, 그런데도 이런 좋은 성과가 우연히 나올 확률이 얼마냐?"를 숫자로 답해주는 게 p-value입니다.</p>
+<h5>숫자로 감을 잡아봅시다</h5>
+<p>p-value가 <b>0.03</b>이라고 나왔다면?</p>
+<blockquote><p>"이 성과가 순전히 운이었을 확률이 <b>3%밖에 안 된다</b>"</p></blockquote>
+<p>는 뜻입니다. 운으로 설명하기엔 너무 희귀한 일이 벌어진 거죠. 그래서 우리는 "아, 이건 운이 아니라 진짜 효과(신호)구나"라고 믿게 됩니다.</p>
+<p>반대로 p-value가 <b>0.20</b>이라면?</p>
+<blockquote><p>"효과가 전혀 없어도, <b>10번 중 2번</b>은 이 정도 성과가 우연히 나온다"</p></blockquote>
+<p>는 뜻입니다. 이 정도는 그냥 운으로도 충분히 설명되니, 아직 믿기 이릅니다.</p>
+<blockquote><p><b>핵심 방향 감각</b></p></blockquote>
+<p>p-value가 <b>작을수록</b>  우연일 가능성이 낮음  <b>"진짜 효과"에 가까움</b> p-value가 <b>클수록</b>  우연으로도 설명됨  <b>"아직 못 믿음"</b></p>
+<blockquote></blockquote>
+<h5>'운'에 베팅할 것인가, '진짜 효과'에 베팅할 것인가?</h5>
+<p>이걸 카지노에 비유하면 이해가 빠릅니다.</p>
+<p><b>p-value = 0.20 (20%) </b> 효과가 없어도 10번 중 2번은 그냥 운으로 이런 수치가 나옵니다. 이 상태에서 신기능을 전국에 배포하는 건, <b>카지노에 가서 운에 회사 돈을 거는 것</b>과 같습니다.  <i>위험함! 적용 보류</i></p>
+<p><b>p-value = 0.03 (3%) </b> 운으로 설명하기엔 너무 희귀한 성과입니다. "이건 우리가 바꾼 디자인의 진짜 효과구나"라고 믿고 결정을 내릴 수 있습니다.  <i>안전함! 전면 적용</i></p>
+<p>같은 성과라도, p-value가 낮아질수록 "운이 아니라 실력"이라는 확신이 커지고, 우리는 그제야 돈과 자원을 투입합니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>p-value = <b>"순전히 운으로 이 결과가 나왔을 확률"</b> (작을수록 진짜 효과).</li><li>p = 0.03  운일 확률 3%, 믿을 만함. p = 0.20  운일 확률 20%, 아직 위험.</li><li>낮은 p-value = "운이 아니라 신호"라는 증거.</li></ul></blockquote>
+<h4>2장. 왜 하필 5%인가? — 유의수준의 비밀</h4>
+<h5>어딘가에 '합격선'을 그어야 한다</h5>
+<p>p-value가 작을수록 좋다는 건 알았습니다. 그런데 "얼마나 작아야 믿어도 되나요?" 어딘가에 <b>합격선</b>을 그어야겠죠. 이 합격선을 유의수준(\alpha, 알파)이라고 부릅니다.</p>
+<p>통계학의 오랜 관습, 이른바 <b>골든 스탠다드</b>는 이것입니다.</p>
+<blockquote><p><b>p &lt; 0.05 (5%) 일 때만 "통계적으로 유의미하다"고 인정한다.</b></p></blockquote>
+<p>즉, "운일 확률이 5% 미만"일 때만 "이건 진짜 효과다"라고 공식적으로 인정하는 겁니다.</p>
+<h5>5%가 비즈니스에서 뜻하는 것</h5>
+<p>왜 하필 5%일까요? 뒤집어 생각하면 이렇습니다.</p>
+<blockquote><p>p &lt; 0.05 = <b>"우연에 속아서 헛돈 쓸 확률이 5% 미만"</b> = 대략 <b>"95% 정도는 안심할 수 있다"</b></p></blockquote>
+<p>100번 같은 실험을 하면 95번은 재현될 만한 효과라는 뜻이죠. 사업 결정을 내리기에 "그 정도면 충분히 믿을 만하다"고 많은 사람이 합의한 선이 바로 5%입니다. 특별한 자연법칙이라서가 아니라, 오랫동안 널리 쓰여 온 '사회적 약속'에 가깝습니다.</p>
+<h5>5%는 고정된 법이 아니다 — 상황 따라 조절한다</h5>
+<p>여기서 중요한 포인트. <b>5%는 절대 불변의 법칙이 아닙니다.</b> 사업 상황에 따라 합격선을 옮길 수 있습니다.</p>
+<div class="tbl"><table><tr><th>상황</th><th>합격선</th><th>이유</th></tr><tr><td><b>빠른 실험이 중요한 경우</b> (예: 초기 스타트업, 가벼운 A/B 테스트)</td><td>p &lt; 0.10 으로 <b>완화</b></td><td>조금 덜 확실해도 빠르게 시도해보는 게 이득</td></tr><tr><td><b>일반적인 경우</b></td><td>p &lt; 0.05 (표준)</td><td>속도와 안전의 균형점</td></tr><tr><td><b>실수 비용이 큰 경우</b> (예: 제약, 금융, 대형 시스템)</td><td>p &lt; 0.01 로 <b>엄격</b></td><td>한 번의 오판이 치명적이라 99% 확신이 필요</td></tr></table></div>
+<p>배너 색 하나 바꾸는 실험과, 신약의 효능을 판정하는 실험에 같은 잣대를 들이댈 수는 없겠죠? "얼마나 확실해야 움직일 것인가"는 그 결정이 틀렸을 때의 대가에 따라 달라집니다. 이 감각이 오늘의 핵심으로 이어집니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>유의수준(\alpha)</b> = "이보다 p-value가 작으면 믿겠다"는 합격선.</li><li>표준은 <b>5%</b> = "우연에 속을 확률 5% 미만" = "약 95% 안심".</li><li>5%는 법칙이 아니라 관습. 급하면 10%로 완화, 위험하면 1%로 강화.</li></ul></blockquote>
+<h4>3장. 의사결정의 두 가지 실수 — 1종 오류 vs 2종 오류</h4>
+<p>우리는 신(神)이 아니라서, 아무리 데이터를 잘 봐도 <b>틀릴 수 있습니다.</b> 그런데 틀리는 방식이 딱 두 가지로 나뉩니다. 이 둘을 구분하는 게 리스크 관리의 핵심입니다.</p>
+<h5>두 가지 실수를 매트릭스로</h5>
+<p>가로축은 <b>내가 내린 결정</b>, 세로축은 <b>실제 진실</b>입니다. 네 칸 중 두 칸은 정답, 두 칸은 실수입니다.</p>
+<div class="tbl"><table><tr><th>실제 진실  / 내 결정</th><th><b>"전면 배포" (효과 있다고 판단)</b></th><th><b>"폐기·보류" (효과 없다고 판단)</b></th></tr><tr><td><b>실제로는 효과가 없음</b></td><td><b>1종 오류 (False Positive)</b>&lt;br&gt;쓸데없는 기능을 배포함</td><td>올바른 결정</td></tr><tr><td><b>실제로는 효과가 있음</b></td><td>올바른 결정</td><td><b>2종 오류 (False Negative)</b>&lt;br&gt;황금 같은 기능을 버림</td></tr></table></div>
+<h5>1종 오류 (False Positive) — "헛발질"</h5>
+<ul><li>"효과도 없는데, 효과가 있다고 오판하는 실수"입니다.</li><li>무슨 일이 벌어지나: 사실 아무 효과 없는 기능을 "대박이다!"라며 전국에 배포합니다.</li><li>그 대가: 개발 인력, 서버 비용, 마케팅비를 <b>이미 다 써버립니다.</b>  <b>매몰비용(Sunk Cost)</b> 성격의 손실. 쏟아부은 돈은 돌아오지 않습니다.</li><li>한 줄 요약: <b>"쓸데없는 기능 배포하기"</b> </li></ul>
+<blockquote><p>1종 오류는 앞에서 배운 유의수준 5%와 직결됩니다. 합격선을 느슨하게(예: p&lt;0.10) 잡을수록 1종 오류(헛발질) 위험이 커집니다.</p></blockquote>
+<h5>2종 오류 (False Negative) — "놓친 대어"</h5>
+<ul><li>"진짜 효과가 있는데, 없다고 오판해서 놓치는 실수"입니다.</li><li>무슨 일이 벌어지나: 사실은 매출을 크게 올려줄 꿀기능인데, 통계적으로 입증을 못 해서 폐기합니다.</li><li>그 대가: 벌 수 있었던 매출을 <b>통째로 놓칩니다.</b>  <b>기회비용(Opportunity Cost)</b> 성격의 손실. 심하면 그 아이디어를 먼저 실행한 <b>경쟁사에 주도권을 빼앗깁니다.</b></li><li>한 줄 요약: <b>"황금 같은 꿀기능 버리기"</b> </li></ul>
+<h5>왜 이 구분이 중요한가?</h5>
+<p>두 실수는 <b>동시에 0으로 만들 수 없습니다.</b> 한쪽을 줄이려고 기준을 조이면 다른 쪽이 커지는 <b>시소 관계</b>이기 때문입니다.</p>
+<ul><li>합격선을 <b>엄격하게</b>(p&lt;0.01)  1종 오류(헛발질)는 줄지만, 웬만한 효과는 다 탈락해서 <b>2종 오류(놓침)가 늘어남</b></li><li>합격선을 <b>느슨하게</b>(p&lt;0.10)  2종 오류(놓침)는 줄지만, 가짜도 통과해서 <b>1종 오류(헛발질)가 늘어남</b></li></ul>
+<p>그래서 "실수를 없애자"가 아니라, "우리에게 더 치명적인 실수가 어느 쪽인가?"를 정하는 게 진짜 의사결정입니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>1종 오류</b>(False Positive) = 효과 없는데 배포 = <b>헛돈 지출(매몰비용)</b>.</li><li><b>2종 오류</b>(False Negative) = 효과 있는데 폐기 = <b>기회 상실(기회비용)</b>.</li><li>둘은 시소 관계라 동시에 못 줄인다  <b>더 치명적인 쪽을 골라 방어</b>해야 한다.</li></ul></blockquote>
+<h4>4장. 우리 회사는 어떤 실수를 더 무서워해야 할까?</h4>
+<p>똑같은 p-value 결과라도, <b>회사의 상황에 따라 내려야 할 결정이 달라집니다.</b> 핵심 질문은 하나입니다.</p>
+<blockquote><p><b>"우리 사업 단계에서 1종 오류의 비용이 더 큰가, 2종 오류의 비용이 더 큰가?"</b></p></blockquote>
+<h5>케이스 A — 초기 스타트업: "2종 오류가 더 무섭다"</h5>
+<p>스타트업은 <b>빠른 시도가 생명</b>입니다. 좋은 기회를 놓치면(2종 오류) 회사의 성장 자체가 멈춥니다. 반면 가벼운 실험 하나가 헛발질(1종 오류)이어도 손해는 크지 않습니다.</p>
+<ul><li><b>2종 오류(기회 상실)를 더 경계</b>해야 함</li><li>p-value가 약간 높아도(p=0.08 등) <b>적극적으로 채택</b>하며 빠르게 배웁니다.</li></ul>
+<h5>케이스 B — 대규모 서비스 / 금융사: "1종 오류가 더 무섭다"</h5>
+<p>수백만 명이 쓰는 서비스나 금융사는 <b>한 번의 헛발질이 장애·손실·브랜드 타격</b>으로 이어집니다. 잘못된 기능을 배포하는 1종 오류의 대가가 어마어마합니다.</p>
+<ul><li><b>1종 오류(헛발질)를 더 경계</b>해야 함</li><li>p &lt; 0.01 수준의 <b>엄격한 검증</b>을 통과해야만 움직입니다.</li></ul>
+<h5>판단의 기준: "실행 비용"을 함께 본다</h5>
+<div class="tbl"><table><tr><th></th><th>초기 스타트업 (케이스 A)</th><th>대규모/금융 (케이스 B)</th></tr><tr><td>더 무서운 실수</td><td>2종 오류 (기회 상실)</td><td>1종 오류 (헛발질)</td></tr><tr><td>합격선 태도</td><td>완화 (p&lt;0.10도 시도)</td><td>강화 (p&lt;0.01 요구)</td></tr><tr><td>좌우명</td><td>"일단 빠르게 해보자"</td><td>"확실할 때만 움직이자"</td></tr></table></div>
+<p>같은 원리가 프로젝트 규모에도 적용됩니다. 배너 하나 바꾸는 가벼운 실험은 기준을 완화해도 되지만, <b>메인 결제 시스템을 통째로 엎는 프로젝트</b>는 훨씬 엄격한 기준을 적용해야 합니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>정답은 회사·상황마다 다르다. 기준은 <b>"어느 실수가 더 비싼가"</b>.</li><li>스타트업/가벼운 실험  2종 오류 경계  기준 완화.</li><li>대기업·금융/큰 프로젝트  1종 오류 경계  기준 강화.</li></ul></blockquote>
+<h4>5장. 직접 해보기 — "비즈니스 리스크 평가 시트"</h4>
+<p>이제 배운 걸 실제 상황에 적용해 봅시다. 정답이 하나로 딱 떨어지지 않는 문제입니다. <b>판단의 근거를 세우는 것</b>이 목표예요.</p>
+<h5>상황 제시</h5>
+<blockquote><p>새로운 구독 상품 <b>결제 페이지 B안</b>을 3일간 테스트했습니다.</p></blockquote>
+<p>결과: <b>p-value = 0.08</b>  <i>8% 확률로 우연일 수 있음 (표준 합격선 5%는 못 넘김)</i></p>
+<blockquote><p><b>질문: 여러분이 팀장이라면 B안을 [전면 적용]하시겠습니까, [보류·재실험]하시겠습니까?</b> 아래 두 조건에서 각각 답해보세요.</p></blockquote>
+<h5>조건별로 판단해 보기</h5>
+<p><b>조건 1 — 개발팀 지원 없이 클릭 몇 번으로 즉시 바꾸는 배너인 경우</b></p>
+<blockquote><p>나의 결정:  전면 적용    보류·재실험</p></blockquote>
+<p>이유: ___________________________________________________</p>
+<blockquote></blockquote>
+<p><b>조건 2 — 전체 서버 구조를 재설계해야 해서 개발 비용이 5,000만 원 드는 경우</b></p>
+<blockquote><p>나의 결정:  전면 적용    보류·재실험</p></blockquote>
+<p>이유: ___________________________________________________</p>
+<blockquote></blockquote>
+<h5>함께 생각해볼 관점 (작성 후 확인)</h5>
+<p>모범 답안 방향 보기 (클릭)</p>
+<p><b>조건 1  "전면 적용" 쪽에 무게.</b> 바꾸는 비용이 거의 0에 가깝습니다. 틀려도(1종 오류) 손해가 미미하고, 클릭 한 번으로 되돌릴 수 있죠. 반대로 여기서 망설이면 좋은 개선을 놓치는 <b>2종 오류</b>가 더 아깝습니다.  p=0.08이어도 <b>적용해보며 배우는 게 이득.</b></p>
+<p><b>조건 2  "보류·재실험" 쪽에 무게.</b> 5,000만 원이라는 큰 <b>매몰비용</b>이 걸려 있습니다. 만약 효과가 가짜였다면(1종 오류) 그 돈이 통째로 날아갑니다.  p가 <b>0.05 밑으로 떨어질 때까지</b> 표본을 더 모으거나 재실험한 뒤 움직여야 안전. <b>1종 오류 방지 우선.</b></p>
+<p><b>핵심 교훈:</b> 똑같은 p=0.08인데 결정이 정반대죠? <b>통계 수치 하나만 보는 게 아니라, 그 결정의 '실행 비용'을 함께 저울질하는 것</b> — 이것이 데이터로 일하는 사람의 진짜 실력입니다.</p>
+<h4>오늘의 핵심 한눈에 정리</h4>
+<div class="tbl"><table><tr><th>개념</th><th>쉬운 설명</th></tr><tr><td><b>p-value</b></td><td>"순전히 운으로 이 결과가 나왔을 확률". 작을수록 진짜 효과</td></tr><tr><td><b>유의수준(\alpha)</b></td><td>믿어주는 합격선. 표준 5%, 급하면 10%, 위험하면 1%</td></tr><tr><td><b>1종 오류</b></td><td>효과 없는데 배포  헛돈 지출(매몰비용)</td></tr><tr><td><b>2종 오류</b></td><td>효과 있는데 폐기  기회 상실(기회비용)</td></tr><tr><td><b>리스크 관리</b></td><td>"어느 실수가 더 비싼가"를 따져 합격선을 조절하는 것</td></tr></table></div>
+<blockquote><p><b> 오늘의 One Big Idea 다시 한번</b></p></blockquote>
+<p>"통계 수치 하나만 보고 결정하지 않는다. 그 결정이 틀렸을 때의 <b>비용</b>까지 함께 본다."</p>
+<blockquote></blockquote>
+<h4>스스로 점검하는 복습 문제</h4>
+<p>먼저 답을 생각해 본 뒤, 아래 정답과 맞춰보세요.</p>
+<p><b>문제 1.</b> A안 대비 B안 테스트에서 p-value = 0.15가 나왔습니다. 이 숫자를 팀원에게 한 문장으로 쉽게 설명한다면?</p>
+<p><b>문제 2.</b> 유의수준을 p&lt;0.05에서 p&lt;0.10으로 <b>완화</b>하면, 1종 오류와 2종 오류 중 어느 쪽이 늘어날까요?</p>
+<p><b>문제 3.</b> 다음은 각각 1종 오류일까요, 2종 오류일까요? (가) 사실 매출을 올려줄 기능이었는데, 입증을 못 해 폐기했다. (나) 아무 효과 없는 기능을 "대박"이라며 배포해 마케팅비를 날렸다.</p>
+<p><b>문제 4.</b> 초기 스타트업은 1종 오류와 2종 오류 중 어느 쪽을 더 경계해야 하며, 그 이유는?</p>
+<p><b>문제 5.</b> 클릭 몇 번으로 되돌릴 수 있는 배너 변경 실험에서 p=0.09가 나왔습니다. "전면 적용"과 "보류" 중 어느 쪽이 더 합리적일까요? 근거와 함께 답하세요.</p>
+<p>정답 확인하기 (클릭)</p>
+<p><b>정답 1.</b> "B안이 A안보다 좋아 보이지만, 효과가 전혀 없어도 이 정도 차이는 <b>100번 중 15번은 그냥 운으로 나온다</b>는 뜻이야. 아직 믿고 배포하기엔 위험해."</p>
+<p><b>정답 2.</b> <b>1종 오류(헛발질)가 늘어납니다.</b> 합격선을 느슨하게 하면 가짜 효과도 통과하기 쉬워지기 때문입니다. (대신 2종 오류는 줄어듭니다 — 시소 관계.)</p>
+<p><b>정답 3.</b> (가) <b>2종 오류</b>(효과 있는데 폐기 = 기회 상실). (나) <b>1종 오류</b>(효과 없는데 배포 = 헛돈 지출).</p>
+<p><b>정답 4.</b> <b>2종 오류(기회 상실)를 더 경계</b>해야 합니다. 스타트업은 빠른 시도가 생명이라, 좋은 기회를 놓치는 비용이 가벼운 헛발질보다 훨씬 크기 때문입니다. 그래서 p가 다소 높아도 적극 시도합니다.</p>
+<p><b>정답 5.</b> <b>"전면 적용"이 더 합리적.</b> p=0.09로 표준 합격선(5%)은 못 넘었지만, 바꾸는 비용이 거의 없고 언제든 되돌릴 수 있습니다. 여기서 망설여 좋은 개선을 놓치는 2종 오류가 더 아깝습니다. (단, 되돌리기 어렵거나 비용이 큰 변경이라면 반대로 보류가 맞습니다.)</p>
+<h4>이것만은 오해하지 마세요</h4>
+<p>p-value는 가장 많이 <b>오해받는</b> 통계 용어입니다. 아래 4가지만 조심하세요.</p>
+<ol><li><b>"p-value = 효과가 없을 확률"</b>  </li></ol>
+<p>p-value는 "효과가 없다고 '가정했을 때', 이런 결과가 나올 확률"입니다. 즉 '효과가 없다'를 전제로 깔고 계산한 값이지, '효과가 없을 확률' 그 자체가 아닙니다. (미묘하지만 결정적인 차이!)</p>
+<ol><li><b>"p = 0.05면 95% 확률로 효과가 있다"</b>  </li></ol>
+<p>p-value는 "대립가설이 맞을 확률"을 알려주지 않습니다. "95% 확신"은 어디까지나 직관적 비유일 뿐, 정확한 확률 진술이 아닙니다.</p>
+<ol><li><b>"p-value가 크면 '효과가 없음'이 증명된 것"</b>  </li></ol>
+<p>Stage 1에서 배웠죠? 큰 p-value는 "효과가 있다고 말할 <b>증거가 부족</b>하다"는 뜻이지, "효과가 없음을 증명"한 게 아닙니다. (증거 불충분 무죄 ≠ 결백 증명)</p>
+<ol><li><b>"통계적으로 유의하다 = 효과가 크다/중요하다"</b>  </li></ol>
+<p>유의성(우연이 아니라는 것)과 효과의 크기는 별개입니다. 표본이 아주 크면 0.01%p 같은 미세한 차이도 '유의'하게 나올 수 있지만, 그게 돈 되는 차이인지는 따로 판단해야 합니다.</p>
+<h4>용어 사전</h4>
+<div class="tbl"><table><tr><th>용어</th><th>뜻</th></tr><tr><td><b>p-value(유의확률)</b></td><td>효과가 없다고 가정했을 때, 지금 같은 결과가 우연히 나올 확률</td></tr><tr><td><b>유의수준(\alpha, 알파)</b></td><td>"p-value가 이보다 작으면 믿겠다"고 정한 합격선 (표준 0.05)</td></tr><tr><td><b>통계적으로 유의하다</b></td><td>p-value가 유의수준보다 작아, 우연으로 보기 어렵다는 뜻</td></tr><tr><td><b>1종 오류(False Positive)</b></td><td>효과가 없는데 있다고 판단하는 실수 (헛발질)</td></tr><tr><td><b>2종 오류(False Negative)</b></td><td>효과가 있는데 없다고 판단하는 실수 (놓친 대어)</td></tr><tr><td><b>매몰비용(Sunk Cost)</b></td><td>이미 써버려서 되돌릴 수 없는 비용 (1종 오류의 대가)</td></tr><tr><td><b>기회비용(Opportunity Cost)</b></td><td>다른 선택을 했다면 얻었을 이익 (2종 오류의 대가)</td></tr></table></div>
+<h4>정리하며</h4>
+<p>Stage 1에서 <b>좋은 질문(가설)을 세우는 법</b>을, Stage 2에서 <b>그 결과를 믿고 결정하는 법</b>을 배웠습니다. 이제 여러분은 p-value라는 숫자 하나에 휘둘리지 않고, "이 결정이 틀렸을 때 우리가 치를 비용"까지 저울질하는 시야를 갖췄습니다.</p>
+<blockquote><p><b>기억하세요:</b> p-value는 리스크를 알려주는 <b>계기판</b>일 뿐입니다.</p></blockquote>
+<p>그 숫자를 보고 핸들을 어디로 꺾을지 정하는 것은, 언제나 <b>비즈니스를 아는 여러분의 몫</b>입니다.</p>
+<blockquote></blockquote>
+<p><i>본 자료는 모듈 1 · Stage 2(p-value와 리스크 관리) 수강생 학습용 교안입니다.</i></p></section><section class="card" id="stage3"><h2>Stage 3 · 카이제곱검정 — 그룹 간 반응과 선호도 차이 분석</h2><h3>개요</h3>
+<blockquote><p><b>이 교안 사용법</b></p></blockquote>
+<p>1모듈에서 우리는 '평균 매출'처럼 <b>숫자를 비교하는</b> 가설검정을 배웠습니다. 그런데 현업 데이터는 '클릭했다/안 했다', 'A/B/C 채널', '20대/30대'처럼 <b>평균을 낼 수 없는</b> 것이 훨씬 많습니다. 이번 시간에는 이런 <b>범주형 데이터</b>의 그룹 간 차이를 검정하는 <b>카이제곱검정</b>을 배웁니다. 어려운 공식은 없습니다. <b>"내 눈앞의 표"와 "아무 일 없었을 때의 기준표"의 격차를 눈으로 보는 것</b>이 전부입니다. 각 장 끝의 <b> 잠깐 정리</b>와 마지막 <b>복습 문제</b>를 꼭 활용하세요.</p>
+<blockquote></blockquote>
+<h4>오늘 배우는 것</h4>
+<p>이 시간이 끝나면 여러분은 다음을 할 수 있게 됩니다.</p>
+<ol><li>수치형 데이터(평균)와 범주형 데이터(비율·빈도)의 분석 차이를 이해한다.</li><li><b>교차분석표</b>를 읽고 해석한다.</li><li><b>관측 빈도</b>와 <b>기대 빈도</b>의 격차를 통해 카이제곱의 원리를 직관적으로 이해한다.</li></ol>
+<h5>오늘 딱 하나만 기억한다면</h5>
+<blockquote><p><b>"내 눈앞의 현실(관측표)이, 아무 차이도 없을 때의 기준(기대표)에서 얼마나 벗어났는가?"</b></p>
+<p>그 벗어난 정도가 크면  "그룹 간에 진짜 차이가 있다". 카이제곱은 이 '벗어난 정도'를 숫자로 만든 것입니다.</p></blockquote>
+<h4>1장. 평균이 없는 데이터 — 범주형 데이터란?</h4>
+<h5>이건 평균을 낼 수가 없어요</h5>
+<p>지금까지 배운 가설검정은 '평균 매출', '평균 점수'처럼 <b>연속된 숫자</b>를 비교했습니다. 그런데 이런 질문은 어떨까요?</p>
+<blockquote><p><b>"인스타그램에서 온 손님과 네이버에서 온 손님의 구매율은 진짜 다를까?"</b></p></blockquote>
+<p>여기서 다루는 데이터는 '구매했다 / 안 했다' 둘 중 하나입니다. <b>'평균 구매'라는 게 있을 수 없죠.</b> 이렇게 <b>카테고리(범주)로 나뉘는 데이터</b>를 범주형 데이터라고 합니다.</p>
+<div class="tbl"><table><tr><th>구분</th><th>수치형 데이터</th><th>범주형 데이터</th></tr><tr><td>예시</td><td>구매 금액, 체류 시간, 만족도 점수</td><td>구매 여부(O/X), 유입 채널(A/B/C), 연령대</td></tr><tr><td>요약 방법</td><td><b>평균</b>, 합계</td><td><b>개수(빈도)</b>, 비율</td></tr><tr><td>질문 형태</td><td>"평균이 더 높은가?"</td><td>"그룹마다 비율이 다른가?"</td></tr></table></div>
+<h5>그래서 다른 도구가 필요합니다</h5>
+<p>현업 마케팅이나 UX에서는 사실 범주형 데이터가 더 흔합니다. '클릭 / 미클릭', 'A쿠폰 / B쿠폰 / C쿠폰', '만족 / 보통 / 불만족'… 전부 범주형이죠. 이렇게 <b>그룹으로 나뉜 데이터에서 그룹 간 반응·선호도 차이</b>를 검정할 때 쓰는 도구가 바로 카이제곱검정(Chi-Square Test)입니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>수치형</b> = 평균을 내는 데이터(금액·점수). <b>범주형</b> = 개수를 세는 데이터(O/X·채널·연령대).</li><li>범주형 데이터의 그룹 간 차이를 검정하는 도구 = <b>카이제곱검정</b>.</li></ul></blockquote>
+<h4>2장. 교차분석표 읽기 — '관측 빈도'</h4>
+<h5>현업에서 가장 많이 보는 표</h5>
+<p>범주형 데이터를 정리하는 가장 기본적인 표가 교차분석표(Contingency Table)입니다. 두 개의 범주(여기서는 '유입 채널' × '구매 여부')를 가로세로로 교Stage켜 개수를 센 표예요.</p>
+<p><b>관측표 (Observed) — 실제로 수집된 데이터</b></p>
+<div class="tbl"><table><tr><th>유입 채널</th><th>구매함 (O)</th><th>구매 안 함 (X)</th><th>전체 유입</th><th>실제 구매율</th></tr><tr><td><b>인스타그램</b></td><td>30명</td><td>70명</td><td>100명</td><td><b>30%</b></td></tr><tr><td><b>네이버 검색</b></td><td>10명</td><td>90명</td><td>100명</td><td><b>10%</b></td></tr><tr><td><b>전체</b></td><td><b>40명</b></td><td><b>160명</b></td><td><b>200명</b></td><td><b>평균 20%</b></td></tr></table></div>
+<p>이렇게 <b>내 눈앞에 실제로 수집된 숫자</b>를 통계에서는 관측 빈도(Observed)라고 부릅니다. '관측' = 실제로 관찰된 값, 즉 현실입니다.</p>
+<h5>표면만 보면 속습니다</h5>
+<p>표를 보면 인스타는 30%, 네이버는 10%가 샀습니다. <b>인스타가 무려 3배나 높아 보이죠.</b> 당장 광고비를 인스타에 몰아주고 싶어집니다.</p>
+<p>하지만 잠깐! Stage 1~2에서 배운 걸 떠올려 보세요.</p>
+<blockquote><p><b>"이게 진짜 채널의 특성일까, 아니면 하필 네이버 쪽 표본에 '그냥 구경만 하던 손님'이 우연히 더 섞인 걸까?"</b></p></blockquote>
+<p>바로 이 의문에서 카이제곱검정이 출발합니다. 3배라는 숫자 크기에 홀리지 말고, "이 차이가 우연으로도 나올 수 있는 수준인가?"를 따져야 합니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>교차분석표</b> = 두 범주를 교Stage켜 개수를 센 표.</li><li><b>관측 빈도(Observed)</b> = 실제로 수집된 현실의 숫자.</li><li>겉보기 차이(3배!)에 속지 말고 "우연일 수 있나"를 물어야 한다.</li></ul></blockquote>
+<h4>3장. "차이가 없다면 어땠을까?" — 기대 빈도 만들기</h4>
+<h5>카이제곱의 핵심 아이디어</h5>
+<p>카이제곱검정의 발상은 놀랄 만큼 단순합니다. 딱 한 문장입니다.</p>
+<blockquote><p><b>"만약 인스타와 네이버의 구매율에 차이가 전혀 없다면(귀무가설), 표가 어떤 모습이어야 할까?"</b></p></blockquote>
+<p>이렇게 <b>'아무 차이도 없는 세상'의 가상 기준표</b>를 만들어 놓고, 현실(관측표)이 거기서 얼마나 벗어났는지 비교하는 겁니다. 이 가상의 기준표를 기대 빈도(Expected)라고 부릅니다. (Stage 1~2의 '무죄추정 = 귀무가설'이 여기서도 출발점입니다.)</p>
+<h5>기대표는 이렇게 만듭니다 (아주 쉬움)</h5>
+<p>전체 200명 중 40명이 샀으니, 전체 평균 구매율은 20%입니다.</p>
+<blockquote><p>만약 채널이 구매에 아무 영향이 없다면?  <b>어느 채널이든 똑같이 20%가 사야 정상</b>입니다.</p></blockquote>
+<p>그러니 각 채널 100명에게 이 20%를 그대로 적용하면 기준표가 완성됩니다.</p>
+<p><b>기대표 (Expected) — 차이가 전혀 없다고 가정할 때</b></p>
+<div class="tbl"><table><tr><th>유입 채널</th><th>구매함 (O)</th><th>구매 안 함 (X)</th><th>전체</th><th>비고</th></tr><tr><td><b>인스타그램</b></td><td><b>20명</b> <i>(100 × 20%)</i></td><td><b>80명</b></td><td>100명</td><td>채널 차이가 <b>전혀 없다</b>고 가정</td></tr><tr><td><b>네이버 검색</b></td><td><b>20명</b> <i>(100 × 20%)</i></td><td><b>80명</b></td><td>100명</td><td>전체 평균 구매율(20%)을 동일 적용</td></tr></table></div>
+<p>무난하고 평범하죠? 이게 바로 "아무 일도 없었을 때의 기준선"입니다.</p>
+<blockquote><p><b>기대 빈도 공식 (외울 필요 없음):</b></p></blockquote>
+<p>각 칸의 기대값 = (그 줄의 합계 × 그 칸이 속한 열의 합계) ÷ 전체 합계 예) 인스타·구매함 = (100 × 40) ÷ 200 = <b>20명</b>. 위에서 '20% 적용'한 것과 정확히 같습니다.</p>
+<blockquote></blockquote>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>기대 빈도(Expected)</b> = "그룹 간 차이가 전혀 없다면 나왔을" 가상의 기준표.</li><li>만드는 법: 전체 평균 비율(여기선 20%)을 모든 그룹에 똑같이 적용.</li></ul></blockquote>
+<h4>4장. 카이제곱(<code>$\chi^2$</code>) — 두 표의 격차를 숫자로</h4>
+<h5>두 표를 포개어 봅니다</h5>
+<p>이제 현실(관측표)과 기준(기대표)을 나란히 놓고 격차를 봅시다.</p>
+<div class="tbl"><table><tr><th>칸</th><th>관측(현실)</th><th>기대(기준)</th><th>격차</th></tr><tr><td>인스타 · 구매함</td><td>30명</td><td>20명</td><td><b>+10</b></td></tr><tr><td>인스타 · 구매 안 함</td><td>70명</td><td>80명</td><td><b>−10</b></td></tr><tr><td>네이버 · 구매함</td><td>10명</td><td>20명</td><td><b>−10</b></td></tr><tr><td>네이버 · 구매 안 함</td><td>90명</td><td>80명</td><td><b>+10</b></td></tr></table></div>
+<p>인스타는 기준보다 10명이나 더 샀고, 네이버는 10명이나 덜 샀습니다. <b>두 표가 꽤 많이 벌어져 있죠?</b></p>
+<blockquote><p><b>카이제곱($\chi^2$) = "현실 표와 기준 표를 포갰을 때, 둘이 얼마나 들뜨는가(벌어지는가)"를 나타내는 하나의 숫자입니다.</b></p></blockquote>
+<h5>격차를 어떻게 하나의 숫자로 만드나</h5>
+<p>각 칸마다 이렇게 계산해서 전부 더합니다.</p>
+<blockquote><p><b>각 칸: (격차)² ÷ 기대값</b>  전부 합산 = 카이제곱 값</p></blockquote>
+<p>공식으로는 $\chi^2 = \sum \dfrac{(\text{관측값} - \text{기대값})^2}{\text{기대값}}$ <i>(외우지 마세요. 도구가 계산해줍니다)</i></p>
+<blockquote></blockquote>
+<p>두 가지 궁금증이 생깁니다.</p>
+<ul><li><b>왜 제곱하나요?</b>  +10과 −10이 그냥 더하면 0이 되어 사라져 버립니다. 제곱하면 방향(+/−)에 상관없이 '벌어진 크기'만 남습니다.</li><li><b>왜 기대값으로 나누나요?</b>  같은 10명 차이라도, 기준이 20명일 때의 10명(엄청 큼)과 기준이 1,000명일 때의 10명(사소함)은 무게가 다릅니다. 기대값으로 나눠주면 '기준 대비 얼마나 벌어졌나'로 공정하게 비교됩니다.</li></ul>
+<h5>실제로 더해보기</h5>
+<p>우리 예시로 직접 계산하면:</p>
+<blockquote><p>(인스타·구매) $\frac{(30-20)^2}{20}=5 ＋ (인스타·미구매) \frac{(70-80)^2}{80}=1.25$</p></blockquote>
+<p>＋ (네이버·구매) $\frac{(10-20)^2}{20}=5 ＋ (네이버·미구매) \frac{(90-80)^2}{80}=1.25$ <b>＝ 카이제곱 12.5</b></p>
+<blockquote></blockquote>
+<h5>그래서 이 숫자로 무엇을 아나</h5>
+<p>카이제곱 값이 <b>클수록</b> 두 표가 많이 벌어졌다는 뜻이고, 그러면 p-value가 작아집니다.</p>
+<div class="tbl"><table><tr><th>격차(카이제곱)</th><th>의미</th><th>판정</th></tr><tr><td><b>작다</b></td><td>현실이 기준표와 비슷함 = 우연히 생길 수 있는 수준</td><td>p &gt; 0.05  <b>차이 없음</b></td></tr><tr><td><b>크다</b></td><td>현실이 기준표에서 크게 벗어남 = 우연으로 설명 불가</td><td>p &lt; 0.05  <b>그룹 간 반응 차이 확실!</b></td></tr></table></div>
+<p>우리 예시의 카이제곱 12.5는 이 표 크기(2×2)에서 꽤 큰 값이라, p-value가 0.05보다 훨씬 작게 나옵니다(약 0.0004). 결론은? <b>"인스타와 네이버는 구매율이 진짜로 다르다. 우연이 아니다."</b></p>
+<blockquote><p><b>작은 참고:</b> 실제 p-value를 뽑을 땐 표 크기로 정해지는 '자유도'라는 값이 하나 더 쓰이지만, 이건 분석 도구(엑셀·파이썬 등)가 자동으로 처리합니다. 여러분은 "격차가 크면 진짜 차이"라는 직관만 챙기면 됩니다.</p></blockquote>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>카이제곱 = 관측표와 기대표의 '벌어진 정도'를 합산한 하나의 숫자.</b></li><li>각 칸 (격차)²÷기대값을 다 더함. 제곱은 방향 제거, 나눗셈은 기준 대비 보정.</li><li>카이제곱이 크다  p 작다  <b>그룹 간 차이가 진짜</b>.</li></ul></blockquote>
+<h4>5장. 현업에서 카이제곱검정을 쓰는 3가지 대표 사례</h4>
+<p>카이제곱검정은 "그룹마다 반응/선호가 다른가?"를 물을 때 어디서든 쓸 수 있습니다. 대표적인 세 장면을 기억해 두세요.</p>
+<ol><li><b> 마케팅 채널 효율 분석</b></li></ol>
+<p>광고 채널(A/B/C)별로 회원가입·구매 전환율에 진짜 차이가 있는지 검정. <i>"A채널 전환율이 높아 보인다"고 광고비를 몰아주기 전에, 그 차이가 통계적으로 의미 있는지 확인.</i></p>
+<ol><li><b> 고객 세그먼트 선호도 분석</b></li></ol>
+<p>연령대(20대/30대/40대)별로 선호하는 쿠폰 종류가 다른지 검정. <i>세그먼트별 맞춤 프로모션의 근거를 만든다.</i></p>
+<ol><li><b> 설문조사 항목 연관성 분석</b></li></ol>
+<p>서비스 만족도(만족/보통/불만족)와 재구매 의향 사이에 관계가 있는지 검정. <i>두 범주형 응답이 서로 연관되는지 확인.</i></p>
+<blockquote><p><b> 왜 중요할까?</b> 단순히 "A채널이 높네" 하고 예산을 옮기면, 그 차이가 사실은 우연이었을 때 광고비를 통째로 낭비합니다. 카이제곱검정은 "이 차이가 진짜인가"를 먼저 확인해 <b>예산 낭비(1종 오류)를 막아주는 안전장치</b>입니다.</p></blockquote>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>카이제곱은 <b>채널 효율·세그먼트 선호·설문 연관성</b> 분석의 기본 도구.</li><li>공통 질문은 언제나 "<b>그룹마다 반응이 다른가?</b>"</li></ul></blockquote>
+<h4>6장. 직접 해보기 — "기대 빈도표 채워보기"</h4>
+<p>이번엔 여러분이 직접 기준표(기대 빈도)를 만들어 볼 차례입니다. 3장에서 배운 대로 "차이가 없다면 몇 명이어야 하나?"만 생각하면 됩니다.</p>
+<h5>상황 — 연령대별 A/B 쿠폰 선호도 (총 100명)</h5>
+<p><b>관측표 (Observed) — 실제 데이터</b></p>
+<div class="tbl"><table><tr><th>연령대</th><th>A쿠폰 선택</th><th>B쿠폰 선택</th><th>전체</th></tr><tr><td><b>20대</b></td><td>40명</td><td>10명</td><td>50명</td></tr><tr><td><b>30대</b></td><td>20명</td><td>30명</td><td>50명</td></tr><tr><td><b>전체</b></td><td><b>60명 (60%)</b></td><td><b>40명 (40%)</b></td><td><b>100명</b></td></tr></table></div>
+<h5>미션 — 기대 빈도표를 완성하세요</h5>
+<blockquote><p><b>힌트:</b> 연령대별 차이가 없다면, 모든 연령대가 전체 비율(A 60% / B 40%)을 똑같이 따라야 합니다. 각 연령대 50명에 이 비율을 적용해 보세요.</p></blockquote>
+<blockquote><p>• 20대의 기대 빈도: A쿠폰 (______명) / B쿠폰 (______명)</p></blockquote>
+<p>• 30대의 기대 빈도: A쿠폰 (______명) / B쿠폰 (______명) 정답 및 해설 보기 (클릭)</p>
+<blockquote></blockquote>
+<p><b>기대표 (Expected)</b></p>
+<div class="tbl"><table><tr><th>연령대</th><th>A쿠폰</th><th>B쿠폰</th><th>전체</th></tr><tr><td><b>20대</b></td><td><b>30명</b> (50 × 60%)</td><td><b>20명</b> (50 × 40%)</td><td>50명</td></tr><tr><td><b>30대</b></td><td><b>30명</b> (50 × 60%)</td><td><b>20명</b> (50 × 40%)</td><td>50명</td></tr></table></div>
+<p><b>관측 vs 기대 격차</b></p>
+<div class="tbl"><table><tr><th>칸</th><th>관측</th><th>기대</th><th>격차</th></tr><tr><td>20대·A</td><td>40</td><td>30</td><td><b>+10</b></td></tr><tr><td>20대·B</td><td>10</td><td>20</td><td><b>−10</b></td></tr><tr><td>30대·A</td><td>20</td><td>30</td><td><b>−10</b></td></tr><tr><td>30대·B</td><td>30</td><td>20</td><td><b>+10</b></td></tr></table></div>
+<p>20대는 기준보다 A쿠폰을 10명이나 더 골랐고, 30대는 B쿠폰을 10명 더 골랐습니다. <b>격차가 꽤 크죠.</b></p>
+<p>카이제곱을 계산하면 $\frac{10^2}{30}+\frac{10^2}{20}+\frac{10^2}{30}+\frac{10^2}{20} \approx 16.7$로 매우 큰 값이고, p-value도 0.05보다 훨씬 작습니다(약 0.00005).</p>
+<p><b>결론:</b> "연령대별로 쿠폰 선호도에 <b>명확한 차이가 있다.</b> 우연이 아니다."  20대엔 A쿠폰, 30대엔 B쿠폰을 미는 맞춤 전략의 근거가 됩니다.</p>
+<h4>오늘의 핵심 한눈에 정리</h4>
+<div class="tbl"><table><tr><th>개념</th><th>쉬운 설명</th></tr><tr><td><b>범주형 데이터</b></td><td>평균이 아니라 개수를 세는 데이터 (O/X, 채널, 연령대)</td></tr><tr><td><b>교차분석표</b></td><td>두 범주를 교Stage켜 개수를 센 표</td></tr><tr><td><b>관측 빈도(Observed)</b></td><td>내 눈앞의 실제 데이터 (현실)</td></tr><tr><td><b>기대 빈도(Expected)</b></td><td>"차이가 없다면 나왔을" 가상의 기준표</td></tr><tr><td><b>카이제곱(\chi^2)</b></td><td>관측표와 기대표가 벌어진 정도를 합친 숫자</td></tr><tr><td><b>판정</b></td><td>카이제곱 크다  p 작다  그룹 간 차이가 진짜</td></tr></table></div>
+<blockquote><p><b> 오늘의 One Big Idea 다시 한번</b></p></blockquote>
+<p>"현실(관측표)이 '아무 차이 없을 때의 기준(기대표)'에서 크게 벗어났다면, 그 차이는 진짜다."</p>
+<blockquote></blockquote>
+<h4>스스로 점검하는 복습 문제</h4>
+<p>먼저 답을 생각해 본 뒤, 아래 정답과 맞춰보세요.</p>
+<p><b>문제 1.</b> 다음 중 카이제곱검정으로 분석하기 <b>적합한</b> 데이터는? (가) 고객별 구매 금액의 평균 (나) 채널(A/B/C)별 '가입함/안 함'의 개수</p>
+<p><b>문제 2.</b> '기대 빈도표'는 어떤 상황을 가정하고 만드는 표인가요?</p>
+<p><b>문제 3.</b> 전체 500명 중 100명이 클릭했습니다(클릭률 20%). 만약 그룹 간 차이가 없다면, 200명짜리 A그룹의 '클릭함' 기대 빈도는 몇 명일까요?</p>
+<p><b>문제 4.</b> 카이제곱 값이 매우 크게 나왔습니다. 이것이 알려주는 것과, 알려주지 <b>않는</b> 것은 각각 무엇일까요?</p>
+<p><b>문제 5.</b> "A채널 전환율이 B채널보다 높아 보이니 광고비를 A로 몰자"는 팀원에게, 데이터 담당자로서 어떤 조언을 해줄 수 있을까요?</p>
+<p>정답 확인하기 (클릭)</p>
+<p><b>정답 1.</b> <b>(나)</b>. 카이제곱은 '개수(빈도)'로 센 범주형 데이터를 다룹니다. (가)의 '평균 금액'은 수치형이라 다른 검정(t-검정 등)을 씁니다.</p>
+<p><b>정답 2.</b> "그룹 간에 차이가 전혀 없다면(귀무가설)"을 가정하고 만듭니다. 전체 평균 비율을 모든 그룹에 똑같이 적용한 '평범한 기준표'입니다.</p>
+<p><b>정답 3.</b> <b>40명</b>. 전체 클릭률 20%를 A그룹 200명에 적용  200 × 20% = 40명. (또는 200 × 100 ÷ 500 = 40명)</p>
+<p><b>정답 4.</b> <b>알려주는 것:</b> "그룹 간에 (우연이 아닌) 진짜 차이가 있다"는 사실. <b>알려주지 않는 것:</b> <i>어느</i> 그룹이 <i>얼마나</i> 더 높은지(방향과 크기). 그건 관측표를 직접 눈으로 봐야 합니다.</p>
+<p><b>정답 5.</b> "겉보기 전환율 차이가 우연일 수도 있으니, <b>카이제곱검정으로 그 차이가 통계적으로 유의한지 먼저 확인</b>하자. 진짜 차이로 확인되면 그때 예산을 옮겨도 늦지 않다. 안 그러면 우연에 광고비를 낭비할 수 있다(1종 오류)."</p>
+<h4>이것만은 오해하지 마세요</h4>
+<ol><li><b>"비율(%)이나 평균을 표에 넣으면 된다"</b>  </li></ol>
+<p>카이제곱은 반드시 실제 개수(빈도)로 계산합니다. 30%가 아니라 '30명'을 넣어야 해요. 비율만 넣으면 결과가 완전히 틀어집니다. (현업에서 가장 흔한 실수!)</p>
+<ol><li><b>"카이제곱이 크면 어느 그룹이 더 좋은지도 알 수 있다"</b>  </li></ol>
+<p>카이제곱은 "차이가 있다/없다"만 알려줍니다. <i>어느</i> 그룹이 <i>얼마나</i> 높은지는 관측표를 직접 봐야 합니다.</p>
+<ol><li><b>"통계적으로 유의하면 실무적으로도 큰 차이다"</b>  </li></ol>
+<p>표본이 아주 크면 사소한 차이도 '유의'하게 나올 수 있습니다. 유의성과 '비즈니스적으로 의미 있는 크기'는 별개입니다. (Stage 2 내용과 동일)</p>
+<ol><li><b>"어떤 표든 카이제곱을 쓸 수 있다"</b>  △ 주의</li></ol>
+<p>각 칸의 <b>기대 빈도가 너무 작으면(보통 5명 미만)</b> 카이제곱 결과를 신뢰하기 어렵습니다. 표본이 충분히 커야 합니다. (이럴 땐 다른 검정을 씁니다.)</p>
+<h4>용어 사전</h4>
+<div class="tbl"><table><tr><th>용어</th><th>뜻</th></tr><tr><td><b>범주형 데이터</b></td><td>카테고리로 나뉘는 데이터 (O/X, 채널, 연령대 등)</td></tr><tr><td><b>교차분석표(Contingency Table)</b></td><td>두 범주를 교Stage켜 빈도를 정리한 표</td></tr><tr><td><b>관측 빈도(Observed)</b></td><td>실제로 관찰·수집된 개수</td></tr><tr><td><b>기대 빈도(Expected)</b></td><td>"그룹 간 차이가 없다면" 나왔을 개수</td></tr><tr><td><b>카이제곱 통계량($\chi^2$)</b></td><td>관측표와 기대표의 벌어진 정도를 합산한 값</td></tr><tr><td><b>자유도</b></td><td>표 크기로 정해지는 값. p-value 계산에 쓰이며 도구가 자동 처리</td></tr></table></div>
+<h4>정리하며</h4>
+<p>지금까지의 여정을 돌아봅시다.</p>
+<ul><li><b>Stage 1</b> — 현업 기획안을 검증 가능한 <b>가설</b>로 바꾸는 법</li><li><b>Stage 2</b> — 그 결과를 믿고 결정하기 위한 <b>p-value와 리스크 관리</b></li><li><b>Stage 3</b> — 평균이 없는 <b>범주형 데이터</b>의 그룹 간 차이 검정(카이제곱)</li></ul>
+<p>이제 여러분은 숫자형이든 범주형이든, "이 차이가 진짜인가 우연인가"를 따지는 <b>공통의 사고 틀</b>을 갖췄습니다. 카이제곱의 원리(관측 vs 기대의 격차)만 이해하면, 실제 계산은 엑셀·파이썬 같은 도구가 순식간에 해줍니다. <b>여러분의 역할은 그 결과를 비즈니스 언어로 해석하고 결정하는 것</b>입니다.</p>
+<blockquote><p><b>기억하세요:</b> 카이제곱은 결국 "내 눈앞의 현실이 평범한 기준에서 얼마나 벗어났나?"ㄹ를 재는 자입니다.</p></blockquote>
+<p>많이 벗어났다면 — 그건 우연이 아니라, 여러분이 찾던 <b>진짜 신호</b>입니다.</p>
+<blockquote></blockquote>
+<p><i>본 자료는 모듈 2 · Stage 3(카이제곱검정) 수강생 학습용 교안입니다.</i></p></section><section class="card" id="stage4"><h2>Stage 4 · 엑셀 교차분석 실습 &amp; 마케팅 데이터 검정</h2><h3>개요</h3>
+<blockquote><p><b>이 교안 사용법</b></p></blockquote>
+<p>Stage 3에서 배운 카이제곱의 원리(관측표 vs 기대표)를, 이번엔 <b>회사에서 늘 쓰는 엑셀</b>로 직접 구현합니다. SPSS·R 같은 통계 프로그램 없이, <b>피벗 테이블과 함수 하나만으로 몇 초 만에</b> 카이제곱검정을 끝낼 수 있습니다. <b>함께 제공되는 실습 파일</b>: <code>마케팅채널_카이제곱_실습.xlsx</code> (Raw 데이터 1,000건 + 작업 가이드 + 정답 해설) 손으로 따라 하며 익히는 시간이니, 실습 파일을 꼭 함께 열어두세요.</p>
+<blockquote></blockquote>
+<h4>오늘 배우는 것</h4>
+<p>이 시간이 끝나면 여러분은 다음을 할 수 있게 됩니다.</p>
+<ol><li>가공되지 않은 <b>Raw 데이터</b>를 엑셀 <b>피벗 테이블</b>로 교차분석표로 변환한다.</li><li>엑셀의 <b><code>CHISQ.TEST</code>(카이제곱.검정)</b> 함수로 p-value를 산출한다.</li><li>도출한 통계 수치를 바탕으로 <b>"마케팅 예산 재배분" 의사결정안</b>을 작성한다.</li></ol>
+<h5>오늘 딱 하나만 기억한다면</h5>
+<blockquote><p><b>"원리는 Stage 3에 이해했으니, 계산은 엑셀에게 맡긴다. 나는 결과를 해석하고 결정한다."</b></p>
+<p>복잡한 카이제곱 계산은 엑셀이 3초 만에 처리합니다. 여러분의 진짜 일은 그 숫자를 <b>비즈니스 언어로 통역</b>하는 것입니다.</p></blockquote>
+<h4>1장. 왜 엑셀인가? — Raw 데이터의 현실</h4>
+<h5>실무 데이터는 예쁜 표로 오지 않는다</h5>
+<p>Stage 3에서 본 교차분석표는 이미 깔끔하게 정리된 모습이었죠. 하지만 현실은 다릅니다. 실무 데이터는 유저 한 명 한 명의 기록이 담긴 수천, 수만 줄짜리 'Raw 데이터'로 들어옵니다.</p>
+<div class="tbl"><table><tr><th>Customer_ID</th><th>Channel</th><th>Converted</th></tr><tr><td>C1001</td><td>Instagram</td><td>1</td></tr><tr><td>C1002</td><td>Naver</td><td>0</td></tr><tr><td>C1003</td><td>Google</td><td>0</td></tr><tr><td>C1004</td><td>Instagram</td><td>1</td></tr><tr><td>… (1,000행)</td><td>…</td><td>…</td></tr></table></div>
+<ul><li><b>Channel</b>: 유입 채널 (Instagram / Google / Naver)</li><li><b>Converted</b>: 구매 여부 (1 = 구매함, 0 = 구매 안 함)</li></ul>
+<p>이 1,000줄을 눈으로 세어 표를 만들 수는 없겠죠? 그래서 <b>피벗 테이블</b>이 필요합니다.</p>
+<h5>목표: Raw 데이터  p-value, 단 3단계</h5>
+<p>오늘의 전체 흐름은 이렇게 딱 3단계입니다. 겁먹을 것 하나도 없습니다.</p>
+<blockquote><p><b>[1단계] 피벗 테이블</b>  <b>[2단계] 기대표 수식</b>  <b>[3단계] <code>CHISQ.TEST</code> 함수</b>  <b>끝(p-value)</b></p></blockquote>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>실무 데이터 = 정리 안 된 <b>Raw 데이터</b>(수천 행).</li><li>엑셀 3단계(피벗  기대표  함수)로 몇 초 만에 검정 완료.</li></ul></blockquote>
+<h4>2장. 엑셀 분석 3단계 워크플로우</h4>
+<p>전체 그림을 먼저 눈에 익혀 봅시다. 각 단계가 Stage 3의 어떤 개념과 연결되는지도 함께 보세요.</p>
+<div class="codebox"><pre><code> [1단계] Raw 데이터          [2단계] 피벗 테이블            [3단계] 기대표 + 함수
+ ─────────────────          ─────────────────            ─────────────────
+ Customer | Channel | Buy     채널별 구매/미구매 개수        기대표 수식으로 생성
+ C1001    | Insta   |  1     = 관측표(Observed)         =CHISQ.TEST(관측, 기대)
+ C1002    | Naver   |  0      (Stage 3의 &#x27;내 눈앞 현실&#x27;)       결과: p-value</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="tbl"><table><tr><th>단계</th><th>엑셀 작업</th><th>Stage 3 개념</th><th>결과물</th></tr><tr><td><b>1단계</b></td><td>피벗 테이블 삽입</td><td><b>관측 빈도(Observed)</b></td><td>채널별 구매/미구매 표</td></tr><tr><td><b>2단계</b></td><td>기대표 수식 입력</td><td><b>기대 빈도(Expected)</b></td><td>"차이 없다면"의 기준표</td></tr><tr><td><b>3단계</b></td><td><code>CHISQ.TEST</code> 함수</td><td><b>카이제곱  p-value</b></td><td>최종 판정용 숫자</td></tr></table></div>
+<p>핵심은 <b>1단계에서 관측표, 2단계에서 기대표를 만들고, 3단계에서 둘을 함수에 넣는 것</b>입니다. Stage 3에서 손으로 했던 그 과정을 엑셀이 대신하는 것뿐이에요.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>1단계 피벗 = 관측표, 2단계 수식 = 기대표, 3단계 함수 = p-value.</li><li>Stage 3에 손으로 한 걸 엑셀이 자동화할 뿐, 원리는 똑같다.</li></ul></blockquote>
+<h4>3장. 핵심 함수 <code>CHISQ.TEST</code> 완전 정복</h4>
+<h5>함수 하나면 끝납니다</h5>
+<p>엑셀에는 카이제곱검정을 위한 전용 함수가 있습니다.</p>
+<div class="codebox"><pre><code>=CHISQ.TEST(actual_range, expected_range)</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li>한글 엑셀에서는 <b><code>=카이제곱.검정(관측범위, 기대범위)</code></b></li><li><b>인자 1 (actual_range)</b>: 내가 실제로 얻은 <b>관측표</b>의 데이터 범위 <i>(합계 줄·열은 제외!)</i></li><li><b>인자 2 (expected_range)</b>: 내가 계산한 <b>기대표</b>의 데이터 범위 <i>(합계 제외, 관측표와 같은 크기)</i></li></ul>
+<h5>이 함수의 진짜 편리한 점</h5>
+<p>보통 카이제곱검정은 ① 카이제곱 값을 구하고  ② 자유도를 따지고  ③ 분포표에서 p-value를 찾는 3단계를 거칩니다. 그런데 <code>CHISQ.TEST</code>는…</p>
+<blockquote><p><b>중간 과정을 전부 생략하고, 우리가 궁금한 p-value를 바로 뱉어줍니다.</b></p></blockquote>
+<p>예를 들어 결과 셀에 이렇게 나왔다면:</p>
+<div class="codebox"><pre><code>=CHISQ.TEST(C4:D6, G4:H6)      결과: 0.004</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>"아, 채널별 반응 차이가 순전히 <b>우연일 확률이 0.4%밖에 안 되는구나!</b> (p &lt; 0.05)  진짜 차이다!"</p></blockquote>
+<p>라고 <b>즉시 해석</b>하면 됩니다. 카이제곱 값이 얼마인지는 몰라도 됩니다.</p>
+<h5>딱 하나 주의: 두 표의 '크기'가 같아야 함</h5>
+<p><code>CHISQ.TEST</code>는 관측표와 기대표를 같은 모양(행 수·열 수)으로 넣어야 합니다. 예를 들어 3채널 × 2결과라면 둘 다 3×2 범위여야 하고, <b>합계 줄은 빼고</b> 순수 데이터 칸만 지정합니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><code>=CHISQ.TEST(관측범위, 기대범위)</code>  <b>바로 p-value</b> 출력.</li><li>두 범위는 크기가 같아야 하고, <b>합계 줄·열은 제외</b>.</li><li>결과 해석: 0.05보다 작으면 "그룹 간 차이가 진짜".</li></ul></blockquote>
+<h4>4장. [핸즈온 실습] 마케팅 채널 1,000건 검정</h4>
+<h5>비즈니스 상황</h5>
+<blockquote><p>지난달 마케팅 예산을 <b>인스타그램 · 구글 검색 · 네이버 블로그</b> 3곳에 집행했습니다.</p></blockquote>
+<p>수집된 <b>1,000명의 유입 고객 Raw 데이터</b>를 분석하여, "채널에 따라 구매 전환율에 통계적으로 유의미한 차이가 있는지"를 검정하고, 다음 달 예산 집중 채널을 결정하세요.</p>
+<blockquote></blockquote>
+<p>실습 파일 <code>마케팅채널_카이제곱_실습.xlsx</code>의 <b>[실습데이터]</b> 시트를 열고 아래 5단계를 따라 하세요. (막히면 <b>[정답_해설]</b> 시트를 참고하세요.)</p>
+<h5>STEP 1 — 피벗 테이블로 관측표 만들기</h5>
+<ol><li><code>[실습데이터]</code> 시트에서 데이터 아무 셀이나 클릭</li><li>상단 메뉴 <b>삽입  피벗 테이블  확인</b></li><li>오른쪽 필드 창에서 이렇게 끌어다 놓습니다.<ul><li><b>행(Rows)</b> 영역  <code>Channel</code></li><li><b>열(Columns)</b> 영역  <code>Converted</code></li><li><b>값(Values)</b> 영역  <code>Customer_ID</code> (자동으로 '개수'로 집계됨. 아니면 '개수'로 변경)</li></ul></li></ol>
+<p>완성하면 이런 관측표(Observed)가 나옵니다.</p>
+<div class="tbl"><table><tr><th>채널</th><th>미구매(0)</th><th>구매(1)</th><th>총합계</th><th>전환율</th></tr><tr><td><b>Instagram</b></td><td>369</td><td>81</td><td>450</td><td><b>18.0%</b></td></tr><tr><td><b>Google</b></td><td>308</td><td>42</td><td>350</td><td><b>12.0%</b></td></tr><tr><td><b>Naver</b></td><td>182</td><td>18</td><td>200</td><td><b>9.0%</b></td></tr><tr><td><b>총합계</b></td><td>859</td><td>141</td><td>1,000</td><td>14.1%</td></tr></table></div>
+<h5>STEP 2 — 기대표 양식 만들기</h5>
+<p>피벗 테이블 오른쪽 빈 공간에 같은 모양의 <b>기대표(Expected)</b> 자리를 만듭니다. (채널 3줄 × 구매/미구매 2칸)</p>
+<h5>STEP 3 — 기대 빈도 수식 입력</h5>
+<p>각 칸에 Stage 3에서 배운 공식을 넣습니다.</p>
+<blockquote><p><b>기대값 = (그 행의 총합 × 그 열의 총합) ÷ 전체 총합</b></p></blockquote>
+<p>예를 들어 'Instagram·구매' 칸이라면  <code>= (450  141) / 1000</code> = <b>63.45</b></p>
+<p>완성된 <b>기대표</b>는 이렇습니다. (차이가 전혀 없다면 이래야 하는 모습)</p>
+<div class="tbl"><table><tr><th>채널</th><th>미구매(0)</th><th>구매(1)</th></tr><tr><td><b>Instagram</b></td><td>386.55</td><td>63.45</td></tr><tr><td><b>Google</b></td><td>300.65</td><td>49.35</td></tr><tr><td><b>Naver</b></td><td>171.80</td><td>28.20</td></tr></table></div>
+<h5>STEP 4 — <code>CHISQ.TEST</code> 함수 입력</h5>
+<p>빈 셀에 관측표 범위와 기대표 범위를 넣습니다. (둘 다 3×2, 합계 제외)</p>
+<div class="codebox"><pre><code>=CHISQ.TEST(관측표_데이터범위, 기대표_데이터범위)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>STEP 5 — 결과 확인 &amp; 결론 한 줄 쓰기</h5>
+<p><b>예상 결과: p-value ≈ 0.004</b></p>
+<p>p = 0.004 는 0.05보다 <b>훨씬 작습니다.</b> 그러니 결론은:</p>
+<blockquote><p><b>"채널에 따른 구매 전환율 차이는 우연이 아니다(통계적으로 유의). 인스타그램이 가장 높다."</b></p></blockquote>
+<blockquote><p><b>자기 점검:</b> 여러분의 함수 결과가 약 <b>0.004(0.0037)</b> 근처로 나왔나요? 나왔다면 정확히 하신 겁니다! (전환율은 인스타 18% &gt; 구글 12% &gt; 네이버 9%)</p></blockquote>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>피벗(관측표)  수식(기대표)  <code>CHISQ.TEST</code>  p ≈ 0.004.</li><li>p &lt; 0.05  채널별 전환율 차이는 진짜. 인스타그램 우세.</li></ul></blockquote>
+<h4>5장. "엑셀이 거짓말을 할 때" — 샘플 수 부족의 함정</h4>
+<p>엑셀은 시키는 대로 계산할 뿐, <b>데이터가 부실하면 결과도 못 믿습니다.</b> 카이제곱검정에는 꼭 지켜야 할 전제 조건이 하나 있습니다.</p>
+<h5>전제 조건: 기대 빈도가 너무 작으면 안 된다</h5>
+<blockquote><p><b>기대표의 각 칸이 대부분 5 이상이어야 한다.</b></p></blockquote>
+<p>(관례: 기대 빈도가 5 미만인 칸이 전체의 20%를 넘으면 카이제곱 결과를 신뢰하기 어려움)</p>
+<blockquote></blockquote>
+<h5>이런 상황을 조심하세요</h5>
+<p>예를 들어 어떤 채널의 유입자가 <b>딱 2명뿐이고 0명 구매</b>라면? 이런 극단적으로 적은 데이터가 섞이면 카이제곱 값이 <b>왜곡</b>됩니다. 엑셀은 그래도 p-value를 뱉지만, 그 숫자는 신뢰할 수 없습니다.</p>
+<h5>해결책</h5>
+<ul><li>유입자가 너무 적은 <b>소형 채널은 '기타(Others)'로 묶기</b></li><li>또는 아예 <b>검정 대상에서 제외</b>하고 분석하기</li><li>가능하면 <b>데이터를 더 모아</b> 각 칸의 기대 빈도를 넉넉하게 확보하기</li></ul>
+<blockquote><p>통계 함수를 돌리기 전에 "각 칸에 데이터가 충분한가?"를 확인하는 것 — 이게 도구를 쓰는 사람과 도구에 휘둘리는 사람의 차이입니다.</p></blockquote>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>카이제곱은 <b>기대 빈도 5 이상</b>일 때 신뢰할 수 있다.</li><li>유입 적은 소형 채널은 '기타'로 묶거나 제외.</li><li>함수 돌리기 전 "데이터가 충분한가" 점검은 분석가의 기본기.</li></ul></blockquote>
+<h4>6장. 결과를 '비즈니스 언어'로 보고하기 (디브리핑)</h4>
+<p>분석을 끝냈다면 이제 가장 중요한 단계, <b>보고</b>입니다. 같은 결과라도 어떻게 전달하느냐에 따라 임원의 결정이 갈립니다.</p>
+<h5>우리 실습의 최종 결과</h5>
+<ul><li>p-value = <b>0.004</b> (p &lt; 0.05)</li><li>전환율: 인스타그램 <b>18%</b> / 구글 <b>12%</b> / 네이버 <b>9%</b></li></ul>
+<h5>같은 결과, 두 가지 보고 방식</h5>
+<p><b> 나쁜 보고 (통계학자형)</b></p>
+<blockquote><p>"마케팅 3개 채널에 대한 카이제곱검정 결과 p-value가 0.004로 0.05보다 작으므로 귀무가설을 기각합니다."</p></blockquote>
+<p>임원은 '귀무가설'이 뭔지 모릅니다. 그래서 어쩌라는 건지 알 수 없습니다.</p>
+<p><b> 좋은 보고 (비즈니스 리더형)</b></p>
+<blockquote><p>"1,000명 대상 채널별 구매 전환율 분석 결과, <b>약 99.6%의 신뢰도로 인스타그램이 타 채널 대비 우수한 성과</b>를 보였습니다. (인스타 18% vs 네이버 9%, 2배)</p></blockquote>
+<p>다음 달 광고 예산의 <b>50% 이상을 인스타그램에 우선 배정</b>할 것을 제안합니다."</p>
+<blockquote></blockquote>
+<h5>핵심 통역 스킬: p-value  '신뢰도 %'</h5>
+<p>임원에게는 "p가 0.004"보다 "신뢰도 99.6%"가 훨씬 잘 꽂힙니다. 변환은 간단합니다.</p>
+<blockquote><p><b>신뢰도(%) = (1 − p-value) × 100</b></p></blockquote>
+<p>예) p = 0.004  (1 − 0.004) × 100 = <b>99.6%</b></p>
+<blockquote></blockquote>
+<p>여기에 ① 무엇을(전환율), ② 얼마나(18% vs 9%), ③ 그래서 뭘 하자(예산 재배분)를 붙이면 완벽한 한 문단 보고가 됩니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>통계 용어("귀무가설 기각") 대신 <b>행동 제안</b>("예산 인스타에 집중")으로 말하라.</li><li>p-value는 신뢰도 %(=1−p)로 바꿔 전달하면 설득력이 커진다.</li><li>좋은 보고 = 무엇을 + 얼마나 + 그래서 뭘 하자.</li></ul></blockquote>
+<h4>오늘의 핵심 한눈에 정리</h4>
+<div class="tbl"><table><tr><th>단계</th><th>도구</th><th>하는 일</th></tr><tr><td><b>1</b></td><td>피벗 테이블</td><td>Raw 데이터  관측표(Observed)</td></tr><tr><td><b>2</b></td><td>수식 <code>=행합×열합/전체합</code></td><td>기대표(Expected) 생성</td></tr><tr><td><b>3</b></td><td><code>=CHISQ.TEST(관측, 기대)</code></td><td>p-value 바로 산출</td></tr><tr><td><b>해석</b></td><td>(1 − p) × 100</td><td>신뢰도 %로 변환해 보고</td></tr></table></div>
+<blockquote><p><b> 오늘의 One Big Idea 다시 한번</b></p></blockquote>
+<p>"계산은 엑셀에게. 나는 결과를 <b>비즈니스 언어로 통역</b>하고 <b>결정</b>한다."</p>
+<blockquote></blockquote>
+<h4>스스로 점검하는 복습 문제</h4>
+<p><b>문제 1.</b> 엑셀로 카이제곱검정을 하는 3단계 워크플로우를 순서대로 쓰세요.</p>
+<p><b>문제 2.</b> <code>=CHISQ.TEST(관측범위, 기대범위)</code>의 결과 셀에는 무엇이 출력되나요? (카이제곱 값? p-value?)</p>
+<p><b>문제 3.</b> 함수 결과가 p = 0.004 였습니다. 이를 임원 보고용 '신뢰도 %'로 바꾸면?</p>
+<p><b>문제 4.</b> 어떤 채널의 유입자가 3명뿐이라 기대 빈도가 1도 안 됩니다. 이 데이터를 그대로 검정에 넣어도 될까요? 안 된다면 어떻게 해야 하나요?</p>
+<p><b>문제 5.</b> 아래 보고 문장을 '비즈니스 리더형'으로 고쳐 쓰세요. <i>"카이제곱검정 결과 p-value가 0.03으로 유의수준 0.05보다 작아 귀무가설을 기각했습니다."</i></p>
+<p>정답 확인하기 (클릭)</p>
+<p><b>정답 1.</b> ① 피벗 테이블로 <b>관측표</b> 만들기  ② 수식으로 <b>기대표</b> 만들기  ③ <b><code>CHISQ.TEST</code></b> 함수로 p-value 산출.</p>
+<p><b>정답 2.</b> <b>p-value</b>가 바로 출력됩니다. (카이제곱 값을 거치지 않고 곧장 p-value가 나오는 것이 이 함수의 장점.)</p>
+<p><b>정답 3.</b> (1 − 0.004) × 100 = <b>약 99.6%</b>. "99.6% 신뢰도로 차이가 있다"고 보고합니다.</p>
+<p><b>정답 4.</b> <b>그대로 넣으면 안 됩니다.</b> 기대 빈도가 5 미만인 칸이 많으면 결과를 신뢰할 수 없습니다.  그 소형 채널을 '기타'로 묶거나, 검정에서 제외하거나, 데이터를 더 모아야 합니다.</p>
+<p><b>정답 5 (예시).</b> "채널별 분석 결과 <b>약 97% 신뢰도로 유의미한 성과 차이</b>가 확인되었습니다. 성과가 가장 높은 채널에 다음 분기 예산을 우선 배정할 것을 제안합니다." (숫자·행동 제안을 담아 통역)</p>
+<h4>이것만은 오해하지 마세요</h4>
+<ol><li><b>"함수 범위에 합계 줄까지 넣어도 된다"</b>  </li></ol>
+<p><code>CHISQ.TEST</code>에는 <b>순수 데이터 칸만</b> 넣습니다. 합계 행·열을 포함하면 결과가 완전히 틀어집니다.</p>
+<ol><li><b>"CHISQ.TEST가 카이제곱 값을 준다"</b>  </li></ol>
+<p>이 함수는 카이제곱 값이 아니라 <b>p-value</b>를 바로 줍니다. (카이제곱 값 자체가 필요하면 <code>CHISQ.INV.RT</code> 등 다른 함수를 씁니다.)</p>
+<ol><li><b>"p-value가 작으니 엑셀이 '인스타가 최고'라고 알려준 것"</b>  </li></ol>
+<p>함수는 "차이가 있다/없다"만 판정합니다. <i>어느</i> 채널이 좋은지는 <b>전환율 표(18% vs 9%)를 직접</b> 봐야 압니다.</p>
+<ol><li><b>"엑셀이 뱉은 p-value는 무조건 믿는다"</b>  </li></ol>
+<p>데이터가 부실하면(기대 빈도 5 미만 다수) 그 숫자도 못 믿습니다. <b>결과 전에 데이터 품질부터</b> 확인하세요.</p>
+<h4>용어 사전</h4>
+<div class="tbl"><table><tr><th>용어</th><th>뜻</th></tr><tr><td><b>Raw 데이터</b></td><td>가공 전, 한 건 한 건이 그대로 쌓인 원본 데이터</td></tr><tr><td><b>피벗 테이블(Pivot Table)</b></td><td>엑셀에서 Raw 데이터를 요약·집계해 표로 만드는 기능</td></tr><tr><td><b>관측 빈도(Observed)</b></td><td>실제 데이터로 만든 교차표 (피벗 결과)</td></tr><tr><td><b>기대 빈도(Expected)</b></td><td>"차이가 없다면" 나왔을 기준표 (수식으로 계산)</td></tr><tr><td><b><code>CHISQ.TEST</code></b></td><td>관측표·기대표를 받아 p-value를 바로 주는 엑셀 함수</td></tr><tr><td><b>신뢰도(%)</b></td><td>(1 − p-value) × 100. 보고용으로 직관적인 표현</td></tr></table></div>
+<h4>정리하며 — 모듈 2를 마치며</h4>
+<p>축하합니다! 이제 여러분은 <b>원리(Stage 3)부터 실무 도구(Stage 4)까지</b> 하나로 연결했습니다.</p>
+<ul><li><b>Stage 1</b> — 좋은 <b>가설</b> 세우기</li><li><b>Stage 2</b> — <b>p-value</b>와 리스크로 결정하기</li><li><b>Stage 3</b> — 범주형 데이터의 <b>카이제곱 원리</b> 이해하기</li><li><b>Stage 4</b> — <b>엑셀</b>로 직접 검정하고 <b>보고서</b>로 완성하기</li></ul>
+<p>여러분은 이제 "느낌"이 아니라 <b>데이터로</b> 채널·세그먼트·선호도를 검증하고, 그 결과를 <b>엑셀 몇 번의 클릭으로 뽑아</b>, <b>임원이 이해하는 언어로 보고</b>할 수 있습니다. 통계 프로그램도, 복잡한 수식도 필요 없습니다.</p>
+<blockquote><p><b>기억하세요:</b> 도구는 계산을 대신해 줄 뿐입니다.</p></blockquote>
+<p>"이 차이가 진짜인가?"를 묻고, "그래서 무엇을 할 것인가?"를 결정하는 것 — 그게 데이터로 일하는 사람의 진짜 실력입니다.</p>
+<blockquote></blockquote>
+<p><i>본 자료는 모듈 2 · Stage 4(엑셀 교차분석 실습) 수강생 학습용 교안입니다. 실습 파일 <code>마케팅채널_카이제곱_실습.xlsx</code>와 함께 사용하세요.</i></p></section><section class="card" id="stage5"><h2>Stage 5 · 구글시트로 하는 t-검정 실습 — 마케팅 이메일 A/B</h2><h3>개요</h3>
+<p><b>로그데이터 기반 가설검정 &amp; A/B 테스트</b> 과정 — 수강생 교안 (실습편)</p>
+<p>지금까지는 개념과 Python을 봤습니다. 이번 시간엔 <b>코드 없이 구글시트(스프레드시트)만으로</b> 실제 t-검정을 해봅니다. 많은 마케터·분석가가 실무에서 스프레드시트로 빠르게 검정을 돌리거든요. Stage 8 (보충)에서 배운 <b>t-검정과 Welch</b>를 여기서 손으로 직접 실행합니다.</p>
+<blockquote><p><b>오늘의 미션</b>: 신규 이메일 제목(B)이 기존 제목(A)보다 <b>인당 구매금액</b>을 높였는지 구글시트로 검정하고, "이 제목을 전면 적용할지" 결정한다.</p></blockquote>
+<blockquote><p><b>이 교안 사용법</b>: 설명을 읽고  <code> 시트에 입력</code>의 수식을 직접 넣어보고  <code> 연습</code>·<code> 스스로 점검하기</code>를 풀어본 뒤  맨 끝 정답·해설(예상 수치)과 맞춰보세요.</p></blockquote>
+<h4>이번 시간에 배우는 것</h4>
+<ul><li class="task"><label><input type="checkbox"> <span>데이터를 <b>구글시트로 불러오기</b></span></label></li><li class="task"><label><input type="checkbox"> <span><code>COUNTIF</code>/<code>COUNTIFS</code>로 그룹 규모·오픈율·구매율 구하기</span></label></li><li class="task"><label><input type="checkbox"> <span><code>AVERAGEIF</code>, <code>FILTER</code>+<code>STDEV</code>로 그룹별 평균·표준편차 구하기</span></label></li><li class="task"><label><input type="checkbox"> <span><b><code>T.TEST</code> 함수</b>로 t-검정 수행하기 (Student vs <b>Welch</b>)</span></label></li><li class="task"><label><input type="checkbox"> <span>결과를 해석해 <b>마케팅 의사결정</b>으로 연결하기</span></label></li></ul>
+<p><b>준비물</b>: 구글 계정, 제공 파일 <b><code>마케팅_이메일AB_실습데이터.xlsx</code></b></p>
+<h4>시나리오</h4>
+<p>한 쇼핑몰이 이메일 마케팅 제목을 새로 만들었습니다. 기존 제목(A)과 신규 제목(B)을 <b>무작위로 나눠</b> 발송하고, 각 수신자의 구매를 추적했습니다. 우리가 볼 핵심 지표는 <b>인당 구매금액</b>(수신자 1명당 평균 구매액, 비구매자는 0원)입니다.</p>
+<p><b>데이터 컬럼</b> (<code>data</code> 탭):</p>
+<div class="tbl"><table><tr><th>컬럼</th><th>설명</th></tr><tr><td><code>user_id</code> (A열)</td><td>수신자 식별자</td></tr><tr><td><code>group</code> (B열)</td><td>A=기존 제목, B=신규 제목</td></tr><tr><td><code>opened</code> (C열)</td><td>오픈 여부 (Y/N)</td></tr><tr><td><code>purchased</code> (D열)</td><td>구매 여부 (Y/N)</td></tr><tr><td><code>purchase_amount</code> (E열)</td><td>구매 금액(원), 비구매자는 0  <b>t-검정 대상</b></td></tr></table></div>
+<h4>0 데이터를 구글시트로 불러오기</h4>
+<ol><li><a href="https://sheets.google.com/">sheets.google.com</a>에서 <b>빈 스프레드시트</b>를 새로 만듭니다.</li><li>상단 메뉴 <b>파일  가져오기  업로드</b>  <code>마케팅_이메일AB_실습데이터.xlsx</code> 선택.</li><li>"새 시트 삽입" 또는 "스프레드시트 바꾸기"로 가져오면 <code>data</code> 탭이 생깁니다.<ul><li>(또는 파일을 구글 드라이브에 올린 뒤 더블클릭  <b>Google Sheets로 열기</b>)</li></ul></li><li><code>data</code> 탭에서 1행이 머리글, 2행부터 데이터(총 1,400명)인지 확인하세요.</li></ol>
+<blockquote><p>아래 수식들은 모두 <b>새 빈 셀</b>(예: <code>G</code>, <code>H</code>열)이나 <code>실습_작업칸</code> 탭에 입력하면 됩니다.</p></blockquote>
+<h4>1 그룹 규모와 비율 — COUNTIF / COUNTIFS</h4>
+<p>먼저 각 그룹이 몇 명이고, 오픈율·구매율이 어떤지 봅니다.</p>
+<h5>시트에 입력</h5>
+<div class="codebox"><pre><code>A 발송 수:   =COUNTIF(data!B:B, &quot;A&quot;)
+B 발송 수:   =COUNTIF(data!B:B, &quot;B&quot;)
+
+A 오픈율:   =COUNTIFS(data!B:B,&quot;A&quot;, data!C:C,&quot;Y&quot;) / COUNTIF(data!B:B,&quot;A&quot;)
+B 오픈율:   =COUNTIFS(data!B:B,&quot;B&quot;, data!C:C,&quot;Y&quot;) / COUNTIF(data!B:B,&quot;B&quot;)
+
+A 구매율:   =COUNTIFS(data!B:B,&quot;A&quot;, data!D:D,&quot;Y&quot;) / COUNTIF(data!B:B,&quot;A&quot;)
+B 구매율:   =COUNTIFS(data!B:B,&quot;B&quot;, data!D:D,&quot;Y&quot;) / COUNTIF(data!B:B,&quot;B&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>비율 셀은 서식을 백분율(%)로 바꾸면 보기 좋아요 (서식  숫자  백분율).</p></blockquote>
+<p><b>예상 결과</b></p>
+<div class="tbl"><table><tr><th></th><th>A(기존)</th><th>B(신규)</th></tr><tr><td>발송 수</td><td>800명</td><td>600명</td></tr><tr><td>오픈율</td><td>33.1%</td><td>43.5%</td></tr><tr><td>구매율</td><td>18.0%</td><td>23.0%</td></tr></table></div>
+<blockquote><p>신규 제목(B)이 오픈율·구매율 모두 높네요. 하지만 우리의 핵심 질문은 "인당 구매금액이 정말 늘었는가, 우연인가?"입니다. 여기서 t-검정이 등장합니다.</p></blockquote>
+<blockquote><p><b>왜 그룹 크기가 다를까(800 vs 600)?</b> 실무에선 테스트 셀 크기를 다르게 잡는 일이 흔합니다. 그리고 <b>그룹 크기가 다르면 t-검정에서 Welch가 특히 중요</b>해집니다(Stage 8 (보충)). 뒤에서 확인해요.</p></blockquote>
+<h4>2 그룹별 인당 구매금액 — AVERAGEIF &amp; FILTER</h4>
+<p>이제 각 그룹의 <b>인당 구매금액 평균</b>과 <b>표준편차</b>를 구합니다.</p>
+<h5>시트에 입력 — 평균 (AVERAGEIF)</h5>
+<div class="codebox"><pre><code>A 평균 구매금액:  =AVERAGEIF(data!B:B, &quot;A&quot;, data!E:E)
+B 평균 구매금액:  =AVERAGEIF(data!B:B, &quot;B&quot;, data!E:E)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><code>AVERAGEIF(조건범위, 조건, 평균낼범위)</code> — "그룹이 A인 행의 구매금액만 평균"입니다. (비구매자 0원도 포함  '인당' 구매금액)</p>
+<h5>시트에 입력 — 표준편차 (FILTER + STDEV)</h5>
+<p>표준편차는 조건부 함수가 따로 없어서, <b><code>FILTER</code>로 그룹 값만 뽑아</b> 계산합니다.</p>
+<div class="codebox"><pre><code>A 표준편차:  =STDEV(FILTER(data!E2:E, data!B2:B=&quot;A&quot;))
+B 표준편차:  =STDEV(FILTER(data!E2:E, data!B2:B=&quot;B&quot;))</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><code>FILTER(값범위, 조건)</code> — 구글시트의 강력한 함수로, 조건에 맞는 값만 골라냅니다.</p>
+<p><b>예상 결과</b></p>
+<div class="tbl"><table><tr><th></th><th>A(기존)</th><th>B(신규)</th></tr><tr><td>인당 구매금액 평균</td><td><b>9,808원</b></td><td><b>13,580원</b></td></tr><tr><td>표준편차</td><td>24,382원</td><td>28,724원</td></tr></table></div>
+<p><b>차이 = 13,580 − 9,808 = 3,772원.</b> B가 인당 3,772원 더 많이 샀습니다. 그런데 이게 우연일까요? 표준편차가 2만 원이 넘을 만큼 사람마다 편차가 크니, 검정이 필요합니다.</p>
+<h4>3 t-검정 실행 — T.TEST 함수</h4>
+<p>구글시트는 t-검정을 함수 하나로 해줍니다.</p>
+<blockquote><p><b><code>=T.TEST(범위1, 범위2, tails, type)</code></b></p>
+<ul><li><b>tails</b> = <code>2</code> (양측 검정, 기본)</li><li><b>type</b> = 검정 종류:<ul><li><code>1</code> = 대응표본(paired) — 같은 대상 전/후</li><li><code>2</code> = <b>등분산</b> 두 표본 (Student's t)</li><li><code>3</code> = <b>이분산</b> 두 표본 (<b>Welch's t</b>)  실무 기본 권장</li></ul></li></ul></blockquote>
+<h5>시트에 입력</h5>
+<div class="codebox"><pre><code>Welch (권장):   =T.TEST(FILTER(data!E2:E, data!B2:B=&quot;A&quot;),
+                         FILTER(data!E2:E, data!B2:B=&quot;B&quot;), 2, 3)
+
+Student (비교):  =T.TEST(FILTER(data!E2:E, data!B2:B=&quot;A&quot;),
+                         FILTER(data!E2:E, data!B2:B=&quot;B&quot;), 2, 2)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>예상 결과</b></p>
+<div class="tbl"><table><tr><th>검정</th><th>type</th><th>p-value</th></tr><tr><td><b>Welch (이분산)</b></td><td>3</td><td><b>0.0097</b></td></tr><tr><td>Student (등분산)</td><td>2</td><td>0.0081</td></tr></table></div>
+<blockquote><p><b>결과 해석</b>: Welch p = <b>0.0097 &lt; 0.05</b>  <b>통계적으로 유의</b>합니다. "차이가 없다면 이만큼 벌어질 확률이 1% 미만"이니, B의 인당 구매금액 증가(+3,772원)는 <b>우연으로 보기 어렵습니다.</b></p></blockquote>
+<blockquote><p><b>왜 type=3(Welch)을 기본으로?</b> (Stage 8 (보충) 복습) 두 그룹은 <b>표준편차가 다르고(24,382 vs 28,724) 표본 크기도 다릅니다(800 vs 600)</b>. 이런 '이분산 + 불균형' 상황에서 등분산 가정(Student)은 위험합니다. 실제로 이 데이터는 등분산 검정(Levene)에서도 p≈0.008로 "분산이 다르다"가 나와요. 그래서 Welch(type=3)가 안전한 선택입니다.</p></blockquote>
+<blockquote><p><b>연습 3-1</b>: 위에서 Welch(0.0097)와 Student(0.0081)의 p-value가 서로 다릅니다. 만약 두 그룹의 크기가 같고 분산도 비슷했다면 두 값은 어땠을까요? — <i>정답은 맨 끝에</i></p></blockquote>
+<h4>4 결과 해석 &amp; 마케팅 의사결정</h4>
+<p>이제 Stage 3에서 배운 "효과크기 + 유의성"을 함께 봅니다.</p>
+<ul><li><b>효과크기</b>: 인당 <b>+3,772원</b> (상대적으로 +38% 증가: 9,808  13,580).</li><li><b>유의성</b>: Welch p = 0.0097  유의.</li><li><b>비즈니스 임팩트</b>: 인당 3,772원 × 예: 월 10만 명 발송 = <b>월 약 3.8억 원</b>의 기대 매출 증가. 실질적으로도 매우 큽니다.</li></ul>
+<blockquote><p><b>의사결정: 신규 제목(B) 전면 적용 권장</b></p></blockquote>
+<p>신규 제목은 인당 구매금액을 유의하게(+3,772원, p&lt;0.01) 높였고, 오픈율·구매율도 개선됐습니다. 전면 적용을 권장하며, 적용 후에도 지표를 모니터링합니다.</p>
+<blockquote></blockquote>
+<blockquote><p><b>주의 — 인당 구매금액은 '0이 많은' 치우친 분포입니다.</b> 대부분 0원(비구매)이고 소수가 큰 금액이죠. 이런 데이터도 <b>표본이 충분히 크면</b>(여기선 수백~수천 명) 중심극한정리(Stage 2) 덕분에 t-검정이 잘 작동합니다. 다만 표본이 작다면 결과를 조심하고, 필요하면 비모수 검정(Mann-Whitney)을 병행하세요.</p></blockquote>
+<h4>(참고) 오픈율·구매율은 어떤 검정?</h4>
+<p>오픈율·구매율처럼 비율(Y/N)을 비교할 때는 <b>t-검정이 아닙니다.</b> 이건 '평균'이 아니라 '비율'이니까요.</p>
+<ul><li>두 그룹의 <b>비율 비교</b>  <b>비율 z-검정</b> 또는 <b>카이제곱 검정</b> (오픈 여부 × 그룹 교차표).</li><li>구글시트로 카이제곱: 교차표를 만든 뒤 <code>=CHITEST(관측범위, 기대범위)</code> (또는 <code>CHISQ.TEST</code>).</li><li>"지표가 평균이면 t-검정, 비율이면 z-검정/카이제곱" — 이 판단 기준을 꼭 기억하세요.</li></ul>
+<h4>오늘의 핵심 정리 (4줄)</h4>
+<ol><li>구글시트로도 t-검정을 함수 하나(<code>T.TEST</code>)로 할 수 있다.</li><li>조건부 평균은 <code>AVERAGEIF</code>, 표준편차·검정용 값 추출은 <code>FILTER</code>로 한다.</li><li><code>T.TEST(...,2,3)</code>의 type=3 = Welch(이분산)가 실무 기본. 이 데이터도 이분산이라 Welch가 맞다.</li><li>결과는 효과크기(+3,772원) + 유의성(p=0.0097)을 함께 보고 의사결정한다.</li></ol>
+<h4>스스로 점검하기</h4>
+<ol><li>그룹 A의 인당 구매금액 평균을 구하는 구글시트 수식은?</li><li><code>T.TEST</code>의 <code>type</code> 인자에서 2와 3의 차이는 무엇인가요?</li><li>이 데이터에서 왜 <code>type=3</code>(Welch)이 더 적절한가요? (힌트: 표준편차와 표본 크기)</li><li>Welch p=0.0097은 무슨 뜻이고, 어떤 결론으로 이어지나요?</li><li>오픈율(비율)을 두 그룹에서 비교할 때 t-검정을 쓰면 안 되는 이유는? 대신 무엇을 쓰나요?</li></ol>
+<h4>구글시트 함수 치트시트</h4>
+<div class="tbl"><table><tr><th>함수</th><th>용도</th><th>예</th></tr><tr><td><code>COUNTIF(범위, 조건)</code></td><td>조건에 맞는 개수</td><td><code>=COUNTIF(B:B,"A")</code></td></tr><tr><td><code>COUNTIFS(범위1,조건1,범위2,조건2)</code></td><td>여러 조건 개수</td><td><code>=COUNTIFS(B:B,"A",C:C,"Y")</code></td></tr><tr><td><code>AVERAGEIF(조건범위,조건,평균범위)</code></td><td>조건부 평균</td><td><code>=AVERAGEIF(B:B,"A",E:E)</code></td></tr><tr><td><code>FILTER(범위, 조건)</code></td><td>조건에 맞는 값만 추출</td><td><code>=FILTER(E2:E,B2:B="A")</code></td></tr><tr><td><code>STDEV(범위)</code></td><td>표본 표준편차</td><td><code>=STDEV(FILTER(...))</code></td></tr><tr><td><code>T.TEST(범위1,범위2,tails,type)</code></td><td>t-검정 p-value</td><td><code>=T.TEST(...,2,3)</code></td></tr><tr><td><code>CHITEST(관측,기대)</code></td><td>카이제곱 검정</td><td>교차표 비교</td></tr></table></div>
+<h4>정답 및 해설 (예상 수치)</h4>
+<blockquote><p>먼저 스스로 해본 뒤 확인하세요! (라이브러리·반올림에 따라 끝자리는 미세하게 다를 수 있어요.)</p></blockquote>
+<div class="tbl"><table><tr><th>항목</th><th>A(기존)</th><th>B(신규)</th></tr><tr><td>발송 수</td><td>800</td><td>600</td></tr><tr><td>오픈율</td><td>33.1%</td><td>43.5%</td></tr><tr><td>구매율</td><td>18.0%</td><td>23.0%</td></tr><tr><td>인당 구매금액 평균</td><td>9,808원</td><td>13,580원</td></tr><tr><td>표준편차</td><td>24,382원</td><td>28,724원</td></tr></table></div>
+<ul><li><b>t-검정</b>: Welch(type=3) <b>p = 0.0097</b>, Student(type=2) p = 0.0081  둘 다 유의(p&lt;0.05).</li><li><b>결론</b>: 인당 구매금액이 +3,772원(+38%) 유의하게 증가  <b>신규 제목(B) 전면 적용 권장.</b></li></ul>
+<p><b>연습 3-1</b> — 두 그룹의 <b>크기가 같고 분산도 비슷하면</b> Welch와 Student의 p-value는 거의 <b>동일</b>해집니다. 이 데이터는 크기(800 vs 600)와 분산이 달라서 둘이 갈렸어요. 그래서 애초에 Welch를 쓰면 어느 상황에서도 안전합니다.</p>
+<p><b>스스로 점검하기</b></p>
+<ol><li><code>=AVERAGEIF(data!B:B, "A", data!E:E)</code></li><li><code>type=2</code>는 등분산(Student's t, 두 분산이 같다고 가정), <code>type=3</code>은 이분산(Welch's t, 분산이 달라도 됨).</li><li>두 그룹의 표준편차(24,382 vs 28,724)와 표본 크기(800 vs 600)가 모두 다릅니다. 이런 이분산·불균형 상황에서는 등분산 가정(Student)이 위험하고 Welch가 안전합니다.</li><li>"두 제목의 인당 구매금액이 진짜로는 같다고 가정할 때, 관측된 만큼 차이가 우연히 날 확률이 0.97%"라는 뜻. 매우 낮으므로 우연이 아니라 진짜 차이로 보고 <b>B 적용</b>을 권고합니다.</li><li>오픈율은 '평균'이 아니라 '비율(Y/N)'이기 때문입니다. 비율 비교는 <b>비율 z-검정</b>이나 <b>카이제곱 검정</b>을 씁니다.</li></ol>
+<p><i>수고하셨습니다! 이제 코드 없이 구글시트만으로도 A/B 테스트의 t-검정을 직접 돌리고 해석할 수 있습니다. 스프레드시트는 실무에서 가장 빠른 검정 도구 중 하나예요.</i></p></section><section class="card" id="stage6"><h2>Stage 6 · A/B 테스트 설계 — 지표 정의 및 표본 크기 산정</h2><h3>개요</h3>
+<blockquote><p><b>이 교안 사용법</b></p></blockquote>
+<p>오전(Stage 1~4)에 가설검정의 원리와 엑셀 분석법을 익혔다면, 이제 <b>온라인 비즈니스의 꽃, A/B 테스트</b>로 들어갑니다. 이번 시간의 핵심은 실험을 <b>시작하기 전에</b> 반드시 해야 할 두 가지입니다. ① <b>무엇으로 승패를 가릴지(지표·OEC)</b> 정하고, ② <b>몇 명에게 얼마나 오래 돌릴지(표본 크기·기간)</b> 계산하는 것. 웹 무료 계산기(Evan Miller)를 함께 열어두고 따라 하면 좋습니다. 각 장 끝의 <b> 잠깐 정리</b>와 마지막 <b>복습 문제</b>를 꼭 활용하세요.</p>
+<blockquote></blockquote>
+<h4>오늘 배우는 것</h4>
+<p>이 시간이 끝나면 여러분은 다음을 할 수 있게 됩니다.</p>
+<ol><li>오전에 배운 <b>가설검정</b>이 <b>A/B 테스트</b>라는 온라인 실험으로 어떻게 연결되는지 이해한다.</li><li>단기 지표의 착시에 속지 않는 OEC(종합 평가 지표)와 <b>가드레일 지표</b>를 정의한다.</li><li>무료 웹 계산기로 실험에 필요한 <b>최소 표본 크기</b>와 <b>실험 기간</b>을 산출한다.</li></ol>
+<h5>오늘 딱 하나만 기억한다면</h5>
+<blockquote><p><b>"A/B 테스트의 성패는 '시작 버튼'을 누르기 전에 90% 결정된다."</b></p>
+<p>좋은 지표를 정하고, 필요한 표본 크기를 미리 계산하는 것 — 이 '설계'가 실험의 신뢰도를 좌우합니다.</p></blockquote>
+<h4>1장. A/B 테스트 = 가설검정의 '온라인 버전'</h4>
+<h5>거창한 기술이 아닙니다</h5>
+<p>'A/B 테스트'라고 하면 뭔가 대단한 시스템이 필요할 것 같지만, 본질은 <b>오전에 배운 가설검정과 100% 똑같습니다.</b> 단지 그것을 웹·앱 서비스에 적용한 것뿐이에요.</p>
+<p>작동 방식은 이렇습니다.</p>
+<ol><li>유저를 <b>랜덤하게 반반</b> 나눕니다.  한쪽엔 기존 화면(<b>A안</b>), 다른 쪽엔 새 화면(<b>B안</b>)</li><li>두 그룹의 성과(예: 구매율)를 비교합니다.</li><li>B안이 더 높게 나왔을 때, 그게 <b>'우연'인지 '진짜 효과'인지 p-value로 판정</b>합니다.</li></ol>
+<p>3번이 바로 오전에 배운 그 가설검정입니다! <b>"감(feel)으로 결정하던 시대에서, 실험으로 검증하는 시대로"</b> 넘어가는 것이 A/B 테스트의 정신입니다.</p>
+<h5>오전 내용과 이렇게 연결됩니다</h5>
+<div class="tbl"><table><tr><th>오전에 배운 것</th><th>A/B 테스트에서는</th></tr><tr><td>귀무가설 "차이 없다"</td><td>"A안과 B안은 차이 없다"</td></tr><tr><td>대립가설 "효과 있다"</td><td>"B안이 A안보다 낫다"</td></tr><tr><td>p-value로 우연 판정</td><td>실험 결과가 우연인지 검정</td></tr><tr><td>표본이 클수록 신뢰</td><td>그래서 '몇 명 필요한가'가 중요</td></tr></table></div>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>A/B 테스트 = 가설검정을 웹/앱에 적용한 것.</li><li>유저를 랜덤 반반  A안/B안 성과 비교  p-value로 진짜 효과 판정.</li></ul></blockquote>
+<h4>2장. 무엇으로 승패를 가릴까 — OEC와 가드레일 지표</h4>
+<p>실험을 시작하기 전 가장 먼저 할 일은 "무엇으로 이기고 지는지"를 정하는 것입니다. 이걸 대충 정하면 실험 전체가 엉뚱한 방향으로 흘러갑니다.</p>
+<h5>"클릭률은 올랐는데 매출은 떨어졌다"의 함정</h5>
+<p>버튼 문구를 자극적으로 바꾸면 클릭률(CTR)은 급상승할 수 있습니다. "지금 안 사면 손해!" 같은 문구요. 그런데 막상 눌러본 사람들이 결제 단계에서 실망해 이탈하면? <b>전체 매출은 오히려 떨어질 수 있습니다.</b></p>
+<p>클릭률이라는 <b>단기 지표 하나</b>만 보고 "B안 승리!"라고 판단하면, 회사에 손해를 끼치는 결정을 내리게 됩니다. 이게 지표를 잘못 잡았을 때 벌어지는 대표적 함정입니다.</p>
+<h5>OEC — 비즈니스의 진짜 목적에 맞는 '종합 평가 지표'</h5>
+<p>그래서 우리는 OEC(Overall Evaluation Criterion, 종합 평가 지표)를 잡습니다. 클릭 같은 중간 단계가 아니라, <b>비즈니스의 최종 목적에 부합하는 지표</b>입니다.</p>
+<ul><li>좋은 OEC 예: <b>결제 완료율</b>, <b>유저당 평균 매출(ARPU)</b></li><li>나쁜 OEC 예: 단순 클릭률(그 뒤 행동을 반영 못 함)</li></ul>
+<blockquote><p>OEC를 고를 땐 물어보세요. <b>"이 지표가 올라가면 정말 회사가 돈을 버는가?"</b></p></blockquote>
+<h5>가드레일 지표 — "이 숫자가 떨어지면 실험 중단!"</h5>
+<p>OEC를 올리는 데만 집중하다가 <b>다른 중요한 것을 망가뜨릴 수 있습니다.</b> 이를 감시하는 안전장치가 가드레일 지표(Guardrail Metric)입니다. 도로의 가드레일처럼, 넘으면 안 되는 선을 지켜줍니다.</p>
+<ul><li>가드레일 예: <b>페이지 로딩 속도</b>, <b>고객 환불률</b>, <b>앱 삭제율</b>, <b>고객 문의 수</b></li><li>규칙: OEC가 올라도 가드레일 지표가 나빠지면(예: 로딩 속도 급락)  <b>실험 중단 또는 재검토</b></li></ul>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>OEC</b> = 비즈니스 최종 목적에 맞는 핵심 성공 지표(결제율·ARPU 등). 단기 지표(클릭률) 맹신 금지.</li><li><b>가드레일 지표</b> = 성능·만족도 악화를 감지하는 안전장치(로딩속도·환불률 등).</li><li>OEC  라도 가드레일  면 실험을 멈춘다.</li></ul></blockquote>
+<h4>3장. "몇 명에게, 얼마나 오래?" — 표본 크기의 3요소</h4>
+<h5>현업에서 가장 많이 나오는 질문</h5>
+<p>기획자·마케터가 가장 자주 묻는 질문이 바로 "이거 몇 명이나 테스트해야 해요?"입니다. 그리고 가장 흔한 실수는 이겁니다.</p>
+<blockquote><p>"1,000명 정도 봤으니 이제 실험 끝내도 되겠지?"</p></blockquote>
+<p>표본이 부족한 채로 실험을 끝내면 <b>통계적 검정력(Power)이 부족</b>해서, 진짜 효과가 있어도 못 잡아내거나 결과가 왜곡됩니다. (Stage 2에서 배운 <b>2종 오류</b> — 진짜 효과를 놓치는 실수 — 를 저지르는 거죠!)</p>
+<h5>미세한 차이일수록 '엄청나게 많은' 유저가 필요하다</h5>
+<p>핵심 직관 하나. <b>감지하려는 차이가 작을수록, 필요한 유저 수는 폭발적으로 늘어납니다.</b></p>
+<ul><li>0.1%p 개선처럼 <b>미세한 변화</b>를 입증하려면  <b>엄청나게 많은</b> 데이터 필요</li><li>5%p 개선처럼 <b>획기적 변화</b>라면  <b>적은</b> 유저로도 빠르게 검증 가능</li></ul>
+<p>미리 계산하지 않고 시작하면, 실험이 너무 일찍 끝나 성과를 놓치거나(과소), 쓸데없이 길어져 자원을 낭비합니다(과대).</p>
+<h5>표본 크기를 결정하는 3가지 요소</h5>
+<p>필요한 표본 크기는 딱 세 가지 값으로 정해집니다.</p>
+<div class="tbl"><table><tr><th>요소</th><th>뜻</th><th>예시</th></tr><tr><td><b>1. 기존 전환율</b> (Baseline)</td><td>현재 우리 서비스의 기본 성과</td><td>5%</td></tr><tr><td><b>2. 최소 감지 효과</b> (MDE)</td><td>"최소 몇 %p 상승부터 의미 있는 변화로 볼 것인가?"</td><td>+0.5%p 이상</td></tr><tr><td><b>3. 유의수준 &amp; 검정력</b></td><td>우연에 속을 확률 &amp; 진짜를 잡아낼 확률</td><td>5%(α) &amp; 80%(Power)</td></tr></table></div>
+<p>세 번째의 기본값 유의수준 5%, 검정력 80%는 업계 표준입니다.</p>
+<blockquote><p><b>Stage 2와 연결:</b> '검정력(Power) 80%'는 "진짜 효과가 있을 때 그걸 제대로 잡아낼 확률이 80%"라는 뜻입니다. 뒤집으면, 진짜 효과를 놓칠 확률(2종 오류)이 20%. 표본을 충분히 확보하는 건 곧 <b>2종 오류를 막는 일</b>입니다.</p></blockquote>
+<h5>MDE가 작아지면 표본은 얼마나 늘까? (직접 계산해본 값)</h5>
+<p>기존 전환율 10%를 기준으로, 감지하려는 개선폭(MDE)만 바꿔가며 필요한 표본을 계산하면 이렇습니다.</p>
+<div class="tbl"><table><tr><th>감지하려는 개선 (MDE)</th><th>목표 전환율</th><th>그룹당 필요 표본</th></tr><tr><td>+20% (relative)</td><td>12.0%</td><td>약 3,800명</td></tr><tr><td>+10% (relative)</td><td>11.0%</td><td>약 14,700명</td></tr><tr><td>+5% (relative)</td><td>10.5%</td><td>약 57,800명</td></tr><tr><td>+2% (relative)</td><td>10.2%</td><td>약 356,000명</td></tr></table></div>
+<p>개선폭을 절반으로 줄일 때마다 <b>필요 표본은 약 4배씩 폭증</b>하죠. "작은 차이를 증명하는 건 지독하게 비싸다"는 걸 숫자로 느낄 수 있습니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>표본 부족 = 검정력 부족 = <b>2종 오류</b>(진짜 효과 놓침).</li><li>표본 크기 3요소: <b>기존 전환율 · MDE · 유의수준(5%)/검정력(80%)</b>.</li><li>감지 차이가 작을수록 필요 표본은 폭발적으로 증가.</li></ul></blockquote>
+<h4>4장. 무료 웹 계산기로 3초 만에 구하기 (Evan Miller)</h4>
+<h5>수식은 계산기에게 맡깁니다</h5>
+<p>표본 크기 계산 수식은 상당히 복잡합니다. 다행히 현업에서는 아무도 손으로 계산하지 않습니다. 무료 노코드 웹 도구를 씁니다.</p>
+<blockquote><p><b>Evan Miller Sample Size Calculator</b><code>https://www.evanmiller.org/ab-testing/sample-size.html</code></p></blockquote>
+<h5>입력값은 딱 두 개</h5>
+<p>계산기에 넣을 값은 실질적으로 두 개뿐입니다. (유의수준·검정력은 기본값 사용)</p>
+<ul><li><b>Baseline conversion rate</b>: 현재 A안의 전환율 (예: <code>5%</code>)</li><li><b>Minimum Detectable Effect (MDE)</b>: 기대하는 최소 개선폭<ul><li><code>Absolute</code>(절대값): "5%  5.5%처럼 <b>0.5%p</b> 올린다"</li><li><code>Relative</code>(상대값): "5%의 10%만큼, 즉 5.5%로 올린다"</li><li><b>절대(%p)와 상대(%)를 헷갈리지 마세요!</b> 5% 기준 "상대 10%"는 "절대 0.5%p"입니다.</li></ul></li></ul>
+<h5>예시로 보기</h5>
+<blockquote><p><b>입력</b></p>
+<ul><li>Baseline conversion rate: <b>5%</b></li><li>Minimum Detectable Effect: <b>10% (relative)</b>  5%의 10%인 <b>0.5%p</b> 개선을 감지하겠다는 뜻 (목표 5.5%)</li></ul>
+<p><b>결과</b></p>
+<ul><li><b>Sample size needed: 그룹당 약 31,000명  총 약 62,000명 필요</b></li></ul></blockquote>
+<p>현재 전환율 5%에서 B안으로 5.5%까지(상대 10% 상승) 올리는 걸 검증하고 싶다면, 숫자를 넣는 순간 "그룹당 약 31,000명"이라고 1초 만에 답이 나옵니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>표본 크기는 <b>Evan Miller 웹 계산기</b>로 즉시 산출.</li><li>입력은 <b>Baseline</b>과 <b>MDE</b> 두 개. 유의수준·검정력은 기본값(5%·80%).</li><li>MDE의 <b>절대(%p) vs 상대(%)</b> 구분에 주의.</li></ul></blockquote>
+<h4>5장. [실습] 우리 서비스의 실험 기간 직접 계산하기</h4>
+<p>이제 여러분 차례입니다. 계산기를 열고 아래 시나리오를 직접 풀어보세요.</p>
+<h5>상황</h5>
+<blockquote><p><b>장바구니 페이지 UI 개선 A/B 테스트</b>를 기획 중입니다.</p>
+<ul><li>현재 장바구니  구매 완료 전환율: <b>10%</b></li><li>일일 평균 장바구니 방문 유저 수: <b>5,000명</b></li><li>B안 목표: 최소 <b>11%로 상승 (+1.0%p 절대</b> / <b>+10% 상대</b>)</li></ul></blockquote>
+<h5>실습 미션</h5>
+<blockquote><p>Evan Miller 웹사이트 접속<code>Baseline = 10%</code>, <code>MDE = 10% (relative)</code> 입력<b>필요한 총 표본 크기</b>와 <b>예상 실험 일수</b>를 계산</p>
+<ul><li>총 필요 표본: __________ 명</li><li>예상 실험 일수: __________ 일</li><li>정답 및 계산 과정 보기 (클릭)</li></ul></blockquote>
+<p><b>① 필요 표본 크기</b></p>
+<ul><li>계산기 결과: <b>그룹당 약 14,700명</b> (A안 14,700 + B안 14,700)</li><li><b>총 필요 유저 수 = 약 29,400명</b></li></ul>
+<p><b>② 예상 실험 일수</b></p>
+<ul><li>일일 유저가 5,000명이므로: 29,400 ÷ 5,000 = <b>약 5.9일</b></li><li><b>최소 6일 이상</b> 실험이 필요합니다.</li></ul>
+<p><b>③ 하지만 실제로는? (6장으로 연결)</b></p>
+<ul><li>계산상 6일이지만, 실무에서는 요일 효과 때문에 최소 7일(1주)을 채워야 합니다. (다음 장 참고)</li></ul>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>Baseline 10%, MDE +10%  총 약 29,400명, 계산상 약 6일.</li><li>표본 크기 ÷ 일일 유입 = 실험 일수. 하지만 계산값이 끝이 아니다(6장).</li></ul></blockquote>
+<h4>6장. 실험 기간 3대 골든 룰</h4>
+<p>계산기가 "6일"이라고 해서 6일 만에 실험을 끄면 큰일 납니다. 현업에는 계산 수치와 별개로 지켜야 할 실무 원칙이 있습니다.</p>
+<h5>룰 1 — 최소 1주일(7일) 단위 법칙</h5>
+<p>평일 유저와 주말 유저는 구매 패턴이 완전히 다릅니다. 직장인은 주중 점심시간에, 어떤 층은 주말에 몰리죠. 계산 결과가 3일이든 6일이든, <b>전체 요일 주기(월~일)를 최소 한 바퀴는 포함</b>해야 합니다.</p>
+<blockquote><p>계산값과 상관없이 <b>무조건 최소 7일</b>(또는 14일)은 완주하세요.</p></blockquote>
+<h5>룰 2 — 비즈니스 주기 포함 법칙</h5>
+<p>우리 서비스에 특수한 주기가 있는지 확인하세요.</p>
+<ul><li><b>급여일(월말·월초)</b> 전후로 구매가 몰리는가?</li><li><b>정기 이벤트·프로모션</b> 기간이 실험에 겹치는가?</li></ul>
+<p>이런 특수 주기가 실험 기간에 왜곡을 줄 수 있으니, 되도록 <b>온전한 비즈니스 주기</b>를 포함하도록 설계합니다.</p>
+<h5>룰 3 — 트래픽 50:50 분배 법칙</h5>
+<p>A안과 B안에 트래픽을 어떻게 나눌까요? 기본은 <b>50:50</b>입니다. 이유는 간단합니다. <b>가장 빠르게, 가장 균형 있게 표본을 모을 수 있기</b> 때문입니다. (한쪽을 90:10으로 하면 적은 쪽 표본이 안 차서 실험이 한없이 길어집니다.)</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>룰 1: 계산값과 무관하게 <b>최소 7일</b>(요일 주기 포함).</li><li>룰 2: 급여일·이벤트 등 <b>비즈니스 주기</b> 왜곡 점검.</li><li>룰 3: 트래픽은 <b>50:50</b>이 기본(가장 빠른 표본 확보).</li></ul></blockquote>
+<h4>오늘의 핵심 한눈에 정리</h4>
+<div class="tbl"><table><tr><th>단계</th><th>핵심</th><th>내용</th></tr><tr><td><b>① 지표 정하기</b></td><td>OEC</td><td>비즈니스 목적에 맞는 핵심 지표(결제율·ARPU)</td></tr><tr><td></td><td>가드레일</td><td>성능·만족 악화 감시(로딩속도·환불률)</td></tr><tr><td><b>② 표본 계산</b></td><td>3요소</td><td>기존 전환율 · MDE · 유의수준(5%)/검정력(80%)</td></tr><tr><td></td><td>도구</td><td>Evan Miller 웹 계산기</td></tr><tr><td><b>③ 기간 설정</b></td><td>골든 룰</td><td>최소 7일 · 비즈니스 주기 포함 · 50:50 분배</td></tr></table></div>
+<blockquote><p><b> 오늘의 One Big Idea 다시 한번</b></p></blockquote>
+<p>"A/B 테스트의 성패는 <b>시작 버튼을 누르기 전에</b> 결정된다 — 좋은 지표와 충분한 표본으로."</p>
+<blockquote></blockquote>
+<h4>스스로 점검하는 복습 문제</h4>
+<p><b>문제 1.</b> A/B 테스트는 오전에 배운 무엇을 웹/앱에 적용한 것인가요? 한 문장으로 설명하세요.</p>
+<p><b>문제 2.</b> 다음을 OEC와 가드레일 지표로 분류하세요. (가) 결제 완료율  (나) 페이지 로딩 속도  (다) 유저당 평균 매출  (라) 앱 삭제율</p>
+<p><b>문제 3.</b> 표본 크기를 결정하는 3가지 요소는 무엇인가요?</p>
+<p><b>문제 4.</b> 감지하려는 개선폭(MDE)을 절반으로 줄이면, 필요한 표본 크기는 대략 어떻게 변하나요?</p>
+<p><b>문제 5.</b> 계산기 결과가 "4일"로 나왔습니다. 실제 실험은 며칠 돌려야 하며, 그 이유는?</p>
+<p>정답 확인하기 (클릭)</p>
+<p><b>정답 1.</b> "A/B 테스트는 <b>가설검정</b>을 웹/앱 서비스에 적용한 것으로, 유저를 랜덤 반반으로 나눠 A안·B안을 보여주고 그 차이가 우연인지 p-value로 검정하는 실험이다."</p>
+<p><b>정답 2.</b> <b>OEC:</b> (가) 결제 완료율, (다) 유저당 평균 매출. / <b>가드레일:</b> (나) 페이지 로딩 속도, (라) 앱 삭제율.</p>
+<p><b>정답 3.</b> ① 기존 전환율(Baseline), ② 최소 감지 효과(MDE), ③ 유의수준(5%)과 검정력(80%).</p>
+<p><b>정답 4.</b> 필요 표본이 <b>약 4배로 폭증</b>합니다. (작은 차이를 증명할수록 표본이 기하급수적으로 늘어남.)</p>
+<p><b>정답 5.</b> <b>최소 7일(1주)</b> 돌려야 합니다. 계산값이 4일이어도, 평일과 주말의 유저 구매 패턴이 다르기 때문에 <b>전체 요일 주기를 최소 한 바퀴 포함</b>해야 결과가 왜곡되지 않습니다.</p>
+<h4>이것만은 오해하지 마세요</h4>
+<ol><li><b>"실험 중에 p&lt;0.05가 되면 바로 끝내도 된다"</b>   (가장 위험한 실수!)</li></ol>
+<p>실험 도중 결과를 계속 훔쳐보다가 유리할 때 멈추는 것을 '피킹(peeking)'이라 합니다. 이러면 우연히 좋게 나온 순간에 끝내게 되어 1종 오류가 급증합니다. <b>미리 정한 표본 크기를 다 채운 뒤</b> 판정하세요.</p>
+<ol><li><b>"클릭률만 오르면 성공이다"</b>  </li></ol>
+<p>클릭률(단기 지표)이 올라도 매출(OEC)이 떨어질 수 있습니다. 반드시 <b>비즈니스 목적에 맞는 OEC</b>로 승패를 가리세요.</p>
+<ol><li><b>"MDE를 아주 작게 잡을수록 정밀하니 좋다"</b>  </li></ol>
+<p>MDE를 너무 작게(예: +0.1%p) 잡으면 필요한 표본이 수십만~수백만 명이 되어 <b>현실적으로 실험이 불가능</b>합니다. '비즈니스적으로 의미 있는 최소 개선폭'을 현실적으로 잡으세요.</p>
+<ol><li><b>"계산기 숫자가 3일이면 3일만 돌리면 된다"</b>  </li></ol>
+<p>통계적 최소치일 뿐입니다. 요일 주기(최소 7일)와 비즈니스 주기를 반드시 포함하세요.</p>
+<h4>용어 사전</h4>
+<div class="tbl"><table><tr><th>용어</th><th>뜻</th></tr><tr><td><b>A/B 테스트</b></td><td>유저를 랜덤 분할해 A안·B안 성과를 비교하는 온라인 실험</td></tr><tr><td><b>OEC</b></td><td>Overall Evaluation Criterion. 비즈니스 목적에 맞는 종합 평가(핵심 성공) 지표</td></tr><tr><td><b>가드레일 지표</b></td><td>성능·만족도 악화를 감지해 실험 중단을 판단하는 안전장치 지표</td></tr><tr><td><b>Baseline 전환율</b></td><td>현재(A안)의 기존 전환율</td></tr><tr><td><b>MDE</b></td><td>Minimum Detectable Effect. 감지하려는 최소 개선폭(절대 %p 또는 상대 %)</td></tr><tr><td><b>검정력(Power)</b></td><td>진짜 효과가 있을 때 그것을 잡아낼 확률(표준 80%). 1 − 2종오류율</td></tr><tr><td><b>표본 크기(Sample Size)</b></td><td>통계적으로 유의한 판정을 위해 필요한 최소 유저 수</td></tr><tr><td><b>피킹(Peeking)</b></td><td>실험 도중 결과를 훔쳐보고 유리할 때 조기 종료하는 잘못된 행위</td></tr></table></div>
+<h4>다음 시간에는</h4>
+<p>오늘 우리는 A/B 테스트를 '설계'했습니다. 좋은 지표(OEC·가드레일)를 정하고, 필요한 표본과 기간을 계산했죠. 이제 남은 건 <b>실험을 돌리고, 그 결과를 해석해 의사결정으로 연결</b>하는 일입니다.</p>
+<ul><li>실제 실험 결과표를 읽고 <b>승패를 판정</b>하는 법</li><li>결과를 <b>비즈니스 의사결정과 보고서</b>로 옮기는 법</li></ul>
+<blockquote><p><b>기억하세요:</b> 화려한 실험 도구보다 중요한 건 <b>시작 전의 설계</b>입니다.</p></blockquote>
+<p>"무엇으로 이길지"와 "얼마나 필요한지"를 먼저 정하는 사람 — 그가 실험에서 이깁니다.</p>
+<blockquote></blockquote>
+<p><i>본 자료는 모듈 3 · Stage 6(A/B 테스트 설계) 수강생 학습용 교안입니다. 표본 크기 예시 수치는 유의수준 5%·검정력 80% 기준으로 산출했으며, 계산기 버전에 따라 소폭 다를 수 있습니다.</i></p></section><section class="card" id="stage7"><h2>Stage 7 · A/B 테스트 실행과 현업에서 빠지는 5가지 함정</h2><h3>개요</h3>
+<blockquote><p><b>이 교안 사용법</b></p></blockquote>
+<p>Stage 6에서 A/B 테스트를 잘 '설계'했더라도, <b>실행 과정에서 데이터를 잘못 다루면 $p$-value가 완전히 왜곡</b>됩니다. 이번 시간에는 현업 기획자·마케터의 80% 이상이 자기도 모르게 빠지는 <b>5가지 대표 함정</b>과, 그것을 막는 안전장치를 배웁니다. <b>함께 제공되는 도구</b>: <code>SRM_판정기.xlsx</code> — A/B 방문자 수만 넣으면 트래픽 오류(SRM)를 자동 판정하는 재사용 도구 각 장 끝의 <b> 잠깐 정리</b>와 마지막 <b>복습 문제·체크리스트</b>를 꼭 활용하세요.</p>
+<blockquote></blockquote>
+<h4>오늘 배우는 것</h4>
+<p>이 시간이 끝나면 여러분은 다음을 할 수 있게 됩니다.</p>
+<ol><li>현업에서 자주 발생하는 <b>5가지 실험 왜곡 현상</b>의 원인과 해결책을 이해한다.</li><li>매일 결과를 훔쳐보는 <b>'피킹 문제(Peeking)'</b>가 어떻게 1종 오류를 폭발시키는지 파악한다.</li><li>트래픽 분배 이상인 <b>'SRM(Sample Ratio Mismatch)'</b>을 엑셀 카이제곱검정으로 직접 적발한다.</li></ol>
+<h5>오늘 딱 하나만 기억한다면</h5>
+<blockquote><p><b>"실험 설계가 훌륭해도, 실행에서 전제 조건을 위반하면 $p$-value는 거짓말을 한다."</b></p>
+<p>좋은 실험가는 화려한 결과를 좇지 않고, <b>결과를 믿어도 되는지 먼저 의심</b>합니다.</p></blockquote>
+<h4>1장. "유의미하다는데, 왜 매출이 안 오를까?"</h4>
+<p>A/B 테스트 도구를 도입한 회사들이 가장 많이 겪는 비극이 있습니다.</p>
+<blockquote><p>분명 툴에서 <b>'$p &lt; 0.05$ (유의미함)'</b> 표시가 떠서 B안을 전면 적용했는데, 정작 월말 매출은 그대로이거나 <b>오히려 떨어지는</b> 현상.</p></blockquote>
+<p>왜 이런 일이 벌어질까요? 이유는 하나입니다. <b>실험 진행 과정에서 통계적 전제 조건을 위반했기 때문</b>입니다. 툴이 띄운 그 '유의미함'이 사실은 <b>가짜 신호(False Positive)</b>였던 거죠.</p>
+<p>Stage 2에서 배운 <b>1종 오류(효과 없는데 있다고 착각 = 헛발질)</b>를 기억하시나요? 오늘 배울 5가지 함정은 전부 이 1종 오류를 몰래 키우는 주범들입니다. 하나씩 파헤쳐 봅시다.</p>
+<blockquote><p><b>오늘의 5가지 함정 미리보기</b></p></blockquote>
+<p>① 피킹(Peeking) ② SRM(트래픽 오류) ③ 노벨티(신선함 착시) ④ 계절성(주기성) ⑤ 심슨의 역설</p>
+<blockquote></blockquote>
+<h4>2장. 함정 ① — 매일 $p$-value 훔쳐보기 (Peeking Problem)</h4>
+<h5>가장 흔하고, 가장 치명적인 실수</h5>
+<p>첫 번째이자 가장 위험한 함정입니다. 출근하자마자 A/B 테스트 대시보드를 열어보고, 이러는 겁니다.</p>
+<blockquote><p>"오! 오늘 $p = 0.04$ 떴다! 유의미해졌으니 실험 끝내고 B안 채택!"</p></blockquote>
+<p>이렇게 <b>미리 정한 표본이 다 차기 전에 중간 결과를 보고 멈추는 것</b>을 피킹(Peeking, 훔쳐보기)이라고 합니다.</p>
+<h5>왜 위험한가 — $p$-value는 요동친다</h5>
+<p>$p$-value는 데이터가 쌓이는 동안 <b>위아래로 크게 요동칩니다.</b> 실제로 이런 식이에요.</p>
+<div class="tbl"><table><tr><th>일차</th><th>$p$-value</th><th>상황</th></tr><tr><td>Day 1</td><td>0.25</td><td>아직 차이 없음</td></tr><tr><td>Day 2</td><td><b>0.04</b></td><td>"유의미! 실험 끄자!"  여기서 멈추면 함정</td></tr><tr><td>Day 3</td><td>0.12</td><td>사실은 다시 올라감</td></tr><tr><td>Day 7</td><td>0.18</td><td><b>최종적으로는 효과 없음</b></td></tr></table></div>
+<p>Day 2에서 우연히 튀어오른 순간에 멈추면, <b>우연을 진짜 효과로 착각</b>하게 됩니다. 매일 훔쳐보다가 유리할 때 멈추면, 원래 5%여야 할 1종 오류(헛발질) 확률이 <b>30% 이상으로 폭발</b>합니다. 20번 중 1번이어야 할 헛발질이, 3번 중 1번꼴로 늘어나는 거죠.</p>
+<h5>해결책</h5>
+<blockquote><p><b>미리 정한 표본 크기와 기간(최소 1주일)이 채워질 때까지, $p$-value를 보고 실험을 끄지 마세요.</b></p></blockquote>
+<p>결과는 정해진 종료 시점에 <b>딱 한 번</b> 확인합니다. 중간 수치는 그냥 참고일 뿐, 판정 근거가 아닙니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>피킹</b> = 표본이 차기 전에 훔쳐보고 유리할 때 조기 종료.</li><li>$p$-value는 요동치므로, 조기 종료 시 1종 오류가 5%  30%+로 폭발.</li><li>해결: <b>정해진 표본·기간을 채운 뒤 딱 한 번</b> 판정.</li></ul></blockquote>
+<h4>3장. 함정 ② — 트래픽 쪼개기 에러 (SRM)</h4>
+<h5>SRM이란?</h5>
+<p>A안과 B안에 유저를 <b>50:50으로 할당</b>하도록 설정했는데, 실제 유저 수 비율이 깨지는 현상을 <b>SRM(Sample Ratio Mismatch, 표본 비율 불일치)</b>이라고 합니다.</p>
+<blockquote><p>예: 50:50으로 설정했는데 일주일 뒤 보니 A안 10,500명, B안 9,500명 (실제로는 52:48)</p></blockquote>
+<h5>"겨우 2%p 차이인데 괜찮겠지?"  절대 안 됩니다!</h5>
+<p>이게 왜 문제일까요? 비율이 깨졌다는 건 <b>할당 시스템 어딘가가 고장 났다</b>는 신호이고, 그 고장이 성과를 왜곡하기 때문입니다.</p>
+<p>예를 들어 <b>B안 화면 로딩이 0.5초 느렸다면?</b> 성격 급한 유저 1,000명이 화면이 뜨기도 전에 튕겨 나갔을 수 있습니다. 그 결과 <b>B안에는 유독 인내심 있는 유저만 남아</b> 성과가 좋게 보이는 착시가 생깁니다. 즉, B안이 잘한 게 아니라 <b>'참을성 없는 사람이 걸러진' 것</b>뿐일 수 있죠.</p>
+<h5>발생 원인과 조치</h5>
+<ul><li><b>원인</b>: 리다이렉트(화면 전환) 속도 지연, 특정 브라우저/OS 크래시 버그, 봇 필터링 오류 등</li><li><b>조치</b>: 트래픽 비율이 깨졌다면, 성과 분석을 <b>시작하기도 전에 실험 자체가 무효</b>입니다. 데이터를 폐기하고 개발팀에 원인 파악을 요청하세요.</li></ul>
+<p>그렇다면 "비율이 깨졌는지"는 어떻게 판정할까요? 바로 <b>Stage 3~4에서 배운 카이제곱검정</b>입니다. (6장 실습에서 직접 해봅니다!)</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>SRM</b> = 50:50 설정인데 실제 유저 비율이 깨진 현상.</li><li>작은 차이도 무시 금물 — 할당 시스템 고장이 성과를 왜곡.</li><li>SRM이면 <b>실험 무효  데이터 폐기</b>. 판정은 <b>카이제곱검정</b>으로.</li></ul></blockquote>
+<h4>4장. 함정 ③ &amp; ④ — 신선함 착시(Novelty)와 주기성(Seasonality)</h4>
+<p>이 두 함정은 모두 <b>"짧게 보면 속는다"</b>는 공통점이 있습니다.</p>
+<h5>함정 ③ — 노벨티 효과 (Novelty Effect, 신선함 착시)</h5>
+<p>단골 유저가 <b>바뀐 화면이 신기해서</b> 평소 안 누르던 것까지 이것저것 눌러보는 현상입니다. "어? 버튼 모양이 바뀌었네?" 하는 호기심이죠.</p>
+<ul><li><b>현상</b>: 변경 <b>초반에만 지표가 급상승</b>했다가, 익숙해지면 다시 제자리로 돌아옴</li><li><b>해결책</b>: <b>신규 유저 데이터만</b> 따로 발췌해 분석(신규 유저에겐 '신선함'이 없으므로 순수 효과 측정), 또는 <b>최소 2주 이상</b> 장기 관찰해 초반 거품이 빠진 뒤 판단</li></ul>
+<h5>함정 ④ — 계절성/주기성 (Seasonality)</h5>
+<p>평일과 주말의 유저 구매 패턴은 <b>완전히 다릅니다.</b> 평일 직장인의 점심시간 구매와 주말의 여가 중 구매는 전혀 다른 행동이죠.</p>
+<ul><li><b>현상</b>: 월~수 데이터만 모아 판단하면, 주말 유저가 통째로 빠진 <b>반쪽짜리 검증</b></li><li><b>해결책</b>: <b>무조건 7일 또는 14일 단위</b>로, 완전한 요일 주기를 포함해 실험 (Stage 6 골든 룰과 동일)</li></ul>
+<h5>한눈에 비교</h5>
+<div class="tbl"><table><tr><th>함정</th><th>현상</th><th>해결책</th></tr><tr><td><b>노벨티(신선함)</b></td><td>초반에만 반응 급등 후 하락</td><td>신규 유저만 분석 / 2주+ 장기 관찰</td></tr><tr><td><b>계절성(주기성)</b></td><td>특정 요일만 보면 왜곡</td><td>7·14일 단위, 전체 요일 주기 포함</td></tr></table></div>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>노벨티</b>: 신기해서 초반만 반짝  신규 유저 분석·장기 관찰로 해결.</li><li><b>계절성</b>: 요일마다 패턴이 달라  최소 7일 완주로 해결.</li><li>공통 교훈: <b>짧게 보면 속는다.</b></li></ul></blockquote>
+<h4>5장. 함정 ⑤ — 심슨의 역설 (Simpson's Paradox)</h4>
+<h5>전체로 보면 B 승리, 쪼개보면 A 승리?</h5>
+<p>가장 머리 아프지만 가장 흥미로운 함정입니다. 이런 일이 실제로 벌어집니다.</p>
+<p><b>[전체 합계로 보면]</b></p>
+<div class="tbl"><table><tr><th>안</th><th>전체 전환율</th></tr><tr><td>A안</td><td>10.0% (1,000 / 10,000)</td></tr><tr><td><b>B안</b></td><td><b>12.1% (1,210 / 10,000)</b>  B 승리처럼 보임</td></tr></table></div>
+<p><b>[그런데 기기별로 쪼개보면]</b></p>
+<div class="tbl"><table><tr><th>세그먼트</th><th>A안</th><th>B안</th><th>승자</th></tr><tr><td>모바일</td><td><b>15%</b> (750/5,000)</td><td>13% (1,170/9,000)</td><td><b>A 승</b></td></tr><tr><td>PC</td><td><b>5%</b> (250/5,000)</td><td>4% (40/1,000)</td><td><b>A 승</b></td></tr></table></div>
+<p>모바일에서도 A가 이기고, PC에서도 A가 이겼는데, <b>전체로 합치니 B가 이겼습니다.</b> 어떻게 이런 말도 안 되는 일이?</p>
+<h5>원인 — 세그먼트 비중의 불균형</h5>
+<p>비밀은 <b>각 안에 섞인 유저 구성</b>에 있습니다.</p>
+<ul><li>A안: 모바일 5,000명 + PC 5,000명 (모바일 비중 <b>50%</b>)</li><li>B안: 모바일 <b>9,000명</b> + PC 1,000명 (모바일 비중 <b>90%</b>)</li></ul>
+<p>원래 <b>모바일 유저는 PC보다 구매율이 훨씬 높습니다</b>(15% vs 5%). 그런데 B안 그룹에 이 '잘 사는' 모바일 유저가 우연히 훨씬 많이(90%) 몰렸습니다. 그래서 세그먼트별로는 다 져도, 합계에서는 B가 이기는 착시가 생긴 거죠.</p>
+<h5>해결책</h5>
+<blockquote><p>실험 결과가 나오면, <b>전체 숫자만 믿지 말고 주요 세그먼트(모바일/PC, 신규/재방문)별로 쪼개서도 결과가 일치하는지 반드시 교차 확인(cross-check)</b>하세요.</p></blockquote>
+<p>세그먼트별로 결론이 뒤집힌다면, 어딘가에서 유저 배분이 불균형했다는 신호입니다.</p>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li><b>심슨의 역설</b>: 전체와 세그먼트별 결론이 정반대로 뒤집히는 현상.</li><li>원인: 구매율 높은 세그먼트가 한쪽 안에 우연히 몰림.</li><li>해결: 결과를 <b>세그먼트별로 쪼개 교차 확인</b>.</li></ul></blockquote>
+<h4>6장. [실습] 엑셀로 SRM(트래픽 오류) 직접 적발하기</h4>
+<p>이제 Stage 3~4에서 배운 <b>엑셀 <code>CHISQ.TEST</code></b>로, 트래픽 비율이 깨졌는지 직접 판정해 봅시다. 함께 제공된 <code>SRM_판정기.xlsx</code>를 열거나, 직접 아래를 따라 하세요.</p>
+<h5>상황</h5>
+<blockquote><p>50:50 트래픽 분배로 7일간 A/B 테스트를 진행했습니다.</p>
+<ul><li><b>A안 방문자 수: 51,200명</b></li><li><b>B안 방문자 수: 48,800명</b> (총 100,000명)</li></ul></blockquote>
+<h5>미션 — 이 차이가 '우연한 소음'인가, '시스템 에러(SRM)'인가?</h5>
+<p>핵심은 Stage 3의 논리 그대로입니다. <b>"50:50이 맞다면(귀무가설) 어떤 모습이어야 하나?"</b>를 기준(기대값)으로 삼아, 실제(관측값)와 비교합니다.</p>
+<ul><li><b>관측값(Observed)</b>: A안 <b>51,200</b> / B안 <b>48,800</b></li><li><b>기대값(Expected, 50:50 가정)</b>: A안 <b>50,000</b> / B안 <b>50,000</b></li></ul>
+<p>엑셀에 두 표를 넣고 함수를 실행합니다.</p>
+<div class="codebox"><pre><code>=CHISQ.TEST(관측범위, 기대범위)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>결과 &amp; 해석</h5>
+<p><b>결과: $p$-value ≈ 0.000000000000032 (약 3.2 × 10⁻¹⁴)</b></p>
+<p>$p$-value가 <b>사실상 0</b>입니다. 0.05는커녕 0.001보다도 압도적으로 작죠. (참고로 카이제곱 값은 57.6입니다.)</p>
+<blockquote><p>단 <b>2.4%p 차이</b>(51,200 vs 48,800)지만, <b>10만 명이라는 거대한 데이터</b>에서는 우연히 일어날 수 없는 극단적 불균형입니다.</p></blockquote>
+<p><b>결론:</b> 이 실험은 트래픽 할당 시스템에 에러가 난 <b>SRM 상태</b>입니다. 따라서 B안의 전환율 성과가 아무리 좋게 나왔더라도, <b>이 실험 데이터는 폐기하고 개발팀에 할당 오류 원인을 파악해 달라고 요청</b>해야 합니다.</p>
+<blockquote><p><b>왜 작은 차이가 이렇게 극단적인 $p$가 될까?</b> Stage 3에서 배웠죠 — 표본이 커지면 작은 차이도 '우연으로 보기 어려워'집니다. 10만 명 규모에서 2.4%p 쏠림은 통계적으로 "절대 우연이 아니다"라고 외치는 셈입니다.</p></blockquote>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>SRM 판정 = 관측(실제 A/B 수) vs 기대(50:50)의 카이제곱검정.</li><li>$p &lt; 0.05$(보통 훨씬 작음)면 <b>SRM  실험 무효, 데이터 폐기</b>.</li><li>큰 표본에선 작은 비율 차이도 극단적으로 유의해진다.</li></ul></blockquote>
+<h4>7장. A/B 테스트 실행 안전 체크리스트</h4>
+<p>5가지 함정을 실무에서 막으려면, 실험을 <b>오픈 전 / 진행 중 / 종료 후</b> 세 시점으로 나눠 점검하세요.</p>
+<h5>실험 오픈 전</h5>
+<ul><li class="task"><label><input type="checkbox"> <span><b>OEC와 가드레일 지표</b>를 미리 확정했는가? (Stage 6)</span></label></li><li class="task"><label><input type="checkbox"> <span><i>필요 표본 크기와 최소 기간(7일+)</i>*을 계산했는가? (Stage 6)</span></label></li><li class="task"><label><input type="checkbox"> <span>트래픽 분배는 <b>50:50</b>으로 설정했는가?</span></label></li></ul>
+<h5>실험 진행 중</h5>
+<ul><li class="task"><label><input type="checkbox"> <span>$p$-value를 훔쳐보며 <b>조기 종료하지 않고</b> 있는가? (<b>피킹</b> 방지)</span></label></li><li class="task"><label><input type="checkbox"> <span>전체 요일 주기를 포함해 <b>최소 1~2주</b> 돌리고 있는가? (<b>계절성</b> 방지)</span></label></li><li class="task"><label><input type="checkbox"> <span>초반 지표 급등을 <b>노벨티 효과</b>로 의심하고 있는가?</span></label></li></ul>
+<h5>실험 종료 후</h5>
+<ul><li class="task"><label><input type="checkbox"> <span><b>SRM 검정</b>(카이제곱)으로 트래픽 비율이 정상인지 확인했는가?</span></label></li><li class="task"><label><input type="checkbox"> <span><i>세그먼트별(모바일/PC, 신규/재방문)<b>로 쪼개 결과가 일치하는지 교차 확인했는가? (</b>심슨의 역설</i>* 방지)</span></label></li><li class="task"><label><input type="checkbox"> <span>가드레일 지표가 악화되지 않았는지 점검했는가?</span></label></li></ul>
+<blockquote><p><b>잠깐 정리</b></p>
+<ul><li>오픈 전: 지표·표본·분배 설정 확인.</li><li>진행 중: 피킹 금지·기간 준수·노벨티 의심.</li><li>종료 후: SRM 검정·세그먼트 교차확인·가드레일 점검.</li></ul></blockquote>
+<h4>오늘의 핵심 한눈에 정리</h4>
+<div class="tbl"><table><tr><th>#</th><th>함정</th><th>한 줄 요약</th><th>해결책</th></tr><tr><td>①</td><td><b>피킹(Peeking)</b></td><td>훔쳐보고 유리할 때 조기 종료</td><td>표본 다 채운 뒤 딱 한 번 판정</td></tr><tr><td>②</td><td><b>SRM</b></td><td>50:50 트래픽 비율이 깨짐</td><td>카이제곱으로 검정  깨지면 폐기</td></tr><tr><td>③</td><td><b>노벨티</b></td><td>신기해서 초반만 반짝</td><td>신규 유저 분석·장기 관찰</td></tr><tr><td>④</td><td><b>계절성</b></td><td>특정 요일만 보면 왜곡</td><td>최소 7·14일 완주</td></tr><tr><td>⑤</td><td><b>심슨의 역설</b></td><td>전체와 세그먼트 결론이 반대</td><td>세그먼트별 교차 확인</td></tr></table></div>
+<blockquote><p><b> 오늘의 One Big Idea 다시 한번</b></p></blockquote>
+<p>"좋은 실험가는 화려한 결과를 좇지 않고, <b>결과를 믿어도 되는지 먼저 의심</b>한다."</p>
+<blockquote></blockquote>
+<h4>스스로 점검하는 복습 문제</h4>
+<p><b>문제 1.</b> 매일 대시보드를 보다가 $p=0.04$가 뜬 날 실험을 꺼버리는 행동을 뭐라고 하며, 왜 위험한가요?</p>
+<p><b>문제 2.</b> 50:50으로 설정했는데 실제 방문자가 A안 52,000명 / B안 48,000명입니다. 이 현상의 이름과, 확인하는 통계 방법은?</p>
+<p><b>문제 3.</b> 변경 직후 클릭률이 급등했다가 3일 뒤 원래대로 돌아왔습니다. 어떤 함정을 의심해야 하나요?</p>
+<p><b>문제 4.</b> 전체로는 B안이 이겼는데 모바일·PC로 쪼개면 둘 다 A안이 이겼습니다. 이 역설의 이름과 원인은?</p>
+<p><b>문제 5.</b> SRM 검정에서 $p$-value가 0.000...(사실상 0)으로 나왔습니다. B안 전환율이 아주 높았다면, 이 실험 결과를 채택해도 될까요?</p>
+<p>&lt;details&gt; &lt;summary&gt; 정답 확인하기 (클릭)&lt;/summary&gt;</p>
+<p><b>정답 1.</b> <b>피킹(Peeking) 문제.</b> $p$-value는 데이터가 쌓이며 요동치는데, 우연히 튀어오른 순간에 멈추면 1종 오류(헛발질) 확률이 5%에서 30% 이상으로 폭발하기 때문입니다.</p>
+<p><b>정답 2.</b> <b>SRM(Sample Ratio Mismatch).</b> 관측값(52,000/48,000)과 기대값(50,000/50,000)을 <b>카이제곱검정(<code>CHISQ.TEST</code>)</b>으로 비교해 판정합니다.</p>
+<p><b>정답 3.</b> <b>노벨티 효과(Novelty Effect).</b> 기존 유저가 바뀐 화면이 신기해 초반에만 반응한 것으로, 신규 유저 분석이나 장기 관찰이 필요합니다.</p>
+<p><b>정답 4.</b> <b>심슨의 역설(Simpson's Paradox).</b> 구매율이 높은 세그먼트(모바일)가 B안에 우연히 훨씬 많이 몰려서, 세그먼트별로는 다 져도 합계에서는 이기는 착시가 생긴 것입니다.</p>
+<p><b>정답 5.</b> <b>채택하면 안 됩니다.</b> $p$가 사실상 0이라는 건 트래픽 비율이 깨진 <b>SRM 상태</b>라는 뜻입니다. 실험 자체가 무효이므로, 성과가 아무리 좋아도 데이터를 폐기하고 원인을 먼저 파악해야 합니다.</p>
+<p>&lt;/details&gt;</p>
+<h4>이것만은 오해하지 마세요</h4>
+<ol><li><b>"$p&lt;0.05$가 떴으면 언제든 실험을 끝내도 된다"</b>  </li></ol>
+<p>중간에 뜬 유의성은 <b>우연히 튄 것</b>일 수 있습니다. 반드시 정해진 표본·기간을 채운 뒤 판정하세요. (피킹)</p>
+<ol><li><b>"트래픽이 52:48이면 거의 50:50이니 괜찮다"</b>  </li></ol>
+<p>큰 표본에서 이 정도 쏠림은 <b>시스템 에러(SRM)</b> 신호입니다. 성과를 보기 전에 검정부터 하세요.</p>
+<ol><li><b>"변경 직후 지표가 뛰었으니 성공이다"</b>  </li></ol>
+<p>초반 급등은 <b>노벨티(신선함)</b> 거품일 수 있습니다. 시간이 지나야 진짜 효과가 보입니다.</p>
+<ol><li><b>"전체 합계에서 이겼으면 이긴 것이다"</b>  </li></ol>
+<p><b>세그먼트별로 쪼개면 뒤집힐</b> 수 있습니다(심슨의 역설). 반드시 교차 확인하세요.</p>
+<h4>용어 사전</h4>
+<div class="tbl"><table><tr><th>용어</th><th>뜻</th></tr><tr><td><b>가짜 신호(False Positive)</b></td><td>실제로는 효과가 없는데 있다고 나온 결과 (1종 오류)</td></tr><tr><td><b>피킹(Peeking)</b></td><td>표본이 차기 전에 결과를 훔쳐보고 유리할 때 조기 종료하는 행위</td></tr><tr><td><b>SRM(Sample Ratio Mismatch)</b></td><td>설정한 트래픽 비율(50:50)과 실제 유저 비율이 어긋나는 현상</td></tr><tr><td><b>노벨티 효과(Novelty Effect)</b></td><td>변화가 신기해 초반에만 반응이 급등하는 착시</td></tr><tr><td><b>계절성(Seasonality)</b></td><td>요일·시즌에 따라 유저 행동이 달라지는 주기성</td></tr><tr><td><b>심슨의 역설(Simpson's Paradox)</b></td><td>전체와 세그먼트별 결론이 정반대로 나타나는 역설</td></tr><tr><td><b>가드레일 지표</b></td><td>성능·만족 악화를 감지하는 안전장치 지표 (Stage 6)</td></tr></table></div>
+<h4>모듈 3을 마치며</h4>
+<p>축하합니다! 이제 여러분은 A/B 테스트를 <b>설계(Stage 6)하고, 안전하게 실행(Stage 7)</b>하는 전 과정을 갖췄습니다.</p>
+<ul><li><b>Stage 6</b> — 좋은 지표(OEC·가드레일)와 표본 크기로 <b>실험을 설계</b></li><li><b>Stage 7</b> — 5가지 함정을 피해 <b>결과를 믿을 수 있게 실행·검증</b></li></ul>
+<p>이제 A/B 테스트 대시보드에 뜬 '유의미함' 표시를 무작정 믿는 대신, <b>"혹시 이 5가지 함정 중 하나에 빠진 건 아닐까?"</b>를 먼저 점검하는 진짜 실험가가 되었습니다.</p>
+<blockquote><p><b>기억하세요:</b> 데이터 분석에서 가장 위험한 건 '틀린 답'이 아니라, <b>틀렸는데 맞다고 확신하는 것</b>입니다.</p></blockquote>
+<p>의심하고, 검정하고, 쪼개 보세요. 그것이 회사를 잘못된 결정으로부터 지키는 안전장치입니다.</p>
+<blockquote></blockquote>
+<p><i>본 자료는 모듈 3 · Stage 7(A/B 테스트 실행과 5가지 함정) 수강생 학습용 교안입니다. <code>SRM_판정기.xlsx</code>와 함께 사용하세요.</i></p></section><section class="card" id="stage8"><h2>Stage 8 · t-검정 완전 정복 &amp; 검정력 깊이 보기 (보충)</h2><h3>개요</h3>
+<p><b>로그데이터 기반 가설검정 &amp; A/B 테스트</b> 과정 — 수강생 보충 교안 (구글시트판)</p>
+<p>이 자료는 <b>Stage 3(가설검정의 원리)의 심화 보충</b>을, 코드 대신 <b>구글시트(스프레드시트)</b>로 다루는 버전입니다. Stage 5(구글시트 t-검정 실습)와 짝을 이뤄, 실무에서 스프레드시트만으로 <b>더 깊이 파고들 두 주제</b>를 손으로 직접 확인합니다.</p>
+<ol><li><b>t-검정</b> — 두 그룹의 분산이 다를 때(이분산)의 문제와 <b>Welch's t-검정</b></li><li><b>검정력</b> — 무엇이 검정력을 결정하는지, 그리고 <b>구글시트 검정력 계산기</b> 만들기</li></ol>
+<blockquote><p><b>이 교안 사용법</b>: 설명을 읽고  <code> 시트에 입력</code>의 수식을 직접 넣어보고  <code> 연습</code>·<code> 스스로 점검하기</code>를 풀어본 뒤  맨 끝 <b>정답·해설</b>과 맞춰보세요.</p></blockquote>
+<p><b>준비물</b>: 구글 계정, 제공 파일 <b><code>t검정_검정력_실습.xlsx</code></b> (탭: <code>t검정_실습</code>, <code>검정력_계산기</code>)</p>
+<blockquote></blockquote>
+<h4>이번 보충에서 배우는 것</h4>
+<ul><li class="task"><label><input type="checkbox"> <span>t-검정의 원리와 <b>등분산/이분산</b> 문제를 이해하기</span></label></li><li class="task"><label><input type="checkbox"> <span>구글시트 <code>TTEST</code>로 <b>Student vs Welch</b>를 비교하고, 왜 Welch가 기본인지 알기</span></label></li><li class="task"><label><input type="checkbox"> <span><b>검정력의 4대 결정요인</b>을 설명하기</span></label></li><li class="task"><label><input type="checkbox"> <span>구글시트로 <b>검정력 계산기</b>를 만들고, <b>사전 vs 사후</b> 검정력을 이해하기</span></label></li></ul>
+<p>먼저 제공 파일을 구글시트로 여세요(Stage 4와 동일: <b>파일  가져오기  업로드</b>).</p>
+<h3>PART A. t-검정 완전 정복</h3>
+<h4>A1. t-검정이란 — 두 평균 차이를 '표준오차'로 재기</h4>
+<p>Stage 2에서 배운 표준오차를 기억하나요? t-검정의 아이디어는 간단합니다.</p>
+<blockquote><p><b>핵심 개념 — t 통계량 = (두 그룹 평균의 차이) ÷ (그 차이의 표준오차)</b></p></blockquote>
+<p>"평균 차이가, 그 차이가 흔들리는 정도에 비해 <b>얼마나 큰가</b>"를 재는 값. t가 크면 "우연치고는 차이가 크다"  유의.</p>
+<blockquote></blockquote>
+<p><b>언제 쓰나?</b> 두 그룹의 <b>평균</b>(체류시간, 결제금액, 구매액 등 연속형)을 비교할 때. (비율 비교는 z-검정/카이제곱 — Stage 4)</p>
+<h4>A2. 숨은 함정 — '등분산 가정'</h4>
+<p>기본형 t-검정(Student's t)은 "두 그룹의 분산(퍼진 정도)이 같다"고 가정합니다. 실무 데이터는 이 가정이 자주 깨져요.</p>
+<blockquote><p><b>등분산(homoscedasticity)</b>: 두 그룹 분산이 비슷함 / <b>이분산(heteroscedasticity)</b>: 두 그룹 분산이 <b>다름.</b></p></blockquote>
+<p>이분산인데 등분산을 가정하면 결과가 왜곡됩니다. 특히 <b>표본 크기까지 다르면</b> 문제가 커져요.</p>
+<blockquote></blockquote>
+<h4>A3. Student's t vs Welch's t — 구글시트로 직접 확인</h4>
+<p><code>t검정_실습</code> 탭을 봅시다. 인플루언서 12명(A그룹)과 일반 고객 48명(B그룹)에게 각각 다른 혜택을 주고 <b>인당 구매금액(만원)</b>을 기록한 데이터입니다. (A그룹은 편차가 크고, B그룹은 안정적입니다.)</p>
+<ul><li>A그룹 값: <b>B2:B13</b> (12명) / B그룹 값: <b>B14:B61</b> (48명)</li></ul>
+<h5>시트에 입력</h5>
+<div class="codebox"><pre><code>A 평균:       =AVERAGE(B2:B13)
+B 평균:       =AVERAGE(B14:B61)
+A 표준편차:   =STDEV(B2:B13)
+B 표준편차:   =STDEV(B14:B61)
+
+Student t검정 (등분산 가정):  =TTEST(B2:B13, B14:B61, 2, 2)
+Welch   t검정 (이분산 허용):  =TTEST(B2:B13, B14:B61, 2, 3)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><code>TTEST(범위1, 범위2, tails, type)</code> — tails=2(양측), <b>type=2=Student(등분산)</b>, <b>type=3=Welch(이분산)</b>. (구글시트에선 <code>T.TEST</code>도 같은 함수예요.)</p></blockquote>
+<p><b>예상 결과</b></p>
+<div class="tbl"><table><tr><th>항목</th><th>A(인플루언서)</th><th>B(일반)</th></tr><tr><td>인당 구매금액 평균</td><td>54.8만원</td><td>49.6만원</td></tr><tr><td>표준편차</td><td>13.7</td><td>4.9</td></tr></table></div>
+<div class="tbl"><table><tr><th>검정</th><th>p-value</th><th>판정</th></tr><tr><td><b>Student (type=2)</b></td><td><b>0.0352</b></td><td>유의 (p&lt;0.05)</td></tr><tr><td><b>Welch (type=3)</b></td><td><b>0.2222</b></td><td>비유의</td></tr></table></div>
+<p><b>충격 포인트</b>: <b>똑같은 데이터인데 결론이 정반대</b>입니다! Student's t는 "유의하다(효과 있다)"고 하고, Welch's t는 "유의하지 않다"고 합니다. 그럼 <b>어느 쪽을 믿어야 할까요?</b>  분산을 확인해 봅시다.</p>
+<h4>A4. 어느 쪽이 맞나? — 분산 확인(FTEST)</h4>
+<p>두 그룹의 분산이 정말 다른지(이분산인지) 구글시트 <code>FTEST</code>로 확인합니다.</p>
+<h5>시트에 입력</h5>
+<div class="codebox"><pre><code>FTEST 등분산 검정:  =FTEST(B2:B13, B14:B61)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>예상 결과</b>: <code>p ≈ 0.0000</code>  <b>분산이 명백히 다름(이분산)</b>. (표준편차도 13.7 vs 4.9로 크게 다르죠.)</p>
+<blockquote><p><b>결론 — 이 데이터는 이분산이므로 Welch(type=3)가 정답입니다.</b></p></blockquote>
+<p>즉 Student's t가 낸 "유의하다(p=0.035)"는 <b>거짓 경보</b>였어요. 등분산을 잘못 가정한 탓에, 작은 A그룹의 큰 변동성이 과소평가되면서 없는 효과를 있다고 판단한 겁니다. <b>Welch를 썼다면 이 함정을 피했습니다.</b></p>
+<blockquote></blockquote>
+<blockquote><p><b>왜 이런 일이? — 배경 실험 (참고)</b></p></blockquote>
+<p>"정말 두 그룹에 차이가 없는" 상황을 <b>1만 번 시뮬레이션</b>해 보면(작은 그룹이 큰 분산): 효과가 전혀 없는데도 Student's t는 20.9%나 "유의"하다고 잘못 판정합니다(정상은 5%여야 함). Welch's t는 5.2%로 정상을 지켜요. 그래서 실무의 기본은 <b>무조건 Welch</b>입니다.</p>
+<blockquote></blockquote>
+<blockquote><p><b>실무 원칙 — 그냥 Welch(type=3)를 기본으로.</b> Welch는 등분산일 때도 손해가 거의 없고, 이분산일 때는 훨씬 정확합니다. "먼저 등분산 검정하고 고르기"는 검정을 두 번 겹치는 셈이라 오히려 권장되지 않아요.</p></blockquote>
+<blockquote><p><b>정규성/소표본</b>: t-검정은 대략 정규분포를 가정하지만, 표본이 크면 중심극한정리(Stage 2) 덕에 잘 작동합니다. <b>표본이 작고 분포가 심하게 치우쳤다면</b> 순위 기반 비모수 검정을 고려하세요.</p></blockquote>
+<blockquote><p><b>연습 A-1</b>: 만약 두 그룹의 크기가 같고 분산도 비슷했다면, <code>TTEST</code>의 type=2와 type=3 결과는 어땠을까요? — <i>정답은 맨 끝에</i></p></blockquote>
+<h3>PART B. 검정력 — 구글시트 계산기 만들기</h3>
+<h4>B1. 검정력 복습</h4>
+<blockquote><p><b>검정력(Power) = 1 − β = "진짜 효과가 있을 때 그것을 유의하게 잡아낼 확률."</b> 보통 <b>0.8</b>을 목표로 합니다. 낮으면 진짜 개선도 "효과 없네"라며 놓쳐요.</p></blockquote>
+<h4>B2. 검정력의 4대 결정요인</h4>
+<blockquote><p><b>검정력을 높이는 4가지</b></p>
+<ol><li><b>효과크기 </b> 2. <b>표본 크기 </b> 3. <b>유의수준 α </b>(단 1종 오류) 4. <b>데이터 변동(분산) </b></li></ol>
+<p>효과크기는 평균 검정에서 <b>Cohen's d = (평균 차이) ÷ (표준편차)</b> 로 잽니다. <b>d≈0.2 작음 / 0.5 중간 / 0.8 큼.</b> 분모가 표준편차라, <b>효과크기와 분산은 동전의 양면</b>이에요.</p></blockquote>
+<h4>B3. 구글시트 검정력 계산기</h4>
+<p>구글시트엔 검정력 함수가 없지만, <b>정규근사 공식</b>으로 직접 만들 수 있습니다. <code>검정력_계산기</code> 탭에서 확인하세요.</p>
+<h5>시트에 입력 — 검정력 구하기</h5>
+<p>입력 칸: <code>d</code>(효과크기), <code>n</code>(그룹당 표본), <code>α</code>(유의수준)를 각각 셀에 두고:</p>
+<div class="codebox"><pre><code>검정력 =
+  NORMSDIST(d*SQRT(n/2) - NORMSINV(1-α/2))
++ NORMSDIST(-d*SQRT(n/2) - NORMSINV(1-α/2))</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>(여기서 <code>NORMSDIST</code>=표준정규 누적확률, <code>NORMSINV</code>=그 역함수. 이 공식은 검정력의 정규근사로, 통계 패키지 값과 소수점 둘째 자리까지 거의 일치합니다.)</p></blockquote>
+<p><b>예상 결과</b> (<code>d</code>=0.5, <code>n</code>=50, <code>α</code>=0.05)</p>
+<div class="codebox"><pre><code>검정력 = 0.705</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>검정력 곡선 표 만들기 (그래프용)</h5>
+<p><code>n</code>을 10, 20, 30, 50, 75, 100, 150, 200으로 놓고 위 공식을 각 <code>d</code>(0.2/0.5/0.8)에 대해 채우면 아래 표가 나옵니다. 이 표를 드래그해 <b>삽입  차트(꺾은선)</b>를 만들면 <b>검정력 곡선</b>이 됩니다.</p>
+<p><b>예상 결과 (검정력)</b></p>
+<div class="tbl"><table><tr><th>그룹당 n</th><th>d=0.2</th><th>d=0.5</th><th>d=0.8</th></tr><tr><td>10</td><td>0.09</td><td>0.20</td><td>0.39</td></tr><tr><td>20</td><td>0.13</td><td>0.35</td><td>0.69</td></tr><tr><td>50</td><td>0.17</td><td><b>0.705</b></td><td>0.98</td></tr><tr><td>100</td><td>0.29</td><td>0.94</td><td>1.00</td></tr><tr><td>200</td><td>0.51</td><td>1.00</td><td>1.00</td></tr></table></div>
+<blockquote><p>작은 효과(d=0.2)는 n=200이어도 검정력이 0.51밖에 안 됩니다. <b>효과가 작을수록 훨씬 많은 표본이 필요</b>함이 곡선으로 한눈에 보여요.</p></blockquote>
+<h4>B4. 사전(a priori) vs 사후(post-hoc) 검정력</h4>
+<h5>시트에 입력 — 목표 검정력을 위한 필요 표본 (사전 분석 )</h5>
+<p>입력 칸: <code>d</code>, <code>목표검정력</code>, <code>α</code>를 두고:</p>
+<div class="codebox"><pre><code>그룹당 필요 표본 =
+  ROUNDUP( 2*((NORMSINV(1-α/2) + NORMSINV(목표검정력)) / d)^2 , 0 )</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>예상 결과</b> (<code>목표검정력</code>=0.8, <code>α</code>=0.05)</p>
+<div class="tbl"><table><tr><th>효과크기 d</th><th>그룹당 필요 표본</th></tr><tr><td>0.2 (작음)</td><td><b>393명</b></td></tr><tr><td>0.5 (중간)</td><td><b>63명</b></td></tr><tr><td>0.8 (큼)</td><td><b>25명</b></td></tr></table></div>
+<p>작은 효과(d=0.2)를 잡으려면 큰 효과(d=0.8)의 <b>약 15배</b> 표본이 필요하네요. 그래서 실험 <b>전에</b> 이 계산을 하는 게 <b>사전(a priori) 검정력 분석</b>이고, Stage 6에서 배운 표본 크기 설계가 바로 이것입니다.</p>
+<blockquote><p><b>사후(post-hoc) 검정력은 지양 </b>: 실험이 끝난 뒤 <b>관측된 효과</b>로 검정력을 계산하는 건 권장되지 않습니다. 관측 검정력은 사실상 p-value를 다시 표현한 것이라 새 정보가 없고, "유의하지 않았으니 검정력이 낮았다"는 <b>순환 논리</b>에 빠져요. 올바른 대응은 <b>처음부터 사전 분석으로 충분한 표본을 확보</b>하는 것입니다.</p></blockquote>
+<h4>보충 핵심 정리 (4줄)</h4>
+<ol><li><code>TTEST(...,2,2)</code>=Student(등분산), <code>TTEST(...,2,3)</code>=Welch(이분산). <b>기본은 Welch(type=3)</b>.</li><li>같은 데이터라도 이분산에서 Student는 <b>거짓 경보</b>를 낼 수 있다  <code>FTEST</code>로 분산 확인, 그냥 Welch 쓰기.</li><li>검정력은 <b>효과크기·표본·α·분산</b> 4가지로 결정 (효과크기 = Cohen's d).</li><li>검정력·표본은 실험 <b>전에(사전)</b> <code>NORMSDIST</code>/<code>NORMSINV</code> 공식으로 계산. <b>사후 검정력은 지양.</b></li></ol>
+<h4>스스로 점검하기</h4>
+<ol><li>구글시트에서 Student's t와 Welch's t는 <code>TTEST</code>의 어떤 인자로 구분하나요?</li><li><code>t검정_실습</code> 데이터에서 Student와 Welch의 결론이 갈렸습니다. 어느 쪽이 맞고, 그걸 어떻게 확인했나요?</li><li>검정력을 결정하는 4가지 요인은?</li><li>Cohen's d = 0.2 / 0.5 / 0.8은 각각 어느 정도 효과인가요?</li><li>사후(post-hoc) 검정력이 권장되지 않는 이유는?</li></ol>
+<h4>구글시트 함수 치트시트</h4>
+<div class="tbl"><table><tr><th>함수</th><th>용도</th><th>예</th></tr><tr><td><code>AVERAGE / STDEV / VAR</code></td><td>평균 / 표준편차 / 분산</td><td><code>=STDEV(B2:B13)</code></td></tr><tr><td><code>TTEST(범위1,범위2,tails,type)</code></td><td>t-검정 p-value</td><td><code>=TTEST(B2:B13,B14:B61,2,3)</code></td></tr><tr><td><code>FTEST(범위1,범위2)</code></td><td>두 그룹 분산 동일성 검정</td><td><code>=FTEST(B2:B13,B14:B61)</code></td></tr><tr><td><code>NORMSDIST(z)</code></td><td>표준정규 누적확률</td><td>검정력 공식에 사용</td></tr><tr><td><code>NORMSINV(p)</code></td><td>표준정규 역함수(임계값)</td><td><code>=NORMSINV(0.975)</code>  1.96</td></tr><tr><td><code>ROUNDUP(x, 0)</code></td><td>올림(표본은 올림)</td><td>필요 표본 계산</td></tr></table></div>
+<h4>정답 및 해설</h4>
+<blockquote><p>먼저 스스로 해본 뒤 확인하세요! (반올림·버전에 따라 끝자리는 미세하게 다를 수 있어요.)</p></blockquote>
+<p><b>연습 A-1</b> — 두 그룹의 크기가 같고 분산도 비슷하면 Student(type=2)와 Welch(type=3)의 결과는 <b>거의 동일</b>해집니다. 이 데이터는 크기(12 vs 48)와 분산(13.7 vs 4.9)이 크게 달라 둘이 갈렸어요. 그래서 애초에 Welch를 쓰면 어느 상황에서도 안전합니다.</p>
+<p><b>스스로 점검하기</b></p>
+<ol><li><code>type</code> 인자로 구분합니다: <code>2</code>=Student(등분산), <code>3</code>=Welch(이분산).</li><li><b>Welch(p=0.222, 비유의)가 맞습니다.</b> <code>FTEST</code> 결과가 p≈0.000으로 <b>이분산</b>임을 보여주기 때문이에요. 이분산에서는 등분산을 가정한 Student(p=0.035)가 거짓 경보를 낼 수 있습니다.</li><li>효과크기(), 표본 크기(), 유의수준 α(, 단 1종 오류 증가), 데이터 변동/분산().</li><li>d=0.2 작은 효과, 0.5 중간 효과, 0.8 큰 효과. (평균 차이 ÷ 표준편차)</li><li>관측 효과로 계산한 사후 검정력은 p-value의 재표현일 뿐 새 정보가 없고, 순환 논리에 빠지기 쉽기 때문입니다. 검정력 분석은 실험 전에 합니다.</li></ol>
+<p><i>수고하셨습니다! 이제 구글시트만으로도 Welch t-검정을 제대로 쓰고, 검정력·필요 표본을 직접 계산할 수 있습니다. 이 내용은 Stage 5(구글시트 검정 실전)와 Stage 6(표본 설계)로 바로 이어집니다.</i></p></section>
+<div class="pager"><a class="prev" href="../02_stats_cleaning/index.html"><small>← 이전</small>Step 2 통계 기반의 데이터 정제</a><a class="next" href="../04_regression/index.html"><small>다음 →</small>Step 4 회귀 모델 구축</a></div>
+</main>
+<script>(function(){
+document.querySelectorAll('.copybtn').forEach(function(b){b.addEventListener('click',function(){
+var t=b.parentNode.querySelector('code').innerText;
+function ok(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1200)}
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){})}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}})});
+var key='chk:'+location.pathname;var boxes=[].slice.call(document.querySelectorAll('li.task input'));
+try{var s=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach(function(b,i){if(s[i]!==undefined)b.checked=s[i]})}catch(_){}
+boxes.forEach(function(b){b.addEventListener('change',function(){try{localStorage.setItem(key,JSON.stringify(boxes.map(function(x){return x.checked})))}catch(_){}})});
+})();
+
+/* 퀴즈 · 자격증 태그 필터 */
+(function(){
+function score(card){var sc=card&&card.querySelector('.qs');if(!sc)return;var qs=card.querySelectorAll('.quiz'),done=0,ok=0;
+  qs.forEach(function(q){if(q.getAttribute('data-done')){done++;if(q.getAttribute('data-ok'))ok++}});
+  sc.textContent='풀이 '+done+' / '+qs.length+' · 정답 '+ok}
+document.querySelectorAll('.quiz').forEach(function(q){
+  var ans=q.getAttribute('data-ans'),bs=[].slice.call(q.querySelectorAll('.opts button'));
+  bs.forEach(function(b,i){b.addEventListener('click',function(){
+    if(q.getAttribute('data-done'))return;
+    q.setAttribute('data-done','1');var right=ans!==null&&String(i)===ans;
+    if(right)q.setAttribute('data-ok','1');
+    b.classList.add(right?'ok':'bad');
+    if(!right&&ans!==null&&bs[+ans])bs[+ans].classList.add('ok');
+    q.classList.add('done');score(q.closest('.card'))})})});
+document.querySelectorAll('.qreset').forEach(function(r){r.addEventListener('click',function(){
+  var card=r.closest('.card');
+  card.querySelectorAll('.quiz').forEach(function(q){q.removeAttribute('data-done');q.removeAttribute('data-ok');q.classList.remove('done');
+    q.querySelectorAll('.opts button').forEach(function(b){b.classList.remove('ok','bad')})});
+  score(card)})});
+document.querySelectorAll('.card').forEach(function(card){score(card);
+  var items=[].slice.call(card.querySelectorAll('[data-tags]')),set={};
+  items.forEach(function(it){(it.getAttribute('data-tags')||'').split(' ').forEach(function(t){if(t)set[t]=1})});
+  var tags=Object.keys(set);if(!tags.length)return;
+  var bar=document.createElement('div');bar.className='tagfilter';
+  function mk(label,tag){var b=document.createElement('button');b.type='button';b.textContent=label;
+    b.addEventListener('click',function(){[].slice.call(bar.children).forEach(function(x){x.classList.toggle('on',x===b)});
+      items.forEach(function(it){var has=!tag||(' '+it.getAttribute('data-tags')+' ').indexOf(' '+tag+' ')>=0;it.style.display=has?'':'none'})});return b}
+  var all=mk('전체 보기',null);all.classList.add('on');bar.appendChild(all);
+  tags.forEach(function(t){bar.appendChild(mk(t,t))});
+  var h=card.querySelector('h2');if(h)h.insertAdjacentElement('afterend',bar)});
+})();
+</script>
+<script>(function(){
+var nav=document.getElementById('tabs');
+var links=[].slice.call(document.querySelectorAll('nav.tabs a[href^="#"]'));
+var secs=[].slice.call(document.querySelectorAll('section.card'));
+if(!links.length||!secs.length)return;
+var byId={};links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a});
+var gbtns=[].slice.call(document.querySelectorAll('nav.tabs .gbtn'));
+var cur=-1;
+function idx(h){for(var i=0;i<secs.length;i++){if('#'+secs[i].id===h)return i}return 0}
+function closeMenus(){gbtns.forEach(function(b){b.setAttribute('aria-expanded','false');b.nextElementSibling.classList.remove('open')})}
+function show(i,push){
+  if(i<0||i>=secs.length)return;
+  cur=i;var id=secs[i].id;
+  secs.forEach(function(s,k){s.classList.toggle('on',k===i)});
+  links.forEach(function(a){a.classList.toggle('on',a===byId[id])});
+  gbtns.forEach(function(b){b.classList.toggle('on',!!(byId[id]&&b.nextElementSibling.contains(byId[id])))});
+  gbtns.forEach(function(b){var c=b.querySelector('.cur');if(c){var inside=b.nextElementSibling.contains(byId[id]);c.textContent=inside?byId[id].textContent:''}});
+  var el=byId[id].closest('.grp');el=el?el.querySelector('.gbtn'):byId[id];
+  var box=el.closest('.in');if(box){var er=el.getBoundingClientRect(),br=box.getBoundingClientRect();box.scrollLeft+=er.left-br.left-box.clientWidth/3}
+  if(push){try{history.replaceState(null,'','#'+id)}catch(_){location.hash=id}}
+  var top=nav.offsetTop;if(window.scrollY>top)window.scrollTo(0,top);
+}
+secs.forEach(function(s,k){
+  var bar=document.createElement('div');bar.className='tabnav';
+  var p=document.createElement('button');p.type='button';p.textContent='← 이전 탭';p.disabled=k===0;
+  var n=document.createElement('button');n.type='button';n.textContent='다음 탭 →';n.disabled=k===secs.length-1;
+  p.onclick=function(){show(k-1,true)};n.onclick=function(){show(k+1,true)};
+  bar.appendChild(p);bar.appendChild(n);s.appendChild(bar);
+});
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=idx(a.getAttribute('href'));closeMenus();show(k,true)})});
+gbtns.forEach(function(b){b.addEventListener('click',function(e){
+  e.stopPropagation();var m=b.nextElementSibling,open=m.classList.contains('open');closeMenus();
+  if(!open){var r=b.getBoundingClientRect();m.classList.add('open');
+    var w=m.offsetWidth;m.style.top=r.bottom+'px';m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+    b.setAttribute('aria-expanded','true')}})});
+document.addEventListener('click',closeMenus);
+window.addEventListener('resize',closeMenus);
+nav.querySelector('.in').addEventListener('scroll',closeMenus);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeMenus();return}
+  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){show(cur+1,true);e.preventDefault()}
+  if(e.key==='ArrowLeft'){show(cur-1,true);e.preventDefault()}
+});
+window.addEventListener('hashchange',function(){show(idx(location.hash),false)});
+show(location.hash?idx(location.hash):0,false);
+})();
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

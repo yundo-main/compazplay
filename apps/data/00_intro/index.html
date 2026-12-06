@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme" content="teal-zones">
+<title>Step 0: 사전 준비 · 데이터 분석</title>
+<style>/* 테마: teal-zones — 상단 탭형, 라이트/다크 자동. 외부 폰트 미사용 */
+:root{
+  color-scheme:light dark;
+  --bg:#f5f7f8;--card:#ffffff;--ink:#15212b;--muted:#5a6a76;--line:#d7dfe4;--grid:#e8eef1;
+  --accent:#0e6e78;--accent-soft:#dff0f1;
+  --c1:#7a5a14;--c1s:#f6eedb;--c2:#4b4f9e;--c2s:#e7e8f7;--c3:#0e6e78;--c3s:#dff0f1;--c4:#9c3d5a;--c4s:#f7e3ea;--c5:#3f6b2a;--c5s:#e5f0dc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f161b;--card:#16212a;--ink:#e3eaee;--muted:#93a4af;--line:#2a3842;--grid:#1b2831;
+  --accent:#5cc3cc;--accent-soft:#163a3f;
+  --c1:#e0b65c;--c1s:#33290f;--c2:#a4a8f0;--c2s:#24264a;--c3:#5cc3cc;--c3s:#163a3f;--c4:#ec8eab;--c4s:#3e1c28;--c5:#9fd17f;--c5s:#1f3317;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);line-height:1.7;font-size:1rem;
+  font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+a{color:var(--accent)}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.bar{display:none}
+
+/* 홈(제목 띠) */
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:2.4rem 0 2rem}
+header.top .in{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top .eyebrow{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;letter-spacing:.08em;color:var(--accent)}
+header.top h1{margin:.3rem 0 0;font-size:clamp(1.625rem,4.2vw,2.6rem);line-height:1.3;letter-spacing:-.01em}
+header.top .tag{margin:.5rem 0 0;color:var(--muted)}
+
+/* 탭 막대 (스크롤바는 숨기고 가로 스크롤은 유지) */
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;align-items:stretch;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs .home{flex:none;display:flex;align-items:center;padding:0 12px 0 0;margin-right:6px;font-weight:700;font-size:.8125rem;text-decoration:none;color:var(--muted);border-right:1px solid var(--line)}
+nav.tabs ol{list-style:none;margin:0;padding:0;display:flex;gap:2px}
+nav.tabs li a{display:block;white-space:nowrap;padding:.8rem .9rem;font-size:.9rem;font-weight:600;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+nav.tabs li a:hover{color:var(--ink)}
+nav.tabs li a.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+
+/* 탭 본문: JS가 켜지면 한 섹션만 표시 */
+main{padding:1.6rem 0 3rem}
+.js section.card{display:none}
+.js section.card.on{display:block}
+section.card{margin:0 0 1.5rem}
+section.card>h2{margin:0 0 1.1rem;padding-bottom:.55rem;border-bottom:2px solid var(--ink);font-size:1.625rem;line-height:1.35}
+section.card h3{margin:1.8rem 0 .6rem;font-size:1.25rem}
+section.card h4{margin:1.3rem 0 .4rem;font-size:1rem}
+p,li{font-size:1rem}
+.key{background:var(--accent-soft);border-left:6px solid var(--accent);border-radius:0 10px 10px 0;padding:.7rem 1rem;margin:1rem 0}
+.key b{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;color:var(--accent);margin-right:.5rem}
+blockquote{margin:1rem 0;padding:.4rem 1rem;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c1);border-radius:10px;color:var(--muted)}
+blockquote>:first-child{margin-top:.3rem}blockquote>:last-child{margin-bottom:.3rem}
+code{font-size:.875em;background:var(--grid);padding:.1em .4em;border-radius:5px}
+.codebox{position:relative;margin:1rem 0}
+.codebox pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow:auto;font-size:.8125rem;line-height:1.6}
+.codebox pre code{background:none;padding:0;font-size:inherit}
+.copybtn{position:absolute;top:8px;right:8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--muted);cursor:pointer}
+.copybtn:hover{color:var(--accent);border-color:var(--accent)}
+.lang{position:absolute;top:10px;right:64px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;color:var(--muted)}
+.tbl{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--grid);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+details.fold{margin:1rem 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 1rem}
+details.fold summary{cursor:pointer;padding:.7rem 0;font-weight:600;color:var(--accent)}
+li.task{list-style:none;margin-left:-1.3rem}li.task input{margin-right:.5rem;accent-color:var(--accent)}
+img{max-width:100%;border-radius:10px}
+
+/* 탭 하단 이전·다음 */
+.tabnav{display:flex;justify-content:space-between;gap:12px;margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.tabnav button{flex:0 1 auto;font:inherit;font-size:.9rem;font-weight:600;padding:.55rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.tabnav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.tabnav button:disabled{opacity:.4;cursor:default}
+
+/* 단계 간 이동 */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0 0}
+.pager a{display:block;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.pager .next{text-align:right}
+
+/* 포털 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:1.4rem}
+.step{position:relative;display:block;padding:1rem 1.1rem 1rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;overflow:hidden}
+.step::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--sc,var(--c3))}
+.step:hover{border-color:var(--sc,var(--c3))}
+.step .no{display:inline-block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:.1rem .6rem;border-radius:999px;color:var(--sc,var(--c3));background:var(--scs,var(--c3s))}
+.step h2{margin:.5rem 0 .2rem;font-size:1.25rem}
+.step p{margin:.2rem 0;color:var(--muted);font-size:.9rem}
+.step .tech{margin-top:.4rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.step:nth-child(5n+1){--sc:var(--c1);--scs:var(--c1s)}.step:nth-child(5n+2){--sc:var(--c2);--scs:var(--c2s)}
+.step:nth-child(5n+3){--sc:var(--c3);--scs:var(--c3s)}.step:nth-child(5n+4){--sc:var(--c4);--scs:var(--c4s)}
+.step:nth-child(5n+5){--sc:var(--c5);--scs:var(--c5s)}
+
+@media(max-width:640px){section.card>h2{font-size:1.25rem}.pager{grid-template-columns:1fr}.tabnav button{flex:1}}
+
+/* 드롭다운 묶음 */
+nav.tabs .grp{position:relative}
+nav.tabs .gbtn{display:block;white-space:nowrap;padding:.8rem .9rem;font:inherit;font-size:.9rem;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
+nav.tabs .gbtn:hover{color:var(--ink)}
+nav.tabs .gbtn.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+nav.tabs .gbtn .car{font-size:.7rem;margin-left:.15rem}
+nav.tabs .menu{display:none;list-style:none;margin:0;padding:6px;min-width:220px;max-width:min(420px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);z-index:30}
+nav.tabs .menu.open{display:block;position:fixed}
+nav.tabs .menu li a{white-space:normal;padding:.5rem .8rem;border-bottom:0;border-radius:7px;font-weight:500}
+nav.tabs .menu li a:hover{background:var(--grid);color:var(--ink)}
+nav.tabs .menu li a.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+
+/* 영역 드롭다운: 사전준비 ▾ | 일반 스테이지 ▾ | 복습 ▾ */
+nav.tabs ol.zones{display:flex;align-items:stretch;gap:2px}
+nav.tabs .zone .gbtn{display:flex;flex-wrap:wrap;align-items:center;gap:0 .15rem;min-width:9.5rem;text-align:left;padding:.55rem 1rem .5rem}
+nav.tabs .zone .gbtn .zn::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--zc,var(--accent));margin-right:.45rem}
+nav.tabs .zone .gbtn .cur{flex-basis:100%;max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;font-weight:500;color:var(--muted);min-height:1.1em}
+nav.tabs .zone .gbtn.on{border-bottom-color:var(--zc,var(--accent))}
+nav.tabs .z-pre{--zc:var(--c1)}nav.tabs .z-main{--zc:var(--c3)}nav.tabs .z-post{--zc:var(--c2)}
+nav.tabs .menu .mh{padding:.5rem .8rem .2rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;letter-spacing:.06em;color:var(--muted)}
+nav.tabs .menu .mh:not(:first-child){margin-top:.3rem;border-top:1px solid var(--line)}
+
+/* 레이아웃 정리: 배너는 모눈 배경이 보이게, 탭 막대·본문은 패널로 구분 */
+header.top{background:transparent;border-bottom:0;padding:2.4rem 0 1.5rem}
+header.top .in{display:block}
+header.top h1{margin-top:.35rem}
+nav.tabs{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+nav.tabs .in{align-items:center}
+nav.tabs .home{align-self:stretch}
+main.wrap{padding-top:1.4rem;padding-bottom:3rem}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.6rem 1.8rem 1.4rem;margin:0 0 1.2rem}
+section.card>h2{border-bottom-color:var(--accent)}
+.pager{margin-top:0}
+@media(max-width:640px){header.top{padding:1.6rem 0 1rem}section.card{padding:1.1rem 1rem}}
+
+/* 탭 막대도 모눈 배경: 모눈을 화면에 고정해 배너·탭 막대·본문이 같은 격자로 이어지게 함 */
+body,nav.tabs{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+nav.tabs{box-shadow:none}
+nav.tabs .zone .gbtn{background:transparent}
+nav.tabs .zone .gbtn.on{background:var(--accent-soft)}
+
+/* 용어 정리·퀴즈·자격증 태그 (모든 테마 공통 규약: .glossary .quiz .opts .exp .qscore .tagfilter .chip) */
+.chip{display:inline-block;margin:0 .2rem .1rem 0;padding:.05rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.5;color:var(--accent);background:var(--accent-soft);vertical-align:middle;white-space:nowrap}
+.tagfilter{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}
+.tagfilter button{font:inherit;font-size:.82rem;font-weight:600;padding:.25rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.tagfilter button:hover{border-color:var(--accent);color:var(--accent)}
+.tagfilter button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.glossary td:first-child{white-space:nowrap}
+.card{counter-reset:q}
+.quiz{counter-increment:q;margin:.9rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card))}
+.quiz .q{margin:0 0 .6rem;font-weight:700}
+.quiz .q::before{content:"Q" counter(q) ". ";color:var(--accent)}
+.quiz .opts{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.quiz .opts button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.quiz:not(.done) .opts button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.quiz .opts button.ok{border-color:#2f7d3a;background:rgba(47,125,58,.14);font-weight:700}
+.quiz .opts button.bad{border-color:#b3372f;background:rgba(179,55,47,.14)}
+.quiz.done .opts button{cursor:default}
+.quiz .exp{display:none;margin-top:.7rem;padding:.6rem .8rem;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:.9rem}
+.quiz.done .exp{display:block}
+.qscore{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .6rem;font-weight:700;color:var(--accent)}
+.qscore .qreset{font:inherit;font-size:.8rem;font-weight:600;padding:.2rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.qscore .qreset:hover{border-color:var(--accent);color:var(--accent)}
+
+/* SVG 도식 (인라인): 글자는 본문 색, 강조는 테마 변수 사용 */
+figure.diagram{margin:1.1rem 0;text-align:center}
+figure.diagram svg{max-width:100%;height:auto;color:var(--ink)}
+figure.diagram figcaption{margin-top:.4rem;font-size:.82rem;color:var(--muted)}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="cp-data-strip" style="background:var(--grid);border-bottom:1px solid var(--line);font-size:.82rem"><div style="max-width:1120px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><a href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:var(--ink)"><img src="../assets/compaz-icon.png" alt="" style="width:20px;height:20px;border-radius:999px;object-fit:cover;border:1px solid var(--line)"><span>compazplay</span></a><span style="opacity:.45">/</span><a href="../index.html" style="text-decoration:none;font-weight:600;color:var(--accent)">← 메트리카 평원 지도</a><span style="opacity:.45">/</span><span style="color:var(--muted)">STEP 00 · 사전 준비</span></div></div></div>
+
+<header class="top"><div class="in"><div class="eyebrow">STEP 00</div><h1>Step 0: 사전 준비</h1></div></header>
+<nav class="tabs" id="tabs"><div class="in"><a class="home" href="../index.html">← 데이터 분석</a><ol class="zones"><li class="zone grp z-pre"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">사전준비</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#c1">개요</a></li><li><a href="#c2">전체 로드맵 상의 진입 단계</a></li></ul></li><li class="zone grp z-main"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">일반 스테이지</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#c3">1. 필수 기초 수학 및 이론 (진입 장벽 낮추기)</a></li><li><a href="#c4">2. 개발 환경 구축 및 기본 도구 (실습 필수 도구)</a></li><li><a href="#c5">3. 데이터 과학의 기본 개념적 흐름 (Data Flow)</a></li><li><a href="#c6">4. 진입을 위한 첫 번째 실습 액션플랜</a></li><li><a href="#stage1">데이터 사이언티스트를 위한 기초 파이썬</a></li></ul></li><li class="zone grp z-post"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">복습</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#glossary">용어 정리</a></li><li><a href="#quiz">퀴즈</a></li></ul></li></ol></div></nav>
+<main class="wrap">
+<section class="card" id="c1"><h2>개요</h2><p>본 문서는 <b>데이터 분석</b> 과정의 본격적인 코딩 실습에 들어가기 전에, 반드시 알고 있어야 할 <b>선수 지식(Pre-requisites), 프로그래밍 환경 세팅, 그리고 핵심 이론 기초</b>를 다루는 가이드라인입니다.</p></section><section class="card" id="c2"><h2>전체 로드맵 상의 진입 단계</h2><p>본 과정은 <b>통계적 사고와 시각화로 데이터를 읽고 말하는 것</b>을 목표로 합니다. 따라서 본 실습 이전에 이 사전 가이드를 완료하는 것이 첫 단추입니다.</p>
+<div class="codebox"><span class="lang">text</span><pre><code>[사전 가이드: 본 문서] ──→ Step 1 ──→ Step 2 ──→ Step 3 ──→ Step 4 ──→ Step 5
+  (수학/SQL/Git/환경셋업)   (EDA 분석)  (통계 정제)  (가설검정)  (회귀 모델)  (대시보드)</code></pre><button class="copybtn" type="button">복사</button></div></section><section class="card" id="c3"><h2>1. 필수 기초 수학 및 이론 (진입 장벽 낮추기)</h2><p>이 과정의 구현 코드를 이해하기 위해 머릿속에 담고 있어야 하는 최소한의 직관적 지식 지도입니다.</p>
+<h3>① 기초 통계학</h3>
+<ul><li><b>대표값:</b> 평균(Mean), 분산(Variance), 표준편차(Standard Deviation)의 정의와 데이터 분포의 퍼짐 정도를 나타내는 방식.</li><li><b>확률 분포:</b> 정규 분포(Normal Distribution)의 직관적 개념 및 데이터 전처리 시 왜 필요한지에 대한 기초.</li><li><b>회귀와 분류의 개념:</b> 연속된 수치 예측(회귀)과 범주형 정답 구분(분류)의 문제 정의 차이.</li></ul>
+<h3>② 기초 선형대수</h3>
+<ul><li><b>벡터와 행렬:</b> 데이터셋이 왜 행렬(DataFrame)로 표현되는지, 1D/2D 행렬 차원(Shape)의 의미 이해.</li><li><b>차원 축소의 직관:</b> 다차원 데이터를 왜 낮추어야 하는지(시각화 및 효율성 목적)에 대한 간단한 이해.</li></ul>
+<h3>③ 기초 미적분</h3>
+<ul><li><b>기울기(Gradient):</b> 함수의 특정 지점에서 변화율을 나타내는 기초 개념.</li><li><b>경사하강법(Gradient Descent):</b> 기울기가 낮은 곳(오차가 최소화되는 지점)으로 가중치를 조금씩 이동하여 모델을 최적화한다는 작동 원리의 직관적 이해.</li></ul></section><section class="card" id="c4"><h2>2. 개발 환경 구축 및 기본 도구 (실습 필수 도구)</h2><p>실습을 본격 시작하기 전에 로컬 PC 혹은 WSL 환경에 마련되어야 하는 기본 인프라 도구 세트입니다.</p>
+<h3>① 가상환경 (venv) 및 패키지 관리</h3>
+<p>Python 프로젝트는 전역 패키지 꼬임을 방지하기 위해 반드시 가상환경 안에서 실행해야 합니다.</p>
+<div class="codebox"><span class="lang">bash</span><pre><code># 1. 가상환경 생성
+python -m venv ~/analysis-venv
+
+# 2. 가상환경 활성화 (Windows Command Prompt / WSL Bash)
+# - WSL/Linux:
+source ~/analysis-venv/bin/activate
+# - Windows PowerShell:
+# . ~/analysis-venv/Scripts/Activate.ps1
+
+# 3. 필수 패키지 설치
+pip install --upgrade pip
+pip install numpy pandas matplotlib seaborn scipy statsmodels scikit-learn</code></pre><button class="copybtn" type="button">복사</button></div>
+<h3>② Git &amp; Bash 기초</h3>
+<ul><li><b>Bash 쉘 명령어:</b> <code>cd</code>, <code>ls</code>, <code>mkdir</code>, <code>pwd</code> 등 기본 디렉터리 제어 명령어 숙지.</li><li><b>Git:</b> 소스코드 형상 관리를 위한 <code>git init</code>, <code>git add</code>, <code>git commit</code> 개념 정리.</li></ul>
+<h3>③ 데이터베이스 기초 (SQL)</h3>
+<p>정형 데이터를 다루는 분석 실습에 필요한 기본 쿼리 문법입니다.</p>
+<ul><li><b>기본 쿼리:</b> <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> 문의 구조.</li><li><b>데이터 타입:</b> 정형 테이블에서 사용하는 수치형(INT, FLOAT), 문자형(VARCHAR), 날짜형(TIMESTAMP) 개념.</li></ul></section><section class="card" id="c5"><h2>3. 데이터 과학의 기본 개념적 흐름 (Data Flow)</h2><p>데이터 과학 프로젝트가 진행되는 일련의 추상적 단계를 이해하고 Step 1에 임합니다.</p>
+<div class="codebox"><span class="lang">text</span><pre><code>Raw Data (원본 데이터 수집)
+   │
+   ▼
+ETL &amp; Cleaning (결측치 채우기, 이상치 제거) ──→ Step 1·2의 주요 내용
+   │
+   ▼
+Hypothesis Testing (통계적 근거로 주장 검증) ──→ Step 3의 주요 내용
+   │
+   ▼
+Model Fitting (회귀 등 통계 모형 적합 및 해석) ──→ Step 4의 주요 내용
+   │
+   ▼
+Evaluation &amp; Diagnostics (모형 진단 및 성능 지표 분석) ──→ Step 3·4의 주요 내용
+   │
+   ▼
+Visualization &amp; Dashboard (분석 결과의 시각적 전달) ──→ Step 5의 주요 내용</code></pre><button class="copybtn" type="button">복사</button></div></section><section class="card" id="c6"><h2>4. 진입을 위한 첫 번째 실습 액션플랜</h2><p>사전 준비를 마치셨다면 바로 <b><a href="../01_data_analysis/index.html">Step 1: 데이터 분석 기초</a></b>를 열고 아래 항목부터 시작하세요!</p>
+<ol><li>가상환경을 활성화하고 <code>01_data_analysis/readme.md</code> 상단에 명시된 환경 설정 명령어 실행.</li><li><code>01_data_analysis/src</code> 디렉터리에 <code>numpy_basics.py</code>를 작성하며 다차원 행렬 구조를 로컬에서 직접 테스트.</li><li>시각화 대시보드를 생성하여 로컬 데이터가 성공적으로 정제(Cleaning)되는 과정 관찰.</li></ol></section><section class="card" id="stage1"><h2>데이터 사이언티스트를 위한 기초 파이썬</h2><h3>개요</h3>
+<h5>— 전처리·분석에 들어가기 전 꼭 필요한 파이썬 뼈대</h5>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>위치</b> 선수 기초 · <b>형태</b> 개념 정리 + 실습 노트북 연계 <b>핵심 메시지</b> "화려한 분석은 결국 몇 가지 파이썬 기본기 위에 서 있다. 자료구조·문법·판다스·전처리 구문 — 이 넷이면 본격 학습이 수월해진다."</p>
+<blockquote></blockquote>
+<p>이 문서는 함께 제공되는 실습 노트북(<code>Day0_데이터사이언티스트를_위한_기초파이썬.ipynb</code>)의 개념 해설서입니다. 코드는 노트북에서 <b>직접 실행</b>하며 익히세요.</p>
+<div class="tbl"><table><tr><th>파트</th><th>내용</th></tr><tr><td><b>1. 자료구조</b></td><td>리스트 · 튜플 · 딕셔너리 · 집합</td></tr><tr><td><b>2. 문법 기본</b></td><td>변수·자료형 · 조건문 · 반복문 · 함수 · 클래스</td></tr><tr><td><b>3. 판다스</b></td><td>Series·DataFrame · 선택 · 집계</td></tr><tr><td><b>4. 람다 &amp; 전처리 구문</b></td><td>lambda · apply · 컴프리헨션 · 문자열/결측 처리</td></tr></table></div>
+<h4>파트 1 · 파이썬 자료구조</h4>
+<p>데이터를 담는 그릇은 크게 네 가지입니다. 각각 "언제 쓰는가"가 다릅니다.</p>
+<div class="tbl"><table><tr><th>자료구조</th><th>기호</th><th>한 줄 특징</th><th>순서</th><th>변경 가능</th><th>중복 허용</th></tr><tr><td><b>리스트</b> list</td><td><code>[ ]</code></td><td>가장 많이 쓰는 순차 목록</td><td>O</td><td>O</td><td>O</td></tr><tr><td><b>튜플</b> tuple</td><td><code>( )</code></td><td>바뀌면 안 되는 값 묶음</td><td>O</td><td>X</td><td>O</td></tr><tr><td><b>딕셔너리</b> dict</td><td><code>{키:값}</code></td><td>이름표(키)로 값 찾기</td><td>O(3.7+)</td><td>O</td><td>키 X</td></tr><tr><td><b>집합</b> set</td><td><code>{ }</code></td><td>중복 제거·집합 연산</td><td>X</td><td>O</td><td>X</td></tr></table></div>
+<h5>1-1. 리스트(list)</h5>
+<p>가장 자주 쓰는 자료구조입니다. 여러 값을 순서대로 담고, 인덱스(위치 번호)로 꺼냅니다. 인덱스는 0부터 시작하고, 음수는 뒤에서부터를 뜻합니다. <b>슬라이싱</b> <code>[시작:끝]</code>은 끝을 포함하지 않는다는 점을 꼭 기억하세요.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>nums = [10, 20, 30, 40, 50]
+nums[0]      # 10  (첫 번째)
+nums[-1]     # 50  (마지막)
+nums[1:4]    # [20, 30, 40]  (끝 미포함)
+nums[::2]    # [10, 30, 50]  (2칸씩)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>자주 쓰는 메서드는 <code>append</code>(뒤에 추가), <code>insert</code>(위치 지정 추가), <code>remove</code>(값으로 삭제), <code>sorted</code>(정렬), 그리고 <code>in</code>(포함 여부)입니다. 데이터 분석에서 리스트는 "여러 컬럼명 묶기", "결과 모으기" 등에 끝없이 쓰입니다.</p>
+<h5>1-2. 튜플(tuple)</h5>
+<p>리스트와 비슷하지만 <b>한 번 만들면 바꿀 수 없습니다.</b> 좌표 <code>(위도, 경도)</code>처럼 값이 바뀌면 안 되는 묶음, 그리고 함수가 여러 값을 돌려줄 때 튜플이 됩니다. <b>언패킹</b>(여러 변수에 한 번에 나눠 담기)은 실무에서 매우 자주 씁니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>point = (37.5, 127.0)
+lat, lon = point        # 언패킹</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>1-3. 딕셔너리(dict)</h5>
+<p><b>키(key)로 값(value)을 즉시 찾는</b> 구조입니다. <code>{"이름": "홍길동", "나이": 34}</code>처럼 이름표를 붙여 저장합니다. 전처리에서 <b>표기 통일 매핑</b>(<code>{"M": "남", "F": "여"}</code>)에 그대로 쓰이고, 판다스의 <code>map()</code>과 짝을 이룹니다. 값을 꺼낼 때 <code>dict[key]</code>는 키가 없으면 오류가 나지만, <code>dict.get(key)</code>는 <code>None</code>을 돌려줘 안전합니다.</p>
+<h5>1-4. 집합(set)</h5>
+<p><b>중복을 자동으로 없애고</b>, 교집합·합집합·차집합 같은 집합 연산을 지원합니다. <code>len(set(리스트))</code>로 고유값 개수를 셀 수 있어, "고유 고객 수"처럼 중복 확인에 유용합니다.</p>
+<h4>파트 2 · 변수 · 조건문 · 반복문 · 함수 · 클래스</h4>
+<h5>2-1. 변수와 자료형</h5>
+<p>파이썬은 변수의 타입을 자동으로 정합니다. 문자열(<code>str</code>), 정수(<code>int</code>), 실수(<code>float</code>), 참/거짓(<code>bool</code>)이 기본입니다. 문자열 안에 값을 끼워 넣을 때는 <b>f-string</b> <code>f"{변수}"</code>이 가장 편하고 많이 쓰입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>name, age = &quot;홍길동&quot;, 34
+print(f&quot;{name}님은 {age}세, 내년엔 {age + 1}세&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>2-2. 조건문 (if / elif / else)</h5>
+<p>조건에 따라 다른 코드를 실행합니다. 파이썬은 <b>들여쓰기(보통 공백 4칸)로 블록을 구분</b>한다는 점이 특징입니다. 한 줄로 값을 정할 땐 <b>삼항 연산자</b> <code>A if 조건 else B</code>가 편리하며, 전처리에서 라벨을 만들 때 자주 씁니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>grade = &quot;A&quot; if score &gt;= 90 else &quot;B&quot; if score &gt;= 80 else &quot;F&quot;
+status = &quot;성인&quot; if age &gt;= 19 else &quot;미성년&quot;</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>2-3. 반복문 (for / while)</h5>
+<p>반복 작업의 핵심입니다. <code>range(n)</code>은 0부터 n-1까지, <code>enumerate</code>는 인덱스와 값을 함께, <code>zip</code>은 여러 리스트를 짝지어 돌립니다. 이 셋은 실무에서 거의 매일 쓰는 도구입니다. <code>while</code>은 조건이 참인 동안 계속 반복합니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>for idx, fruit in enumerate([&quot;사과&quot;, &quot;바나나&quot;]):   # 0 사과 / 1 바나나
+    ...
+for name, age in zip(names, ages):                # 두 리스트를 짝지어
+    ...</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>2-4. 함수 (def)</h5>
+<p>반복되는 작업을 이름 붙여 묶고 재사용합니다. <b>기본값 인자</b>(<code>greeting="안녕"</code>)로 선택적 입력을 만들고, <code>return a, b</code>로 여러 값을 튜플로 돌려줄 수 있습니다. 개수가 정해지지 않은 입력은 <code><i>args</code>(위치 인자를 튜플로), <code></i>*kwargs</code>(키워드 인자를 딕셔너리로)로 받습니다. Stage 7에서 정제 과정을 <code>def clean_dataset(df): ...</code>로 묶었던 것이 좋은 예입니다.</p>
+<h5>2-5. 클래스 (class)</h5>
+<p><b>데이터(속성)와 기능(메서드)을 하나로 묶는</b> 틀입니다. <code>__init__</code>은 객체를 만들 때 자동 실행되는 생성자로, <code>self</code>를 통해 속성을 저장합니다. 데이터 분석 입문 단계에서 클래스를 직접 많이 만들지는 않지만, 사이킷런의 <code>LogisticRegression()</code>, 판다스의 <code>DataFrame()</code>처럼 <b>우리가 쓰는 도구가 전부 클래스</b>이므로 개념은 알아둬야 합니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>class Customer:
+    def __init__(self, name, purchase):
+        self.name = name
+        self.purchase = purchase
+    def is_vip(self):
+        return self.purchase &gt;= 1_000_000</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>파트 3 · 판다스(pandas)</h4>
+<p>표 데이터를 다루는 핵심 라이브러리입니다. <b>DataFrame</b>은 표 전체(2차원), <b>Series</b>는 열 하나(1차원)입니다. 딕셔너리로 손쉽게 DataFrame을 만들 수 있습니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df = pd.DataFrame({&quot;이름&quot;: [...], &quot;나이&quot;: [...], &quot;구매액&quot;: [...]})</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>첫인상 파악</h5>
+<p><code>df.shape</code>(행·열 크기), <code>df.dtypes</code>(자료형), <code>df.describe()</code>(요약 통계), <code>df.info()</code>(결측·타입 한눈에)로 데이터의 윤곽을 잡습니다. Stage 2에서 배운 진단 도구들이 여기 있습니다.</p>
+<h5>선택 — 열 · 행 · 조건</h5>
+<p>열은 <code>df["컬럼"]</code>(1개) 또는 <code>df[["A","B"]]</code>(여러 개)로, 행은 위치 기반 <code>iloc</code>와 라벨 기반 <code>loc</code>로 고릅니다. 가장 많이 쓰는 것은 <b>불리언 인덱싱</b>입니다 — 조건을 주면 True/False가 나오고, 그것으로 행을 필터합니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df[df[&quot;구매액&quot;] &gt;= 800_000]                       # 조건 필터
+df[(df[&quot;지역&quot;] == &quot;서울&quot;) &amp; (df[&quot;재구매&quot;] == 1)]   # 여러 조건은 &amp;, | 로</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>집계 — groupby</h5>
+<p>"지역별 평균 구매액", "연령대별 재구매율" 같은 <b>집단 통계</b>의 핵심입니다. <code>groupby(기준).agg(...)</code>로 묶어 계산하고, <code>value_counts()</code>로 범주 빈도를 셉니다. 이 집계는 Stage 5의 분석뿐 아니라 가명정보의 <b>summary 데이터화</b>에도 그대로 쓰입니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df.groupby(&quot;지역&quot;).agg(인원=(&quot;이름&quot;,&quot;count&quot;),
+                       평균구매액=(&quot;구매액&quot;,&quot;mean&quot;)).reset_index()</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>파트 4 · 람다 &amp; 전처리에 자주 쓰는 구문</h4>
+<p>실무 전처리 코드의 대부분이 이 파트에 모여 있습니다.</p>
+<h5>4-1. 람다(lambda)</h5>
+<p><code>lambda x: x <b> 2</code>처럼 </b>이름 없는 한 줄 함수**입니다. <code>def</code>를 쓸 만큼 크지 않은 짧은 로직에 쓰며, 정렬 기준(<code>sorted(..., key=lambda p: p[1])</code>)이나 판다스 <code>apply</code>와 함께 씁니다.</p>
+<h5>4-2. map / filter</h5>
+<p><code>map</code>은 각 원소를 변환하고, <code>filter</code>는 조건에 맞는 것만 걸러냅니다. 다만 파이썬에서는 아래의 컴프리헨션을 더 자주 씁니다.</p>
+<h5>4-3. 컴프리헨션 (comprehension)</h5>
+<p>리스트·딕셔너리를 <b>한 줄로</b> 만드는 파이썬다운 문법입니다. <code>[x**2 for x in range(5)]</code>처럼 반복+변환을, <code>[x for x in data if 조건]</code>처럼 필터까지 한 번에 표현합니다. 전처리에서 매핑 딕셔너리를 만들거나 값을 일괄 변환할 때 매우 유용합니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>squares = [x**2 for x in range(1, 6)]
+evens   = [x for x in range(10) if x % 2 == 0]</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>4-4. 판다스 apply / map</h5>
+<p>전처리의 주력 도구입니다. <code>Series.map({...})</code>는 값을 딕셔너리로 치환하고(표기 통일·인코딩), <code>Series.apply(lambda x: ...)</code>는 각 값에 함수를 적용합니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&quot;성별코드&quot;] = df[&quot;성별&quot;].map({&quot;남&quot;: 0, &quot;여&quot;: 1})
+df[&quot;등급&quot;]     = df[&quot;구매액&quot;].apply(lambda x: &quot;VIP&quot; if x &gt;= 1_000_000 else &quot;일반&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>4-5. 문자열 처리 (.str)</h5>
+<p><code>"230,310원"</code> 같은 지저분한 텍스트를 숫자로 바꾸는 전처리의 단골입니다. <code>Series.str.replace()</code>, <code>.strip()</code>(공백 제거), <code>.upper()</code>(대문자), <code>.contains()</code>(포함 검사) 등을 연결해 씁니다. Stage 8의 금액·지역·전화번호 정제가 전부 이 도구로 이뤄졌습니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>s.str.replace(&quot;,&quot;, &quot;&quot;).str.replace(&quot;원&quot;, &quot;&quot;)   #  pd.to_numeric 로 숫자화</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>4-6. 결측·타입·조건 처리</h5>
+<p>전처리의 마무리 도구들입니다. <code>isna()</code>로 결측을 확인하고, <code>fillna()</code>로 채우거나 <code>dropna()</code>로 제거합니다. <code>astype()</code>으로 타입을 바꾸고, <code>np.where(조건, 참값, 거짓값)</code>으로 조건부 컬럼을 만듭니다. 범위 밖 이상치는 <code>df.loc[조건, 컬럼] = np.nan</code>으로 처리합니다.</p>
+<h5>4-7. 전처리 필수 함수 요약</h5>
+<div class="tbl"><table><tr><th>함수</th><th>용도</th></tr><tr><td><code>pd.to_numeric(s, errors="coerce")</code></td><td>숫자화(오류는 NaN)</td></tr><tr><td><code>pd.to_datetime(s, errors="coerce")</code></td><td>날짜화</td></tr><tr><td><code>s.astype(int)</code></td><td>타입 변환</td></tr><tr><td><code>s.map({...})</code> / <code>s.replace({...})</code></td><td>값 치환·표기 통일</td></tr><tr><td><code>s.apply(lambda x: ...)</code></td><td>각 값에 함수 적용</td></tr><tr><td><code>df.fillna(...)</code> / <code>df.dropna()</code></td><td>결측 채우기 / 제거</td></tr><tr><td><code>df.drop_duplicates()</code></td><td>중복 제거</td></tr><tr><td><code>pd.cut(s, bins, labels=...)</code></td><td>구간 범주화(연령대 등)</td></tr><tr><td><code>df.groupby(...).agg(...)</code></td><td>집단 통계</td></tr><tr><td><code>s.value_counts()</code></td><td>범주 빈도</td></tr><tr><td><code>s.str.replace/strip/contains</code></td><td>문자열 처리</td></tr></table></div>
+<h4>마무리 — 4줄 요약</h4>
+<ol><li><b>자료구조</b> — list(순차) · dict(매핑) · set(중복제거) · tuple(불변)을 상황에 맞게 고른다.</li><li><b>문법</b> — 조건문·반복문·함수·클래스로 로직을 구성한다. <code>enumerate</code>·<code>zip</code>·f-string은 필수 습관.</li><li><b>판다스</b> — DataFrame/Series, 불리언 인덱싱, <code>groupby().agg()</code>가 분석의 뼈대다.</li><li><b>전처리 구문</b> — <code>lambda</code>+<code>apply</code>/<code>map</code>, 컴프리헨션, <code>.str</code>, <code>to_numeric</code>, <code>fillna</code>가 정제 코드의 90%다.</li></ol>
+<blockquote><p>이 기초 위에서 Step 2의 전처리·통계 학습이 훨씬 수월해집니다. 막히면 실습 노트북으로 돌아와 셀을 직접 실행하며 복습하세요.</p></blockquote></section><section class="card" id="glossary"><h2>용어 정리</h2><p class="key"><b>핵심</b> 용어는 정의 한 줄과 실무 예로 익힌다.</p>
+<blockquote><p>자격증 표시는 해당 시험의 출제 영역과 관련된 주제라는 뜻입니다. 실제 출제 범위와 기출 여부는 시행처 공고를 확인하세요.</p></blockquote>
+<div class="tbl glossary"><table><tr><th>용어</th><th>설명</th><th>자격증</th></tr><tr data-tags="ADsP 빅분기"><td><b>평균(Mean)</b></td><td>데이터 값을 모두 더해 개수로 나눈 대표값</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>분산(Variance)</b></td><td>각 값과 평균의 차이를 제곱해 평균낸 값. 데이터가 흩어진 정도</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>표준편차(Standard Deviation)</b></td><td>분산의 제곱근. 원래 단위로 흩어진 정도를 나타냄</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>정규분포(Normal Distribution)</b></td><td>평균을 중심으로 좌우 대칭인 종 모양의 확률분포</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>회귀(Regression)</b></td><td>연속적인 수치를 예측하는 문제. 예: 내일의 대여 건수</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>분류(Classification)</b></td><td>정해진 범주 중 하나를 맞히는 문제. 예: 스팸 메일 여부</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>차원 축소(Dimensionality Reduction)</b></td><td>변수 수를 줄이면서 핵심 정보를 최대한 유지하는 기법. 시각화·효율 목적</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="빅분기"><td><b>경사하강법(Gradient Descent)</b></td><td>기울기를 따라 가중치를 조금씩 옮기며 오차를 줄이는 최적화 방법</td><td><span class="chip">빅분기</span></td></tr><tr data-tags="정처기"><td><b>형상 관리(Git)</b></td><td>소스 코드의 변경 이력을 저장하고 되돌릴 수 있게 관리하는 방식</td><td><span class="chip">정처기</span></td></tr><tr data-tags="정처기"><td><b>SQL</b></td><td>관계형 데이터베이스에 질의·조작하는 표준 언어</td><td><span class="chip">정처기</span></td></tr><tr data-tags=""><td><b>가상환경(venv)</b></td><td>프로젝트마다 패키지를 분리해 충돌을 막는 파이썬 실행 환경</td><td></td></tr></table></div></section><section class="card" id="quiz"><h2>퀴즈</h2><div class="qscore"><span class="qs"></span><button type="button" class="qreset">다시 풀기</button></div><p class="key"><b>핵심</b> 보기를 고르면 정답과 해설이 바로 표시됩니다.</p>
+<blockquote><p>자격증 표시는 해당 시험의 출제 영역과 관련된 주제라는 뜻입니다. 실제 출제 범위와 기출 여부는 시행처 공고를 확인하세요.</p></blockquote>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="0"><p class="q">분산의 제곱근으로, 데이터가 평균에서 흩어진 정도를 원래 단위로 나타내는 값은? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">표준편차</button></li><li><button type="button">중앙값</button></li><li><button type="button">상관계수</button></li><li><button type="button">평균</button></li></ul><div class="exp"><b>해설</b> 표준편차는 분산의 제곱근입니다. 분산은 제곱 단위라 해석이 어려워 제곱근으로 단위를 맞춥니다.</div></div>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="1"><p class="q">내일의 자전거 대여 건수를 예측하는 문제의 유형은? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">연관 규칙</button></li><li><button type="button">회귀</button></li><li><button type="button">군집</button></li><li><button type="button">분류</button></li></ul><div class="exp"><b>해설</b> 연속적인 수치를 예측하므로 회귀입니다. 범주를 맞히면 분류입니다.</div></div>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="2"><p class="q">메일이 스팸인지 아닌지 판별하는 문제의 유형은? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">시계열 예측</button></li><li><button type="button">회귀</button></li><li><button type="button">분류</button></li><li><button type="button">차원 축소</button></li></ul><div class="exp"><b>해설</b> 정해진 범주(스팸/정상) 중 하나를 고르므로 분류입니다.</div></div>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="3"><p class="q">정규분포에 대한 설명으로 옳은 것은? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">평균과 중앙값이 항상 다른 분포</button></li><li><button type="button">왼쪽으로 크게 치우친 분포</button></li><li><button type="button">값이 모두 같은 분포</button></li><li><button type="button">평균을 중심으로 좌우 대칭인 종 모양 분포</button></li></ul><div class="exp"><b>해설</b> 정규분포는 평균을 중심으로 좌우 대칭이며 평균·중앙값·최빈값이 일치합니다.</div></div>
+<div class="quiz" data-tags="빅분기" data-ans="0"><p class="q">경사하강법에서 가중치를 갱신하는 방향은? <span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">기울기의 반대 방향(오차가 줄어드는 방향)</button></li><li><button type="button">무작위 방향</button></li><li><button type="button">항상 양의 방향</button></li><li><button type="button">오차가 커지는 방향</button></li></ul><div class="exp"><b>해설</b> 오차(손실)의 기울기 반대 방향으로 조금씩 이동해 오차를 줄입니다.</div></div>
+<div class="quiz" data-tags="정처기" data-ans="1"><p class="q">Git에서 현재까지의 변경 내용을 이력으로 저장하는 명령은? <span class="chip">정처기</span></p><ul class="opts"><li><button type="button">git clone</button></li><li><button type="button">git commit</button></li><li><button type="button">git init</button></li><li><button type="button">git status</button></li></ul><div class="exp"><b>해설</b> git commit이 변경 내용을 이력(커밋)으로 저장합니다. add는 저장 대상 준비, status는 상태 확인입니다.</div></div></section>
+<div class="pager"><span></span><a class="next" href="../01_data_analysis/index.html"><small>다음 →</small>Step 1 데이터 분석 기초</a></div>
+</main>
+<script>(function(){
+document.querySelectorAll('.copybtn').forEach(function(b){b.addEventListener('click',function(){
+var t=b.parentNode.querySelector('code').innerText;
+function ok(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1200)}
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){})}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}})});
+var key='chk:'+location.pathname;var boxes=[].slice.call(document.querySelectorAll('li.task input'));
+try{var s=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach(function(b,i){if(s[i]!==undefined)b.checked=s[i]})}catch(_){}
+boxes.forEach(function(b){b.addEventListener('change',function(){try{localStorage.setItem(key,JSON.stringify(boxes.map(function(x){return x.checked})))}catch(_){}})});
+})();
+
+/* 퀴즈 · 자격증 태그 필터 */
+(function(){
+function score(card){var sc=card&&card.querySelector('.qs');if(!sc)return;var qs=card.querySelectorAll('.quiz'),done=0,ok=0;
+  qs.forEach(function(q){if(q.getAttribute('data-done')){done++;if(q.getAttribute('data-ok'))ok++}});
+  sc.textContent='풀이 '+done+' / '+qs.length+' · 정답 '+ok}
+document.querySelectorAll('.quiz').forEach(function(q){
+  var ans=q.getAttribute('data-ans'),bs=[].slice.call(q.querySelectorAll('.opts button'));
+  bs.forEach(function(b,i){b.addEventListener('click',function(){
+    if(q.getAttribute('data-done'))return;
+    q.setAttribute('data-done','1');var right=ans!==null&&String(i)===ans;
+    if(right)q.setAttribute('data-ok','1');
+    b.classList.add(right?'ok':'bad');
+    if(!right&&ans!==null&&bs[+ans])bs[+ans].classList.add('ok');
+    q.classList.add('done');score(q.closest('.card'))})})});
+document.querySelectorAll('.qreset').forEach(function(r){r.addEventListener('click',function(){
+  var card=r.closest('.card');
+  card.querySelectorAll('.quiz').forEach(function(q){q.removeAttribute('data-done');q.removeAttribute('data-ok');q.classList.remove('done');
+    q.querySelectorAll('.opts button').forEach(function(b){b.classList.remove('ok','bad')})});
+  score(card)})});
+document.querySelectorAll('.card').forEach(function(card){score(card);
+  var items=[].slice.call(card.querySelectorAll('[data-tags]')),set={};
+  items.forEach(function(it){(it.getAttribute('data-tags')||'').split(' ').forEach(function(t){if(t)set[t]=1})});
+  var tags=Object.keys(set);if(!tags.length)return;
+  var bar=document.createElement('div');bar.className='tagfilter';
+  function mk(label,tag){var b=document.createElement('button');b.type='button';b.textContent=label;
+    b.addEventListener('click',function(){[].slice.call(bar.children).forEach(function(x){x.classList.toggle('on',x===b)});
+      items.forEach(function(it){var has=!tag||(' '+it.getAttribute('data-tags')+' ').indexOf(' '+tag+' ')>=0;it.style.display=has?'':'none'})});return b}
+  var all=mk('전체 보기',null);all.classList.add('on');bar.appendChild(all);
+  tags.forEach(function(t){bar.appendChild(mk(t,t))});
+  var h=card.querySelector('h2');if(h)h.insertAdjacentElement('afterend',bar)});
+})();
+</script>
+<script>(function(){
+var nav=document.getElementById('tabs');
+var links=[].slice.call(document.querySelectorAll('nav.tabs a[href^="#"]'));
+var secs=[].slice.call(document.querySelectorAll('section.card'));
+if(!links.length||!secs.length)return;
+var byId={};links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a});
+var gbtns=[].slice.call(document.querySelectorAll('nav.tabs .gbtn'));
+var cur=-1;
+function idx(h){for(var i=0;i<secs.length;i++){if('#'+secs[i].id===h)return i}return 0}
+function closeMenus(){gbtns.forEach(function(b){b.setAttribute('aria-expanded','false');b.nextElementSibling.classList.remove('open')})}
+function show(i,push){
+  if(i<0||i>=secs.length)return;
+  cur=i;var id=secs[i].id;
+  secs.forEach(function(s,k){s.classList.toggle('on',k===i)});
+  links.forEach(function(a){a.classList.toggle('on',a===byId[id])});
+  gbtns.forEach(function(b){b.classList.toggle('on',!!(byId[id]&&b.nextElementSibling.contains(byId[id])))});
+  gbtns.forEach(function(b){var c=b.querySelector('.cur');if(c){var inside=b.nextElementSibling.contains(byId[id]);c.textContent=inside?byId[id].textContent:''}});
+  var el=byId[id].closest('.grp');el=el?el.querySelector('.gbtn'):byId[id];
+  var box=el.closest('.in');if(box){var er=el.getBoundingClientRect(),br=box.getBoundingClientRect();box.scrollLeft+=er.left-br.left-box.clientWidth/3}
+  if(push){try{history.replaceState(null,'','#'+id)}catch(_){location.hash=id}}
+  var top=nav.offsetTop;if(window.scrollY>top)window.scrollTo(0,top);
+}
+secs.forEach(function(s,k){
+  var bar=document.createElement('div');bar.className='tabnav';
+  var p=document.createElement('button');p.type='button';p.textContent='← 이전 탭';p.disabled=k===0;
+  var n=document.createElement('button');n.type='button';n.textContent='다음 탭 →';n.disabled=k===secs.length-1;
+  p.onclick=function(){show(k-1,true)};n.onclick=function(){show(k+1,true)};
+  bar.appendChild(p);bar.appendChild(n);s.appendChild(bar);
+});
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=idx(a.getAttribute('href'));closeMenus();show(k,true)})});
+gbtns.forEach(function(b){b.addEventListener('click',function(e){
+  e.stopPropagation();var m=b.nextElementSibling,open=m.classList.contains('open');closeMenus();
+  if(!open){var r=b.getBoundingClientRect();m.classList.add('open');
+    var w=m.offsetWidth;m.style.top=r.bottom+'px';m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+    b.setAttribute('aria-expanded','true')}})});
+document.addEventListener('click',closeMenus);
+window.addEventListener('resize',closeMenus);
+nav.querySelector('.in').addEventListener('scroll',closeMenus);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeMenus();return}
+  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){show(cur+1,true);e.preventDefault()}
+  if(e.key==='ArrowLeft'){show(cur-1,true);e.preventDefault()}
+});
+window.addEventListener('hashchange',function(){show(idx(location.hash),false)});
+show(location.hash?idx(location.hash):0,false);
+})();
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

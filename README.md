@@ -10,6 +10,7 @@ compazplay/
 │   ├── portal/              # Next.js 15       → www.compazplay.com
 │   ├── linux/               # Vite 6 + React   → linux.compazplay.com
 │   ├── sw/                  # 정적 HTML        → sw.compazplay.com
+│   ├── data/                # 정적 HTML        → data.compazplay.com
 │   └── ping9/               # PING9 Edu 워크스페이스
 │       ├── packages/        # @ping9/{shared,engine,editor}
 │       └── edu/
@@ -45,3 +46,4 @@ pnpm build               # 4개 앱 전체 프로덕션 빌드
 | `compazplay-ping9` | `apps/ping9/edu/app` | ON | `npx turbo-ignore` | `ping9.compazplay.com` |
 | `compazplay-linux` | `apps/linux` | ON | `npx turbo-ignore` | `linux.compazplay.com` |
 | `compazplay-sw` | `apps/sw` | ON | `npx turbo-ignore` | `sw.compazplay.com` |
+| `compazplay-data` | `apps/data` | ON | `npx turbo-ignore` | `data.compazplay.com` |

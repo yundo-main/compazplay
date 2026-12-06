@@ -1,0 +1,1683 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme" content="teal-zones">
+<title>Step 4: 회귀 모델 구축 · 데이터 분석</title>
+<style>/* 테마: teal-zones — 상단 탭형, 라이트/다크 자동. 외부 폰트 미사용 */
+:root{
+  color-scheme:light dark;
+  --bg:#f5f7f8;--card:#ffffff;--ink:#15212b;--muted:#5a6a76;--line:#d7dfe4;--grid:#e8eef1;
+  --accent:#0e6e78;--accent-soft:#dff0f1;
+  --c1:#7a5a14;--c1s:#f6eedb;--c2:#4b4f9e;--c2s:#e7e8f7;--c3:#0e6e78;--c3s:#dff0f1;--c4:#9c3d5a;--c4s:#f7e3ea;--c5:#3f6b2a;--c5s:#e5f0dc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f161b;--card:#16212a;--ink:#e3eaee;--muted:#93a4af;--line:#2a3842;--grid:#1b2831;
+  --accent:#5cc3cc;--accent-soft:#163a3f;
+  --c1:#e0b65c;--c1s:#33290f;--c2:#a4a8f0;--c2s:#24264a;--c3:#5cc3cc;--c3s:#163a3f;--c4:#ec8eab;--c4s:#3e1c28;--c5:#9fd17f;--c5s:#1f3317;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);line-height:1.7;font-size:1rem;
+  font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+a{color:var(--accent)}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.bar{display:none}
+
+/* 홈(제목 띠) */
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:2.4rem 0 2rem}
+header.top .in{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top .eyebrow{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;letter-spacing:.08em;color:var(--accent)}
+header.top h1{margin:.3rem 0 0;font-size:clamp(1.625rem,4.2vw,2.6rem);line-height:1.3;letter-spacing:-.01em}
+header.top .tag{margin:.5rem 0 0;color:var(--muted)}
+
+/* 탭 막대 (스크롤바는 숨기고 가로 스크롤은 유지) */
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;align-items:stretch;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs .home{flex:none;display:flex;align-items:center;padding:0 12px 0 0;margin-right:6px;font-weight:700;font-size:.8125rem;text-decoration:none;color:var(--muted);border-right:1px solid var(--line)}
+nav.tabs ol{list-style:none;margin:0;padding:0;display:flex;gap:2px}
+nav.tabs li a{display:block;white-space:nowrap;padding:.8rem .9rem;font-size:.9rem;font-weight:600;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+nav.tabs li a:hover{color:var(--ink)}
+nav.tabs li a.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+
+/* 탭 본문: JS가 켜지면 한 섹션만 표시 */
+main{padding:1.6rem 0 3rem}
+.js section.card{display:none}
+.js section.card.on{display:block}
+section.card{margin:0 0 1.5rem}
+section.card>h2{margin:0 0 1.1rem;padding-bottom:.55rem;border-bottom:2px solid var(--ink);font-size:1.625rem;line-height:1.35}
+section.card h3{margin:1.8rem 0 .6rem;font-size:1.25rem}
+section.card h4{margin:1.3rem 0 .4rem;font-size:1rem}
+p,li{font-size:1rem}
+.key{background:var(--accent-soft);border-left:6px solid var(--accent);border-radius:0 10px 10px 0;padding:.7rem 1rem;margin:1rem 0}
+.key b{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;color:var(--accent);margin-right:.5rem}
+blockquote{margin:1rem 0;padding:.4rem 1rem;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c1);border-radius:10px;color:var(--muted)}
+blockquote>:first-child{margin-top:.3rem}blockquote>:last-child{margin-bottom:.3rem}
+code{font-size:.875em;background:var(--grid);padding:.1em .4em;border-radius:5px}
+.codebox{position:relative;margin:1rem 0}
+.codebox pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow:auto;font-size:.8125rem;line-height:1.6}
+.codebox pre code{background:none;padding:0;font-size:inherit}
+.copybtn{position:absolute;top:8px;right:8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--muted);cursor:pointer}
+.copybtn:hover{color:var(--accent);border-color:var(--accent)}
+.lang{position:absolute;top:10px;right:64px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;color:var(--muted)}
+.tbl{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--grid);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+details.fold{margin:1rem 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 1rem}
+details.fold summary{cursor:pointer;padding:.7rem 0;font-weight:600;color:var(--accent)}
+li.task{list-style:none;margin-left:-1.3rem}li.task input{margin-right:.5rem;accent-color:var(--accent)}
+img{max-width:100%;border-radius:10px}
+
+/* 탭 하단 이전·다음 */
+.tabnav{display:flex;justify-content:space-between;gap:12px;margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.tabnav button{flex:0 1 auto;font:inherit;font-size:.9rem;font-weight:600;padding:.55rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.tabnav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.tabnav button:disabled{opacity:.4;cursor:default}
+
+/* 단계 간 이동 */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0 0}
+.pager a{display:block;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.pager .next{text-align:right}
+
+/* 포털 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:1.4rem}
+.step{position:relative;display:block;padding:1rem 1.1rem 1rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;overflow:hidden}
+.step::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--sc,var(--c3))}
+.step:hover{border-color:var(--sc,var(--c3))}
+.step .no{display:inline-block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:.1rem .6rem;border-radius:999px;color:var(--sc,var(--c3));background:var(--scs,var(--c3s))}
+.step h2{margin:.5rem 0 .2rem;font-size:1.25rem}
+.step p{margin:.2rem 0;color:var(--muted);font-size:.9rem}
+.step .tech{margin-top:.4rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.step:nth-child(5n+1){--sc:var(--c1);--scs:var(--c1s)}.step:nth-child(5n+2){--sc:var(--c2);--scs:var(--c2s)}
+.step:nth-child(5n+3){--sc:var(--c3);--scs:var(--c3s)}.step:nth-child(5n+4){--sc:var(--c4);--scs:var(--c4s)}
+.step:nth-child(5n+5){--sc:var(--c5);--scs:var(--c5s)}
+
+@media(max-width:640px){section.card>h2{font-size:1.25rem}.pager{grid-template-columns:1fr}.tabnav button{flex:1}}
+
+/* 드롭다운 묶음 */
+nav.tabs .grp{position:relative}
+nav.tabs .gbtn{display:block;white-space:nowrap;padding:.8rem .9rem;font:inherit;font-size:.9rem;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
+nav.tabs .gbtn:hover{color:var(--ink)}
+nav.tabs .gbtn.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+nav.tabs .gbtn .car{font-size:.7rem;margin-left:.15rem}
+nav.tabs .menu{display:none;list-style:none;margin:0;padding:6px;min-width:220px;max-width:min(420px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);z-index:30}
+nav.tabs .menu.open{display:block;position:fixed}
+nav.tabs .menu li a{white-space:normal;padding:.5rem .8rem;border-bottom:0;border-radius:7px;font-weight:500}
+nav.tabs .menu li a:hover{background:var(--grid);color:var(--ink)}
+nav.tabs .menu li a.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+
+/* 영역 드롭다운: 사전준비 ▾ | 일반 스테이지 ▾ | 복습 ▾ */
+nav.tabs ol.zones{display:flex;align-items:stretch;gap:2px}
+nav.tabs .zone .gbtn{display:flex;flex-wrap:wrap;align-items:center;gap:0 .15rem;min-width:9.5rem;text-align:left;padding:.55rem 1rem .5rem}
+nav.tabs .zone .gbtn .zn::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--zc,var(--accent));margin-right:.45rem}
+nav.tabs .zone .gbtn .cur{flex-basis:100%;max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;font-weight:500;color:var(--muted);min-height:1.1em}
+nav.tabs .zone .gbtn.on{border-bottom-color:var(--zc,var(--accent))}
+nav.tabs .z-pre{--zc:var(--c1)}nav.tabs .z-main{--zc:var(--c3)}nav.tabs .z-post{--zc:var(--c2)}
+nav.tabs .menu .mh{padding:.5rem .8rem .2rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;letter-spacing:.06em;color:var(--muted)}
+nav.tabs .menu .mh:not(:first-child){margin-top:.3rem;border-top:1px solid var(--line)}
+
+/* 레이아웃 정리: 배너는 모눈 배경이 보이게, 탭 막대·본문은 패널로 구분 */
+header.top{background:transparent;border-bottom:0;padding:2.4rem 0 1.5rem}
+header.top .in{display:block}
+header.top h1{margin-top:.35rem}
+nav.tabs{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+nav.tabs .in{align-items:center}
+nav.tabs .home{align-self:stretch}
+main.wrap{padding-top:1.4rem;padding-bottom:3rem}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.6rem 1.8rem 1.4rem;margin:0 0 1.2rem}
+section.card>h2{border-bottom-color:var(--accent)}
+.pager{margin-top:0}
+@media(max-width:640px){header.top{padding:1.6rem 0 1rem}section.card{padding:1.1rem 1rem}}
+
+/* 탭 막대도 모눈 배경: 모눈을 화면에 고정해 배너·탭 막대·본문이 같은 격자로 이어지게 함 */
+body,nav.tabs{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+nav.tabs{box-shadow:none}
+nav.tabs .zone .gbtn{background:transparent}
+nav.tabs .zone .gbtn.on{background:var(--accent-soft)}
+
+/* 용어 정리·퀴즈·자격증 태그 (모든 테마 공통 규약: .glossary .quiz .opts .exp .qscore .tagfilter .chip) */
+.chip{display:inline-block;margin:0 .2rem .1rem 0;padding:.05rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.5;color:var(--accent);background:var(--accent-soft);vertical-align:middle;white-space:nowrap}
+.tagfilter{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}
+.tagfilter button{font:inherit;font-size:.82rem;font-weight:600;padding:.25rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.tagfilter button:hover{border-color:var(--accent);color:var(--accent)}
+.tagfilter button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.glossary td:first-child{white-space:nowrap}
+.card{counter-reset:q}
+.quiz{counter-increment:q;margin:.9rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card))}
+.quiz .q{margin:0 0 .6rem;font-weight:700}
+.quiz .q::before{content:"Q" counter(q) ". ";color:var(--accent)}
+.quiz .opts{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.quiz .opts button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.quiz:not(.done) .opts button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.quiz .opts button.ok{border-color:#2f7d3a;background:rgba(47,125,58,.14);font-weight:700}
+.quiz .opts button.bad{border-color:#b3372f;background:rgba(179,55,47,.14)}
+.quiz.done .opts button{cursor:default}
+.quiz .exp{display:none;margin-top:.7rem;padding:.6rem .8rem;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:.9rem}
+.quiz.done .exp{display:block}
+.qscore{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .6rem;font-weight:700;color:var(--accent)}
+.qscore .qreset{font:inherit;font-size:.8rem;font-weight:600;padding:.2rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.qscore .qreset:hover{border-color:var(--accent);color:var(--accent)}
+
+/* SVG 도식 (인라인): 글자는 본문 색, 강조는 테마 변수 사용 */
+figure.diagram{margin:1.1rem 0;text-align:center}
+figure.diagram svg{max-width:100%;height:auto;color:var(--ink)}
+figure.diagram figcaption{margin-top:.4rem;font-size:.82rem;color:var(--muted)}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="cp-data-strip" style="background:var(--grid);border-bottom:1px solid var(--line);font-size:.82rem"><div style="max-width:1120px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><a href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:var(--ink)"><img src="../assets/compaz-icon.png" alt="" style="width:20px;height:20px;border-radius:999px;object-fit:cover;border:1px solid var(--line)"><span>compazplay</span></a><span style="opacity:.45">/</span><a href="../index.html" style="text-decoration:none;font-weight:600;color:var(--accent)">← 메트리카 평원 지도</a><span style="opacity:.45">/</span><span style="color:var(--muted)">STEP 04 · 회귀 모델 구축</span></div></div></div>
+
+<header class="top"><div class="in"><div class="eyebrow">STEP 04</div><h1>Step 4: 회귀 모델 구축</h1></div></header>
+<nav class="tabs" id="tabs"><div class="in"><a class="home" href="../index.html">← 데이터 분석</a><ol class="zones"><li class="zone grp z-main"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">일반 스테이지</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#c1">개요</a></li><li><a href="#c2">구성</a></li><li class="mh">Stage 1~7</li><li><a href="#stage1">Stage 1 · 회귀분석, 데이터 사이언티스트의 핵심 언어</a></li><li><a href="#stage2">Stage 2 · 오늘의 핵심 코드 — 회귀분석</a></li><li><a href="#stage3">Stage 3 · 통계적 근거로 정제하고, 파생변수 만들기</a></li><li><a href="#stage4">Stage 4 · 상관분석 &amp; 회귀 전 사전분석 (Pre-regression EDA)</a></li><li><a href="#stage5">Stage 5 · 단순 선형회귀: 원리·해석·코드·실무</a></li><li><a href="#stage6">Stage 6 · 다중 선형회귀: 통제·해석·평가·실무</a></li><li><a href="#stage7">Stage 7 · 회귀진단 &amp; 정규화</a></li><li class="mh">Stage 8~11</li><li><a href="#stage8">Stage 8 · 캡스톤 — HR People Analytics</a></li><li><a href="#stage9">Stage 9 · 셀프 실습 — 카페 일매출 예측</a></li><li><a href="#stage10">Stage 10 · 통계·머신러닝·딥러닝의 회귀 비교</a></li><li><a href="#stage11">Stage 11 · 파생변수 생성 (Feature Engineering)</a></li></ul></li></ol></div></nav>
+<main class="wrap">
+<section class="card" id="c1"><h2>개요</h2><p>상관분석과 사전 EDA부터 단순·다중 선형회귀, 잔차 진단과 정규화, HR 캡스톤까지 — 통계적 근거로 회귀모형을 만들고 해석합니다. 통계·머신러닝·딥러닝의 회귀를 비교하며 분석의 다음 단계(ML)로 넘어가는 다리가 됩니다.</p></section><section class="card" id="c2"><h2>구성</h2><ul><li>Stage 1 — 회귀분석, 데이터 사이언티스트의 핵심 언어</li><li>Stage 2 — 오늘의 핵심 코드 (회귀분석)</li><li>Stage 3 — 통계적 근거로 정제하고, 파생변수 만들기</li><li>Stage 4 — 상관분석 &amp; 회귀 전 사전분석</li><li>Stage 5 — 단순 선형회귀: 원리·해석·코드·실무</li><li>Stage 6 — 다중 선형회귀: 통제·해석·평가·실무</li><li>Stage 7 — 회귀진단 &amp; 정규화</li><li>Stage 8 — 캡스톤: HR People Analytics</li><li>Stage 9 — 셀프 실습: 카페 일매출 예측</li><li>Stage 10 — 통계·ML·딥러닝의 회귀 비교</li><li>Stage 11 — 파생변수 생성 (Feature Engineering)</li></ul></section><section class="card" id="stage1"><h2>Stage 1 · 회귀분석, 데이터 사이언티스트의 핵심 언어</h2><h3>개요</h3>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>단계</b> Step 4 오프닝(개요) · <b>형태</b> 개념 강의 · <b>준비물</b> Step 2(데이터 다루기)·Step 3(가설검정) 노트북 <b>오늘 목표</b> "회귀가 무엇인지, 왜 데이터 사이언티스트의 기본기인지"를 코드 한 줄 없이 감으로 이해하기</p>
+<blockquote></blockquote>
+<h4>한 문장으로</h4>
+<blockquote><p>Step 3가 <b>"두 그룹이 다른가?(예/아니오)"</b> 를 물었다면,</p></blockquote>
+<p>회귀분석은 한 걸음 더 나아가 <b>"무엇이, 얼마나, 어떤 방향으로 영향을 주는가?"</b> 를 <b>숫자로</b> 답합니다. 이 '관계를 수식으로 옮기는 능력'이 데이터 사이언티스트가 세상을 설명하고 예측하는 <b>공용 언어</b>입니다.</p>
+<blockquote></blockquote>
+<h4>0. 시작하기 전에 — 오늘 이 시간에 딱 3가지만 챙기세요</h4>
+<p>이번 오프닝은 <b>공식을 외우는 시간이 아닙니다.</b> 계산은 컴퓨터가 합니다. 여러분이 가져갈 것은 감(感)입니다.</p>
+<ul><li><b>하나.</b> 회귀는 "점들 사이에 가장 잘 맞는 직선 하나 긋기"다 — 그림으로 떠올릴 수 있으면 절반은 끝.</li><li><b>둘.</b> 그 직선의 <b>기울기(계수)</b> 가 "이걸 1 올리면 결과가 얼마나 변하나"를 알려 준다 — 이게 인사이트다.</li><li><b>셋.</b> 회귀는 <b>예측</b>(미래 값 맞히기)과 <b>설명</b>(원인 파악)을 <b>동시에</b> 해내는, 거의 유일한 기본기다.</li></ul>
+<blockquote><p><b>수식이 부담되는 분께:</b> 이 문서의 수식은 전부 "중학교 직선의 방정식 <code>y = 절편 + 기울기 × x</code>" 하나에서 나옵니다. 그 이상은 없어요. 수식이 나오면 "아, 직선 이야기구나" 하고 넘어가셔도 오늘 목표는 100% 달성됩니다.</p></blockquote>
+<h4>1. 회귀분석이란 — "관계를 직선(수식)으로 옮기기"</h4>
+<p>회귀분석은 <b>하나의 숫자(결과)를 다른 정보(원인 후보)로 설명하고 예측</b>하는 방법입니다. 가장 단순한 형태는 중학교 때 본 직선의 방정식과 <b>똑같습니다.</b></p>
+<p>$y = b_0 + b_1 x \quad\Longleftrightarrow\quad \text{매출} = 47.8 + 2.97 \times \text{광고비}$</p>
+<div class="codebox"><pre><code>   광고비(x)  ──▶  [ y = 47.8 + 2.97·x ]  ──▶  매출(y) 예측
+                        │        │
+                      절편     기울기(계수)
+                   &quot;x가 0일 때&quot;  &quot;x가 1 늘면 y가 약 3 늘어난다&quot;</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>용어 세 개만 지금 익히면 됩니다.</p>
+<ul><li><b>결과변수(y, 종속변수)</b> — 우리가 알고 싶은 것. 여기선 <i>매출</i>.</li><li><b>설명변수(x, 독립변수·피처)</b> — 그걸 설명해 줄 후보. 여기선 <i>광고비</i>.</li><li><b>계수(기울기 b₁)</b> — x가 1 늘 때 y가 얼마나 변하는지. <b>회귀의 결론이 담기는 숫자.</b></li></ul>
+<h5>일상 비유 — 키와 몸무게</h5>
+<p>"키가 클수록 몸무게가 대체로 많이 나간다"를 우리는 이미 압니다. 회귀분석은 이 막연한 느낌을 <b>"키가 1cm 커질 때 몸무게는 평균 몇 kg 늘어난다"</b> 는 <b>정확한 숫자(기울기)</b> 로 바꿔 줍니다. 그리고 새로운 사람의 키를 넣으면 몸무게를 <b>예측</b>하게 해 줍니다. 눈대중을 <b>재사용 가능한 규칙</b>으로 바꾸는 것 — 이게 회귀의 본질입니다.</p>
+<h5>실제 계산 예시 (numpy로 검증됨 )</h5>
+<p>광고비(만원)와 일매출(만원) 데이터 10일치로 회귀선을 구하면:</p>
+<div class="codebox"><pre><code>   회귀선:  매출 = 47.8 + 2.97 × 광고비
+   R² = 0.999   (매출 변동의 대부분을 광고비로 설명)
+
+   해석:  광고비를 1만원 늘리면        매출이 평균 약 3만원 오른다
+   예측:  광고비가 50만원이면          매출 ≈ 47.8 + 2.97×50  ≈ 196만원
+          광고비가 120만원이면         매출 ≈ 47.8 + 2.97×120 ≈ 404만원</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>'가장 잘 맞는 직선'의 기준이 뭘까?</b> 각 점에서 직선까지의 세로 거리(= <b>잔차</b> = 실제값 − 예측값)를 제곱해서 다 더한 값을 <b>가장 작게</b> 만드는 직선입니다. 이걸 <b>최소제곱법(OLS, Ordinary Least Squares)</b> 이라 부르고, Step 4 본 Stage에서 직접 다룹니다. 지금은 "직선을 요리조리 돌려서 점들에 제일 가깝게 맞춘 것" 정도면 충분합니다.</p></blockquote>
+<blockquote><p>‍ <b>실무 한 컷:</b> 현업에서 이 한 줄은 보통 이렇게 씁니다 — <code>LinearRegression().fit(X, y)</code>. 여러분이 오늘 배우는 건 이 한 줄이 <b>속으로 무슨 일을 하는지</b>, 그리고 튀어나온 계수를 <b>어떻게 읽고 믿을지</b>입니다. 라이브러리는 계산을 대신해 줄 뿐, 해석은 사람 몫이거든요.</p></blockquote>
+<h4>2. Step 2·2에서 자연스러운 다음 단계</h4>
+<p>회귀분석은 갑자기 등장한 주제가 아니라, 지난 이틀의 <b>논리적 종착점</b>입니다.</p>
+<div class="codebox"><pre><code>   Step 2                Step 3                   Step 4 (오늘부터)
+ ┌────────────┐      ┌──────────────┐      ┌──────────────────────┐
+ │ 데이터를    │     │ &quot;차이가 있나?&quot; │     │ &quot;관계가 어떤가?&quot;        │
+ │ 다루고 본다  │      │ 가설검정      │      │ 회귀 — 얼마나·어느 방향  │
+ │ (전처리·EDA) │      │ (예/아니오)   │      │ (숫자로 정량화·예측)     │
+ └────────────┘      └──────────────┘      └──────────────────────┘</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="tbl"><table><tr><th>질문의 종류</th><th>도구</th><th>답의 형태</th></tr><tr><td>Step 2: 데이터가 어떻게 생겼나?</td><td>전처리·기술통계·시각화</td><td>분포, 요약값</td></tr><tr><td>Step 3: 두 그룹이 다른가?</td><td>t·비율·ANOVA</td><td>유의하다 / 아니다</td></tr><tr><td><b>Step 4: 무엇이 결과를 좌우하나?</b></td><td><b>회귀분석</b></td><td><b>계수(영향의 크기·방향)</b></td></tr></table></div>
+<blockquote><p><b>놀라운 연결고리:</b> Step 3의 t-검정은 사실 <b>"그룹이라는 변수 하나짜리 회귀"</b> 와 수학적으로 <b>똑같습니다.</b> "A그룹 vs B그룹 평균 차이"를 검정하는 것 = "그룹(0/1)을 x로 넣은 회귀의 기울기가 0이 아닌가"를 보는 것. 즉 회귀는 검정을 버리는 게 아니라 <b>여러 변수로 확장</b>하고, "다르다/아니다"를 넘어 <b>"각 변수가 얼마나 기여하나"</b> 까지 답하는 <b>더 큰 그릇</b>입니다. 지난 이틀이 헛되지 않았다는 뜻이에요. 오히려 그 위에 얹는 겁니다.</p></blockquote>
+<h4>3. 왜 데이터 사이언티스트에게 회귀가 '핵심' 역량인가</h4>
+<p>회귀는 통계 기법 하나가 아니라, 데이터 사이언티스트가 하는 일의 <b>뼈대</b>입니다. 다섯 가지로 정리합니다. (각 항목 아래 <b>실무 장면</b>을 붙였어요.)</p>
+<h5>① 예측(Prediction) — 미래·미지의 값을 추정한다</h5>
+<p>수식이 만들어지면 <b>새 입력을 넣어 결과를 예측</b>할 수 있습니다. "광고비 120만원이면 매출은?", "이 고객의 이탈 확률은?", "내일 수요는 몇 개?" — 비즈니스 의사결정의 출발점입니다.</p>
+<blockquote><p>‍ <i>실무 장면:</i> 내일 재고를 며칠치 쌓을지, 콜센터 인력을 몇 명 배치할지 — 전부 "예측된 숫자"에 근거해 정합니다. 회귀는 그 첫 번째 예측기입니다.</p></blockquote>
+<h5>② 설명·해석(Inference) — "무엇이 얼마나" 영향을 주는지 안다</h5>
+<p>회귀의 <b>계수</b>는 그 자체로 인사이트입니다. "가격을 1,000원 올리면 판매량이 평균 8개 줄어든다", "리뷰 평점 0.5점이 재구매율을 3%p 높인다" — <b>어떤 레버를 당겨야 하는지</b>를 숫자로 알려 줍니다. 예측만 뱉는 블랙박스와 달리, 회귀는 <b>왜 그런지</b>를 말해 줍니다.</p>
+<blockquote><p>‍ <i>실무 장면:</i> "그래서 뭘 하면 되는데?"라는 임원 질문에 답하는 게 이 부분입니다. 계수가 곧 액션 아이템이 됩니다.</p></blockquote>
+<h5>③ 통제(Controlling for) — 다른 조건을 고정한 '순수 효과'</h5>
+<p>여러 변수를 동시에 넣는 <b>다중회귀</b>는 "<b>다른 변수를 같게 두었을 때</b>" 각 변수의 순수 효과를 뽑아냅니다. Step 3에서 경계했던 <b>교란변수(confounder)</b> 문제를 통계로 다루는 핵심 도구입니다.</p>
+<div class="codebox"><pre><code>   단순 관찰:  &quot;아이스크림 판매  이면서 익사 사고 &quot;    아이스크림이 위험?
+   다중회귀:   &#x27;기온&#x27;을 함께 넣어 통제    아이스크림의 순수 효과는 사실상 0
+              (둘 다 &#x27;더운 날씨&#x27;라는 진짜 원인이 끌어올린 것)
+    회귀는 &#x27;겉보기 상관&#x27;에서 &#x27;진짜 관계&#x27;를 분리해 낸다.</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>‍ <i>실무 장면:</i> "이번 매출 상승, 우리 캠페인 덕일까 아니면 그냥 시즌 효과일까?" — 시즌을 변수로 넣어 통제하면 캠페인의 순수 기여를 가릴 수 있습니다.</p></blockquote>
+<h5>④ 머신러닝의 출발점(Foundation) — 모든 모델의 baseline</h5>
+<p>선형회귀  <b>로지스틱 회귀</b>(분류)  정규화(Ridge·Lasso)  그 위의 트리·신경망까지, 현대 머신러닝의 핵심 개념(<b>손실함수·과적합·정규화·계수 해석</b>)은 전부 <b>회귀에서 처음 등장</b>합니다. 회귀를 제대로 이해하면 그 위 모델들이 훨씬 쉬워집니다. 실무에서도 복잡한 모델을 만들기 전에 <b>회귀를 '기준선(baseline)'</b> 으로 먼저 세웁니다.</p>
+<blockquote><p>‍ <i>실무 장면:</i> 딥러닝 모델이 회귀 baseline보다 못 하면? 그 딥러닝은 폐기 대상입니다. baseline은 "이 이상은 해야 의미 있다"는 커트라인을 그어 줍니다.</p></blockquote>
+<h5>⑤ 소통의 언어(Communication) — 비전문가를 설득한다</h5>
+<p>"딥러닝이 그렇다고 합니다"보다 <b>"광고비 1만원당 매출 약 3만원, 즉 ROI 3배"</b> 가 훨씬 잘 통합니다. 회귀 결과는 <b>누구나 이해할 문장</b>으로 번역되기 때문에, 조직을 움직이는 <b>가장 강력한 커뮤니케이션 도구</b>가 됩니다.</p>
+<blockquote><p><b>한마디:</b> 예측하는 사람은 많지만, <b>"왜, 얼마나"까지 설명하고 설득하는 사람</b>이 데이터 사이언티스트입니다. 회귀는 그 둘을 동시에 해내는 거의 유일한 기본기예요.</p></blockquote>
+<h4>4. 회귀 한눈에 보기 — Step 4에서 배울 지도</h4>
+<div class="tbl"><table><tr><th>구분</th><th>무엇을 예측?</th><th>대표 기법</th><th>예</th></tr><tr><td><b>단순 선형회귀</b></td><td>숫자 (변수 1개로)</td><td>OLS</td><td>광고비  매출</td></tr><tr><td><b>다중 선형회귀</b></td><td>숫자 (변수 여러 개로)</td><td>OLS + 통제</td><td>광고비·계절·가격  매출</td></tr><tr><td><b>로지스틱 회귀</b></td><td>확률/분류 (0~1)</td><td>로지스틱</td><td>고객 특징  이탈 여부</td></tr><tr><td><b>정규화 회귀</b></td><td>숫자 (과적합 억제)</td><td>Ridge·Lasso</td><td>변수가 아주 많을 때</td></tr></table></div>
+<h5>함께 배울 핵심 개념 (미리보기 — 지금 다 이해 안 돼도 OK)</h5>
+<div class="codebox"><pre><code>   계수(β)       각 변수가 y에 주는 영향의 크기·방향 (회귀의 &#x27;결론&#x27;)
+   절편(b₀)      모든 x가 0일 때의 기준값
+   잔차          실제값 − 예측값 (모델이 못 맞춘 부분)
+   최소제곱(OLS)  잔차 제곱합을 최소로 만드는 &#x27;가장 잘 맞는 직선&#x27;
+   R²            모델이 설명하는 변동의 비율 (0~1, 클수록 잘 맞음)
+   과적합        훈련 데이터에만 맞고 새 데이터엔 약함  정규화로 방어
+   가정 점검      선형성·독립성·등분산·정규성 (믿을 수 있는 결과의 전제)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>5. 잠깐, 실무자용 미니 사례 — "계수를 읽는다"는 게 이런 것</h4>
+<p>숫자를 실제로 '읽어' 보겠습니다. 카페 데이터로 <b>다중회귀</b>를 돌렸더니 이런 결과가 나왔다고 합시다(예시).</p>
+<div class="codebox"><pre><code>   재구매율(%) = 12.0
+              + 3.1 × 리뷰평점(0.5점 단위)       평점 오르면 재구매 
+              + 0.8 × 멤버십가입(가입=1/아님=0)   가입자가 소폭 
+              − 0.02 × 대기시간(분)               오래 기다릴수록 </code></pre><button class="copybtn" type="button">복사</button></div>
+<p>읽는 법:</p>
+<ul><li><b>부호</b>가 방향입니다. 대기시간 계수가 <b>음수(−)</b>  기다림이 길수록 재구매가 <b>줄어든다.</b></li><li><b>크기</b>가 영향력입니다. 리뷰평점(+3.1)이 멤버십(+0.8)보다 재구매를 더 크게 움직입니다  <b>평점 관리에 먼저 투자</b>하는 게 합리적.</li><li><b>"다른 조건이 같을 때"</b> 라는 단서를 잊지 마세요. "멤버십 +0.8"은 <i>평점·대기시간이 같은 두 손님을 비교했을 때</i> 가입자가 0.8%p 높다는 뜻입니다.</li></ul>
+<blockquote><p><b>초보가 가장 많이 헷갈리는 지점:</b> 계수의 크기를 그냥 비교하면 안 됩니다. 단위가 다르면(원 vs 점 vs 분) 크기 비교가 왜곡돼요. 그래서 실무에선 <b>표준화(scaling)</b> 를 하거나, "이 변수를 현실적으로 움직일 수 있는 범위"까지 함께 봅니다. Step 4에서 다룹니다.</p></blockquote>
+<h4>6. 미리 새겨둘 함정 — 회귀가 '해주지 않는' 것</h4>
+<blockquote><p><b>상관 ≠ 인과.</b> 회귀는 <b>상관을 정량화</b>할 뿐, 저절로 <b>인과를 증명하지 않습니다.</b> 계수가 크다고 곧 "원인"은 아니에요. "우산 판매가 늘면 비가 온다"는 회귀도 만들 수 있지만, 우산이 비를 부르진 않죠. 인과를 말하려면 Step 3의 <b>실험 설계(A/B 테스트)</b> 나 신중한 통제가 필요합니다. <b>회귀와 실험은 짝을 이루는 도구</b>입니다.</p></blockquote>
+<p><b>흔한 실수 체크리스트</b> (Step 4 실습 때 계속 돌아올 목록):</p>
+<ul><li class="task"><label><input type="checkbox"> <span>그림부터 그렸나? (산점도 없이 회귀 돌리면 이상한 데이터를 못 본다)</span></label></li><li class="task"><label><input type="checkbox"> <span>계수 해석에 <b>"다른 조건이 같을 때"</b> 를 붙였나?</span></label></li><li class="task"><label><input type="checkbox"> <span>R²가 높다고 "좋은 모델"이라 단정하지 않았나? (과적합·엉뚱한 변수일 수 있음)</span></label></li><li class="task"><label><input type="checkbox"> <span>상관을 인과로 <b>말 바꿔치기</b> 하지 않았나?</span></label></li><li class="task"><label><input type="checkbox"> <span>예측 범위를 벗어난 값(예: 데이터에 없던 광고비 1억원)을 함부로 넣지 않았나?</span></label></li></ul>
+<h4>7. Step 4 로드맵 (예고)</h4>
+<ul><li><b>회귀의 기초</b> — 단순 선형회귀, 최소제곱, 계수·절편·잔차 해석</li><li><b>모델 평가</b> — R²·RMSE, 잔차 진단, 회귀의 4가지 가정</li><li><b>다중회귀</b> — 여러 변수, 통제, 다중공선성, 범주형 변수 처리</li><li><b>로지스틱 회귀</b> — 분류로의 확장, 확률·오즈비 해석</li><li><b>정규화·실무</b> — 과적합, Ridge·Lasso, 파이프라인과 해석 보고서</li></ul>
+<h4>오늘의 3줄 정리</h4>
+<ol><li>회귀분석은 <b>관계를 수식(직선)으로 옮겨</b> "무엇이·얼마나·어느 방향으로" 영향을 주는지 숫자로 답한다.</li><li>데이터 사이언티스트에게 회귀는 <b>예측·설명·통제·ML 기초·소통</b>을 한 번에 해내는 <b>핵심 언어</b>다.</li><li>Step 2(데이터)·Step 3(검정)의 자연스러운 다음 단계이며, 회귀를 이해하면 그 위 모든 머신러닝이 쉬워진다.</li></ol>
+<p><i>이 인트로의 회귀 예시(광고비매출: 기울기 2.97, 절편 47.8, R²=0.999, 광고비 120만원매출 약 404만원)는 numpy로 실제 계산·검증했습니다. Step 4 본 Stage에서 데이터로 직접 회귀선을 그리고 계수를 해석합니다.</i></p></section><section class="card" id="stage2"><h2>Stage 2 · 오늘의 핵심 코드 — 회귀분석</h2><h3>개요</h3>
+<blockquote><p>이 문서 하나로 오늘 배운 <b>pandas 기본 문법</b>과 <b>회귀분석 주요 코드</b>의 핵심을 잡습니다.</p></blockquote>
+<p>모든 코드에는 <b>① 왜 필요한지 · ② 무엇을 하는지 · ③ 결과를 어떻게 읽는지</b>를 초심자 눈높이로 붙였습니다.</p>
+<blockquote></blockquote>
+<p><b>전체 지도</b></p>
+<div class="codebox"><pre><code>[Part 1] pandas 기본 문법         데이터를 읽고·보고·다듬는 기본기[Part 2] 회귀분석 핵심 코드   2-1. 상관분석 &amp; 사전분석(EDA)   회귀 전에 관계를 먼저 이해   2-2. 단순 선형회귀             원인 1개  결과 1개 (직선)   2-3. 다중 선형회귀             여러 원인 동시 통제   2-4. 데이터 정제 &amp; 파생변수     믿을 데이터로 만들고 새 신호 생성   2-5. 회귀진단 &amp; 정규화         모델을 &#x27;믿을 수 있게&#x27; 만들기</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>먼저 큰 그림 한 줄:</b> 회귀분석은 "<b>어떤 값(원인)이 변하면 우리가 궁금한 값(결과)이 얼마나 변하는가</b>"를 숫자로 알아내는 도구입니다. pandas는 그 회귀에 넣을 데이터를 <b>깨끗하게 정리하는 손질 도구</b>이고요. 그래서 순서가 항상 *pandas로 손질  회귀로 분석*입니다.</p></blockquote>
+<h4>Part 0. 준비 — 라이브러리 불러오기</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+import statsmodels.api as sm
+
+# 한글 그래프 깨짐 방지 (설치돼 있으면 사용, 없으면 마이너스 기호만 정리)
+try:
+    import koreanize_matplotlib
+except Exception:
+    plt.rcParams[&#x27;axes.unicode_minus&#x27;] = False</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 파이썬은 기본 상태에서는 표 계산이나 통계를 못 합니다. 필요한 "도구 상자"를 먼저 열어와야 하는데, 그게 <code>import</code>입니다.</p>
+<p><b>각 도구가 하는 일</b></p>
+<ul><li><code>numpy</code> (별명 <code>np</code>): 숫자 계산·배열 담당. 회귀식 내부 계산의 엔진.</li><li><code>pandas</code> (별명 <code>pd</code>): <b>엑셀 표를 파이썬으로 다루는 도구</b>. 이 문서의 주인공.</li><li><code>matplotlib.pyplot</code> (별명 <code>plt</code>): 그래프 그리기.</li><li><code>scipy.stats</code>: 상관계수·정규성 검정 같은 <b>통계 검정</b> 함수 모음.</li><li><code>statsmodels</code> (별명 <code>sm</code>): 회귀분석 결과를 <b>통계표(계수·p값·R²)로 예쁘게</b> 뽑아주는 도구.</li></ul>
+<p><b>한글 깨짐 방지 코드는?</b> matplotlib는 기본적으로 한글 폰트를 몰라서 그래프의 한글이 <code>□□□</code>로 깨집니다. <code>koreanize_matplotlib</code>가 있으면 그걸 쓰고, 없으면 최소한 마이너스 기호(−)라도 안 깨지게 처리합니다. <code>try/except</code>는 "있으면 쓰고 없으면 넘어가라"는 안전장치예요.</p>
+<blockquote><p><code>as np</code>, <code>as pd</code>는 <b>별명</b>입니다. <code>pandas.read_csv()</code>라고 매번 길게 안 쓰고 <code>pd.read_csv()</code>로 줄여 쓰기 위한 관례예요.</p></blockquote>
+<h4>Part 1. pandas 기본 문법</h4>
+<blockquote><p><b>핵심 개념 두 가지 먼저.</b> pandas에는 자료 그릇이 두 종류입니다.</p>
+<ul><li><b>DataFrame</b>: 엑셀 시트처럼 <b>행과 열이 있는 표</b> 전체.</li><li><b>Series</b>: 그 표에서 <b>열 하나</b>(1차원 세로줄).</li></ul>
+<p>앞으로 나올 <code>df</code>는 DataFrame(표 전체), <code>df['열이름']</code>은 Series(열 하나)라고 생각하면 됩니다.</p></blockquote>
+<h5>1-1. 데이터 읽기 · 저장</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df = pd.read_csv(&#x27;data.csv&#x27;)                       # CSV 읽기
+df.to_csv(&#x27;out.csv&#x27;, index=False, encoding=&#x27;utf-8-sig&#x27;)  # 저장(한글깨짐 방지 인코딩)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 분석할 데이터는 보통 외부 파일(CSV = 쉼표로 구분된 표)에 들어 있습니다. 그걸 파이썬 안으로 <b>불러와야(read)</b> 분석을 시작할 수 있고, 다 정리한 뒤엔 다시 파일로 <b>내보내야(to_csv)</b> 남한테 줄 수 있어요.</p>
+<p><b>무엇을 하는가?</b></p>
+<ul><li><code>pd.read_csv('data.csv')</code>: 파일을 읽어 <b>DataFrame(표)</b>으로 만들고, 그걸 <code>df</code>라는 이름에 담습니다. 이제부터 <code>df</code>가 우리 데이터.</li><li><code>df.to_csv('out.csv', ...)</code>: 지금 <code>df</code>를 <code>out.csv</code> 파일로 저장.</li></ul>
+<p><b>옵션의 의미</b></p>
+<ul><li><code>index=False</code>: pandas가 자동으로 붙이는 행 번호(0,1,2…)를 파일에 <b>안 쓰겠다</b>는 뜻. 안 그러면 필요 없는 번호 열이 하나 더 생깁니다.</li><li><code>encoding='utf-8-sig'</code>: 저장할 때 <b>한글이 안 깨지게</b> 하는 인코딩. 특히 저장한 CSV를 엑셀로 열 때 한글이 깨진다면 이 옵션이 해결책입니다.</li></ul>
+<p><b>결과:</b> <code>df</code> 안에 표가 담기고, 실행이 끝나면 폴더에 <code>out.csv</code> 파일이 생깁니다.</p>
+<h5>1-2. 데이터 훑어보기 (가장 먼저 하는 일)</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df.shape         # (행 수, 열 수)
+df.head()        # 앞 5행 미리보기
+df.info()        # 열별 자료형 · 결측 여부
+df.dtypes        # 각 열의 자료형
+df.describe()    # 수치형 요약통계(count/mean/std/min/사분위/max)
+df.columns       # 열 이름 목록</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 데이터를 받자마자 바로 분석하면 안 됩니다. <b>"이 데이터가 몇 줄이고, 어떤 열이 있고, 빈 칸은 없고, 이상한 값은 없나?"</b>를 먼저 눈으로 확인하는 게 모든 분석의 첫 단계예요. 병원에서 바로 수술 안 하고 검진부터 하는 것과 같습니다.</p>
+<p><b>각 명령이 알려주는 것</b></p>
+<ul><li><code>df.shape</code>  예: <code>(1000, 8)</code>. <b>1000행, 8열</b>이라는 뜻. 데이터 크기를 한눈에.</li><li><code>df.head()</code>  위에서 <b>5줄만</b> 보여줌. 실제 값이 어떻게 생겼는지 눈으로 확인.</li><li><code>df.info()</code>  열마다 <b>자료형</b>(숫자/글자)과 <b>비어있지 않은 값 개수</b>를 표로. 결측(빈 칸)이 있는 열을 빠르게 발견.</li><li><code>df.dtypes</code>  각 열이 숫자(<code>int</code>, <code>float</code>)인지 글자(<code>object</code>)인지. <b>숫자여야 할 열이 글자로 잡혀 있으면</b> 오타나 단위 표기 문제 신호.</li><li><code>df.describe()</code>  숫자 열들의 <b>개수·평균·표준편차·최소·사분위·최대</b>를 한 번에.</li><li><code>df.columns</code>  열 이름 목록. 이름을 정확히 알아야 <code>df['열이름']</code>으로 부를 수 있어요.</li></ul>
+<p><b><code>describe()</code> 결과 읽는 예시</b></p>
+<div class="tbl"><table><tr><th></th><th>매매가</th><th>전용면적</th></tr><tr><td>count</td><td>980</td><td>1000</td></tr><tr><td>mean</td><td>5200</td><td>84.3</td></tr><tr><td>std</td><td>1500</td><td>20.1</td></tr><tr><td>min</td><td>0</td><td>12</td></tr><tr><td>max</td><td>99999</td><td>840</td></tr></table></div>
+<ul><li><code>count</code>가 열마다 다르면(980 vs 1000)  매매가에 <b>빈 칸 20개</b>가 있다는 뜻.</li><li><code>min</code>이 <code>0</code>(매매가 0원?) 이거나 <code>max</code>가 <code>840</code>(㎡?)처럼 비현실적이면  <b>오타·누락 신호</b>.</li></ul>
+<blockquote><p><code>describe()</code>의 <code>max</code>가 비정상적으로 크거나 <code>min</code>이 0이면 <b>오타·누락 신호</b> — 진단이 곧 할 일 목록이 됩니다. "무엇을 고쳐야 하는지"를 이 표가 알려줘요.</p></blockquote>
+<h5>1-3. 열 선택 · 행 필터링</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;매매가&#x27;]                       # 한 열 선택 (Series)
+df[[&#x27;전용면적&#x27;, &#x27;매매가&#x27;]]          # 여러 열 선택 (DataFrame)  대괄호 2개
+df[df[&#x27;매매가&#x27;] &gt; 5000]            # 조건 필터링 (불리언 인덱싱)
+df.loc[df[&#x27;방향&#x27;] == &#x27;남향&#x27;, &#x27;매매가&#x27;]  # 조건 + 열 동시 선택 (라벨 기반)
+df.iloc[0:5, 0:3]                  # 위치(정수) 기반 선택</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 표 전체가 아니라 <b>내가 지금 궁금한 부분만</b> 꺼내 봐야 하기 때문입니다. "매매가 열만 보고 싶다", "5천만 넘는 집만 보고 싶다" 같은 요청을 코드로 표현하는 방법이에요.</p>
+<p><b>하나씩 뜯어보기</b></p>
+<ul><li><code>df['매매가']</code>  매매가 <b>열 하나</b>만 꺼냄(Series). 대괄호 1개.</li><li><code>df[['전용면적', '매매가']]</code>  <b>여러 열</b>을 꺼냄(작은 표=DataFrame). <b>대괄호 2개</b>인 이유는 "이 열들의 목록<code>['a','b']</code>을 달라"고 리스트로 넘기기 때문. 초심자가 자주 헷갈리는 부분.</li><li><code>df[df['매매가'] &gt; 5000]</code>  <b>조건에 맞는 행만</b> 남김. 안쪽 <code>df['매매가'] &gt; 5000</code>은 각 행마다 True/False를 만들고(불리언), True인 행만 골라냅니다.  <b>필터링</b>.</li><li><code>df.loc[조건, '열']</code>  <b>행 조건과 열을 동시에</b> 지정. "남향인 집들의, 매매가만" 꺼내라는 뜻. <code>loc</code>은 <b>이름(라벨) 기준</b>.</li><li><code>df.iloc[0:5, 0:3]</code>  <b>위치(번호) 기준</b>. "0~4번 행, 0~2번 열"처럼 순서 번호로 자름. <code>iloc</code>의 <code>i</code>는 integer(정수).</li></ul>
+<p><b>결과:</b> 원하는 조각(열/행)만 담긴 Series나 작은 표가 나옵니다. 원본 <code>df</code>는 그대로 있고, 꺼내 본 것뿐이에요.</p>
+<blockquote><p><code>loc</code>(이름 기준) vs <code>iloc</code>(번호 기준) — 이름이 헷갈리면 "<code>loc</code>ation by <b>l</b>abel", "<code>iloc</code> = <b>i</b>nteger loc"으로 외우세요.</p></blockquote>
+<h5>1-4. 결측치 확인 · 처리</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df.isna().sum()                    # 열별 결측 개수
+df.isna().mean() * 100             # 열별 결측 비율(%)
+df[&#x27;지하철거리&#x27;].fillna(df[&#x27;지하철거리&#x27;].median(), inplace=False)  # 수치형  중앙값 대치
+df[&#x27;방향&#x27;].fillna(df[&#x27;방향&#x27;].mode()[0])                          # 범주형  최빈값 대치
+df.dropna(subset=[&#x27;매매가&#x27;])                                     # 특정 열이 결측인 행 제거</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 현실 데이터에는 <b>빈 칸(결측치, NaN)</b>이 흔합니다. 설문에서 답을 안 했거나, 수집이 안 됐거나. 회귀 같은 계산은 빈 칸이 있으면 <b>에러가 나거나 결과가 틀어지므로</b>, 먼저 "얼마나 비었나  어떻게 채우거나 지울까"를 정해야 합니다.</p>
+<p><b>하나씩 뜯어보기</b></p>
+<ul><li><code>df.isna().sum()</code>  <code>isna()</code>가 각 칸을 "빈 칸이면 True"로 바꾸고, <code>sum()</code>이 열별로 True 개수를 셈.  <b>열마다 빈 칸이 몇 개인지</b>.</li><li><code>df.isna().mean() * 100</code>  True를 평균 내면 비율이 되고, ×100 하면 <b>%</b>. "이 열은 3% 비었다"처럼 심각도를 판단.</li><li><code>fillna(...median())</code>  빈 칸을 그 열의 <b>중앙값</b>(가운데 값)으로 채움. <b>숫자 열</b>에 사용.</li><li><code>fillna(...mode()[0])</code>  빈 칸을 <b>최빈값</b>(가장 자주 나온 값)으로 채움. <b>글자(범주) 열</b>에 사용. <code>mode()</code>는 여러 개 나올 수 있어 <code>[0]</code>으로 첫 번째를 고름.</li><li><code>dropna(subset=['매매가'])</code>  매매가가 빈 <b>행 자체를 삭제</b>.</li></ul>
+<p><b>왜 채우는 값이 중앙값/최빈값?</b> 숫자는 "대표적인 가운데 값"인 중앙값으로, 글자(남향/북향 등)는 평균이 불가능하니 "가장 흔한 값"인 최빈값으로 채우는 게 자연스럽기 때문입니다.</p>
+<p><b><code>inplace</code> 의미:</b> <code>inplace=False</code>(기본)는 결과를 <b>새로 돌려주기만</b> 하고 원본 <code>df</code>는 안 바꿈. 실제로 원본에 반영하려면 <code>df['열'] = df['열'].fillna(...)</code>처럼 <b>다시 대입</b>해야 합니다.</p>
+<blockquote><p><b>타깃(y)은 대치 금지</b> — 우리가 맞히려는 정답(예: 매매가)을 지어내면 <b>정답을 조작</b>하는 셈이라 결과가 거짓말이 됩니다. 그래서 타깃이 빈 행은 <b>채우지 말고 제거</b>(<code>dropna</code>)합니다.</p></blockquote>
+<p>치우친 분포(비싼 집 몇 채가 평균을 확 올리는 경우)에서는 평균 대신 <b>중앙값</b>이 안정적입니다 — 극단값에 안 휘둘리니까요.</p>
+<blockquote></blockquote>
+<h5>1-5. 중복 처리</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df.duplicated().sum()                          # 완전 중복 행 개수
+df = df.drop_duplicates().reset_index(drop=True)  # 중복 제거 + 인덱스 재정렬</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 같은 데이터가 <b>실수로 두 번 들어가면</b>(예: 같은 매물이 두 번 등록) 그 값이 통계에 <b>두 배로 반영</b>돼 결과가 왜곡됩니다. 그래서 똑같은 행은 하나만 남깁니다.</p>
+<p><b>무엇을 하는가?</b></p>
+<ul><li><code>df.duplicated().sum()</code>  <b>완전히 똑같은 행</b>이 몇 개인지 셈. (<code>duplicated()</code>는 두 번째부터 True로 표시)</li><li><code>df.drop_duplicates()</code>  중복 행을 <b>제거</b>하고 첫 번째만 남김.</li><li><code>.reset_index(drop=True)</code>  행을 지우면 번호가 <code>0,1,3,4…</code>처럼 <b>구멍</b>이 생기는데, 이걸 <code>0,1,2,3…</code>으로 <b>다시 매김</b>. <code>drop=True</code>는 옛날 번호를 열로 안 남긴다는 뜻.</li></ul>
+<p><b>결과:</b> 깨끗하게 중복이 사라진 표. <code>df =</code>로 다시 담았으니 원본이 갱신됩니다.</p>
+<h5>1-6. 정렬 · 빈도 · 집계</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df.sort_values(&#x27;매매가&#x27;, ascending=False)      # 값 기준 정렬
+df[&#x27;방향&#x27;].value_counts()                      # 범주별 빈도표 (표기 혼재 탐지에 유용)
+df.groupby(&#x27;방향&#x27;)[&#x27;매매가&#x27;].mean()             # 그룹별 평균
+df.nsmallest(3, &#x27;잔차&#x27;)                        # 특정 열 기준 하위 N개</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 데이터를 <b>정렬</b>해 보면 제일 비싼/싼 것을 바로 볼 수 있고, <b>빈도표</b>로 각 범주가 몇 개인지, <b>그룹 평균</b>으로 "남향이 북향보다 비싼가?" 같은 질문에 바로 답할 수 있습니다.</p>
+<p><b>하나씩 뜯어보기</b></p>
+<ul><li><code>sort_values('매매가', ascending=False)</code>  매매가 <b>내림차순</b>(비싼 순)으로 정렬. <code>ascending=True</code>면 오름차순(싼 순).</li><li><code>value_counts()</code>  방향 열에서 <b>각 값이 몇 번 나왔는지</b> 표로. 예: <code>남향 400, 북향 200…</code>. <b>표기 혼재</b>(<code>남향</code> vs <code>남</code> vs <code>South</code>)를 잡아내는 데 유용.</li><li><code>groupby('방향')['매매가'].mean()</code>  방향으로 <b>묶은 뒤</b> 그룹마다 매매가 <b>평균</b>. 예: <code>남향 5500, 북향 4800</code>.  방향이 가격에 미치는 영향을 미리 감 잡기.</li><li><code>nsmallest(3, '잔차')</code>  잔차 열 기준 <b>가장 작은 3개</b> 행. (<code>nlargest</code>는 큰 것부터)</li></ul>
+<p><b><code>value_counts()</code> 결과 예시</b></p>
+<div class="codebox"><pre><code>남향    412
+북향    203
+동향    198
+서향    187
+남      15    표기 혼재! &#x27;남향&#x27;과 같은 뜻인데 따로 세어짐</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>이렇게 표기가 섞이면 나중에 통일해야 합니다.</p>
+<h5>1-7. 새 열(파생변수) 만들기</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;건물나이&#x27;] = 2026 - df[&#x27;건축연도&#x27;]                 # 사칙연산으로 파생
+df[&#x27;평단가&#x27;]   = df[&#x27;매매가&#x27;] / df[&#x27;전용면적&#x27;]          # 비율 파생
+df[&#x27;역세권&#x27;]   = (df[&#x27;지하철거리&#x27;] &lt;= 500).astype(int) # 조건  0/1 이분화
+df[&#x27;연식구간&#x27;] = pd.cut(df[&#x27;건물나이&#x27;], [-1, 5, 15, 100],
+                        labels=[&#x27;신축&#x27;, &#x27;준신축&#x27;, &#x27;구축&#x27;])  # 구간화(binning)
+# 범주형  원핫 인코딩 (drop_first=True로 기준범주 1개 제거  완전공선성 회피)
+df = pd.get_dummies(df, columns=[&#x27;방향&#x27;], drop_first=True)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 원본 열만으로는 부족할 때가 많습니다. "건축연도"보다 "<b>건물나이</b>"가 더 직관적이고, "매매가"와 "면적"을 나눈 "<b>평단가</b>"가 더 공정한 비교 기준이죠. 이렇게 <b>기존 열을 조합해 새 신호를 만드는 것</b>이 파생변수이고, 회귀 성능을 끌어올리는 핵심 기술입니다.</p>
+<p><b>하나씩 뜯어보기</b></p>
+<ul><li><code>df['건물나이'] = 2026 - df['건축연도']</code>  열끼리 <b>사칙연산</b>. 새 열 <code>건물나이</code>가 생김.</li><li><code>df['평단가'] = 매매가 / 전용면적</code>  <b>비율</b> 파생. 면적당 가격.</li><li><code>(df['지하철거리'] &lt;= 500).astype(int)</code>  "500m 이하인가?"라는 <b>참/거짓</b>을 만든 뒤 <code>.astype(int)</code>로 <b>True1, False0</b> 숫자로 변환.  역세권 여부를 0/1로.</li><li><code>pd.cut(...)</code>  연속 숫자를 <b>구간으로 묶기</b>(binning). <code>[-1, 5, 15, 100]</code> 경계로 나눠 각각 <code>신축/준신축/구축</code> 이름표. "나이 3년신축, 20년구축"처럼.</li><li><code>pd.get_dummies(..., drop_first=True)</code>  <b>원핫 인코딩</b>. <code>방향</code>(글자)을 <code>방향_동향, 방향_북향…</code>처럼 0/1 열로 쪼갬. 회귀는 글자를 못 읽으니 <b>숫자로 바꿔주는</b> 필수 작업.</li></ul>
+<p><b>원핫 인코딩이란? (초심자 핵심)</b> 회귀 계산은 오직 숫자만 다룹니다. <code>남향/북향/동향/서향</code> 같은 글자는 그대로 못 넣어요. 그래서 "동향이면 1, 아니면 0"인 열, "북향이면 1, 아니면 0"인 열… 이렇게 <b>예/아니오 숫자 열로 펼치는 것</b>이 원핫 인코딩입니다.</p>
+<p><b><code>drop_first=True</code>는 왜?</b> 4방향이면 열 3개만 있으면 충분합니다. 동/북/서가 모두 0이면 자동으로 "남향"임을 알 수 있으니까요(=기준범주). 열 4개를 다 넣으면 정보가 겹쳐(<b>완전공선성</b>) 계산이 불안정해집니다.</p>
+<p><b>결과:</b> <code>df</code>에 <code>건물나이, 평단가, 역세권, 연식구간</code> 새 열이 붙고, <code>방향</code>은 <code>방향_동향/방향_북향/방향_서향</code> 0/1 열들로 바뀝니다.</p>
+<h5>1-8. 기술통계 · 상관</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;매매가&#x27;].mean(), df[&#x27;매매가&#x27;].median(), df[&#x27;매매가&#x27;].std()  # 대표값·산포
+df[&#x27;매매가&#x27;].skew()                    # 왜도(치우침): 0이면 대칭, 양수면 오른쪽 꼬리
+df[&#x27;전용면적&#x27;].corr(df[&#x27;매매가&#x27;])       # 두 변수 상관계수
+df.corr(numeric_only=True)             # 전체 상관행렬</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 데이터를 <b>숫자 몇 개로 요약</b>해 성격을 파악하기 위해서입니다. "평균 얼마, 얼마나 퍼져 있나, 한쪽으로 치우쳤나, 두 값이 같이 움직이나"를 알면 어떤 분석·처리가 필요한지 판단할 수 있어요.</p>
+<p><b>하나씩 뜯어보기</b></p>
+<ul><li><code>mean()</code> 평균, <code>median()</code> 중앙값, <code>std()</code> 표준편차(퍼진 정도). <b>평균 ≫ 중앙값</b>이면 비싼 값 몇 개가 평균을 끌어올린 <b>오른쪽 치우침</b>.</li><li><code>skew()</code> <b>왜도</b>: 분포가 한쪽으로 쏠린 정도. <code>0</code>이면 좌우 대칭, <b>양수면 오른쪽 꼬리</b>(집값·소득의 전형), 음수면 왼쪽 꼬리.  양수가 크면 <b>로그변환</b>(뒤에 나옴) 후보.</li><li><code>df['A'].corr(df['B'])</code>  두 변수의 <b>상관계수</b>(−1~+1). +1에 가까우면 "같이 커짐", −1이면 "반대로 움직임", 0이면 "무관".</li><li><code>df.corr(numeric_only=True)</code>  모든 숫자 열 쌍의 상관계수를 <b>표(상관행렬)</b>로. 어떤 변수가 타깃과 관련 큰지 한눈에.</li></ul>
+<p><b>상관계수 값 읽는 기준(대략)</b></p>
+<div class="codebox"><pre><code>|r| 0.0~0.2  거의 무관|r| 0.2~0.4  약한 관계|r| 0.4~0.7  뚜렷한 관계|r| 0.7~1.0  강한 관계</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>예: <code>전용면적.corr(매매가)</code> = <code>0.68</code>  "면적이 넓을수록 비싸다"는 <b>뚜렷한 양의 관계</b>.</p>
+<blockquote><p>상관계수는 <b>직선 관계만</b> 봅니다. U자 같은 곡선 관계는 상관이 0으로 나와도 실제론 강한 관계일 수 있어요. 그래서 항상 <b>산점도</b>도 같이 봐야 합니다(뒤 2-1에서 다룸).</p></blockquote>
+<h4>Part 2. 회귀분석 핵심 코드</h4>
+<blockquote><p><b>회귀분석 한 문장 정의:</b> "<b>x(원인)가 1만큼 변할 때 y(결과)가 평균 몇만큼 변하는지</b>"를 직선(또는 여러 변수의 평면)으로 추정하는 것. 그 "몇만큼"이 바로 <b>기울기(계수)</b>입니다.</p></blockquote>
+<h5>2-1. 상관분석 &amp; 사전분석 (회귀 전 EDA)</h5>
+<blockquote><p>회귀는 "일단 돌리는" 게 아니라 <b>관계를 먼저 이해·설계</b>하는 일입니다. EDA(탐색적 데이터 분석)로 관계를 미리 보는 첫 도구가 상관분석이에요.</p></blockquote>
+<div class="codebox"><span class="lang">python</span><pre><code># ① 타깃과의 상관으로 회귀 후보 스크리닝 (|값| 클수록 유용)
+num = [&#x27;전용면적&#x27;, &#x27;건물나이&#x27;, &#x27;층&#x27;, &#x27;지하철거리&#x27;, &#x27;매매가&#x27;]
+corr = df[num].corr()
+print(corr[&#x27;매매가&#x27;].drop(&#x27;매매가&#x27;).sort_values(key=abs, ascending=False))</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 회귀에 아무 변수나 넣지 않고, <b>타깃(매매가)과 관련이 큰 변수부터</b> 골라내기 위해서입니다. 후보를 미리 추리는 "스크리닝" 단계예요.</p>
+<p><b>무엇을 하는가?</b> 숫자 열들의 상관행렬을 만든 뒤, 매매가와의 상관만 뽑아 <b>절댓값이 큰 순</b>으로 정렬합니다. <code>key=abs</code>는 −0.5와 +0.5를 똑같이 "0.5만큼 강함"으로 취급해 정렬하라는 뜻(방향 무시, 세기만).</p>
+<p><b>결과 예시</b></p>
+<div class="codebox"><pre><code>전용면적     0.68    가장 강함, 1순위 후보
+건물나이    -0.34    오래될수록 싸다(음의 관계)
+층           0.21
+지하철거리   -0.03    거의 무관해 보임 ( 뒤에서 반전됨!)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>매매가를 설명하는 데 <b>면적이 가장 유력</b>, 지하철거리는 지금은 약해 보이지만 <b>속단 금지</b>(아래 편상관에서 뒤집힙니다).</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ② 상관 히트맵 (-1~+1 고정)
+plt.imshow(corr, cmap=&#x27;coolwarm&#x27;, vmin=-1, vmax=1); plt.colorbar()</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 숫자 표는 눈에 안 들어와서, <b>색으로</b> 한눈에 보기 위해서입니다. 빨강=양의 상관, 파랑=음의 상관.</p>
+<p><b>결과:</b> 격자 그림. <code>vmin=-1, vmax=1</code>로 색 기준을 고정해야 여러 그림을 <b>공정하게 비교</b>할 수 있습니다. 타깃과 빨갛거나 파란 변수가 유력 후보, <b>설명변수끼리</b> 진하게 겹치면 다중공선성(뒤 VIF) 주의 신호.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ③ Pearson(선형) vs Spearman(순위=단조) — 곡선 관계는 Spearman이 더 잘 잡음
+stats.pearsonr(x, y)[0]
+# 직선 관계
+stats.spearmanr(x, y)[0]
+# 순위(단조) 관계</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 두 가지인가?</b> 앞서 본 일반 상관(Pearson)은 <b>직선 관계</b>만 잡습니다. 하지만 "커질수록 커지긴 하는데 직선은 아닌"(계속 증가하지만 휘어진) 관계는 놓쳐요. <b>Spearman</b>은 값 대신 <b>순위</b>로 계산해서 이런 <b>단조(monotonic) 곡선</b>도 잡아냅니다.</p>
+<p><b>결과 읽기:</b> 두 값이 비슷하면  관계가 대체로 직선적. <b>Spearman이 훨씬 크면</b>  관계는 강한데 <b>휘어져 있다</b>는 신호  회귀에 곡선항(제곱 등)을 고려.</p>
+<p><b>편상관(partial correlation) — 다중회귀의 직관</b> 핵심</p>
+<div class="codebox"><span class="lang">python</span><pre><code># &quot;다른 변수(면적)를 통제한 뒤&quot; 두 변수의 상관 = 각각을 면적으로 예측하고 남은 잔차끼리 상관
+def residual(y, x):
+    X = np.c_[np.ones(len(x)), x]              # 절편 + 통제변수
+    beta = np.linalg.lstsq(X, y, rcond=None)[0]
+    return y - X @ beta                        # 통제변수로 설명 안 되는 부분
+r_dist  = residual(df[&#x27;지하철거리&#x27;].values, df[&#x27;전용면적&#x27;].values)
+r_price = residual(df[&#x27;매매가&#x27;].values,   df[&#x27;전용면적&#x27;].values)
+print(&#x27;단순상관 :&#x27;, df[&#x27;지하철거리&#x27;].corr(df[&#x27;매매가&#x27;]))   # -0.03 (무관해 보임)
+print(&#x27;편상관   :&#x27;, np.corrcoef(r_dist, r_price)[0, 1])   # -0.33 (진짜 음의 관계!)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가? (이 문서에서 가장 중요한 직관)</b> 지하철거리와 매매가의 단순 상관은 −0.03으로 "무관"해 보입니다. 그런데 이건 <b>면적이라는 방해꾼(교란변수)</b> 때문이에요. 큰 집일수록 외곽(역에서 멀리)에 있고 비싸다면, "멀지만 비싼 큰 집"과 "가깝지만 싼 작은 집"이 섞여 관계가 <b>상쇄</b>됩니다. <b>편상관</b>은 "면적을 똑같이 맞춰 놓고 보면 거리 효과가 어떤가?"를 봅니다.</p>
+<p><b>무엇을 하는가? (단계별)</b></p>
+<ul><li><code>residual(y, x)</code> 함수: <b>y를 x로 예측한 뒤 남은 오차(잔차)</b>를 돌려줍니다. 즉 "x로 설명되는 부분을 걷어내고 남은 순수한 y".</li><li><code>r_dist</code>: 지하철거리에서 <b>면적으로 설명되는 부분을 제거</b>한 나머지.</li><li><code>r_price</code>: 매매가에서 <b>면적으로 설명되는 부분을 제거</b>한 나머지.</li><li>이 둘의 상관 = "<b>면적을 통제한 상태에서</b>" 거리와 가격의 관계 = 편상관.</li></ul>
+<p><b>결과:</b> 단순상관 −0.03(무관)  <b>편상관 −0.33(뚜렷한 음의 관계)</b>. 면적을 걷어내니 "역에서 멀수록 싸다"는 진짜 관계가 드러납니다.</p>
+<blockquote><p><b>단순상관 : 편상관 = 단순회귀 : 다중회귀.</b> 다중회귀가 하는 일이 바로 이 "다른 변수 통제"입니다. 편상관을 이해하면 다중회귀의 계수가 왜 단순회귀와 다른지 자연히 이해돼요.</p></blockquote>
+<p><b>상관의 3대 함정:</b> ① <b>상관 ≠ 인과</b>(같이 움직인다고 원인은 아님) ② <b>비선형은 못 잡음</b>(Anscombe의 예처럼 숫자가 같아도 그림은 딴판  반드시 산점도!) ③ <b>이상치·허위상관</b>(우연히 같이 움직이는 무관한 두 값).</p>
+<blockquote></blockquote>
+<h5>2-2. 단순 선형회귀 (원인 1  결과 1)</h5>
+<div class="codebox"><span class="lang">python</span><pre><code># statsmodels — 해석·통계표에 강함
+X = sm.add_constant(df[&#x27;월광고비&#x27;])      # ① 절편항 추가(빠뜨리면 절편=0 강제, 흔한 실수)
+model = sm.OLS(df[&#x27;월매출&#x27;], X).fit()     # ② OLS(y, X) — y가 먼저!
+print(model.summary())                   # 계수·p값·R²·F 한 번에</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> "<b>광고비를 1만원 더 쓰면 매출이 평균 얼마 오르나?</b>"를 숫자로 답하기 위해서입니다. 단순회귀는 원인 1개(광고비)  결과 1개(매출)를 <b>직선 하나</b>로 요약합니다: <code>매출 = 절편 + 기울기 × 광고비</code>.</p>
+<p><b>한 줄씩 뜯어보기</b></p>
+<ul><li><code>sm.add_constant(df['월광고비'])</code>  <b>절편항(상수 1)을 추가</b>. 직선의 <code>y = a + bx</code>에서 <code>a</code>(절편, x가 0일 때 y값)를 구하려면 반드시 필요. <b>빠뜨리면 절편을 0으로 강제</b>해 직선이 원점을 지나도록 왜곡됩니다 — 초심자 최다 실수.</li><li><code>sm.OLS(df['월매출'], X).fit()</code>  <b>OLS(최소제곱법)</b>로 직선을 맞춤. 순서 주의: <b>y(매출)를 먼저, X(광고비)를 나중</b>에. <code>.fit()</code>이 실제 계산.</li><li><code>model.summary()</code>  계수·p값·R²·F검정을 <b>통계표 하나로</b> 출력.</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code># 필요한 값만 콕 집어 꺼내기
+model.params        # 기울기·절편
+model.rsquared      # R² (설명력)
+model.pvalues       # p값 (유의성)
+model.conf_int()    # 95% 신뢰구간
+model.resid         # 잔차
+model.fittedvalues  # 예측값</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>각 결과의 의미 (핵심)</b></p>
+<ul><li><code>params</code> <b>계수</b>: 예 <code>월광고비 12.5</code>  "광고비 1(만원) 늘면 매출 평균 <b>12.5(만원) 증가</b>". 이게 <b>기울기 = 한계효과</b>. <code>const</code>는 절편.</li><li><code>rsquared</code> <b>R²</b>: 0~1. 예 <code>0.64</code>  "매출 변동의 <b>64%를 광고비로 설명</b>". 클수록 설명력 큼.</li><li><code>pvalues</code> <b>p값</b>: 예 <code>0.003</code>  "이 관계가 우연일 확률 0.3%". <b>0.05보다 작으면 '유의하다'</b>(우연 아님)고 봅니다.</li><li><code>conf_int()</code> <b>95% 신뢰구간</b>: 예 <code>[8.1, 16.9]</code>  "진짜 기울기는 95% 확신으로 이 범위". <b>구간이 0을 안 품으면</b> 유의(효과 있음).</li><li><code>resid</code> <b>잔차</b>: 실제값 − 예측값(직선이 못 맞힌 오차). 진단에 씀.</li><li><code>fittedvalues</code> <b>예측값</b>: 직선이 계산한 각 점의 y.</li></ul>
+<p><b><code>summary()</code> 표 읽는 법(요점만)</b></p>
+<div class="codebox"><pre><code>coef    std err      t      P&gt;|t|    [0.025   0.975]
+const         120.5000    30.2      3.99    0.000     60.1    180.9
+월광고비        12.5000     1.8      6.94    0.000      8.1     16.9
+R-squared: 0.640</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>광고비 계수 12.5, p값 0.000(&lt;0.05)이니 <b>유의</b>, 신뢰구간 [8.1, 16.9]이 0을 안 품음  "광고비는 매출을 확실히 올린다".</p>
+<div class="codebox"><span class="lang">python</span><pre><code># sklearn — 예측·ML 파이프라인에 강함 (계수는 statsmodels와 동일)
+from sklearn.linear_model import LinearRegression
+lr = LinearRegression().fit(df[[&#x27;월광고비&#x27;]], df[&#x27;월매출&#x27;])  # fit(X, y) — X가 먼저! X는 2차원
+lr.predict([[300]])                                          # 예측도 2차원 입력</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 또 sklearn?</b> statsmodels는 <b>해석·통계표</b>에 강하고, sklearn은 <b>예측·머신러닝 파이프라인</b>에 강합니다. 같은 직선이라도 목적에 따라 골라 씁니다(계수 값은 동일).</p>
+<p><b>주의점 (statsmodels와 반대!)</b></p>
+<ul><li><code>fit(X, y)</code>  여기선 <b>X가 먼저, y가 나중</b>. statsmodels의 <code>OLS(y, X)</code>와 <b>순서가 반대</b>라 헷갈리기 쉬움.</li><li><code>df[['월광고비']]</code>  대괄호 <b>2개</b>. sklearn은 입력 X를 <b>2차원(표)</b>으로 요구.</li><li><code>lr.predict([[300]])</code>  "광고비 300일 때 매출 예측". 예측 입력도 <b>2차원</b>.</li></ul>
+<p><b>예측 — 두 종류의 구간 구분</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>new = sm.add_constant(pd.Series([300], name=&#x27;월광고비&#x27;), has_constant=&#x27;add&#x27;)
+pr  = model.get_prediction(new).summary_frame(alpha=0.05)
+pr[&#x27;mean&#x27;]                              # 점추정
+pr[[&#x27;mean_ci_lower&#x27;,&#x27;mean_ci_upper&#x27;]]   # 평균 신뢰구간(좁음): 광고비 300 매장들의 &#x27;평균&#x27;
+pr[[&#x27;obs_ci_lower&#x27;,&#x27;obs_ci_upper&#x27;]]     # 예측구간(넓음): &#x27;어떤 한&#x27; 매장</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 구간이 두 종류?</b> "광고비 300일 때 매출"을 물어도 답이 두 개예요.</p>
+<ul><li><b>평균 신뢰구간(좁음):</b> "광고비 300 쓰는 <b>매장들의 평균 매출</b>은 얼마 범위?" — 평균이라 안정적, 구간이 좁음.</li><li><b>예측구간(넓음):</b> "<b>우리 매장 딱 하나</b>의 매출은 얼마 범위?" — 개별 매장은 들쭉날쭉하니 구간이 넓음.</li></ul>
+<p><b>결과:</b> <code>mean</code>은 점 추정값 하나, 두 종류의 상·하한이 각각 나옵니다. <b>개별 예측일 땐 넓은 예측구간</b>을 봐야 현실적입니다.</p>
+<p><b>잔차 진단 (p값·CI를 믿기 위한 가정 점검)</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>resid = model.resid
+plt.scatter(model.fittedvalues, resid); plt.axhline(0)   # 잔차도: 0중심 무작위면 OK
+sm.qqplot(resid, line=&#x27;45&#x27;, fit=True)                    # Q-Q: 직선이면 정규
+stats.shapiro(resid).pvalue                              # &gt;0.05면 정규성 OK</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 회귀가 내놓은 p값·신뢰구간은 <b>몇 가지 가정이 맞을 때만</b> 믿을 수 있습니다. 그 가정을 <b>잔차(오차)로 사후 점검</b>하는 단계예요. "결과를 믿어도 되나?"의 검증.</p>
+<p><b>무엇을 보는가?</b></p>
+<ul><li><b>잔차도</b>(<code>scatter(예측값, 잔차)</code>): 점들이 0선 주위에 <b>무작위로 흩어지면 OK</b>. 깔때기(퍼짐이 커짐)나 곡선 패턴이면 가정 위배.</li><li><b>Q-Q 플롯</b>: 잔차가 정규분포면 점들이 <b>45도 직선</b> 위에 놓임. 양끝이 휘면 정규성 의심.</li><li><b>Shapiro 검정</b>: 정규성의 수치 검정. <b>p값 &gt; 0.05면 "정규성 OK"</b>(위배 아님).</li></ul>
+<p><b>결과 해석:</b> 세 가지가 다 무난하면  "이 회귀의 p값·신뢰구간을 믿어도 된다". 패턴이 보이면  뒤 2-5의 처방(로그변환·로버스트 SE 등) 필요.</p>
+<blockquote><p><b>값을 실무 언어로 번역:</b> 기울기 = 한계효과("x 1  y 얼마"), R² = 설명력(%), p&lt;0.05 = 유의(우연 아님), CI가 0 미포함 = 효과 있음.</p></blockquote>
+<p><b>외삽 주의</b> — 데이터가 광고비 100~500만 있었다면 <b>x=0이나 x=1000</b> 같은 관측 범위 밖 예측은 신뢰 금물(직선이 그 밖에서도 유지된다는 보장 없음). <b>단순회귀에서만</b> <code>R² = r²</code>(상관계수의 제곱). <b>함정 3가지:</b> ① <code>add_constant</code> 누락 ② sklearn은 2차원 입력 <code>df[['열']]</code> ③ 인자 순서 — statsmodels <code>OLS(y, X)</code> vs sklearn <code>fit(X, y)</code>가 <b>반대</b>.</p>
+<blockquote></blockquote>
+<h5>2-3. 다중 선형회귀 (여러 원인 동시 통제)</h5>
+<div class="codebox"><span class="lang">python</span><pre><code># 범주형 원핫 후 다변량 회귀
+D = pd.get_dummies(df, columns=[&#x27;방향&#x27;], drop_first=True)   # 남향=기준
+Xcols = [&#x27;전용면적&#x27;,&#x27;건물나이&#x27;,&#x27;층&#x27;,&#x27;지하철거리&#x27;,&#x27;방향_동향&#x27;,&#x27;방향_북향&#x27;,&#x27;방향_서향&#x27;]
+X = sm.add_constant(D[Xcols].astype(float))
+model = sm.OLS(df[&#x27;매매가&#x27;], X).fit()
+model.rsquared_adj   # 수정 R² (변수 개수에 벌점  쓸모없는 변수 넣으면 안 오름)
+model.f_pvalue       # F-검정 (모델 &#x27;전체&#x27;가 유의한가)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 현실에서 집값은 면적 하나로 안 정해집니다. 면적·나이·층·거리·방향이 <b>동시에</b> 영향을 줘요. 다중회귀는 이 여러 원인을 <b>한꺼번에 넣어 각각의 순수 효과</b>를 뽑아냅니다. 핵심은 "<b>다른 변수들을 고정했을 때</b> 이 변수 하나의 효과"를 알 수 있다는 것.</p>
+<p><b>한 줄씩 뜯어보기</b></p>
+<ul><li><code>pd.get_dummies(..., drop_first=True)</code>  방향(글자)을 0/1 열로. <code>drop_first</code>로 남향을 <b>기준</b>으로 뺌.</li><li><code>Xcols</code>  회귀에 넣을 <b>설명변수 목록</b>을 지정.</li><li><code>add_constant(...astype(float))</code>  절편 추가 + 자료형을 실수로 통일(더미의 True/False가 계산에 안전하게 들어가도록).</li><li><code>sm.OLS(매매가, X).fit()</code>  여러 변수로 매매가를 설명하는 회귀.</li><li><code>rsquared_adj</code> <b>수정 R²</b>: 그냥 R²는 변수를 넣을수록 무조건 오릅니다(쓸모없어도). 수정 R²는 <b>변수 개수에 벌점</b>을 줘서, <b>진짜 도움되는 변수</b>를 넣어야만 오릅니다. 변수 많은 모델 비교의 공정한 잣대.</li><li><code>f_pvalue</code> <b>F검정 p값</b>: 개별 변수가 아니라 "<b>모델 전체가 의미 있나?</b>"를 봄. &lt;0.05면 "적어도 한 변수는 유의".</li></ul>
+<blockquote><p><b>통제의 힘 (오늘의 하이라이트):</b> 지하철거리 계수가 단순회귀에선 <b>−0.19(p=0.60, 무관)</b>였는데, 다중회귀에선 <b>−1.47(p&lt;0.001, 강하게 유의)</b>으로 바뀝니다. 면적을 고정(통제)하니 거리의 <b>진짜 효과</b>가 드러난 것 — 앞의 편상관과 똑같은 원리(교란 제거)입니다.</p></blockquote>
+<p>각 계수 = <b>"다른 변수를 모두 고정했을 때"</b> 그 변수 하나의 부분 효과. 범주형(방향_동향 등)은 <b>기준범주(남향) 대비</b> 차이로 해석: <code>방향_동향 계수 = -300</code>  "같은 조건이면 동향이 남향보다 300 싸다".</p>
+<blockquote></blockquote>
+<p><b>표준화 계수 — 변수 중요도 비교</b> (단위가 달라 계수 크기로는 비교 불가)</p>
+<div class="codebox"><span class="lang">python</span><pre><code>Z  = (D[Xcols] - D[Xcols].mean()) / D[Xcols].std()          # 설명변수 z-표준화
+zy = (df[&#x27;매매가&#x27;] - df[&#x27;매매가&#x27;].mean()) / df[&#x27;매매가&#x27;].std()  # 타깃도 표준화
+std_model = sm.OLS(zy, sm.add_constant(Z.astype(float))).fit()
+std_model.params.drop(&#x27;const&#x27;).abs().sort_values(ascending=False)  # |계수| = 상대 중요도</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> "면적 계수 500"과 "층 계수 50" 중 뭐가 더 중요할까요? <b>단위가 달라서</b>(면적은 ㎡, 층은 층수) 계수 크기로는 비교할 수 없습니다. 모든 변수를 <b>같은 잣대(표준편차 단위)로 맞춰</b> 다시 회귀하면 계수 크기로 <b>중요도 비교</b>가 가능해집니다.</p>
+<p><b>무엇을 하는가?</b> <code>(값 − 평균) / 표준편차</code>로 모든 변수를 <b>z-표준화</b>(평균 0, 표준편차 1)한 뒤 회귀. 이제 계수는 "그 변수가 1표준편차 움직이면 y가 몇 표준편차 움직이나"라 <b>서로 비교 가능</b>.</p>
+<p><b>결과 예시</b></p>
+<div class="codebox"><pre><code>전용면적    0.61    가장 중요
+지하철거리  0.28
+건물나이    0.19
+층          0.07    상대적으로 덜 중요</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>집값에 가장 크게 작용하는 건 <b>면적</b>, 그다음 거리 순.</p>
+<p><b>VIF — 다중공선성 점검</b> (피처끼리 겹치면 계수 해석 붕괴)</p>
+<div class="codebox"><span class="lang">python</span><pre><code>from statsmodels.stats.outliers_influence import variance_inflation_factor
+vif = [variance_inflation_factor(X.values, i) for i in range(X.shape[1])]
+# VIF=1 독립 · &gt;5 주의 · &gt;10 심각</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 설명변수끼리 <b>너무 비슷</b>하면(예: '전용면적'과 '공급면적') 회귀가 "누구 덕분인지" 구분을 못 해 계수가 <b>불안정</b>해집니다(부호가 뒤집히거나 값이 요동). 이걸 <b>다중공선성</b>이라 하고, VIF로 진단합니다.</p>
+<p><b>무엇을 하는가?</b> 각 변수를 <b>나머지 변수들로 예측</b>해서 얼마나 겹치는지 점수화. 겹칠수록 VIF가 큽니다.</p>
+<p><b>결과 읽기</b></p>
+<div class="codebox"><pre><code>VIF ≈ 1     완전 독립 (이상적)
+VIF &gt; 5     주의
+VIF &gt; 10    심각  둘 중 하나 제거하거나 합치기</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>예: <code>전용면적 VIF=12</code>  다른 면적 변수와 겹침  하나를 빼야 계수 해석이 살아남.</p>
+<p><b>예측 (What-if 시나리오)</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>new = pd.DataFrame([{&#x27;const&#x27;:1,&#x27;전용면적&#x27;:84,&#x27;건물나이&#x27;:10,&#x27;층&#x27;:10,&#x27;지하철거리&#x27;:300,
+                     &#x27;방향_동향&#x27;:0,&#x27;방향_북향&#x27;:0,&#x27;방향_서향&#x27;:0}])[X.columns]
+model.predict(new)[0]              # 이 조건의 예측 매매가
+# 한 변수만 바꿔 효과 시뮬레이션  다중회귀의 실무 활용</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 다중회귀의 진짜 쓸모는 "<b>만약 이런 조건이면 얼마?</b>"를 답하는 것입니다. 84㎡, 10년, 10층, 역 300m, 남향(더미 모두 0=기준) 집의 예측 가격을 계산.</p>
+<p><b>무엇을 하는가?</b> 예측할 조건을 <b>학습 때와 똑같은 열 순서</b>(<code>[X.columns]</code>)로 한 줄 표로 만들고 <code>predict</code>. <b>한 변수만 바꿔가며</b> 반복하면 "역과 100m 더 가까우면 얼마 오르나?" 같은 시뮬레이션이 됩니다.</p>
+<p><b>결과:</b> 그 조건의 <b>예측 매매가</b>(숫자 하나). 다중회귀의 실무 활용 핵심.</p>
+<h5>2-4. 데이터 정제 &amp; 파생변수 (믿을 데이터 만들기)</h5>
+<blockquote><p><b>순서가 핵심:</b> <b>오류 제거(중복·오타·0)  대치  파생  검증.</b> 순서가 틀리면 통계량이 오염됩니다. (예: 오타를 안 지우고 평균을 내면 대치값이 오염됨)</p></blockquote>
+<div class="codebox"><span class="lang">python</span><pre><code># ① 타깃 로그변환 근거: 왜도·정규성 검정
+price = df.loc[df[&#x27;매매가&#x27;] &gt; 0, &#x27;매매가&#x27;]
+log_price = np.log1p(price)                    # log1p(x)=log(1+x): 0을 안전 처리
+stats.skew(price), stats.shapiro(price).pvalue # 왜도 양수 &amp; p&lt;0.05  치우침  로그변환
+#  부동산·소득·매출처럼 &#x27;몇 배씩&#x27; 커지는 값의 전형적 처방(로그가 긴 꼬리를 접음)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 집값·소득·매출은 대부분 <b>오른쪽으로 길게 늘어진</b>(비싼 것 몇 개가 꼬리를 만드는) 분포입니다. 회귀는 좌우 대칭에 가까운 값을 좋아해서, 이런 치우친 타깃은 <b>로그를 씌워 꼬리를 접어</b> 대칭에 가깝게 만듭니다.</p>
+<p><b>무엇을 하는가?</b></p>
+<ul><li><code>np.log1p(price)</code>  <code>log(1 + 값)</code>. 그냥 <code>log</code>는 0에서 에러(−∞)나는데, <code>log1p</code>는 <b>0도 안전하게</b> 처리.</li><li><code>stats.skew</code> 왜도, <code>stats.shapiro().pvalue</code> 정규성 검정  <b>로그변환이 필요하다는 근거</b>를 숫자로 확보.</li></ul>
+<p><b>결과 읽기:</b> 왜도가 <b>양수로 크고</b>(예 2.1) Shapiro <b>p&lt;0.05</b>(정규 아님)면  "치우침 심함, 로그변환하자"는 근거. 로그 후 다시 재면 왜도가 0에 가까워집니다.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ② 이상치: 두 규칙으로 후보 뽑고  사람이 판정
+q1, q3 = df[&#x27;전용면적&#x27;].quantile([.25, .75]); iqr = q3 - q1
+low, high = q1 - 1.5*iqr, q3 + 1.5*iqr         # IQR 규칙(넉넉  과탐 경향)
+z = (df[&#x27;전용면적&#x27;] - df[&#x27;전용면적&#x27;].mean()) / df[&#x27;전용면적&#x27;].std()  # z&gt;3 규칙(오타만 날카롭게)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 840㎡ 같은 <b>오타나 극단값</b>이 하나만 있어도 회귀 직선이 그쪽으로 끌려가 망가집니다. 그래서 이상치 <b>후보를 자동으로 뽑아</b> 검토합니다.</p>
+<p><b>두 규칙의 차이</b></p>
+<ul><li><b>IQR 규칙:</b> 데이터 가운데 50% 폭(<code>q3−q1</code>)의 1.5배 밖을 이상치로. <b>넉넉하게</b> 많이 잡음(과탐 경향) — 놓치기 싫을 때.</li><li><b>z-점수 규칙:</b> 평균에서 <b>표준편차 3배</b> 넘게 벗어난 값. <b>날카롭게</b> 진짜 튀는 것(오타)만 잡음.</li></ul>
+<p><b>결과:</b> 두 규칙이 지목한 <b>후보 명단</b>. 자동 삭제가 아니라 <b>사람이 최종 판정</b>하는 게 원칙(아래 ③).</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ③ 판정 3분류: (a)오타제거 (b)진짜 극단값유지 (c)0=누락결측 처리
+df = df[df[&#x27;전용면적&#x27;] &lt; 200].copy()           # 840㎡ 오타 제거(154㎡ 대형평수는 유지)
+df[&#x27;매매가&#x27;] = df[&#x27;매매가&#x27;].replace(0, np.nan)  # 0원 = 값이 아니라 누락</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 이상치라고 무조건 지우면 안 됩니다. <b>진짜 큰 집(154㎡)</b>과 <b>오타(840㎡)</b>는 다르니까요. 세 가지로 나눠 대응합니다.</p>
+<p><b>판정 3분류</b></p>
+<ul><li><b>(a) 오타</b>  제거. <code>df['전용면적'] &lt; 200</code>으로 840㎡ 같은 물리적으로 불가능한 값 삭제. <code>.copy()</code>는 잘라낸 표를 <b>독립 복사</b>해 경고 방지.</li><li><b>(b) 진짜 극단값</b>  <b>유지</b>. 154㎡ 대형 평수는 실제 존재하니 남김.</li><li><b>(c) 0 = 누락</b>  <code>replace(0, np.nan)</code>으로 결측 처리. <b>0원 매매가는 값이 아니라 "빠진 것"</b>이므로 숫자 0으로 두면 평균이 왜곡됨.</li></ul>
+<p><b>결과:</b> 오타는 사라지고, 진짜 값은 남고, 가짜 0은 결측(NaN)으로 바뀐 <b>믿을 만한 표</b>.</p>
+<div class="codebox"><span class="lang">python</span><pre><code># ④ 파생변수: 가설  생성  검증
+df[&#x27;역세권&#x27;] = (df[&#x27;지하철거리&#x27;] &lt;= 500).astype(int)   # 임계 이분화(직선이 못 잡는 &#x27;계단&#x27; 담기)
+df[&#x27;구축&#x27;]   = (df[&#x27;건물나이&#x27;]  &gt;  15).astype(int)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> "역과 가까우면 값이 뛴다"는 효과는 거리에 <b>비례(직선)하지 않고</b>, 500m 근처에서 <b>계단처럼 뚝</b> 바뀝니다. 직선 회귀는 이런 계단을 못 잡으니, <b>"역세권 여부(0/1)"</b>라는 새 신호로 담아줍니다.</p>
+<p><b>무엇을 하는가?</b> <code>지하철거리 &lt;= 500</code>이면 1(역세권), 아니면 0. <code>건물나이 &gt; 15</code>면 1(구축). <b>가설을 0/1 변수로</b> 만든 것.</p>
+<p><b>결과:</b> 회귀가 "역세권이면 +얼마"라는 <b>점프(계단) 효과</b>를 학습할 수 있게 됩니다. 단, 만든 걸로 끝이 아니라 <b>검증</b>해야 합니다(아래).</p>
+<p><b>파생변수 '가치' 검증 — test R²가 최종 심판</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+y = np.log1p(df[&#x27;매매가&#x27;])
+base = [&#x27;전용면적&#x27;,&#x27;건물나이&#x27;,&#x27;층&#x27;,&#x27;지하철거리&#x27;]            # 원본 피처
+add  = base + [&#x27;역세권&#x27;,&#x27;구축&#x27;]                          # + 파생 더미
+Xtr, Xte, ytr, yte = train_test_split(df[base], y, test_size=.25, random_state=0)
+# 원본 R² vs 파생 추가 R²를 비교  test R²가 오르면 &#x27;진짜 새 정보&#x27;</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 파생변수를 넣으면 학습 데이터 R²는 <b>거의 항상 오릅니다</b>(변수가 늘어서). 그게 <b>진짜 도움</b>인지, 아니면 <b>외운 것뿐</b>인지 가리려면 <b>본 적 없는 데이터(test)</b>로 평가해야 합니다.</p>
+<p><b>무엇을 하는가?</b></p>
+<ul><li><code>train_test_split(..., test_size=.25)</code>  데이터를 <b>학습용 75% / 시험용 25%</b>로 나눔. <code>random_state=0</code>은 나누는 방식을 <b>고정</b>(재현 가능).</li><li><code>base</code>(원본만) 모델과 <code>add</code>(파생 포함) 모델을 각각 학습해 <b>test R²를 비교</b>.</li></ul>
+<p><b>결과 해석:</b> 시험용 R²가 <b>원본 0.71  파생 0.78</b>처럼 오르면  파생변수가 <b>진짜 새 정보</b>를 준 것(합격). 안 오르거나 떨어지면  그 파생은 <b>과적합</b>일 뿐이니 버립니다. test R²가 <b>최종 심판</b>.</p>
+<blockquote><p><b>누수(leakage) 주의:</b> <code>평단가 = 매매가 / 전용면적</code>은 <b>타깃(매매가)을 품고</b> 있습니다. 이걸 예측 모델에 넣으면 "정답을 살짝 보고 푸는" 반칙이라 실전에서 무너집니다. 어떤 파생변수의 타깃 상관이 <b>지나치게 높으면(0.99)</b> 오히려 누수를 의심하세요.</p></blockquote>
+<p><b>train 기준 대치:</b> 결측 대치값(중앙값·최빈값)은 <b>train 데이터에서만</b> 계산해 test에 적용해야 합니다. test까지 섞어 평균 내면 시험 정보가 학습에 새어드는 <b>데이터 누수</b>가 됩니다.</p>
+<blockquote></blockquote>
+<h5>2-5. 회귀진단 &amp; 정규화 (모델을 믿을 수 있게)</h5>
+<p><b>① 4가정 진단 (잔차 검정)</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>from statsmodels.stats.diagnostic import het_breuschpagan
+from statsmodels.stats.stattools import durbin_watson, jarque_bera
+het_breuschpagan(resid, model.model.exog)[1]  # 등분산: p&lt;0.05면 이분산(위배)
+durbin_watson(resid)                          # 독립성: 2 근처면 OK
+jarque_bera(resid)[1]                          # 정규성: p&lt;0.05면 비정규(위배)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 선형회귀의 p값·신뢰구간은 <b>네 가지 가정</b>(선형성·등분산·독립성·정규성)이 맞을 때만 유효합니다. 이걸 <b>잔차로 수치 검정</b>해 "결과를 믿어도 되는지" 확인합니다. 앞의 그림 진단(잔차도·Q-Q)을 <b>숫자로 확정짓는</b> 단계.</p>
+<p><b>각 검정의 의미</b></p>
+<ul><li><b>Breusch-Pagan(등분산):</b> 오차의 퍼짐이 일정한가? <b>p &lt; 0.05면 이분산</b>(퍼짐이 들쭉날쭉 = 위배). 처방은 아래 ③ 로버스트 SE.</li><li><b>Durbin-Watson(독립성):</b> 오차들이 서로 독립인가? <b>2 근처면 OK</b>(0에 가까우면 양의 자기상관, 4에 가까우면 음). 시계열에서 특히 중요.</li><li><b>Jarque-Bera(정규성):</b> 오차가 정규분포인가? <b>p &lt; 0.05면 비정규</b>(위배).</li></ul>
+<blockquote><p><b>위배의 심각도 구분(중요):</b> <b>선형성</b> 위배 = <b>계수 자체가 틀림</b>(모델을 다시 짜야 함). <b>등분산·정규·독립</b> 위배 = <b>계수는 맞지만 p값·CI가 틀림</b>(유의성 판단이 어긋남  로버스트 SE 등으로 교정 가능).</p></blockquote>
+<p><b>② 영향점 — Cook's Distance</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>from statsmodels.stats.outliers_influence import OLSInfluence
+cooks = OLSInfluence(model).cooks_distance[0]
+thr = 4 / len(df)                              # 임계값 4/n 초과면 영향점 후보
+# 처방: 오류면 제거, 진짜값이면 &#x27;포함/제외 두 버전&#x27; 보고</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 어떤 데이터 한 점이 <b>회귀 직선 전체를 혼자 끌고 가는</b> 경우가 있습니다(지렛대처럼). 이런 <b>영향점</b>을 찾아, 그 하나 때문에 결론이 바뀌는지 확인합니다.</p>
+<p><b>무엇을 하는가?</b> Cook's Distance는 "이 점을 빼면 계수가 얼마나 달라지나"를 점수화. <code>4/n</code>(n=데이터 수)을 <b>임계값</b>으로 넘으면 영향점 후보.</p>
+<p><b>결과 처방:</b> 그 점이 <b>오류면 제거</b>, <b>진짜 값이면</b> 지우지 말고 "<b>그 점 포함 모델 / 제외 모델 둘 다 보고</b>"해서 결론이 견고한지 보입니다(투명성).</p>
+<p><b>③ 이분산 처방 — 로버스트 표준오차(HC3)</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>robust= sm.OLS(y, X).fit(cov_type=&#x27;HC3&#x27;)# 계수는 그대로, p값·CI만 이분산에 강하게 재계산</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> ①에서 <b>이분산(등분산 위배)</b>이 나왔을 때의 처방입니다. 모델을 다시 짤 필요 없이, <b>p값·신뢰구간만</b> 이분산에 견디도록 다시 계산합니다.</p>
+<p><b>무엇을 하는가?</b> <code>cov_type='HC3'</code> 옵션 하나로 <b>로버스트(robust) 표준오차</b>를 씀. <b>계수(효과 크기)는 그대로</b>, 유의성 판단만 튼튼해집니다.</p>
+<p><b>결과:</b> 이분산이 있어도 <b>믿을 수 있는 p값·CI</b>. 등분산 위배가 확인되면 사실상 기본 처방으로 씁니다.</p>
+<p><b>④ 정규화 — 과적합 처방 (변수 많고 표본 적을 때)</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>from sklearn.preprocessingimport StandardScalerfrom sklearn.linear_modelimport RidgeCV, LassoCV, ElasticNetCV
+
+# 표준화 필수 + 스케일러는 train으로만 fit (누수 방지)
+scaler= StandardScaler().fit(Xtr)Xtr_s, Xte_s= scaler.transform(Xtr), scaler.transform(Xte)ridge= RidgeCV(alphas=np.logspace(-1,4,100), cv=5).fit(Xtr_s, ytr)
+# L2: 계수 골고루 축소(공선성 강함)
+lasso= LassoCV(alphas=np.logspace(-3,2,100), cv=5, max_iter=50000).fit(Xtr_s, ytr)
+# L1: 일부 계수 정확히 0(변수 선택)
+enet= ElasticNetCV(l1_ratio=0.5, cv=5, max_iter=50000).fit(Xtr_s, ytr)# L1+L2</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>왜 필요한가?</b> 변수가 많고 데이터가 적으면, 회귀가 <b>잡음까지 통째로 외워버려</b>(과적합) 새 데이터에서 성능이 뚝 떨어집니다(때론 test R²가 음수). <b>정규화</b>는 계수가 너무 커지지 않게 <b>벌점</b>을 줘서 모델을 <b>단순·튼튼하게</b> 만듭니다.</p>
+<p><b>한 줄씩</b></p>
+<ul><li><code>StandardScaler().fit(Xtr)</code>  변수 스케일을 통일(표준화). 정규화는 계수 크기에 벌점을 주므로 <b>단위를 맞춰야 공정</b>. 스케일러는 <b>train으로만 fit</b>(누수 방지) 후 test엔 <code>transform</code>만.</li><li><code>RidgeCV</code>(<b>L2</b>): 모든 계수를 <b>골고루 조금씩</b> 줄임. 공선성 강할 때 안정적.</li><li><code>LassoCV</code>(<b>L1</b>): <b>필요 없는 계수를 정확히 0</b>으로 만들어 <b>변수 선택</b>까지 자동으로.</li><li><code>ElasticNetCV</code>(<b>L1+L2</b>): 둘을 섞음. 상관 높은 변수들이 떼로 있을 때.</li><li><code>alphas=np.logspace(...)</code>, <code>cv=5</code>  <b>벌점 세기(α)를 여러 개 시험</b>해 <b>교차검증(5겹)</b>으로 자동으로 최적값 선택. <code>CV</code>가 붙은 이유.</li></ul>
+<p><b>결과:</b> OLS보다 <b>test 성능(R²·RMSE)이 좋아진</b> 모델. Lasso는 살아남은 변수 목록까지 덤으로 줍니다.</p>
+<blockquote><p>OLS는 잡음까지 과적합해 일반화가 약해지고(때로 test R² &lt; 0), Ridge·Lasso가 test R²를 끌어올립니다. α(벌점 세기)는 <b>CV로 자동 선택</b>.</p></blockquote>
+<p><b>선택 가이드:</b> 변수를 추려 <b>이유를 써야</b> 함  <b>Lasso</b>(0으로 지워줌) / 공선성 심하고 <b>예측만</b> 목적  <b>Ridge</b> / 상관 변수가 <b>떼로</b>  <b>ElasticNet</b>. 보고할 땐 <b>R²(설명력)와 RMSE(평균 오차, 단위가 y와 같아 직관적)를 함께</b> 제시하세요.</p>
+<blockquote></blockquote>
+<h4>오늘의 핵심 한 줄 요약</h4>
+<ol><li><b>pandas</b>: 읽기  훑기(<code>describe</code>)  결측·중복·이상치 정리  파생(<code>get_dummies</code>, <code>cut</code>)이 데이터 다루기의 기본 루틴. <i>데이터를 깨끗하게 만드는 게 분석의 절반.</i></li><li><b>회귀 전 EDA</b>: 상관·히트맵으로 후보/공선성 미리보기, <b>편상관 = 다중회귀의 직관</b>(다른 변수 통제 후의 진짜 관계).</li><li><b>단순회귀</b>: <code>sm.OLS(y, add_constant(x)).fit()</code> — 기울기(한계효과)·R²(설명력)·p값(유의성)·CI(신뢰구간)를 <b>문장으로 번역</b>해 해석.</li><li><b>다중회귀</b>: 여러 변수 <b>통제</b>로 순수 효과 분리(거리 계수 −0.19  −1.47 반전이 대표 사례), 표준화계수(중요도)·수정R²·F·VIF(공선성)로 평가.</li><li><b>정제·진단·정규화</b>: 왜도 크면 로그변환, 잔차 4가정 검정(BP·DW·JB)·Cook's D(영향점)·HC3(이분산 처방), 과적합엔 Ridge/Lasso.</li></ol>
+<blockquote><p><b>전체를 한 문장으로:</b> <i>깨끗이 손질(pandas)  관계 먼저 이해(EDA·편상관)  직선/평면으로 추정(회귀)  정말 믿어도 되는지 검증(진단·정규화).</i></p></blockquote>
+<h4>가장 헷갈리는 5가지 (오답 노트)</h4>
+<ol><li><b>대괄호 1개 vs 2개</b>: <code>df['열']</code>(Series, 하나) vs <code>df[['열']]</code>(DataFrame, 목록). sklearn 입력 X는 반드시 <b>2개</b>.</li><li><b>인자 순서 반대</b>: statsmodels <code>OLS(y, X)</code>는 <b>y 먼저</b>, sklearn <code>fit(X, y)</code>는 <b>X 먼저</b>.</li><li><b>절편 빠뜨리기</b>: statsmodels는 <code>add_constant</code>를 <b>직접</b> 붙여야 절편이 생김(안 붙이면 원점 통과 강제).</li><li><b>타깃 대치·타깃 누수</b>: 정답(y)은 채우지 말고 제거. 타깃으로 만든 파생(평단가 등)은 모델에 넣으면 반칙.</li><li><b>train/test 분리</b>: 대치값·스케일러는 <b>train에서만</b> 계산해 test에 적용(안 그러면 데이터 누수).</li></ol>
+<h4>통합 치트시트</h4>
+<div class="tbl"><table><tr><th>목적</th><th>코드</th><th>결과가 알려주는 것</th></tr><tr><td>CSV 읽기</td><td><code>pd.read_csv('f.csv')</code></td><td>파일  표(df)</td></tr><tr><td>요약통계</td><td><code>df.describe()</code></td><td>개수·평균·min/max로 이상 신호</td></tr><tr><td>결측 개수</td><td><code>df.isna().sum()</code></td><td>열별 빈 칸 수</td></tr><tr><td>중복 제거</td><td><code>df.drop_duplicates()</code></td><td>똑같은 행 하나만 남김</td></tr><tr><td>원핫 인코딩</td><td><code>pd.get_dummies(df, drop_first=True)</code></td><td>글자  0/1 열</td></tr><tr><td>상관행렬</td><td><code>df.corr(numeric_only=True)</code></td><td>변수 쌍의 직선 관계(−1~+1)</td></tr><tr><td>단순/다중 적합</td><td><code>sm.OLS(y, sm.add_constant(X)).fit()</code></td><td>회귀 직선/평면 학습</td></tr><tr><td>요약표</td><td><code>model.summary()</code></td><td>계수·p값·R²·F 한눈에</td></tr><tr><td>수정 R²</td><td><code>model.rsquared_adj</code></td><td>변수 수 벌점 반영 설명력</td></tr><tr><td>예측</td><td><code>model.predict(new)</code></td><td>새 조건의 예측값</td></tr><tr><td>VIF</td><td><code>variance_inflation_factor(X.values, i)</code></td><td>공선성(&gt;10 심각)</td></tr><tr><td>등분산/독립/정규</td><td><code>het_breuschpagan</code> / <code>durbin_watson</code> / <code>jarque_bera</code></td><td>가정 위배 여부(p&lt;0.05 위배)</td></tr><tr><td>영향점</td><td><code>OLSInfluence(model).cooks_distance</code></td><td>직선 끄는 한 점 탐지</td></tr><tr><td>로버스트 SE</td><td><code>sm.OLS(y,X).fit(cov_type='HC3')</code></td><td>이분산에 강한 p값·CI</td></tr><tr><td>정규화</td><td><code>RidgeCV</code> / <code>LassoCV</code> / <code>ElasticNetCV</code></td><td>과적합 억제, 변수 선택</td></tr></table></div>
+<h4>부록 — 용어 미니사전</h4>
+<div class="tbl"><table><tr><th>용어</th><th>쉬운 뜻</th></tr><tr><td><b>결측치(NaN)</b></td><td>값이 비어 있는 칸</td></tr><tr><td><b>계수(coefficient)</b></td><td>회귀 직선의 기울기 = "x 1  y 몇"(한계효과)</td></tr><tr><td><b>절편(intercept)</b></td><td>x가 0일 때의 y값(직선이 y축과 만나는 높이)</td></tr><tr><td><b>R²(결정계수)</b></td><td>y의 변동을 모델이 설명한 비율(0~1, 클수록 좋음)</td></tr><tr><td><b>p값</b></td><td>"이 효과가 우연일 확률". &lt;0.05면 유의(우연 아님)</td></tr><tr><td><b>신뢰구간(CI)</b></td><td>진짜 값이 있을 법한 범위. 0을 안 품으면 효과 있음</td></tr><tr><td><b>잔차(residual)</b></td><td>실제값 − 예측값(모델이 못 맞힌 오차)</td></tr><tr><td><b>왜도(skew)</b></td><td>분포가 한쪽으로 치우친 정도(양수=오른쪽 꼬리)</td></tr><tr><td><b>다중공선성</b></td><td>설명변수끼리 너무 비슷해 계수가 불안정해지는 문제</td></tr><tr><td><b>과적합</b></td><td>학습 데이터를 외워버려 새 데이터에서 성능이 떨어지는 것</td></tr><tr><td><b>편상관</b></td><td>다른 변수를 통제한 뒤 남은 두 변수의 순수 상관</td></tr><tr><td><b>원핫 인코딩</b></td><td>글자 범주를 예/아니오(0/1) 숫자 열로 펼치는 것</td></tr></table></div></section><section class="card" id="stage3"><h2>Stage 3 · 통계적 근거로 정제하고, 파생변수 만들기</h2><h3>개요</h3>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>단계</b> Step 4 · 자료 ②의 심화편 · <b>짝 노트북</b> <code>Day3_회귀데이터셋_통계근거_파생변수.ipynb</code><b>데이터</b> <code>apt_raw.csv</code> (아파트 매매가, 408행 · 일부러 지저분하게) <b>읽는 법</b> 각 단계는 "<b>무엇을 봤나(진단)  어떻게 결정했나(규칙)  왜 그렇게 했나(근거)</b>" 3박자로 읽으세요.</p>
+<blockquote></blockquote>
+<h4>이 자료를 한 문장으로</h4>
+<blockquote><p>"이 값을 지운다 / 이렇게 채운다 / 이 변수를 만든다"는 결정을 <b>감이 아니라 통계로</b> 내립니다.</p></blockquote>
+<p>각 정제에는 <b>분포·검정·규칙</b>이라는 근거가 있고, 파생변수는 <b>가설을 세워 만들고 상관·R²로 검증</b>합니다.</p>
+<blockquote></blockquote>
+<p>정제는 취향이 아닙니다. 같은 데이터라도 <b>왜 그렇게 처리했는지 근거를 대는 것</b>이 데이터 사이언티스트의 실력입니다. 아래 모든 수치는 노트북에서 실제 실행·검증한 값입니다.</p>
+<h4>0. 먼저 큰 그림 — 오늘의 분석 흐름 한눈에 보기</h4>
+<p>세부로 들어가기 전에, 전체 파이프라인이 어떤 순서로, <b>왜 그 순서로</b> 흐르는지부터 잡고 갑니다. 이 지도만 머리에 있으면 각 절이 "지금 어디쯤"인지 길을 잃지 않습니다.</p>
+<div class="codebox"><pre><code>  apt_raw.csv (지저분한 원본 408행)
+        │
+        ▼
+ ┌─────────────────────────────────────────────────────────────┐
+ │ STEP 1. 진단  &quot;데이터가 어떻게 생겼나?&quot;                          │
+ │   분포·왜도·정규성·빈도표를 먼저 본다    처리의 &#x27;근거&#x27;를 확보     │
+ └─────────────────────────────────────────────────────────────┘
+        │
+        ▼
+ ┌─────────────────────────────────────────────────────────────┐
+ │ STEP 2. 정제  &quot;믿을 수 있는 데이터로 만든다&quot;                     │
+ │   ① 타깃 로그변환   ② 중복 제거   ③ 이상치 판정                 │
+ │   ④ 결측 대치       ⑤ 범주 표준화                             │
+ │    순서가 중요: 명백한 오류(중복·오타·0원)를 먼저 걷어내야       │
+ │     그 다음의 분포·통계량이 오염되지 않는다                     │
+ └─────────────────────────────────────────────────────────────┘
+        │
+        ▼
+ ┌─────────────────────────────────────────────────────────────┐
+ │ STEP 3. 파생  &quot;원본에 없던 신호를 꺼낸다&quot; (핵심)               │
+ │   가설  생성  검증(상관·그룹평균·R²)                         │
+ └─────────────────────────────────────────────────────────────┘
+        │
+        ▼
+ ┌─────────────────────────────────────────────────────────────┐
+ │ STEP 4. 점검  &quot;부작용은 없나?&quot;                                 │
+ │   누수(leakage) 확인 · 다중공선성(VIF) 확인 · train/test 분리   │
+ └─────────────────────────────────────────────────────────────┘
+        │
+        ▼
+   회귀에 넣을 준비된 데이터셋</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>왜 이 순서인가 (가장 중요한 메타 인사이트):</b> 진단 없이 정제하면 근거가 없고, 정제 없이 파생하면 <b>오염된 신호를 증폭</b>하며, 검증 없이 파생을 믿으면 <b>누수·공선성</b>에 당합니다. 데이터 정제는 요리와 같아요 — 재료를 살펴보고(진단), 다듬고(정제), 조합해 소스를 만들고(파생), 간을 본다(검증). 순서를 건너뛰면 맛이 무너집니다.</p></blockquote>
+<blockquote><p><b>초보자를 위한 안심 한마디:</b> 이 문서에 숫자가 많지만, 외울 건 없습니다. 각 단계에서 던지는 <b>질문</b>만 기억하세요 — "치우쳤나?(왜도)", "정규인가?(Shapiro)", "왜 튀나?(오류 vs 진짜값)", "대표값이 뭔가?(평균 vs 중앙값)", "새 정보가 있나?(상관·R²)", "겹치나?(VIF)". 도구는 이 질문에 답하기 위한 계산기일 뿐입니다.</p></blockquote>
+<h4>1. 타깃(y) — 로그변환의 근거: 왜도·정규성 검정</h4>
+<p><b>〈흐름상 위치〉</b> STEP 2의 시작. 가장 중요한 변수인 <b>타깃부터</b> 손봅니다. 타깃이 안정돼야 이후 모든 관계 분석이 깔끔해지니까요.</p>
+<p>회귀의 최소제곱(OLS)은 <b>잔차(예측 오차)가 정규에 가까울 때</b> 신뢰구간·p값이 정확합니다. 그래서 <b>먼저 타깃 분포를 통계량으로 진단</b>합니다.</p>
+<div class="tbl"><table><tr><th>지표</th><th>원본 매매가</th><th>로그변환 후</th><th>판단 기준</th></tr><tr><td><b>왜도(skewness)</b></td><td><b>1.03</b></td><td><b>0.28</b></td><td></td><td>왜도</td><td>&gt;1 = 심한 치우침</td></tr><tr><td>첨도(kurtosis)</td><td>1.12</td><td>−0.90</td><td>0이면 정규</td></tr><tr><td>Shapiro-Wilk p</td><td>1.2e-15</td><td>7.6e-12</td><td>p&lt;0.05 = 정규 아님</td></tr></table></div>
+<div class="codebox"><pre><code>   원본:  왜도 1.03 (오른쪽 꼬리 길다)  ──log1p──▶  왜도 0.28 (대칭에 훨씬 가까움)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>왜도가 뭔가요? (30초 직관):</b> 분포가 좌우 대칭이면 왜도 0. <b>오른쪽으로 꼬리가 길면 양수</b>(소수의 초고가 아파트가 평균을 끌어올림), 왼쪽이면 음수. 부동산·소득·매출은 "0 밑은 없는데 위로는 몇 배씩 뛰는" 값이라 거의 항상 오른쪽으로 치우칩니다(양의 왜도). 로그를 씌우면 "2배·4배·8배"의 간격이 "+1·+2·+3"의 등간격으로 눌려서 꼬리가 접히고 대칭에 가까워집니다.</p></blockquote>
+<blockquote><p><b>근거의 논리:</b> 왜도가 1을 넘고 Shapiro도 정규를 기각  <b>로그변환을 채택</b>. 변환 후 왜도가 1.030.28로 크게 줄어듭니다(완벽한 정규는 아니지만 치우침이 대폭 완화). 부동산·소득·매출처럼 "몇 배씩" 커지는 값의 전형입니다.</p></blockquote>
+<blockquote><p><b>자주 하는 오해 — "y가 정규여야 한다"?</b> 아닙니다. OLS가 요구하는 건 <b>잔차의 정규성</b>이지 타깃 자체의 정규성이 아니에요. 다만 심하게 치우친 타깃은 잔차도 치우치게 만드는 <b>경향</b>이 있어서, 타깃을 미리 펴 주면 잔차가 덩달아 얌전해지는 경우가 많습니다. 그래서 "타깃 분포 진단"을 잔차 안정화의 <b>1차 예방책</b>으로 쓰는 겁니다. (진짜 확인은 회귀 후 잔차 진단 — 뒤 로드맵의 Q-Q 플롯.)</p></blockquote>
+<blockquote><p><b>왜 <code>log</code>가 아니라 <code>log1p</code>?</b> 값에 0이 있으면 <code>log(0)=−∞</code>. <code>log1p(x)=log(1+x)</code>는 0을 안전하게 처리합니다. 로그변환 후 계수는 "<b>해당 변수 1단위당 매매가 몇 % 변화</b>"로 해석됩니다(예: 계수 0.05 ≈ +5%). 절대금액이 아니라 <b>비율</b>로 읽힌다는 점이 실무 보고 때 중요합니다.</p></blockquote>
+<h4>2. 중복 — 근거: 표준오차 왜곡</h4>
+<p><b>〈흐름상 위치〉</b> <b>명백한 오류를 가장 먼저</b> 걷어내는 자리. 중복은 판정이 필요 없는 100% 쓰레기라, 분포·통계량을 계산하기 <b>전에</b> 지워야 뒤 단계 숫자가 오염되지 않습니다.</p>
+<p>완전 중복 5건을 제거합니다(408403). "그냥 지저분하니까"가 아니라 <b>통계적 이유</b>가 있습니다.</p>
+<div class="codebox"><pre><code>   같은 행이 여러 번    ① 표본 수 n 인위적 증가    표준오차(∝1/√n) 축소    유의성 과장
+                        ② 그 관측치에 가중치 집중     회귀선이 그쪽으로 끌림(계수 편향)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>왜 표준오차가 문제?</b> 표준오차는 "추정치가 얼마나 흔들리는가"의 척도이고, 표본이 많을수록 작아집니다(∝1/√n). 그런데 <b>같은 행을 복사한 건 '새 정보'가 아닌데</b> n만 부풀립니다. 결과적으로 실제보다 확신을 과장해 <b>p값이 작아지고</b>, 있지도 않은 유의성이 생깁니다. 요약: 중복 제거는 데이터 위생이 아니라 <b>추정의 정직함</b>을 지키는 일입니다.</p></blockquote>
+<h4>3. 이상치 — 근거: IQR·z-score 규칙 + 도메인 판정</h4>
+<p><b>〈흐름상 위치〉</b> 중복(무조건 삭제)과 달리 이상치는 <b>"오류냐 진짜 극단값이냐"를 판정</b>해야 합니다. 그래서 규칙으로 후보를 뽑고 <b>사람이 최종 결정</b>합니다 — 이 절의 핵심 태도입니다.</p>
+<ul><li><b>IQR 규칙:</b> Q1−1.5·IQR 미만 또는 Q3+1.5·IQR 초과  후보 <i>(IQR = Q3−Q1, 가운데 50%의 폭)</i></li><li><b>z-score 규칙:</b> |z|&gt;3 (평균에서 표준편차 3배 밖)  후보</li></ul>
+<p><b>실제 결과 (전용면적):</b></p>
+<div class="codebox"><pre><code>   IQR 경계: [24.6, 142.9]
+   IQR 초과 후보:  840, 848, 845, 154      154㎡(대형 평수)까지 잡힘
+   z&gt;3 후보:       840, 848, 845            물리적 오타만 정확히 지목</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>두 규칙은 성격이 다릅니다 (직관):</b> <b>IQR</b>은 중앙값·사분위 기반이라 극단값에 안 흔들리는 대신 <b>넉넉하게(과탐)</b> 잡습니다 — 진짜 대형 평수 154㎡까지 후보로 올림. <b>z-score</b>는 평균·표준편차 기반이라 <b>물리적으로 튄 오타(840㎡ 등)</b> 를 날카롭게 지목합니다. 두 결과가 갈리는 지점이 바로 <b>"규칙만으로 결정하면 안 되는 이유"</b> 입니다.</p></blockquote>
+<div class="codebox"><pre><code>   840·845·848㎡    84.x의 오타(물리적 불가능)    제거 
+   154㎡            실재하는 대형 평수              유지  (삭제하면 정보 손실·편향)
+   매매가 0원        &#x27;값&#x27;이 아니라 입력 누락          제거  (사실상 결측)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>판정의 3분류 프레임 (실무에서 그대로 씀):</b> 튀는 값을 만나면 항상 셋 중 하나로 분류하세요 — <b>(a) 명백한 오류</b>(입력 실수·단위 착오)  제거/수정, <b>(b) 진짜 극단값</b>(펜트하우스·대형 평수)  유지, <b>(c) 값이 아닌 것</b>(0원 = 누락)  결측 처리. 규칙은 (후보 제안)이고, 이 분류가 (최종 결정)입니다.</p></blockquote>
+<blockquote><p><b>"이상치는 다 지운다"는 위험:</b> 진짜 극단값을 지우면 표본이 편향됩니다. 특히 최소제곱은 잔차를 <b>제곱</b>해 최소화하므로 이상치 한 점이 회귀선 전체를 크게 끌어당깁니다 — 그래서 회귀에서 이상치 판단이 유독 중요합니다. 오류면 제거, 진짜 값이면 <b>남기되 로그변환·로버스트 회귀로 완충</b>하는 게 정석입니다.</p></blockquote>
+<h4>4. 결측 — 근거: 결측 비율 + '평균 vs 중앙값'</h4>
+<p><b>〈흐름상 위치〉</b> 오류(중복·오타·0원)를 걷어낸 <b>깨끗한 분포</b> 위에서 결측을 채웁니다. 순서가 반대였다면 오타 840㎡가 평균을 오염시켜 대치값까지 틀어졌겠죠 — 3절이 4절보다 먼저인 이유입니다.</p>
+<p>먼저 <b>결측 비율</b>을 봅니다(수 %면 대치, 수십 %면 컬럼 자체를 재검토).</p>
+<div class="codebox"><pre><code>   방향 결측 3.0%  ·  지하철거리 결측 7.5%     둘 다 대치 가능한 수준</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>수치형은 <b>평균이 아니라 중앙값</b>으로 채웁니다. 근거는 분포입니다.</p>
+<div class="codebox"><pre><code>   지하철거리:  평균=379   중앙값=347   왜도=0.91  (오른쪽 치우침)
+     평균이 극단값(먼 거리)에 끌려 중앙값보다 큼
+     치우친 분포에서는 &#x27;중앙값&#x27;이 대표값으로 더 안정적    중앙값 대치 채택</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>평균 vs 중앙값, 30초 직관:</b> 다섯 집의 지하철 거리가 300·320·340·360·2000m라면? 평균은 664m(멀리 있는 한 집이 다 끌어올림), 중앙값은 340m. 치우친 데이터에서 <b>평균은 소수의 극단값에 휘둘리고, 중앙값은 버팁니다.</b> 그래서 '보통 이 정도'를 채워 넣을 땐 중앙값이 안전합니다.</p></blockquote>
+<blockquote><p><b>선택 규칙 (외우기 쉽게):</b> 분포가 <b>대칭이면 평균</b>, <b>치우쳐 있으면 중앙값</b>, <b>범주형은 최빈값</b>. 결측이 '무작위가 아닐(MAR)' 것 같으면 '결측 표시 컬럼(누락=1)'을 추가해 그 자체를 신호로 쓰는 것도 방법입니다.</p></blockquote>
+<blockquote><p><b>가장 중요 — 대치 기준은 train에서만:</b> 중앙값·최빈값은 <b>학습 데이터로만 계산</b>해 test에 적용합니다. 전체로 계산하면 test 정보가 새어들어(<b>데이터 누수</b>) 성능이 과대평가됩니다. 이 원칙은 8절·요약표에서 다시 강조됩니다. (노트북 10단계 참조)</p></blockquote>
+<h4>5. 범주 표준화 — 근거: 빈도표로 표기 혼재 탐지</h4>
+<p><b>〈흐름상 위치〉</b> 인코딩(원핫) 직전 마지막 정리. 표기가 갈린 채로 인코딩하면 잘못이 그대로 굳어버리기 때문에, 숫자화 <b>전에</b> 반드시 통일합니다.</p>
+<p><code>value_counts</code>로 표기 흔들림을 잡아냅니다.</p>
+<div class="codebox"><pre><code>   표준화 전:  남향 209 · 동향 84 · 서향 61 · 북향 29 · (남 10) · NaN 12
+                                                  ▲ &#x27;남&#x27;은 &#x27;남향&#x27;의 표기 흔들림
+   표준화 후:  남향 219 · 동향 84 · 서향 61 · 북향 29 · NaN 12    &#x27;남&#x27;&#x27;남향&#x27; 통합</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>왜 치명적인가:</b> '남'과 '남향'이 갈리면 원핫 인코딩이 <b>같은 방향을 두 개의 더미 컬럼</b>으로 쪼갭니다. 정보가 흩어져 각 계수가 약해지고 해석도 헷갈립니다. 사람 눈엔 같은 값인데 모델 눈엔 남남처럼 보이는 것 — 빈도표 한 번이면 잡히는데 안 보면 끝까지 못 봅니다.</p></blockquote>
+<blockquote><p>희소 범주(관측이 매우 적은 값)는 '기타'로 묶는 것도 고려하세요. 원핫 시 <code>drop_first=True</code>로 기준 범주 하나를 빼 <b>더미 함정(완전공선성)</b> 을 피합니다.</p></blockquote>
+<h4>6. 파생변수 만들기 (Feature Engineering) 핵심</h4>
+<p><b>〈흐름상 위치〉</b> STEP 3. 이제 데이터가 믿을 만하니, <b>원본에 없던 새 신호를 꺼낼</b> 차례입니다. 여기서부터가 실력 차이가 크게 벌어지는 구간입니다.</p>
+<p>파생변수 만드는 순서는 항상 같습니다 — <b>① 가설을 세우고  ② 만들고  ③ 상관·그룹평균·R²로 검증</b>. "만들었다"로 끝내지 않고 <b>반드시 값어치를 증명</b>하는 게 핵심입니다.</p>
+<h5>파생변수 6가지 유형 (통계적 동기와 함께)</h5>
+<div class="tbl"><table><tr><th>유형</th><th>예시</th><th>통계적 동기</th><th>세운 가설(예)</th></tr><tr><td><b>변환</b></td><td><code>log면적</code>, <code>log매매가</code></td><td>치우침 완화·선형성 개선</td><td>"면적도 로그가 더 선형적일 것"</td></tr><tr><td><b>비율/밀도</b></td><td><code>평단가 = 매매가/면적</code></td><td>크기를 통제한 단위가격</td><td>"㎡당 가격이 입지 신호일 것"</td></tr><tr><td><b>구간화(binning)</b></td><td><code>연식구간</code>(신축/준신축/구축)</td><td><b>비선형·계단 관계</b>를 표현</td><td>"특정 연식 넘으면 급락할 것"</td></tr><tr><td><b>임계 이분화</b></td><td><code>역세권 = 거리≤500m</code></td><td>연속변수의 <b>문턱 효과</b></td><td>"500m 안쪽만 프리미엄일 것"</td></tr><tr><td><b>상호작용</b></td><td><code>면적×신축</code></td><td>두 변수가 <b>곱으로</b> 작용</td><td>"신축일 때 면적 효과가 더 클 것"</td></tr><tr><td><b>집계</b></td><td>지역별 평균가</td><td>그룹 수준 정보 주입</td><td>"동네 평균이 개별가를 설명할 것"</td></tr></table></div>
+<blockquote><p><b>binning·임계 이분화가 왜 필요한가 (핵심 직관):</b> 선형회귀는 이름 그대로 <b>직선</b>만 긋습니다. 그런데 현실엔 "<b>계단</b>"이 많아요 — 15년까지는 완만하다가 넘는 순간 뚝 떨어지거나, 500m를 경계로 값이 확 갈리는 <b>문턱 효과</b>. 직선 하나로는 이 계단을 못 그립니다. 그래서 <code>구축(1/0)</code>·<code>역세권(1/0)</code> 같은 더미를 만들어 <b>"계단의 높이"를 모델이 잡을 수 있게</b> 떠먹여 주는 겁니다. 이게 7절에서 R²가 오르는 이유의 정체입니다.</p></blockquote>
+<h5>이 데이터에서 만든 파생변수와 '가치' 검증</h5>
+<p><b>① 타깃과의 상관 (절댓값 클수록 예측에 유용):</b></p>
+<div class="codebox"><pre><code>   평단가   0.671    매우 높지만 &#x27;타깃 누수&#x27;(아래 주의)
+   전용면적  0.545
+   log면적  0.524
+   건물나이 -0.513    오래될수록 쌈(음의 관계)
+   면적x신축 0.285
+   지하철거리 -0.207</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>② 파생 범주형의 그룹 평균 차 (뚜렷이 갈리면 좋은 신호):</b></p>
+<div class="codebox"><pre><code>   연식구간:  신축 6,394 · 준신축 6,708 · 구축 4,243(만원)    구축에서 급락(계단 효과!)
+   역세권:    아니오 4,861  vs  예 5,507(만원)                 500m 안쪽 프리미엄</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>두 가지 검증을 왜 다 하나:</b> <b>상관</b>은 연속 파생변수의 값어치를, <b>그룹 평균 차</b>는 범주 파생변수의 값어치를 보는 도구입니다. 역세권(예 5,507 vs 아니오 4,861)처럼 <b>그룹이 뚜렷이 갈리면</b> "이 변수가 가격을 실제로 나눈다"는 증거고, 차이가 거의 없으면 만들어도 쓸모없는 변수라는 뜻입니다.</p></blockquote>
+<blockquote><p><b>누수(leakage) 주의 — 평단가:</b> <code>평단가 = 매매가 ÷ 면적</code>은 <b>타깃(매매가)을 품고 있습니다.</b> 매매가를 예측하는 모델에 넣으면 정답을 흘리는 반칙이라, 상관이 0.671로 제일 높아도 <b>탐색·세그먼트 분석용으로만</b> 씁니다. 예측에 쓰려면 타깃이 안 섞인 형태(예: <b>지역 평균</b> 평단가)로 바꿔야 합니다. <b>"만들 수 있다"와 "예측에 써도 된다"는 다릅니다</b> — 상관이 높을수록 오히려 누수를 의심하세요.</p></blockquote>
+<h4>7. 파생변수의 가치, 숫자로 증명 — R² 비교</h4>
+<p><b>〈흐름상 위치〉</b> 6절에서 "좋아 보이는" 파생변수를, 여기서 <b>실제 예측 성능으로 판결</b>합니다. 감이 아니라 test R²라는 숫자가 최종 심판입니다.</p>
+<p>원본 피처만 쓴 모델(A)과, 임계 더미(역세권·구축)를 더한 모델(B)의 <b>test R²</b> 를 비교합니다.</p>
+<div class="codebox"><pre><code>   (A) 기본 피처만        test R² = 0.609
+   (B) 역세권·구축 추가    test R² = 0.676
+   ────────────────────────────────────
+     파생변수로 설명력 +6.7%p 개선 </code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>왜 하필 test R²로 재나:</b> 훈련 데이터(train) R²는 변수를 더할수록 거의 항상 올라가서 — 외운 것까지 반영되니까 — 좋아 보여도 속기 쉽습니다. 진짜 실력은 <b>본 적 없는 데이터(test)</b> 에서 나옵니다. test R²가 올랐다는 건 "새 데이터에서도 통하는 <b>진짜 신호</b>를 넣었다"는 뜻이에요.</p></blockquote>
+<blockquote><p><b>왜 올랐나:</b> 원본의 '지하철거리(연속)'·'건물나이(연속)'만으로는 <b>문턱·계단 효과</b>(500m 안쪽 프리미엄, 15년 넘으면 급락)를 직선으로 잡지 못합니다. <code>역세권</code>·<code>구축</code> 더미가 그 <b>계단을 담아</b> 선형모델이 놓친 부분을 회복합니다. 이것이 6절에서 예고한 "파생변수의 힘"입니다.</p></blockquote>
+<blockquote><p><b>모든 파생변수가 개선을 주진 않습니다.</b> 이미 있는 변수를 단순 재표현한 것(예: <code>log면적</code> vs <code>전용면적</code>, 상관 0.524 vs 0.545)은 새 정보가 없어 R²를 거의 못 올립니다. <b>그래서 반드시 검증</b>합니다 — 상관이 높아도 기존 변수와 겹치면 값어치가 없을 수 있습니다. "새 컬럼 = 새 정보"가 아니라는 걸 늘 의심하세요.</p></blockquote>
+<h4>8. 다중공선성 — 근거: 상관 + VIF 임계</h4>
+<p><b>〈흐름상 위치〉</b> STEP 4의 마지막 안전 점검. 파생변수를 신나게 넣다 보면 피처끼리 겹치기 쉽고, 이게 <b>계수 해석을 망칩니다.</b> 예측만 목적이면 덜 치명적이지만, "무엇이 얼마나"를 말하려면 반드시 점검해야 합니다.</p>
+<p><b>VIF(분산팽창계수)</b> 로 확인합니다.</p>
+<div class="codebox"><pre><code>   VIF (검증됨):  전용면적 1.03 · 건물나이 1.63 · 층 1.03 · 지하철거리 1.04
+                  면적x신축 1.65 · 방향더미 ~1.10     모두 5 미만, 양호
+   판단 규칙:  VIF &gt; 10 심각 (다른 변수들로 R²=0.9 설명) / &gt; 5 주의 / ≈1 이상적</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>VIF가 뭔가요? (직관):</b> "이 변수를 나머지 변수들로 얼마나 예측할 수 있나"의 척도입니다. VIF=1이면 독립적(겹침 없음), VIF=10이면 다른 변수들이 이 변수를 R²=0.9로 설명한다는 뜻 — 거의 중복입니다. 겹친 두 변수는 회귀가 <b>"둘 중 누구 공인지" 못 가려서</b> 계수가 크게 흔들리고 부호까지 뒤집힐 수 있습니다. 그래서 해석이 목적이면 겹침을 걷어냅니다.</p></blockquote>
+<blockquote><p><code>면적×신축</code>(상호작용)은 전용면적과 겹쳐 VIF가 다소 오릅니다(1.65). 아직 안전하지만, 상호작용·다항항을 많이 넣으면 공선성이 커집니다. <b>예측이 목적이면 감수, 해석이 목적이면 정리</b> — 이 트레이드오프를 항상 의식하세요.</p></blockquote>
+<h4>정제 결정 요약 — "무엇을, 왜"</h4>
+<div class="tbl"><table><tr><th>단계</th><th>결정</th><th>통계적 근거 (검증값)</th></tr><tr><td>타깃</td><td>로그변환</td><td>왜도 1.030.28, Shapiro 기각</td></tr><tr><td>중복</td><td>5건 제거</td><td>표준오차 왜곡·가중 편향 방지</td></tr><tr><td>이상치</td><td>840㎡·0원 제거, 154㎡ 유지</td><td>z&gt;3은 오타만, IQR은 과탐  도메인 판정</td></tr><tr><td>결측</td><td>중앙값·최빈값 대치</td><td>거리 왜도 0.91  평균 대신 중앙값</td></tr><tr><td>범주</td><td>'남''남향', 원핫</td><td>빈도표로 혼재 탐지, drop_first</td></tr><tr><td>파생</td><td>역세권·구축 등</td><td>상관·그룹평균·R²(+6.7%p)로 검증</td></tr><tr><td>공선성</td><td>VIF 점검</td><td>모두 &lt;5 (임계 10)</td></tr><tr><td>분리</td><td>train 기준 대치</td><td>데이터 누수 방지</td></tr></table></div>
+<h4>한 장으로 보는 '의사결정 나무' — 값 하나를 만났을 때</h4>
+<p>실습 중 어떤 값을 어떻게 처리할지 막힐 때, 이 흐름대로 자문하세요.</p>
+<div class="codebox"><pre><code>  이 값/변수를 어떻게?
+    │
+    ├─ 완전히 같은 행인가? ───────────── 예  중복 제거
+    │
+    ├─ 튀는 값인가? ── 왜 튀나? ── 오류(오타·단위)?  제거/수정
+    │                          └ 진짜 극단값?      유지(+로그·로버스트)
+    │                          └ 값이 아님(0=누락)?  결측으로
+    │
+    ├─ 비어 있나? ── 비율 크면(수십%)  컬럼 재검토
+    │              └ 작으면  분포 대칭? 평균 / 치우침? 중앙값 / 범주? 최빈값
+    │                        (반드시 train에서만 계산!)
+    │
+    ├─ 치우쳤나?(왜도&gt;1) ───────────── 예  로그변환(log1p) 고려
+    │
+    └─ 새 변수를 만들까? ── 가설 있나?  만들고  상관·그룹평균·R²로 검증
+                                        └ 타깃이 섞였나?(누수) 다른 변수와 겹치나?(VIF) 확인</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>오늘의 3줄 정리</h4>
+<ol><li>정제는 <b>의사결정</b> — 왜도·정규성 검정으로 변환을, IQR·z-score로 이상치를, 분포로 대치법을 <b>근거 있게</b> 고른다. 그리고 순서(오류 제거  대치  파생)가 결과를 좌우한다.</li><li>파생변수는 <b>가설  생성  검증(상관·그룹평균·R²)</b> 의 과정. 이 데이터에선 계단을 담은 임계 더미로 <b>+6.7%p</b> 개선.</li><li>단, <b>누수(평단가)</b> 와 <b>공선성(VIF)</b>, <b>"새 컬럼 ≠ 새 정보"</b> 라는 점을 늘 확인한다.</li></ol>
+<p><i>짝 노트북 <code>Day3_회귀데이터셋_통계근거_파생변수.ipynb</code>에 위 모든 계산이 실행 출력·그래프(분포·Q-Q·상관 히트맵)와 함께 담겨 있습니다. 모든 수치는 <code>apt_raw.csv</code>로 pandas·scipy·scikit-learn·statsmodels로 검증했습니다.</i></p></section><section class="card" id="stage4"><h2>Stage 4 · 상관분석 &amp; 회귀 전 사전분석 (Pre-regression EDA)</h2><h3>개요</h3>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>단계</b> Step 4 · 본 Stage(단순회귀와 다중회귀 사이) · <b>형태</b> 개념+실습 · <b>데이터</b> <code>apt_multi.csv</code><b>짝 노트북</b> <code>Day3_상관분석_사전분석_실습.ipynb</code></p>
+<blockquote></blockquote>
+<h4>이 Stage를 한 문장으로</h4>
+<blockquote><p>다중회귀에 여러 변수를 <b>넣기 전에</b>, 변수들이 서로 그리고 타깃과 어떻게 얽혀 있는지 <b>먼저 탐색</b>합니다.</p></blockquote>
+<p>"모델을 돌리는 것"이 아니라 <b>"관계를 이해하고 설계하는"</b> 단계 — 그 핵심 도구가 상관분석입니다.</p>
+<blockquote></blockquote>
+<h4>학습목표</h4>
+<ol><li><b>상관계수</b>의 의미(방향·강도)와 Pearson·Spearman·Kendall의 차이를 안다.</li><li>상관의 <b>3대 함정</b>(상관≠인과, 비선형, 이상치·허위상관)을 설명하고 피할 수 있다.</li><li><b>상관행렬·히트맵</b>으로 변수를 스크리닝하고 회귀 전 <b>EDA 체크리스트</b>를 수행한다.</li><li><b>편상관 = 다른 변수를 통제한 상관</b> 을 이해하고, 이것이 <b>다중회귀의 직관</b>임을 안다.</li></ol>
+<h4>1. 왜 '바로 회귀' 대신 '먼저 탐색'인가 (도입)</h4>
+<p>회귀는 "일단 돌리는" 게 아니라 <b>관계를 먼저 이해하고 설계</b>하는 일입니다. 사전분석 없이 회귀부터 돌리면:</p>
+<div class="codebox"><pre><code>    다중공선성을 모른 채 겹치는 변수 투입    계수 요동·해석 붕괴
+    비선형 관계를 직선으로 억지 적합         나쁜 예측
+    허위상관·이상치에 속음                  잘못된 결론</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>상관분석과 EDA는 "어떤 변수를 넣을지, 무엇을 주의할지"를 <b>미리 판단</b>하는 지도입니다. 이 세션에서 탐색한 그 데이터로, 다음 세션에서 다중회귀를 돌립니다.</p></blockquote>
+<h4>2. 상관분석 기초 — 공분산에서 상관계수로</h4>
+<p>두 변수가 <b>함께 움직이는 정도</b>를 −1~+1로 나타낸 것이 <b>상관계수</b>입니다. 공분산을 각 표준편차로 나눠 단위를 없앤 값이죠.</p>
+<p>$r = \frac{\text{Cov}(x,y)}{\sigma_x,\sigma_y}, \qquad -1 \le r \le 1$</p>
+<div class="codebox"><pre><code>   r = +1 ────  완벽한 양의 직선      r ≈ 0 ····  직선관계 없음
+   r = −1 ＼＼＼ 완벽한 음의 직선      부호=방향, |크기|=직선관계의 강도</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>실행값:</b> 전용면적  매매가 <b>r = 0.694</b> (강한 양의 관계). 넓을수록 비싸다.</p>
+<blockquote><p><b>강도 대략 기준(맥락 따라 다름):</b> |r| 0.7 강함 · 0.4~0.7 중간 · 0.2~0.4 약함 · 0.2 미미. 절대 기준이 아니라 도메인에 따라 해석합니다.</p></blockquote>
+<h4>3. Pearson vs Spearman vs Kendall — 무엇을 언제</h4>
+<div class="tbl"><table><tr><th>상관계수</th><th>무엇을 잡나</th><th>언제 쓰나</th></tr><tr><td><b>Pearson</b></td><td><b>직선(선형)</b> 관계</td><td>연속·선형·이상치 적을 때 (기본)</td></tr><tr><td><b>Spearman</b></td><td><b>단조(순위)</b> 관계</td><td>비선형이지만 단조 증가/감소, 서열·이상치</td></tr><tr><td><b>Kendall</b></td><td>순위 일치(쌍 비교)</td><td>표본 작거나 동점 많을 때</td></tr></table></div>
+<p><b>실행 예시 (단조 곡선 y=x³):</b> Pearson = 0.92, <b>Spearman = 1.00</b>. 완벽한 단조 증가라 순위 기반 Spearman은 1인데, 곡선이라 직선 기준 Pearson은 다소 낮습니다.</p>
+<blockquote><p><b>핵심:</b> 관계가 <b>곡선이지만 방향이 일정(단조)</b> 하면 Spearman이 더 잘 잡습니다. Pearson이 낮다고 "관계 없음"이 아닐 수 있어요 — 그래서 다음의 '그림 보기'가 중요합니다.</p></blockquote>
+<h4>4. 상관의 3대 함정  — 숫자만 믿지 마라</h4>
+<h5>함정 ① 상관 ≠ 인과</h5>
+<p>"함께 움직인다"가 "하나가 다른 하나를 일으킨다"는 아닙니다. 교란변수(제3의 요인)나 역인과가 숨어 있을 수 있습니다. (Step 3의 아이스크림-익사, 여름이 범인)</p>
+<h5>함정 ② 비선형은 못 잡는다 — Anscombe's Quartet</h5>
+<p><b>상관계수가 똑같아도 데이터 모양은 전혀 다를 수 있습니다.</b></p>
+<div class="codebox"><pre><code>   4개 데이터 세트 모두:  r = 0.82,  평균·회귀선까지 동일
+   ┌──────────────┬──────────────┬──────────────┬──────────────┐
+   │ ① 선형(정상)   │ ② 곡선(비선형) │ ③ 이상치 1개   │ ④ 레버리지 1개 │
+   │   직선     │  ∩ 포물선      │ 직선+튄 점 1개 │ 수직선+먼 점1개│
+   └──────────────┴──────────────┴──────────────┴──────────────┘
+    상관계수는 같지만 ①만 선형회귀에 적합!</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>교훈:</b> ②는 변환이 필요하고, ③은 이상치가 상관을 부풀리며, ④는 단 하나의 점이 상관을 만들어냅니다. <b>상관계수 하나로 판단하지 말고 반드시 산점도를 보세요.</b></p></blockquote>
+<h5>함정 ③ 허위상관(spurious) &amp; 이상치</h5>
+<p>관련 없는 두 변수가 우연히 또는 제3 요인 때문에 높은 상관을 보일 수 있고("연도별 아이스크림 판매 vs 특정 통계"처럼), 이상치 몇 개가 상관을 좌우할 수 있습니다.</p>
+<h4>5. 상관행렬 &amp; 히트맵 — 여러 변수를 한눈에</h4>
+<p>변수가 많으면 <b>상관행렬</b>로 모든 쌍을 한 번에 보고, 히트맵으로 시각화합니다.</p>
+<p><b>타깃(매매가)과의 상관 (실행값):</b></p>
+<div class="codebox"><pre><code>   전용면적   +0.694    강함(후보)
+   건물나이   −0.302    중간(후보, 음의 관계)
+   층         +0.121    약함
+   지하철거리  −0.031    거의 0, &#x27;무관해 보임&#x27;?!  (6절에서 뒤집힘)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>히트맵으로 두 가지를 봅니다: <b>① 타깃과의 상관</b> = 회귀 후보 변수 스크리닝, <b>② 피처끼리의 상관</b> = 다중공선성 미리보기(예: 면적거리 0.28).</p>
+<blockquote><p>타깃 상관이 높으면 유용한 후보, 피처끼리 상관이 너무 높으면(예: 0.8+) 공선성 위험 신호. 회귀에 넣기 전에 여기서 걸러냅니다.</p></blockquote>
+<h4>6. 회귀 전 EDA 체크리스트</h4>
+<div class="tbl"><table><tr><th>수준</th><th>무엇을</th><th>도구</th></tr><tr><td><b>단변량</b></td><td>각 변수 분포·치우침</td><td>히스토그램, <code>.skew()</code>  변환 필요성</td></tr><tr><td><b>이변량</b></td><td>타깃 vs 각 피처</td><td>산점도  선형성 확인</td></tr><tr><td><b>다변량</b></td><td>피처끼리 관계</td><td>상관행렬·히트맵  공선성</td></tr><tr><td><b>범주형</b></td><td>범주가 타깃을 가르나</td><td>박스플롯·그룹 평균</td></tr></table></div>
+<blockquote><p>예: 매매가 분포가 오른쪽으로 치우쳤으면(왜도) 로그변환 후보, 방향별 박스플롯에서 남향이 높으면 방향은 유용한 범주형 변수. 이 판단들이 다음 세션의 회귀 설계로 이어집니다.</p></blockquote>
+<h4>7. 단순상관  편상관  다중회귀 다리 핵심</h4>
+<p>5절에서 <b>지하철거리는 매매가와 상관 −0.03</b>, 거의 무관해 보였습니다. 정말 그럴까요?</p>
+<p><b>편상관(partial correlation):</b> '다른 변수(면적)를 통제한 뒤' 두 변수의 상관입니다. 계산은 "면적으로 각각을 예측하고 남은 <b>잔차끼리</b> 상관".</p>
+<div class="codebox"><pre><code>   지하철거리  매매가
+   ┌─────────────────────────────────────────────┐
+   │ 단순상관          = -0.03   &#x27;무관해 보임&#x27;      │
+   │ 편상관(면적 통제) = -0.33   진짜 음의 관계!    │
+   └─────────────────────────────────────────────┘
+   왜?  면적  거리 상관 = +0.28
+        넓은 아파트일수록 외곽(거리 멂)  &#x27;넓어서 비싼 것&#x27;이 &#x27;멀어서 싼 것&#x27;을 가렸다(교란)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>다중회귀로 가는 다리:</b> 편상관은 <b>"다른 변수를 통제한 상관"</b> 입니다. 이게 바로 <b>다중회귀 계수</b>의 직관이에요 — 다중회귀는 여러 변수를 동시에 통제해 각 변수의 순수 효과를 구합니다.</p>
+<p><b>단순상관 : 편상관 = 단순회귀 : 다중회귀</b></p>
+<p>다음 세션에서 바로 이 '지하철거리'가 단순회귀(무관해 보임)  다중회귀(진짜 효과)로 반전되는 걸 회귀로 다시 만납니다. 오늘 상관의 언어로 미리 그 반전을 깔아둔 셈입니다.</p></blockquote>
+<h4>오늘의 3줄 정리</h4>
+<ol><li><b>상관계수</b>는 두 변수의 직선관계를 −1~+1로. 부호=방향, 크기=강도. <b>Pearson</b>(선형)·<b>Spearman</b>(순위).</li><li><b>상관의 함정</b>: 상관≠인과, 비선형은 못 잡음(<b>Anscombe</b>  그림 필수), 이상치·허위상관. 숫자만 믿지 말고 그림을 보라.</li><li><b>상관행렬·히트맵</b>으로 후보·공선성 미리보기, <b>EDA 체크리스트</b>로 점검. <b>편상관 = 통제된 상관 = 다중회귀의 직관</b>.</li></ol>
+<h4>부록 — 사전분석 치트시트 (배포용)</h4>
+<div class="tbl"><table><tr><th>목적</th><th>코드</th></tr><tr><td>두 변수 상관</td><td><code>df["a"].corr(df["b"])</code></td></tr><tr><td>Spearman</td><td><code>df["a"].corr(df["b"], method="spearman")</code></td></tr><tr><td>상관행렬</td><td><code>df[num].corr()</code></td></tr><tr><td>히트맵</td><td><code>plt.imshow(corr, cmap="coolwarm", vmin=-1, vmax=1)</code></td></tr><tr><td>타깃 스크리닝</td><td><code>corr["타깃"].sort_values(key=abs)</code></td></tr><tr><td>산점도(선형성)</td><td><code>plt.scatter(x, y)</code></td></tr><tr><td>편상관</td><td>공변량으로 잔차화 후 <code>np.corrcoef(rx, ry)</code> (또는 <code>pingouin.partial_corr</code>)</td></tr></table></div>
+<p><i>이 교안의 모든 수치(면적-매매가 r=0.694, 타깃 상관표, Anscombe r=0.82, 거리 단순상관 −0.03편상관 −0.33, 면적-거리 0.28)는 <code>apt_multi.csv</code>로 pandas·scipy로 실행·검증했습니다.</i></p></section><section class="card" id="stage5"><h2>Stage 5 · 단순 선형회귀: 원리·해석·코드·실무</h2><h3>개요</h3>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>단계</b> Step 4 · 본 Stage · <b>형태</b> 개념+실습 · <b>데이터</b> <code>ad_sales.csv</code> (매장 200곳, 광고비매출) <b>짝 노트북</b> <code>Day3_단순선형회귀_실습.ipynb</code><b>이 교안의 3중 초점</b> 코드가 <b>어떻게 구성되는가</b> · 이론이 <b>왜 그렇게 되는가</b> · 결과를 <b>어떻게 읽는가</b></p>
+<blockquote></blockquote>
+<h4>이 Stage를 한 문장으로</h4>
+<blockquote><p><i>"광고비를 늘리면 매출이 얼마나 오를까?"</i> — <b>하나의 원인(x)</b> 으로 <b>하나의 결과(y)</b> 를</p></blockquote>
+<p>직선으로 설명·예측하는 <b>단순 선형회귀</b>를, 원리(왜 그 직선인가)부터 값 해석·코드·실무 활용까지 다룹니다.</p>
+<blockquote></blockquote>
+<h4>학습목표</h4>
+<ol><li>회귀선이 <b>최소제곱(OLS)</b> 으로 정해지는 원리를 이해하고 공식으로 계산할 수 있다.</li><li><b>기울기·절편·R²·p값·신뢰구간</b>을 실무 언어로 해석할 수 있다.</li><li><code>statsmodels</code>·<code>scikit-learn</code>으로 회귀를 <b>적합·예측</b>하고, <b>각 코드 줄이 무슨 일을 하는지</b> 설명할 수 있다.</li><li><b>잔차 진단</b>으로 회귀의 4가지 가정을 점검하고, 결과를 <b>의사결정</b>에 연결할 수 있다.</li></ol>
+<h4>1. 단순 선형회귀란</h4>
+<p>두 변수의 관계를 <b>하나의 직선</b>으로 요약합니다.</p>
+<p>$\hat{y} = b_0 + b_1 x \quad\Longleftrightarrow\quad \widehat{\text{매출}} = 334 + 2.38 \times \text{광고비}$</p>
+<div class="codebox"><pre><code>   x (원인·설명변수)  ──▶  [ ŷ = b₀ + b₁x ]  ──▶  y (결과·반응변수) 예측
+   광고비                     │      │                매출
+                          절편    기울기</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><b>하나의 x</b> 만 쓰기에 '<b>단순</b>' 회귀입니다(여러 개면 다중회귀).</li><li>목표는 두 가지 — <b>설명</b>(광고비가 매출에 주는 영향의 크기)과 <b>예측</b>(새 광고비의 매출).</li><li>기호 하나만 짚고 갑니다: <b>모자(hat) <code>ŷ</code></b> 는 "실제 y가 아니라 <b>모델이 예측한 y</b>"라는 표시입니다. 이 구분이 잔차(실제−예측) 이해의 출발점입니다.</li></ul>
+<h4>2. 이론 이해 — 회귀선은 '최소제곱'으로 정해진다</h4>
+<h5>2-1. 무엇을 최소화하나 — 잔차와 SSE</h5>
+<p>무수한 직선 중 <b>가장 잘 맞는 하나</b>를 어떻게 고를까요? 기준은 <b>잔차(residual)</b> 입니다.</p>
+<div class="codebox"><pre><code>   잔차 = 실제값 − 예측값 = yᵢ − ŷᵢ     (회귀선이 못 맞춘 부분)
+              y│      ● 실제
+               │      ┊   잔차
+               │  ────┴──── 회귀선(예측)
+               └───────────── x</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>최소제곱법(OLS):</b> 모든 잔차를 <b>제곱해서 더한 값(SSE)</b> 을 <b>가장 작게</b> 만드는 직선을 택합니다.</p>
+<p>$SSE = \sum_{i}(y_i - \hat{y}_i)^2 ;\longrightarrow; \text{최소}$</p>
+<blockquote><p><b>왜 '제곱'인가 (두 가지 이유):</b> ① 잔차의 +/− 부호가 상쇄되지 않게 하고(그냥 더하면 위아래 오차가 0으로 지워짐), ② <b>큰 오차에 더 큰 벌점</b>을 줍니다(10의 오차는 벌점 100, 5의 오차는 25 — 4배). 이 두 번째 성질 때문에 회귀는 <b>이상치에 민감</b>합니다. 심화편에서 이상치를 공들여 다룬 이유가 바로 여기 있습니다.</p></blockquote>
+<h5>2-2. 왜 공식이 딱 하나 나오나 — '골짜기의 바닥'</h5>
+<p>기울기 b₁을 이리저리 바꾸며 SSE를 그려 보면 <b>아래로 볼록한(U자) 골짜기</b>가 됩니다. 골짜기엔 바닥이 <b>하나뿐</b>이고, 그 바닥(기울기를 미분해 0이 되는 지점)이 유일한 최소제곱 해입니다.</p>
+<div class="codebox"><pre><code>   SSE│ \                    /
+      │  \                  /
+      │   \_____       ____/
+      │         \__ __/
+      │            ▼   이 바닥이 최소제곱 해 (SSE 최소)
+      └────────────────────── b₁ (기울기 후보)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>이 "바닥 조건"을 풀면 기울기·절편이 <b>닫힌 공식</b>으로 나옵니다(반복 없이 한 번에).</p>
+<p>$b_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}, \qquad b_0 = \bar{y} - b_1\bar{x}$</p>
+<h5>2-3. 공식을 '읽으면' 의미가 보인다 (검증된 항등식)</h5>
+<p>공식이 낯설어도, <b>분모·분자가 무슨 뜻인지</b> 읽으면 직관이 열립니다.</p>
+<ul><li><b>분자</b> = x와 y가 <b>함께 움직인 정도</b>(공분산). x가 클 때 y도 크면 양수  우상향.</li><li><b>분모</b> = x가 <b>혼자 퍼진 정도</b>(분산). x가 넓게 흩어질수록 기울기 추정이 안정적.</li><li>즉 <b>기울기 = 공분산 ÷ 분산 = "x가 움직일 때 y가 따라 움직이는 비율"</b>.</li></ul>
+<p>이걸 상관계수 <code>r</code>로 다시 쓰면 (실제 계산으로 확인됨 ):</p>
+<p>$b_1 = r \times \frac{s_y}{s_x} \qquad(\text{상관} \times \text{퍼짐의 비})$</p>
+<blockquote><p><b>여기서 오는 통찰:</b> 절편 공식 <code>b₀ = ȳ − b₁x̄</code>을 뒤집으면 <code>ȳ = b₀ + b₁x̄</code> — 즉 <b>회귀선은 반드시 두 평균의 교점 <code>(x̄, ȳ)</code>를 지납니다.</b> "평균적인 매장"은 항상 회귀선 위에 있다는 뜻이에요.</p></blockquote>
+<h5>2-4. 검증 — 공식과 라이브러리가 정확히 일치 (실행값)</h5>
+<div class="codebox"><pre><code>   수동 공식 계산:      기울기 2.3799,  절편 334.2089
+   statsmodels OLS:    기울기 2.3799,  절편 334.2089    완전 동일</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>라이브러리는 마법이 아니라 <b>위 공식을 그대로 계산</b>할 뿐입니다. "속을 알고 쓰는 것"과 "블랙박스로 쓰는 것"의 차이가 여기서 갈립니다.</p>
+<h4>3. 결과 이해 (1) — 값을 실무 언어로 번역하기 핵심</h4>
+<p>회귀는 숫자를 뱉는 게 아니라 <b>문장으로 번역</b>해야 값어치가 있습니다. 이 데이터의 실행 결과로 하나씩 봅니다.</p>
+<div class="tbl"><table><tr><th>값</th><th>실행값</th><th>질문</th><th>해석(실무 문장)</th></tr><tr><td><b>기울기 b₁</b></td><td><b>2.380</b></td><td>x가 1 늘면 y는?</td><td>광고비 1만원  매출 평균 <b>약 2.38만원</b> (ROI ≈ 2.38배)</td></tr><tr><td><b>절편 b₀</b></td><td><b>334.2</b></td><td>x=0일 때 y는?</td><td>광고비 0일 때 기대 매출 약 <b>334만원</b>(기본 매출)</td></tr><tr><td><b>R²</b></td><td><b>0.713</b></td><td>얼마나 잘 맞나?</td><td>매출 변동의 <b>71%</b> 를 광고비로 설명(나머지 29%는 타 요인)</td></tr><tr><td><b>p-value</b></td><td><b>1.4e-55</b></td><td>우연인가?</td><td>0.05보다 극히 작음  "효과 없다(기울기=0)" 기각  <b>유의</b></td></tr><tr><td><b>95% 신뢰구간</b></td><td><b>[2.17, 2.59]</b></td><td>기울기의 범위?</td><td>진짜 기울기가 이 안에 있을 것으로 95% 확신(<b>0 미포함  유의</b>)</td></tr></table></div>
+<h5>각 값을 조금 더 깊이</h5>
+<ul><li><b>기울기 = 한계효과(marginal effect).</b> 회귀의 결론입니다. "광고비를 더 쓰면 매출이 <b>얼마씩</b> 오르나"에 대한 답이자, 예산 의사결정의 근거입니다.</li><li><b>절편 = 기준점.</b> x=0일 때의 y. 다만 데이터에 x=0이 없으면 해석은 참고용(3장 끝 외삽 주의).</li><li><b>R² = 설명력(0~1).</b> 1에 가까울수록 잘 맞습니다. 단, <b>높다고 인과는 아니며</b>, 낮다고 무의미도 아닙니다(중요한 변수가 빠졌을 수도).</li><li><b>p-value = 유의성.</b> "기울기가 0(효과 없음)인데 우연히 이만큼 나올 확률". 작을수록 효과가 진짜일 가능성이 큽니다.</li><li><b>신뢰구간 = 불확실성의 폭.</b> 점추정(2.38) 하나보다, <b>"2.17~2.59 사이"</b> 라는 범위가 의사결정에 더 정직합니다.</li></ul>
+<blockquote><p><b>p값과 신뢰구간은 사실 한 몸:</b> 둘 다 "기울기가 0인가?"를 다른 방식으로 답합니다. <b>95% CI가 0을 포함하지 않으면  p&lt;0.05</b> 로 유의, 정확히 맞물립니다. 여기선 CI [2.17, 2.59]가 0을 한참 벗어나 있으니, p가 극도로 작은(1.4e-55) 게 당연한 결과입니다. 두 숫자가 서로를 뒷받침하는지 교차 확인하는 습관을 들이세요.</p></blockquote>
+<blockquote><p><b>절편·외삽 주의:</b> 데이터에 없는 x=0 영역으로 밀어붙이는 <b>외삽(extrapolation)</b> 은 위험합니다. 광고비 0원 매장이 표본에 없다면 '절편=기본매출'은 참고치로만 쓰세요. 회귀선은 <b>관측 범위 안에서만</b> 믿을 수 있습니다.</p></blockquote>
+<h4>4. 결과 이해 (2) — <code>summary()</code> 표 읽는 법 (실무 필수)</h4>
+<p>실무에서 마주치는 건 위 요약이 아니라 <code>statsmodels</code>의 <b>빽빽한 요약표</b>입니다. 겁먹지 말고 <b>볼 곳 5군데</b>만 짚으면 됩니다.</p>
+<div class="codebox"><pre><code>                 coef    std err       t      P&gt;|t|     [0.025    0.975]
+   const      334.2089   ...          ...     ...       ...       ...
+   월광고비     2.3799    0.107       22.3    1.4e-55    2.170     2.590
+                 ▲          ▲           ▲        ▲          └───┬───┘
+              ①기울기   ②표준오차   ③t값    ④p값        ⑤95% 신뢰구간
+   R-squared: 0.713    ⑥ 설명력</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><b>① coef (기울기 2.38)</b> — 결론 숫자. "광고비 1당 매출 2.38".</li><li><b>② std err (표준오차 0.107)</b> — 이 기울기 추정이 <b>얼마나 흔들리는지</b>. 작을수록 정밀. 표본이 많고 x가 넓게 퍼질수록 작아집니다.</li><li><b>③ t값 (= coef ÷ std err = 2.38/0.107 ≈ 22.3)</b> — "0에서 표준오차 몇 배나 떨어져 있나". 클수록 "0이 아니다"가 뚜렷. <b>t가 크면  p가 작다</b>, 둘은 같은 얘기의 앞뒷면입니다.</li><li><b>④ P&gt;|t| (p값)</b> — ③이 우연일 확률.</li><li><b>⑤ [0.025, 0.975]</b> — 95% 신뢰구간(3장에서 본 그 범위).</li><li><b>⑥ R-squared</b> — 다음 절에서 뜯어봅니다.</li></ul>
+<blockquote><p><b>읽는 순서 팁:</b> 실무에선 보통 <b>④p값(유의한가?)  ①coef(방향·크기)  ⑤CI(범위)  ⑥R²(전반적 설명력)</b> 순으로 훑습니다. "유의한가  얼마나  얼마나 확실  전체적으로 잘 맞나"의 흐름이에요.</p></blockquote>
+<h4>5. 결과 이해 (3) — R²가 정확히 무슨 뜻인가</h4>
+<p>R²는 자주 쓰면서도 오해가 많은 값이라 따로 뜯어봅니다. R²는 <b>"y의 전체 변동 중 회귀선이 설명한 비율"</b> 입니다.</p>
+<div class="codebox"><pre><code>   SST(전체 변동)  =  SSR(회귀가 설명)  +  SSE(못 맞춘 잔차)       검증됨 
+   R² = SSR / SST = 1 − SSE/SST</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li><b>SST</b> = y가 제 평균에서 흩어진 총량("아무 정보 없이 평균으로만 찍었을 때의 오차").</li><li><b>SSE</b> = 회귀선을 쓰고도 남은 오차.</li><li><b>R² = 1 − SSE/SST</b> = "평균으로 찍기 대비, 회귀선이 오차를 얼마나 줄였나".</li></ul>
+<p>R²=0.713은 <b>"광고비를 알면 매출 변동의 71%가 설명되고, 29%는 아직 모르는 다른 요인(입지·계절·경쟁 등)"</b> 이라는 뜻입니다.</p>
+<blockquote><p><b>단순회귀만의 예쁜 사실 (검증됨):</b> 변수가 하나뿐인 단순회귀에서는 <b>R² = 상관계수의 제곱 (r²)</b> 입니다. 즉 광고비와 매출의 상관 r ≈ 0.845라면 R² ≈ 0.713. "상관을 제곱하면 설명력"이라는 이 관계는 단순회귀에서만 성립합니다(다중회귀에선 깨짐).</p></blockquote>
+<blockquote><p><b>R²의 함정 3가지:</b> ① <b>높다고 인과 아님</b>(우산-비). ② <b>높다고 좋은 모델 아님</b>(과적합·누수일 수 있음). ③ <b>낮다고 쓸모없음 아님</b>(사람 행동 예측은 R² 0.3도 유용). R²는 '얼마나 맞나'의 참고지표일 뿐, 그 자체가 목적이 아닙니다.</p></blockquote>
+<h4>6. 코드 이해 — 한 줄씩 왜 그렇게 쓰나</h4>
+<p>계산 결과는 같지만 두 라이브러리는 <b>철학이 다릅니다.</b> 각 줄이 무슨 일을 하는지 주석으로 뜯어봅니다.</p>
+<h5>해석용 — <code>statsmodels</code> (통계 요약표가 강점)</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>import statsmodels.api as sm
+
+# ① 절편항(상수 1) 열을 X에 추가한다.
+#    statsmodels는 &#x27;알아서&#x27; 절편을 넣지 않으므로 직접 붙여야 b₀가 나온다.
+#    이 줄을 빼먹으면 &#x27;원점을 지나는 회귀&#x27;가 되어 절편=0으로 강제된다(흔한 실수!).
+X = sm.add_constant(df[&quot;월광고비&quot;])
+
+# ② OLS(종속변수 y, 설명변수 X) 객체를 만들고 .fit()으로 실제 적합(공식 계산)을 수행.
+#    순서 주의: OLS(y, X) — y가 먼저다.
+model = sm.OLS(df[&quot;월매출&quot;], X).fit()
+
+# ③ 계수·표준오차·t·p·신뢰구간·R²를 한 표로. 결과 &#x27;해석&#x27;의 본진.
+print(model.summary())
+
+# ④ 필요한 값만 콕 집어 꺼내기
+b1 = model.params[&quot;월광고비&quot;]         # 기울기 2.380
+r2 = model.rsquared                   # 설명력 0.713
+ci = model.conf_int().loc[&quot;월광고비&quot;]  # 신뢰구간 [2.17, 2.59]</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>예측용 — <code>scikit-learn</code> (ML 파이프라인 연결)</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>from sklearn.linear_model import LinearRegression
+
+# ① fit(X, y) — 여기선 X가 먼저다(statsmodels와 반대! 헷갈리기 쉬움).
+#    X는 반드시 2차원(표 모양). 그래서 df[[&quot;월광고비&quot;]] 처럼 &#x27;대괄호 2개&#x27;.
+#    df[&quot;월광고비&quot;](대괄호 1개)는 1차원 Series라 에러가 난다 — 아주 흔한 실수.
+#    sklearn은 절편을 &#x27;자동&#x27;으로 넣으므로 add_constant가 필요 없다.
+lr = LinearRegression().fit(df[[&quot;월광고비&quot;]], df[&quot;월매출&quot;])
+
+# ② 계수는 배열(coef_), 절편은 스칼라(intercept_)로 분리 보관.
+lr.coef_[0], lr.intercept_            # 2.380, 334.2 (statsmodels와 동일)
+
+# ③ 예측도 2차원 입력. 광고비 300  매출 예측.
+lr.predict([[300]])                   # ≈ 1048</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>두 라이브러리 비교표 (핵심 차이):</b></p>
+<div class="tbl"><table><tr><th></th><th>statsmodels</th><th>scikit-learn</th></tr><tr><td>목적</td><td><b>해석·통계 보고</b></td><td><b>예측·배포·ML 연결</b></td></tr><tr><td>인자 순서</td><td><code>OLS(y, X)</code></td><td><code>fit(X, y)</code></td></tr><tr><td>절편</td><td><b>직접</b> add_constant</td><td><b>자동</b></td></tr><tr><td>p값·CI·진단</td><td>풍부</td><td>없음(예측 특화)</td></tr><tr><td>결과(계수)</td><td><b>동일</b></td><td><b>동일</b></td></tr></table></div>
+<p>결론: <b>설명이 필요하면 statsmodels, 예측·파이프라인이면 sklearn.</b> 계수는 같으니 목적에 맞게 고르세요.</p></blockquote>
+<h4>7. 잔차 진단 — 결과를 믿기 위한 4가지 가정</h4>
+<p>p값·신뢰구간을 신뢰하려면 <b>잔차</b>가 아래를 만족해야 합니다. (앞의 모든 해석은 이 가정이 맞다는 전제 위에 있습니다.)</p>
+<div class="tbl"><table><tr><th>가정</th><th>뜻</th><th>점검 방법</th><th>어기면?</th></tr><tr><td><b>선형성</b></td><td>x와 y가 직선 관계</td><td>잔차도에 곡선 패턴 없음</td><td>계수 자체가 틀림</td></tr><tr><td><b>등분산성</b></td><td>잔차 퍼짐이 일정</td><td>잔차도가 깔때기 모양 아님</td><td>p값·CI 왜곡</td></tr><tr><td><b>정규성</b></td><td>잔차가 정규분포</td><td>Q-Q plot 직선, Shapiro</td><td>소표본서 p값 부정확</td></tr><tr><td><b>독립성</b></td><td>잔차끼리 무관</td><td>시계열이면 특히 주의</td><td>표준오차 과소평가</td></tr></table></div>
+<div class="codebox"><pre><code>   좋은 잔차도                     나쁜 잔차도(등분산 위배)
+   잔차│  · ·  ·  · ·             잔차│      ·   ·
+      0│·──·──·──·──·   무작위      0│·─·──·────·────  깔때기
+      │ ·  · ·   ·                  │·  ·    ·      ·
+      └──────────── 예측값           └──────────────</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>잔차도에서 <b>0을 중심으로 무작위·균일하게</b> 흩어지면 선형성·등분산 OK. 이 데이터는 잔차가 고르게 퍼지고 Q-Q plot도 직선에 가까워 가정을 만족합니다.</p></blockquote>
+<blockquote><p><b>순서의 의미:</b> 잔차 진단은 회귀를 돌린 <b>뒤에</b> 합니다. "적합  잔차 확인  가정 위배면 변환·모델 수정  다시 적합"의 <b>점검 루프</b>가 정석이에요. 한 번에 끝나는 게 아니라 돌려보고 고치는 반복 과정입니다.</p></blockquote>
+<h4>8. 예측 — 두 종류의 구간을 구분하라</h4>
+<p>광고비 300만원을 넣으면 매출은? <b>점추정 하나가 아니라 '구간'</b> 으로 답합니다. 그리고 구간에는 <b>두 종류</b>가 있습니다(실무 포인트).</p>
+<div class="codebox"><pre><code>   광고비 300만원    점추정 매출 = 1,048만원   (= 334.2 + 2.38×300)
+   ├─ 95% 평균 신뢰구간 = [1,021, 1,076]   &quot;광고비 300 매장들의 &#x27;평균&#x27; 매출&quot;  (좁다)
+   └─ 95% 예측구간       = [667, 1,430]     &quot;&#x27;어떤 한&#x27; 매장의 매출&quot;          (넓다)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>왜 예측구간이 넓나?</b> 평균 CI는 '평균선의 위치' 불확실성만, 예측구간은 거기에 <b>개별 매장의 변동</b>까지 더합니다. "한 매장이 얼마 벌지"를 말할 땐 반드시 <b>넓은 예측구간</b>을 써야 과신을 피합니다.</p></blockquote>
+<blockquote><p>‍ <b>코드 한 줄:</b> 이 두 구간은 <code>model.get_prediction(new).summary_frame()</code>이 <code>mean_ci_lower/upper</code>(평균 CI)와 <code>obs_ci_lower/upper</code>(예측구간)로 <b>한 번에</b> 내줍니다. 어떤 열을 인용하느냐가 곧 "평균이냐 개별이냐"의 선택입니다.</p></blockquote>
+<h4>9. 실무 활용 — 데이터 사이언티스트는 이걸로 무엇을 하나</h4>
+<div class="tbl"><table><tr><th>활용</th><th>방법</th><th>이 예시</th></tr><tr><td><b>예산 의사결정</b></td><td>기울기(한계효과)로 증액 근거</td><td>"광고 1만원당 매출 2.38만원  증액 타당"</td></tr><tr><td><b>목표 역산</b></td><td>회귀식을 뒤집어 필요한 x 계산</td><td>"매출 1,500 목표  광고비 약 <b>490만원</b> 필요"</td></tr><tr><td><b>이상 매장 탐지</b></td><td>큰 잔차 = 기대 대비 이탈</td><td>회귀선보다 크게 부진한 매장 진단·원인 파악</td></tr><tr><td><b>베이스라인 모델</b></td><td>복잡한 모델의 기준선</td><td>"이 R²(0.713)보다 나아야 복잡한 모델이 의미"</td></tr><tr><td><b>커뮤니케이션</b></td><td>계수를 한 문장으로</td><td>"ROI 2.38배"로 경영진 설득</td></tr></table></div>
+<blockquote><p><b>'목표 역산'이 회귀의 진가:</b> 예측식 <code>매출 = 334.2 + 2.38×광고비</code>를 x에 대해 풀면 <code>광고비 = (목표매출 − 334.2) ÷ 2.38</code>. 매출 1,500을 넣으면 <b>(1500−334.2)/2.38 ≈ 490만원</b>. 회귀식 하나로 "얼마 벌까?"(예측)와 "얼마 쓰면 되나?"(역산)를 <b>양방향으로</b> 답할 수 있다는 게 실무에서 가장 자주 쓰이는 지점입니다.</p></blockquote>
+<blockquote><p><b>핵심:</b> 단순회귀는 '가장 쉬운 모델'이 아니라 <b>가장 자주 쓰는 사고 도구</b>입니다. 관계를 숫자로 못 박고("1만원당 2.38만원"), 그 숫자로 <b>의사결정과 소통</b>을 합니다.</p></blockquote>
+<h4>오늘의 3줄 정리</h4>
+<ol><li><b>원리:</b> 회귀선 = 잔차 제곱합(SSE)을 최소로 하는 직선(최소제곱). 기울기 = 공분산/분산 = r·(sy/sx), 절편·기울기는 공식으로 한 번에 결정.</li><li><b>해석:</b> 기울기(한계효과)·절편(기준)·R²(=r², 설명력)·p값·신뢰구간을 <b>문장으로</b> 번역하고 summary 표에서 직접 읽는다. p값과 CI는 한 몸. 외삽 주의.</li><li><b>코드·실무:</b> <code>statsmodels</code>(해석, <code>OLS(y,X)</code>+add_constant)·<code>sklearn</code>(예측, <code>fit(X,y)</code>+자동절편), 잔차로 가정 점검  예산결정·목표역산·이상탐지·소통에 활용.</li></ol>
+<h4>부록 — 단순회귀 치트시트 (배포용)</h4>
+<div class="tbl"><table><tr><th>하고 싶은 것</th><th>코드</th></tr><tr><td>적합(해석)</td><td><code>sm.OLS(y, sm.add_constant(x)).fit()</code></td></tr><tr><td>전체 요약</td><td><code>model.summary()</code></td></tr><tr><td>기울기·절편</td><td><code>model.params</code></td></tr><tr><td>R²</td><td><code>model.rsquared</code></td></tr><tr><td>p값·신뢰구간</td><td><code>model.pvalues</code>, <code>model.conf_int()</code></td></tr><tr><td>잔차·예측값</td><td><code>model.resid</code>, <code>model.fittedvalues</code></td></tr><tr><td>예측+구간(평균/개별)</td><td><code>model.get_prediction(new).summary_frame()</code></td></tr><tr><td>적합(예측)</td><td><code>LinearRegression().fit(X, y)</code></td></tr></table></div>
+<h5>헷갈리기 쉬운 코드 함정 3가지</h5>
+<ul><li><code>sm.add_constant</code> <b>빼먹으면</b> 절편이 0으로 강제됨  항상 붙이기.</li><li>sklearn은 <b>2차원 입력</b>(<code>df[["열"]]</code>, 대괄호 2개) — 1개면 에러.</li><li>인자 순서: statsmodels <code>OLS(y, X)</code> <b>vs</b> sklearn <code>fit(X, y)</code> — <b>정반대</b>.</li></ul>
+<p><i>이 교안의 모든 수치(기울기 2.380, 절편 334.2, R² 0.713, p=1.4e-55, CI [2.17,2.59], 광고비 300 예측 1,048만원, 목표 1,500 역산 490만원)는 <code>ad_sales.csv</code>(200행)로 statsmodels·scikit-learn·numpy로 실행·검증했습니다. 이론 항등식(b₁=r·sy/sx, 단순회귀 R²=r², SST=SSR+SSE)도 별도 확인했습니다.</i></p></section><section class="card" id="stage6"><h2>Stage 6 · 다중 선형회귀: 통제·해석·평가·실무</h2><h3>개요</h3>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>단계</b> Step 4 · 본 Stage · <b>형태</b> 개념+실습 · <b>데이터</b> <code>apt_multi.csv</code> (아파트 300건) <b>짝 노트북</b> <code>Day3_다중선형회귀_실습.ipynb</code></p>
+<blockquote></blockquote>
+<h4>이 Stage를 한 문장으로</h4>
+<blockquote><p>단순회귀는 원인이 <b>하나</b>였지만, 현실은 여러 요인이 <b>동시에</b> 작용합니다.</p></blockquote>
+<p>다중회귀는 여러 x를 함께 넣어 <b>"다른 조건이 같을 때(ceteris paribus)"</b> 각 변수의 <b>순수 효과</b>를 분리합니다. 그리고 오늘, <b>단순회귀로는 놓치는 진짜 효과를 다중회귀가 어떻게 되살리는지</b> 직접 봅니다.</p>
+<blockquote></blockquote>
+<h4>학습목표</h4>
+<ol><li>다중회귀 계수를 <b>'다른 변수를 고정한 부분 효과'</b> 로 해석할 수 있다.</li><li><b>통제(controlling for)</b> 가 교란변수를 어떻게 걷어내는지 설명할 수 있다.</li><li><b>수정 R²·F-검정·표준화계수·VIF</b> 로 모델을 평가할 수 있다.</li><li>범주형 변수를 처리하고, 결과를 <b>의사결정</b>으로 연결하며 <b>상관≠인과</b> 를 구분한다.</li></ol>
+<h4>1. 개념 — 직선에서 '평면·초평면'으로</h4>
+<p>단순회귀 <code>ŷ = b₀ + b₁x</code> 를 변수 여러 개로 확장합니다.</p>
+<p>$\hat{y} = b_0 + b_1x_1 + b_2x_2 + \cdots + b_kx_k$</p>
+<p>$\widehat{\text{매매가}} = b_0 + b_1\cdot\text{면적} + b_2\cdot\text{나이} + b_3\cdot\text{층} + b_4\cdot\text{거리} + (\text{방향})$</p>
+<div class="codebox"><pre><code>   x 여러 개 (면적·나이·층·거리·방향)  ──▶  [ 가중합 ]  ──▶  매매가 예측
+                                              │
+                     각 계수 bⱼ = &quot;나머지 변수를 고정했을 때&quot; xⱼ가 1 늘면 y가 얼마나 변하나</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>이 <b>'부분(부분회귀) 효과'</b> 가 단순회귀와 결정적으로 다릅니다. 단순회귀 계수는 "그 변수만 볼 때", 다중회귀 계수는 <b>"다른 조건이 같을 때"</b> 입니다.</p></blockquote>
+<h4>2. 왜 다중회귀인가 — '통제'의 힘 오늘의 하이라이트</h4>
+<p>이 데이터로 <b>단순회귀</b>부터 봅니다. 지하철거리와 매매가의 관계입니다.</p>
+<div class="codebox"><pre><code>   [단순회귀]  지하철거리 계수 = -0.20,  p = 0.595,  R² = 0.001
+     p&gt;0.05, 계수 거의 0.  &quot;거리는 매매가와 무관&quot;처럼 보인다?!</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>이상하죠 — 상식적으로 역세권이 비싼데. <b>왜 안 보일까요?</b> 상관을 봅니다.</p>
+<div class="codebox"><pre><code>   전용면적  지하철거리 상관 = +0.28
+     넓은 아파트일수록 외곽(거리 멀다).
+      &#x27;넓어서 비싼 것&#x27;이 &#x27;멀어서 싼 것&#x27;을 가려버린다 (교란!)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>이제 <b>면적 등을 함께 넣어 '통제'</b> 한 다중회귀를 보면:</p>
+<div class="codebox"><pre><code>   [다중회귀]  지하철거리 계수 = -1.47,  p = 1.2e-10  (강하게 유의)
+
+    지하철거리:  단순 -0.20 (p=0.60)  ──통제──▶  다중 -1.47 (p&lt;0.001)
+      면적을 고정하자 거리의 &#x27;진짜 음의 효과(멀수록 쌈)&#x27;가 드러났다.</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>핵심 교훈:</b> 단순회귀의 계수는 <b>교란변수에 오염</b>될 수 있습니다. 다중회귀는 관련 변수를 함께 넣어 각 변수의 <b>순수한 효과</b>를 분리합니다. Step 3에서 경계했던 '교란' 문제를, 실험 없이 관측 데이터에서 통계적으로 다루는 핵심 도구가 바로 다중회귀입니다.</p></blockquote>
+<blockquote><p>단, 통제는 <b>모델에 넣은 변수</b>에 한합니다. 빠뜨린 교란변수(누락변수 편향)는 여전히 위험 — 그래서 인과가 중요하면 실험(A/B)이 필요합니다.</p></blockquote>
+<h4>3. 계수 해석 — '다른 조건이 같을 때' (실행값)</h4>
+<p>각 계수는 <b>나머지 변수를 고정한 채</b> 해당 변수만 1 늘렸을 때의 매매가 변화입니다.</p>
+<div class="tbl"><table><tr><th>변수</th><th>계수</th><th>p-value</th><th>해석 (다른 조건 고정 시)</th></tr><tr><td>전용면적</td><td><b>+63.4</b></td><td>1e-64</td><td>1㎡ 넓을수록 매매가 <b>+63만원</b></td></tr><tr><td>건물나이</td><td><b>−53.9</b></td><td>7e-20</td><td>1년 오래될수록 <b>−54만원</b>(감가)</td></tr><tr><td>층</td><td><b>+55.7</b></td><td>5e-12</td><td>1층 높을수록 <b>+56만원</b></td></tr><tr><td>지하철거리</td><td><b>−1.47</b></td><td>1e-10</td><td>1m 멀수록 <b>−1.5만원</b></td></tr><tr><td>방향_북향</td><td><b>−734</b></td><td>5e-05</td><td><b>남향 대비</b> 북향 −734만원</td></tr></table></div>
+<blockquote><p><b>범주형은 '기준범주 대비':</b> <code>drop_first=True</code>로 남향이 기준이 되었으니, <code>방향_북향</code> 계수는 "<b>남향 대비</b> 북향이 얼마나 싼가"입니다. 방향 더미가 모두 음수  남향이 가장 비쌈.</p></blockquote>
+<h4>4. 어느 변수가 더 중요한가 — 표준화(β) 계수</h4>
+<p>계수의 '크기'는 단위에 좌우됩니다(면적 63 vs 거리 −1.5 — 거리가 덜 중요해 보이지만 단위가 m라서). 공정 비교하려면 모든 변수를 <b>표준화(평균 0·표준편차 1)</b> 한 뒤의 계수를 봅니다.</p>
+<div class="codebox"><pre><code>   표준화 계수 |크기| = 상대적 중요도
+   ───────────────────────────────
+   전용면적   0.763   ██████████████  압도적
+   건물나이   0.322   ██████
+   층        0.237   ████
+   지하철거리  0.226   ████
+   방향_북향  0.142   ███</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>원래 계수로는 비교가 안 되지만, 표준화하면 <b>전용면적이 매매가를 가장 크게 좌우</b>하고 나이·층·거리가 뒤따름을 알 수 있습니다. "어디에 집중할지"를 정하는 근거입니다.</p></blockquote>
+<h4>5. 모델 평가 — R² · 수정 R² · F-검정</h4>
+<div class="tbl"><table><tr><th>지표</th><th>실행값</th><th>의미</th></tr><tr><td><b>R²</b></td><td>0.696</td><td>매매가 변동의 70%를 설명</td></tr><tr><td><b>수정 R²</b></td><td>0.688</td><td>변수 개수 벌점 반영(변수 추가의 진짜 가치)</td></tr><tr><td><b>F-검정 p</b></td><td>1e-71</td><td>"모든 계수가 0"을 기각  모델 전체 유의</td></tr></table></div>
+<ul><li><b>R²는 변수를 더할수록 무조건 오릅니다</b> — 쓸모없는 변수를 넣어도 조금은 오릅니다. 그래서 과신 금물.</li><li><b>수정 R²</b> 는 무의미한 변수에 벌점을 줍니다. 변수를 추가했는데 수정 R²가 안 오르면  그 변수는 값어치가 없습니다.</li><li><b>F-검정</b> 은 개별 변수가 아니라 <b>모델 전체</b>가 의미 있는지 봅니다.</li></ul>
+<div class="codebox"><pre><code>   단순회귀(거리만) R² = 0.001   ──▶   다중회귀 R² = 0.696   (설명력 대폭 개선)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>6. 다중공선성 — VIF로 '겹치는 변수' 점검</h4>
+<p>다중회귀의 최대 함정: 피처끼리 강하게 상관되면(다중공선성) <b>계수가 불안정해지고 부호가 뒤집힙니다.</b> VIF로 점검합니다.</p>
+<div class="codebox"><pre><code>   VIF (검증됨):  전용면적 1.14 · 건물나이 1.03 · 층 1.04 · 지하철거리 1.10 · 방향 ~1.2
+     모두 1 근처.  겹치는 변수 없음  계수 해석을 신뢰할 수 있다.
+
+   판단 규칙:  VIF &gt; 10 심각(제거·병합) / &gt; 5 주의 / ≈1 이상적</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>'전용면적'과 '방 개수'처럼 거의 같은 정보를 둘 다 넣으면 VIF가 치솟습니다. 그러면 <b>예측은 되어도 "누구 덕인지" 해석이 무너집니다.</b> 넣기 전에 상관·VIF를 확인하세요.</p></blockquote>
+<h4>7. 코드 — 핵심만</h4>
+<div class="codebox"><span class="lang">python</span><pre><code>import statsmodels.api as sm, pandas as pd
+
+# 범주형 원핫 인코딩 (기준범주 제외)
+D = pd.get_dummies(df, columns=[&quot;방향&quot;], drop_first=True)
+Xcols = [&quot;전용면적&quot;,&quot;건물나이&quot;,&quot;층&quot;,&quot;지하철거리&quot;,&quot;방향_동향&quot;,&quot;방향_북향&quot;,&quot;방향_서향&quot;]
+X = sm.add_constant(D[Xcols].astype(float))
+
+model = sm.OLS(df[&quot;매매가&quot;], X).fit()
+model.summary()                 # 계수·p·CI·R²·adjR²·F 한 번에
+
+# 표준화 계수(중요도) / VIF(공선성)
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+[variance_inflation_factor(X.values, i) for i in range(X.shape[1])]
+
+# 예측 (What-if)
+model.predict(new_row)          # 84㎡·10년·10층·300m·남향  약 7,053만원</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>해석·통계 보고는 <code>statsmodels</code>, 예측·ML 파이프라인은 <code>scikit-learn</code>의 <code>LinearRegression</code>. 계수는 동일합니다.</p></blockquote>
+<h4>8. 데이터 사이언티스트의 실무 활용</h4>
+<div class="tbl"><table><tr><th>활용</th><th>방법</th><th>이 예시</th></tr><tr><td><b>공정한 효과 추정</b></td><td>다른 요인 통제</td><td>"면적 같을 때 방향 프리미엄은?"</td></tr><tr><td><b>What-if 시나리오</b></td><td>한 변수만 바꿔 예측</td><td>"거리 300100m면 매매가 변화?"</td></tr><tr><td><b>중요도·우선순위</b></td><td>표준화계수 비교</td><td>면적 &gt; 나이 &gt; 층 &gt; 거리</td></tr><tr><td><b>가격/수요 모델</b></td><td>여러 변수 회귀</td><td>감정가·추천가 베이스라인</td></tr><tr><td><b>교란 제거 분석</b></td><td>통제로 순수효과</td><td>단순 상관의 착시 교정</td></tr></table></div>
+<blockquote><p><b>핵심:</b> 다중회귀는 "여러 원인이 얽힌 현실"에서 <b>각 원인의 몫을 갈라내는</b> 도구입니다. 다만 <b>관측 데이터의 계수는 상관</b> — "면적이 크면 비싸다(연관)"는 말할 수 있어도 "면적을 늘리면 값이 오른다(인과)"를 확정하려면 실험이나 인과추론 설계가 필요합니다.</p></blockquote>
+<h4>오늘의 3줄 정리</h4>
+<ol><li>다중회귀는 여러 x로 y를 예측하고, 각 계수는 <b>"다른 변수 고정 시" 부분 효과</b>다.</li><li><b>통제</b>로 교란을 걷어내 순수 효과를 드러낸다(오늘: 거리 p=0.60  p&lt;0.001로 반전).</li><li><b>수정 R²·F·표준화계수·VIF</b> 로 평가하고, <b>다중공선성·과적합·상관≠인과</b> 를 늘 경계한다.</li></ol>
+<h4>부록 — 다중회귀 치트시트 (배포용)</h4>
+<div class="tbl"><table><tr><th>목적</th><th>코드</th></tr><tr><td>적합</td><td><code>sm.OLS(y, sm.add_constant(X)).fit()</code></td></tr><tr><td>요약(계수·p·R²·F)</td><td><code>model.summary()</code></td></tr><tr><td>수정 R²</td><td><code>model.rsquared_adj</code></td></tr><tr><td>표준화계수</td><td>변수 z-표준화 후 재적합</td></tr><tr><td>VIF</td><td><code>variance_inflation_factor(X.values, i)</code></td></tr><tr><td>범주형</td><td><code>pd.get_dummies(df, drop_first=True)</code></td></tr><tr><td>예측</td><td><code>model.predict(new_row)</code></td></tr></table></div>
+<p><i>이 교안의 모든 수치(다중 R²=0.696·adjR²=0.688, 지하철거리 단순 −0.20다중 −1.47, 전용면적 +63.4, 표준화계수 면적 0.76, VIF≈1, 예측 7,053만원)는 <code>apt_multi.csv</code>(300행)로 statsmodels·numpy로 실행·검증했습니다.</i></p></section><section class="card" id="stage7"><h2>Stage 7 · 회귀진단 &amp; 정규화</h2><h3>개요</h3>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 — 실무 합성데이터로 배우는 통계·머신러닝 분석 실전</p></blockquote>
+<p><b>단계</b> Step 4 · 본 Stage(회귀 로드맵의 <b>종착점</b>) · <b>형태</b> 개념+실습 · <b>데이터</b> <code>reg_diag.csv</code>(진단)·<code>reg_features.csv</code>(정규화) <b>짝 노트북</b> <code>Day3_회귀진단_정규화_실습.ipynb</code><b>직전 Stage</b> 다중회귀(여러 x·통제·VIF) · <b>이번 Stage</b> 지은 모델을 '믿을 수 있게' 만들기</p>
+<blockquote></blockquote>
+<h4>지난 시간에서 이어서 — "지었으면, 이제 검증한다"</h4>
+<p>단순회귀부터 다중회귀까지, 우리는 계속 <b>모델을 지어왔습니다.</b> 계수를 뽑고, 통제하고, R²를 봤죠. 그런데 지금까지 슬쩍 미뤄둔 질문이 하나 있습니다 — <b>"그 p값·계수, 정말 믿어도 되나?"</b></p>
+<p>지난 Stage들에서 "잔차가 가정을 만족하면"이라는 단서를 여러 번 달았습니다. 오늘은 그 단서를 <b>정면으로</b> 검증합니다(Part 1 진단). 그리고 다중회귀에서 만난 두 골칫거리 — <b>공선성</b>(VIF 폭발)과 <b>과적합</b>(변수 많으면 무너짐) — 을 근본적으로 다스리는 도구(Part 2 정규화)로 Step 4를 마무리합니다.</p>
+<div class="codebox"><pre><code>   단순회귀  상관/EDA  다중회귀      [오늘] 진단 + 정규화
+   ─────────────────────────────      ──────────────────────────
+   &quot;모델을 짓는다&quot;                      &quot;모델을 믿을 수 있게 만든다&quot;
+                                        Part 1: 가정 검증 (믿어도 되나?)
+                                        Part 2: 과적합·공선성 처방 (일반화되나?)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>한 줄 연결:</b> 적합(fit)은 시작일 뿐입니다. <b>진단으로 신뢰를 확보하고, 정규화로 일반화를 지키는 것</b> — 여기까지 해야 회귀가 실무에서 쓸 수 있는 모델이 됩니다.</p></blockquote>
+<h4>이 Stage를 한 문장으로</h4>
+<blockquote><p>회귀를 <b>적합</b>하는 것과 <b>믿을 수 있게</b> 만드는 것은 다릅니다.</p></blockquote>
+<p><b>회귀진단</b>은 "이 모델의 p값·계수를 믿어도 되나?"를 통계로 점검하고, <b>정규화</b>는 "변수가 많아 과적합할 때, 어떻게 일반화 성능을 지키나?"에 답합니다.</p>
+<blockquote></blockquote>
+<h4>학습목표</h4>
+<ol><li>회귀의 <b>4가지 가정</b>을 잔차 그림과 통계 검정으로 진단할 수 있다.</li><li><b>영향점(Cook's D)·다중공선성(VIF)</b> 을 찾아내고 처방할 수 있다.</li><li><b>과적합</b>의 원인을 이해하고, <b>Ridge·Lasso·ElasticNet</b> 으로 억제할 수 있다.</li><li><b>표준화·교차검증</b> 등 정규화의 실무 규칙을 지킬 수 있다.</li></ol>
+<h3>Part 1. 회귀진단 (Regression Diagnostics)</h3>
+<h4>1. 왜 진단하나 — 결과를 믿기 위한 전제</h4>
+<p>회귀의 계수·p값·신뢰구간이 <b>정확하려면</b> 잔차가 네 가정을 만족해야 합니다. 가정이 깨지면 "유의하다"는 결론 자체가 틀릴 수 있습니다.</p>
+<div class="tbl"><table><tr><th>가정</th><th>뜻</th><th>점검 도구</th><th>깨지면 무엇이 틀리나</th></tr><tr><td><b>선형성</b></td><td>x와 y가 직선 관계</td><td>잔차 vs 예측 그림</td><td><b>계수 자체</b>가 틀림</td></tr><tr><td><b>등분산성</b></td><td>잔차 퍼짐이 어디서나 일정</td><td>잔차도, <b>Breusch-Pagan</b></td><td>p값·신뢰구간 왜곡</td></tr><tr><td><b>정규성</b></td><td>잔차가 정규분포</td><td><b>Q-Q plot</b>, Jarque-Bera</td><td>소표본서 p값 부정확</td></tr><tr><td><b>독립성</b></td><td>잔차끼리 무관</td><td><b>Durbin-Watson</b></td><td>표준오차 과소가짜 유의</td></tr></table></div>
+<p>여기에 <b>다중공선성</b>(피처 겹침)과 <b>영향점</b>(한 점이 회귀선 좌우)도 함께 봅니다.</p>
+<blockquote><p><b>핵심 구분 (자주 헷갈림):</b> 선형성이 깨지면 <b>계수 자체가 틀립니다</b>(모델이 관계를 잘못 그림). 반면 등분산·정규·독립이 깨지면 <b>계수는 대충 맞는데 그 계수의 '불확실성'(p값·CI)이 틀립니다</b>. 전자는 "답이 틀린 것", 후자는 "답은 맞는데 얼마나 확신할지가 틀린 것" — 처방이 다릅니다.</p></blockquote>
+<h4>2. 잔차도 &amp; Q-Q plot — 눈으로 진단</h4>
+<div class="codebox"><pre><code>   좋은 잔차도(등분산)            나쁜 잔차도(이분산)
+   잔차│ ·  · · ·  ·             잔차│        ·    ·
+      0│·──·──·──·──·  무작위       0│·─·──·───·──── 깔때기(퍼짐)
+      │· ·  ·  · ·                  │· ·   ·      ·
+      └──────────── 예측값           └──────────────── 예측값</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>예측값이 커질수록 잔차가 <b>부채꼴로 벌어지면 이분산</b>. Q-Q plot에서 점이 직선을 크게 벗어나면 <b>비정규</b>. 그림으로 의심하고, 검정으로 확정합니다.</p></blockquote>
+<blockquote><p><b>Q-Q plot 읽는 직관:</b> "우리 잔차의 분위수"를 "완벽한 정규분포의 분위수"와 짝지어 찍은 그림입니다. <b>잔차가 정규면 점들이 대각선 위에 곧게</b> 놓입니다. 양끝이 위/아래로 휘면 꼬리가 두껍다(극단값 많음)는 뜻. "점이 직선을 따라가나?"만 보면 됩니다.</p></blockquote>
+<blockquote><p>‍ <b>실무 순서:</b> 항상 <b>그림 먼저, 검정 나중</b>입니다. 그림은 "무엇이·어떻게" 잘못됐는지(깔때기? 곡선? 특정 구간?)를 보여주고, 검정은 "통계적으로 유의한가"를 도장 찍습니다. 검정 p값만 보면 원인을 놓칩니다.</p></blockquote>
+<h4>3. 통계 검정 — 등분산·독립성·정규성 (실행값)</h4>
+<div class="tbl"><table><tr><th>검정</th><th>무엇을</th><th>실행값</th><th>판정</th></tr><tr><td><b>Breusch-Pagan</b></td><td>등분산성</td><td>p = <b>0.0001</b></td><td>p&lt;0.05  <b>이분산(위배)</b></td></tr><tr><td><b>Durbin-Watson</b></td><td>독립성(자기상관)</td><td><b>1.84</b></td><td>≈2  독립 OK</td></tr><tr><td><b>Jarque-Bera</b></td><td>정규성</td><td>p = <b>0.0000</b></td><td>p&lt;0.05  <b>비정규(위배)</b></td></tr></table></div>
+<div class="codebox"><span class="lang">python</span><pre><code>from statsmodels.stats.diagnostic import het_breuschpagan
+from statsmodels.stats.stattools import durbin_watson, jarque_bera
+het_breuschpagan(m.resid, m.model.exog)[1]   # 0.0001  이분산
+durbin_watson(m.resid)                        # 1.84   독립 OK
+jarque_bera(m.resid)[1]                        # 0.0000  비정규</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>세 검정이 실제로 '무엇을 묻는지' (직관):</b></p>
+<ul><li><b>Breusch-Pagan</b> = "잔차의 <b>크기</b>가 x에 따라 달라지나?"  달라지면 이분산. (잔차²을 x로 회귀해 봄)</li><li><b>Durbin-Watson</b> = "<b>연속된</b> 잔차가 서로 닮았나?"  닮으면 자기상관. 0~4 범위, <b>2 근처면 무관</b>, 0에 가까우면 양의 자기상관.</li><li><b>Jarque-Bera</b> = "잔차의 <b>왜도·첨도</b>가 정규(0, 3)에서 벗어났나?"  벗어나면 비정규. (심화편의 왜도·첨도가 여기서 재등장)</li></ul></blockquote>
+<blockquote><p>‍ <b>판정 주의 — 표본이 크면 검정이 너무 예민:</b> n이 크면 사소한 위배도 p&lt;0.05로 "위배"라 외칩니다. 그래서 실무에선 <b>p값만 보지 말고 "얼마나 심한가"(그림·효과크기)</b> 를 함께 봅니다. 특히 정규성은 표본이 크면(중심극한정리) 다소 어긋나도 p값이 견고해서 관대하게 봅니다.</p></blockquote>
+<h4>4. 영향점 — Cook's Distance</h4>
+<p>한 관측치가 회귀선을 통째로 끌어당기는지 봅니다. <b>Cook's D &gt; 4/n</b> 이면 영향점 후보입니다.</p>
+<div class="codebox"><pre><code>   Cook&#x27;s D
+      │                    ●  관측치 #16 (D=0.38, 임계 0.036 초과)
+      │  ┊
+   ───┊──┊─┊──┊─── 임계 4/n
+      ┊┊┊┊┊┊┊┊┊┊  나머지는 정상</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>실행값:</b> 임계 4/n = 0.036, 최대 Cook's D = <b>0.38 (관측치 #16)</b>, 임계 초과 11개.</p>
+<blockquote><p><b>Cook's D의 직관:</b> "이 점 <b>하나를 빼면</b> 모든 예측값이 얼마나 흔들리나"를 한 숫자로 잰 겁니다. D가 크다 = 그 점이 회귀선을 혼자 크게 좌우한다. 단순회귀에서 배운 "이상치가 회귀선을 끌어당긴다(제곱 벌점)"를 <b>정량화</b>한 지표예요. Anscombe ③④(사전분석 편)의 그 '한 점'을 숫자로 잡아내는 도구입니다.</p></blockquote>
+<blockquote><p><b>처방:</b> 영향점이 <b>입력 오류</b>면 제거, <b>진짜 극단값</b>이면 남기되 로버스트 회귀를 쓰거나 "<b>포함/제외 두 버전</b>"으로 결과를 보고합니다. 무작정 삭제는 편향을 만듭니다.</p></blockquote>
+<blockquote><p>‍ <b>실무 팁 — '두 버전 보고'가 정석:</b> 영향점이 진짜 값인지 애매할 때, 실무에선 <b>"영향점 포함 시 계수 A, 제외 시 계수 B"</b> 를 나란히 보고합니다. 결론이 그 한 점에 좌우된다면(A와 B가 크게 다르면) 그 자체가 중요한 발견이고, 비슷하다면 "결과가 견고하다"는 안심 근거가 됩니다. 심화편의 이상치 3분류(오류/진짜/값 아님) 프레임을 여기서 그대로 씁니다.</p></blockquote>
+<h4>5. 다중공선성 — VIF</h4>
+<p>'광고비'와 거의 같은 '광고비_중복지표'를 함께 넣으면:</p>
+<div class="codebox"><pre><code>   VIF:  광고비 60.0 · 광고비_중복지표 60.0 · 할인율 1.0 · 방문자수 1.0
+                ▲ 둘이 거의 같은 정보  VIF 폭발(임계 10)
+   그 결과 계수가 요동:  광고비 = +5.6,  중복지표 = −2.7
+    서로 상쇄하며 부호까지 이상. &#x27;누구 덕인지&#x27; 못 가림  해석 붕괴.</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>VIF는 이번이 세 번째 등장입니다:</b> 심화편(파생변수 겹침)·다중회귀(계수 해석)에 이어 여기서 또 나옵니다. 그만큼 회귀 전 과정을 관통하는 핵심 점검이에요. 다만 여기서 새로 배우는 건 <b>처방</b> — 지금까지는 "제거·병합"이었지만, 오늘은 근본 해법 하나가 더 생깁니다.</p></blockquote>
+<blockquote><p>VIF &gt; 10이면 변수 제거·병합, 또는 <b>정규화(Part 2)</b> 로 다스립니다. 공선성의 근본 해법 중 하나가 정규화라, 자연스럽게 Part 2로 이어집니다. (Ridge가 특히 공선성에 강합니다 — 겹친 계수의 '요동'을 눌러주거든요.)</p></blockquote>
+<h4>6. 진단 요약 — 위반하면 무엇을 하나</h4>
+<div class="tbl"><table><tr><th>위반</th><th>증상</th><th>처방</th></tr><tr><td><b>이분산</b></td><td>잔차 깔때기, BP p&lt;0.05</td><td>로그변환, <b>로버스트 표준오차(HC)</b>, 가중회귀</td></tr><tr><td><b>비정규</b></td><td>Q-Q 벗어남, JB p&lt;0.05</td><td>타깃 변환, 영향점 점검(표본 크면 관대)</td></tr><tr><td><b>자기상관</b></td><td>DW≠2</td><td>시계열 모델, 시차 변수</td></tr><tr><td><b>영향점</b></td><td>Cook's D 큼</td><td>원인 확인  제거/로버스트/두 버전 보고</td></tr><tr><td><b>공선성</b></td><td>VIF&gt;10</td><td>변수 제거·병합, <b>정규화</b></td></tr></table></div>
+<blockquote><p>‍ <b>실무에서 가장 자주 쓰는 처방:</b> 이분산은 대개 <b>로버스트 표준오차(HC3)</b> 한 줄(<code>.fit(cov_type="HC3")</code>)로 실무적으로 해결합니다 — 계수는 그대로 두고 p값·CI만 이분산에 강하게 다시 계산해요. "완벽한 모델"보다 "결론이 견고한 모델"이 실무 목표입니다.</p></blockquote>
+<h3>Part 2. 정규화 (Regularization)</h3>
+<h4>7. 과적합 문제 — 변수가 많으면 잡음까지 외운다</h4>
+<p><b>과적합(overfitting):</b> 특성이 많거나 표본이 적으면, 모델이 훈련 데이터의 <b>우연한 잡음까지 외워</b> 새 데이터에서 무너집니다.</p>
+<p><b>실험 (특성 51개 · 훈련 65개 · 시험 35개):</b></p>
+<div class="codebox"><pre><code>                train R²    test R²
+   OLS           0.904      -1.089    train 압도, test는 &#x27;음수&#x27;(평균 예측만도 못함!)
+                                        특성 51개로 잡음까지 외운 결과 = 과적합</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>test R²가 음수라는 것</b>은 "차라리 전체 평균으로 찍는 게 낫다"는 뜻입니다. OLS가 train에서 R²=0.90으로 화려하지만, 그건 <b>암기</b>였을 뿐 일반화가 아닙니다.</p></blockquote>
+<blockquote><p><b>왜 R²가 음수가 될까 (직관):</b> R² = 1 − SSE/SST였죠(단순회귀 편). test에서 모델의 오차(SSE)가 <b>그냥 평균으로 찍은 오차(SST)보다 더 크면</b> SSE/SST &gt; 1이 되어 R²가 음수가 됩니다. 훈련 데이터에만 맞춘 울퉁불퉁한 곡선이 새 데이터에선 평균선보다도 엉망이라는 뜻 — 과적합의 극적인 증거입니다.</p></blockquote>
+<blockquote><p><b>왜 변수가 많으면 과적합하나:</b> 변수(=모델이 돌릴 수 있는 손잡이)가 표본보다 많거나 비슷하면, 모델은 <b>진짜 패턴이 아니라 그 표본의 우연한 잡음에 손잡이를 맞춰버립니다.</b> 65개 데이터에 51개 손잡이 — 거의 '점마다 외우기'가 가능해요. train은 완벽, test는 붕괴. 이것이 <b>편향-분산 트레이드오프</b>에서 '분산(variance)이 폭발'한 상태입니다.</p></blockquote>
+<h4>8. 정규화 원리 — 손실 + 계수 벌점</h4>
+<p>OLS는 <b>잔차제곱합(SSE)</b> 만 최소화합니다. 정규화는 여기에 <b>계수 크기 벌점</b>을 더해, 모델이 지나치게 복잡해지지 못하게 합니다.</p>
+<p>$$\text{Ridge (L2):}\quad \min; SSE + \alpha\sum b_j^2$$</p>
+<p>$$\text{Lasso (L1):}\quad \min; SSE + \alpha\sum |b_j|$$</p>
+<ul><li><b>α (alpha, λ):</b> 벌점 세기. <b>크면</b> 계수를 더 강하게 0쪽으로 눌러 <b>단순한 모델</b>.</li><li><b>Ridge (L2):</b> 계수를 <b>골고루 축소</b>(완전히 0은 아님). 공선성에 강함.</li><li><b>Lasso (L1):</b> 일부 계수를 <b>정확히 0</b>으로  <b>자동 변수 선택</b>(sparse).</li></ul>
+<div class="codebox"><pre><code>   OLS:      큰 계수 허용  잡음에 과민  과적합
+   Ridge:    ─┤├─  모든 계수를 안쪽으로 축소
+   Lasso:    ─┤ 0  약한 계수는 아예 0으로 잘라냄(선택)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>벌점의 직관:</b> OLS에게 "오차만 줄여"라고 하면 계수를 마음껏 키워 잡음까지 맞춥니다. 정규화는 "오차도 줄이되, <b>계수를 크게 쓰면 벌금</b>"이라는 조건을 겁니다. 그러면 모델은 "정말 값어치 있는 변수에만 계수를 쓰고" 나머지는 포기해요. <b>복잡함에 세금을 매기는 것</b> — 그게 정규화입니다.</p></blockquote>
+<blockquote><p><b>Lasso는 왜 '정확히 0', Ridge는 왜 '0 근처까지만'? (핵심 기하 직관):</b> 벌점의 모양이 다릅니다. L2(Σb²)는 <b>원(공)</b> 모양 제약, L1(Σ|b|)은 <b>마름모(다이아몬드)</b> 모양 제약이에요. 오차 등고선이 이 제약과 처음 닿는 지점이 해가 되는데 — 마름모는 <b>뾰족한 꼭짓점(축 위, 즉 어떤 계수=0)</b> 에서 닿기 쉽습니다. 그래서 Lasso는 계수를 딱 0으로 만들고(변수 선택), 매끄러운 원인 Ridge는 축에 딱 걸릴 일이 드물어 0 근처까지만 줄입니다. "뾰족하면 0을 만들고, 둥글면 줄이기만 한다."</p></blockquote>
+<div class="codebox"><pre><code>   Lasso(L1) 제약: 마름모◇      Ridge(L2) 제약: 원○
+        b2│  ◇  꼭짓점=축         b2│  ○
+          │ ◇ ◇  (여기서 닿음         │ ○ ○  (축이 아닌 데서
+        ──┼◇───◇── b1                ──┼○───○── b1   닿음  0 안 됨)
+          │ ◇ ◇    b1=0 발생!        │ ○ ○</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>9. 성능 비교 — 정규화가 일반화를 되살린다 (실행값)</h4>
+<div class="tbl"><table><tr><th>모델</th><th>test R²</th><th>test RMSE</th><th>0 아닌 계수</th></tr><tr><td>OLS</td><td><b>−1.089</b></td><td>6.48</td><td>51 / 51</td></tr><tr><td>Ridge</td><td><b>0.353</b></td><td>3.60</td><td>51 / 51 (축소만)</td></tr><tr><td><b>Lasso</b></td><td><b>0.490</b></td><td><b>3.20</b></td><td><b>10 / 51</b> (선택!)</td></tr><tr><td>ElasticNet</td><td>0.46</td><td>3.3</td><td>~12 / 51</td></tr></table></div>
+<div class="codebox"><span class="lang">python</span><pre><code>from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import RidgeCV, LassoCV
+sc = StandardScaler().fit(X_train)          #  표준화 (train으로만 fit)
+ridge = RidgeCV(alphas=np.logspace(-2,3,80)).fit(sc.transform(X_train), y_train)
+lasso = LassoCV(alphas=np.logspace(-3,2,80), max_iter=12000).fit(sc.transform(X_train), y_train)
+# 선택된 α: Ridge≈47, Lasso≈0.34 (교차검증이 자동 선택)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>결과 요약:</b> OLS는 test R²가 <b>−1.09로 붕괴</b>했지만 Ridge·Lasso는 <b>양수로 회복</b>. 특히 <b>Lasso가 가장 높은 test R²(0.49)</b> 를 내면서 계수 대부분을 0으로 만들어 <b>51개  약 10개</b> 특성만 남깁니다(자동 변수 선택).</p></blockquote>
+<blockquote><p><b>RMSE도 함께 보는 이유:</b> R²는 "몇 % 설명"이라 직관적이지만 단위가 없습니다. <b>RMSE는 "평균적으로 몇 만큼 틀리나"를 원래 단위로</b> 알려줘요(6.48  3.20으로 오차 절반). 실무 보고엔 "R² 0.49(설명력)"와 "RMSE 3.2(평균 오차)"를 <b>함께</b> 제시하면 설득력이 큽니다.</p></blockquote>
+<h4>10. 계수 비교 — Lasso의 '변수 선택'</h4>
+<div class="codebox"><pre><code>   특성        OLS        Ridge      Lasso
+   진짜1      요동 큼      나눠 가짐    살림
+   진짜1_중복  요동(반대부호) 나눠 가짐    0 (죽임)
+   잡음1~45   제각각 큼    조금씩        대부분 0</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>핵심:</b> OLS는 공선성 탓에 <code>진짜1</code>·<code>진짜1_중복</code>의 계수가 큰 폭으로 <b>요동</b>(부호 상쇄)합니다. <b>Ridge는 둘이 나눠 갖고</b>, <b>Lasso는 하나를 0으로 죽여</b> 정리합니다. Lasso가 살린 특성은 대부분 '진짜' 신호 — 45개 잡음 대부분을 걸러냈습니다.</p></blockquote>
+<blockquote><p>‍ <b>Lasso를 '탐색 도구'로:</b> 변수가 수백 개인데 뭐가 중요한지 모를 때, Lasso를 먼저 돌려 <b>살아남은 소수</b>를 봅니다. 그게 곧 후보 변수 리스트예요. 다만 공선된 변수 중 Lasso가 '누구를 살리고 누구를 죽일지'는 다소 임의적이라(둘 중 아무거나 하나), <b>"죽은 변수 = 무의미"로 단정하지는 마세요.</b> 해석까지 필요하면 도메인 지식으로 재확인합니다.</p></blockquote>
+<h4>11. Ridge vs Lasso vs ElasticNet — 언제 무엇을</h4>
+<div class="tbl"><table><tr><th>방법</th><th>벌점</th><th>특징</th><th>언제 쓰나</th></tr><tr><td><b>Ridge (L2)</b></td><td>Σb²</td><td>계수 골고루 축소(0 아님)</td><td>공선성, 모든 변수가 조금씩 기여</td></tr><tr><td><b>Lasso (L1)</b></td><td>Σ</td><td>b</td><td></td><td>일부 계수 정확히 0(선택)</td><td>변수 많고 <b>진짜는 소수</b></td></tr><tr><td><b>ElasticNet</b></td><td>L1+L2</td><td>선택 + 그룹 안정성</td><td>상관된 변수 그룹이 많을 때</td></tr></table></div>
+<blockquote><p>‍ <b>실무 선택 가이드:</b> 확신이 없으면 <b>ElasticNet부터</b> 시작하는 게 안전합니다(Ridge·Lasso를 특수 경우로 포함). "변수를 추려 보고서에 이유를 써야 한다"  <b>Lasso</b>(희소 해석). "다 조금씩 관련 있고 예측만 잘하면 된다·공선성이 심하다"  <b>Ridge</b>. "상관된 변수가 떼로 있다"  <b>ElasticNet</b>.</p></blockquote>
+<blockquote><p><b>표준화는 필수:</b> 정규화 전 반드시 <b>StandardScaler</b>로 스케일을 통일하세요. 스케일이 다르면 단위가 큰 변수만 벌점을 크게 받아 불공정합니다. 그리고 <b>스케일러는 train으로만 fit</b>(누수 방지, 심화편·다중회귀편과 동일 원칙).</p></blockquote>
+<blockquote><p><b>α와 편향-분산 트레이드오프:</b> α를 키우면 계수가 축소되어 <b>분산·편향</b>(더 단순·안정). α를 줄이면 OLS에 가까워져 과적합 위험. <b>최적 α는 교차검증(CV)</b> 으로 고릅니다 — <code>RidgeCV</code>·<code>LassoCV</code>가 자동으로 여러 α를 시험해 test 오차가 가장 작은 값을 택합니다.</p></blockquote>
+<div class="codebox"><pre><code>   편향-분산 트레이드오프 (α를 키울수록 )
+   오차│＼                    ／   총오차
+      │ ＼＿            ＿／
+      │    ＼＿＿＿＿＿／   최적 α (총오차 최소, CV가 찾아줌)
+      │  분산         편향
+      └─────────────────────── α (벌점 세기)
+   작은 α = OLS쪽(과적합)      큰 α = 과하게 단순(과소적합)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>오늘의 3줄 정리</h4>
+<ol><li><b>진단:</b> 회귀의 4가정(선형·등분산·정규·독립)을 잔차그림+검정(BP·DW·JB)으로 점검하고, <b>영향점(Cook's D)·공선성(VIF)</b> 도 확인한다. 선형성 위배는 '계수가 틀림', 나머지는 'p값·CI가 틀림'.</li><li><b>정규화:</b> 변수가 많아 <b>과적합</b>하면(오늘 OLS test R²=−1.09), <b>계수 벌점</b>으로 억제 — Ridge(골고루 축소)·Lasso(0으로 선택, 마름모 꼭짓점 기하)로 test R²를 회복(0.49).</li><li><b>실무 규칙:</b> 정규화 전 <b>표준화</b>, α는 <b>CV로 선택</b>, 스케일러·대치는 <b>train 기준</b>(누수 방지). R²와 RMSE를 함께 보고.</li></ol>
+<h4>Step 4 전체를 마치며 — 우리가 걸어온 길</h4>
+<div class="codebox"><pre><code>   회귀란?(오프닝)    통계로 정제·파생(심화)    단순회귀    상관·EDA    다중회귀    진단·정규화(오늘)
+   ───────────────────────────────────────────────────────────────────────────────────────────
+   &quot;관계를 수식으로&quot;    &quot;믿을 데이터 만들기&quot;      &quot;직선 하나&quot;   &quot;관계 지도&quot;   &quot;여러 원인 통제&quot;  &quot;믿음+일반화&quot;</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>회귀 하나를 <b>왜 쓰는지  어떤 데이터로  어떻게 짓고  무엇을 조심하고  어떻게 검증하는지</b> 까지 한 바퀴를 돌았습니다. 관통하는 원칙은 하나였어요 — <b>"숫자를 뱉지 말고, 근거를 대고, 검증하고, 문장으로 번역하라."</b> 그게 데이터 사이언티스트가 회귀를 다루는 방식입니다.</p>
+<h4>부록 — 진단·정규화 치트시트 (배포용)</h4>
+<div class="tbl"><table><tr><th>목적</th><th>코드</th></tr><tr><td>등분산 검정</td><td><code>het_breuschpagan(resid, exog)</code></td></tr><tr><td>독립성</td><td><code>durbin_watson(resid)</code></td></tr><tr><td>정규성</td><td><code>jarque_bera(resid)</code></td></tr><tr><td>영향점</td><td><code>OLSInfluence(model).cooks_distance</code></td></tr><tr><td>로버스트 SE(이분산 처방)</td><td><code>sm.OLS(y,X).fit(cov_type="HC3")</code></td></tr><tr><td>공선성</td><td><code>variance_inflation_factor(X, i)</code></td></tr><tr><td>Ridge(CV)</td><td><code>RidgeCV(alphas=...).fit(X_std, y)</code></td></tr><tr><td>Lasso(CV)</td><td><code>LassoCV(alphas=..., max_iter=...).fit(X_std, y)</code></td></tr><tr><td>표준화</td><td><code>StandardScaler().fit(X_train)</code></td></tr></table></div>
+<h5>실무 체크리스트 (모델 신뢰 전 자문)</h5>
+<ul><li class="task"><label><input type="checkbox"> <span>잔차도·Q-Q를 <b>눈으로</b> 먼저 봤나? (검정 p값만 보지 않았나)</span></label></li><li class="task"><label><input type="checkbox"> <span>이분산이면 <b>로버스트 SE(HC3)</b> 를 적용했나?</span></label></li><li class="task"><label><input type="checkbox"> <span><b>영향점</b>을 확인하고, 애매하면 '포함/제외 두 버전'을 봤나?</span></label></li><li class="task"><label><input type="checkbox"> <span>변수 많음/공선성  <b>정규화</b>를 고려했나?</span></label></li><li class="task"><label><input type="checkbox"> <span>정규화 전 <b>표준화</b>했고, 스케일러를 <b>train으로만</b> fit했나?</span></label></li><li class="task"><label><input type="checkbox"> <span>α를 <b>교차검증</b>으로 골랐나? (임의로 정하지 않았나)</span></label></li><li class="task"><label><input type="checkbox"> <span><b>test 셋(또는 CV)</b> 으로 일반화를 확인했나?</span></label></li></ul>
+<p><i>이 교안의 모든 수치(BP p=0.0001·JB p&lt;0.001·Cook's D 0.38·VIF 60, OLS test R²=−1.089  Ridge 0.353  Lasso 0.490, 특성 5110)는 <code>reg_diag.csv</code>·<code>reg_features.csv</code>로 statsmodels·scikit-learn으로 실행·검증했습니다. 과적합정규화 회복과 Lasso 변수선택 메커니즘은 별도 합성실험으로도 방향을 재확인했습니다.</i></p></section><section class="card" id="stage8"><h2>Stage 8 · 캡스톤 — HR People Analytics</h2><h3>개요</h3>
+<blockquote><p><b>과정</b> 데이터 사이언티스트 핵심 역량 · <b>Step 4 캡스톤(회귀 통합)</b> · <b>형태</b> 개인/팀 프로젝트</p></blockquote>
+<p><b>데이터</b> <code>hr_employees_raw.csv</code> (직원 900명, 지저분한 원본) · <b>제출</b> 완성 노트북 + 1페이지 요약 리포트</p>
+<blockquote></blockquote>
+<h4>1. 프로젝트 배경 (왜 이 문제인가)</h4>
+<p>한 회사의 인사팀이 고민합니다. <i>"핵심 인재가 자꾸 나간다. 누가 이직 위험이 큰지 <b>미리</b> 알 수 없을까?"</i></p>
+<p>이직을 '예/아니오'로 바로 예측(분류)할 수도 있지만, 이 프로젝트는 더 <b>설득력 있는 회귀 접근</b>을 씁니다.</p>
+<blockquote><p><b>핵심 아이디어:</b> 직원의 특성(경력·직급·학력·평가 등)으로 <b>"이 사람이 받아야 할 공정 연봉"</b> 을 회귀로 예측한다. 그리고 <b>실제 연봉이 예측(공정 연봉)보다 크게 낮은 직원(음의 잔차)</b> 을 <i>저평가 = 이직 위험군</i> 으로 본다.</p></blockquote>
+<p>이 접근은 실무에서 강력합니다 — 단순히 "이직할 것 같다"가 아니라 <b>"얼마나 저평가됐는지(만원 단위)"</b> 까지 말해주므로, <b>연봉 조정이라는 구체적 액션</b>으로 바로 이어집니다. 포트폴리오·면접에서 "회귀 잔차로 리텐션 인사이트를 냈다"는 스토리는 매우 인상적입니다.</p>
+<h4>2. 비즈니스 목표 &amp; 성공 지표</h4>
+<div class="tbl"><table><tr><th>항목</th><th>내용</th></tr><tr><td><b>예측 대상(타깃)</b></td><td><code>연봉_만원</code> (연속형)</td></tr><tr><td><b>비즈니스 질문</b></td><td>① 무엇이 연봉을 좌우하나? ② 누가 저평가(이직 위험)인가?</td></tr><tr><td><b>모델 성공 지표</b></td><td>홀드아웃 test <b>R²·RMSE</b> (예측력)</td></tr><tr><td><b>비즈니스 성공 지표</b></td><td>저평가 그룹의 <b>실제 이직률이 유의미하게 높은가</b>(인사이트 타당성)</td></tr></table></div>
+<blockquote><p><code>이직여부</code> 컬럼은 <b>모델 입력·타깃이 아닙니다.</b> 오직 마지막에 "잔차 기반 저평가 그룹이 실제로 더 많이 이직했는가"를 <b>검증</b>하는 용도로만 씁니다. (모델에 넣으면 목적 훼손)</p></blockquote>
+<h4>3. 데이터 사전 (<code>hr_employees_raw.csv</code>)</h4>
+<div class="tbl"><table><tr><th>컬럼</th><th>설명</th><th>유형</th><th>비고(지저분함)</th></tr><tr><td>사번</td><td>직원 ID</td><td>문자</td><td>일부 <b>중복</b> 행 존재</td></tr><tr><td>부서</td><td>개발/영업/마케팅/생산/재무/인사</td><td>범주</td><td></td></tr><tr><td>직급</td><td>사원~부장</td><td>범주(순서)</td><td></td></tr><tr><td>직무</td><td>(직급과 동일 값)</td><td>범주</td><td>중복 정보  공선성 주의</td></tr><tr><td>나이</td><td>만 나이</td><td>숫자</td><td>경력과 상관 높음</td></tr><tr><td>성별</td><td>남/여</td><td>범주</td><td>형평성 분석용</td></tr><tr><td>최종학력</td><td>고졸~박사</td><td>범주(순서)</td><td><b>'대졸'·'대학원졸' 표기 혼재</b></td></tr><tr><td>총경력_년</td><td>총 경력(년)</td><td>숫자</td><td><b>'10년' 문자 섞임·결측</b></td></tr><tr><td>근속연수</td><td>현 회사 근속</td><td>숫자</td><td>경력과 상관</td></tr><tr><td>직무평가</td><td>1~5</td><td>숫자(순서)</td><td></td></tr><tr><td>교육이수시간</td><td>연간 교육시간</td><td>숫자</td><td><b>결측 다수</b></td></tr><tr><td>연봉_만원</td><td><b>타깃</b></td><td>숫자</td><td><b>0·999999 오류값</b> 존재</td></tr><tr><td>이직여부</td><td>1=이직, 0=재직</td><td>이진</td><td><b>검증 전용</b>(모델 금지)</td></tr></table></div>
+<p><b>데이터 규모:</b> 약 912행(중복 포함)  정제 후 약 897명.</p>
+<h4>4. 단계별 과제 (6단계 파이프라인)</h4>
+<p>이 과정에서 배운 전 기법을 순서대로 통합합니다. <b>각 단계에서 "왜 그렇게 했는지" 근거를 노트북에 적으세요</b> — 채점의 핵심입니다.</p>
+<h5>Phase 1. 문제 이해 &amp; 탐색(EDA) — 사전분석</h5>
+<ul><li><code>describe·info·isna·duplicated</code>로 첫 진단.</li><li>타깃(연봉) 분포·왜도 확인  변환 필요성 판단.</li><li><b>상관행렬·히트맵</b>으로 타깃 후보·공선성 미리보기. (경력·나이·근속·직급이 서로 얼마나 겹치나?)</li><li>부서·직급별 연봉 박스플롯.</li></ul>
+<h5>Phase 2. 데이터 정제 — 통계적 근거로</h5>
+<ul><li><b>중복 제거</b>(완전 일치 행).</li><li><b>타입·표기 통일</b>: <code>'10년'10.0</code>, <code>'대졸''학사'</code>, <code>'대학원졸''석사'</code>.</li><li><b>이상치 처리</b>: 연봉 <code>0</code>·<code>999999</code>는 오류  제거(IQR·도메인 근거 제시).</li><li><b>결측 대치</b>: 총경력·교육시간  분포 보고 평균/중앙값 선택(근거 명시).</li></ul>
+<h5>Phase 3. 피처 엔지니어링</h5>
+<ul><li>순서형 인코딩: 학력·직급·평가를 순서값으로.</li><li>원-핫: 부서 등 순서 없는 범주(<code>drop_first</code>).</li><li>(선택) 파생: 경력 비선형(√경력·경력²), 경력 대비 근속 비율 등. <b>타깃 상관·설명력으로 검증.</b></li></ul>
+<h5>Phase 4. 모델링 — 단순  다중</h5>
+<ul><li><b>단순회귀 baseline</b>: 총경력  연봉. 계수·R² 해석.</li><li><b>다중회귀</b>: 여러 변수 동시 투입. 각 계수를 <b>"다른 조건 고정 시"</b> 로 해석.</li><li>학습/평가 분리, <b>표준화·대치는 train 기준</b>(누수 방지).</li></ul>
+<h5>Phase 5. 진단 &amp; 개선</h5>
+<ul><li><b>잔차 4가정</b>: 잔차도·Q-Q, <b>Breusch-Pagan(이분산)·Durbin-Watson·Jarque-Bera</b>.</li><li><b>VIF</b>로 공선성(경력·나이·근속·직급) 점검  처리(변수 정리 또는 정규화).</li><li>(선택) <b>Ridge/Lasso</b>로 안정화·특성 선택, test 성능 비교.</li></ul>
+<h5>Phase 6. 해석 &amp; 인사이트 핵심</h5>
+<ul><li><b>계수 해석</b>: 무엇이 연봉을 얼마나 좌우하나(직급·학력·평가…).</li><li><b>잔차 = 저평가 지표</b>: 잔차 하위 그룹(실제≪예측)을 '이직 위험군'으로 정의.</li><li><b>검증</b>: <code>이직여부</code>로 — 저평가 그룹의 실제 이직률이 전체보다 높은가?</li><li><b>제언</b>: 저평가 핵심 인재 top-N 리스트, 연봉 조정 시나리오.</li></ul>
+<h4>5. 제출물</h4>
+<ol><li><b>완성 노트북(.ipynb)</b> — 6단계 전 과정, 코드+그래프+<b>해석 텍스트</b>.</li><li><b>1페이지 요약 리포트</b> — 문제·접근·핵심 그래프 2~3개·인사이트·제언(비전문가용).</li><li>(선택) 저평가 이직 위험군 top-20 CSV.</li></ol>
+<h4>6. 평가 루브릭 (100점)</h4>
+<div class="tbl"><table><tr><th>항목</th><th>배점</th><th>무엇을 보나</th></tr><tr><td>정제의 <b>근거</b></td><td>20</td><td>각 처리를 통계·도메인 근거로 설명했는가</td></tr><tr><td><b>피처 설계</b> 타당성</td><td>20</td><td>인코딩·파생·변환이 합리적이고 검증됐는가</td></tr><tr><td><b>모델링·진단</b></td><td>25</td><td>단순다중, 잔차 4가정·VIF 점검, 누수 방지</td></tr><tr><td><b>정규화·검증</b></td><td>15</td><td>과적합 점검, test 성능, (정규화 활용)</td></tr><tr><td><b>해석·인사이트</b></td><td>20</td><td>계수 해석 + <b>잔차 이직 인사이트</b>를 액션으로</td></tr></table></div>
+<blockquote><p><b>가중의 방향:</b> '정답 코드'보다 <b>"왜 그렇게 결정했고, 그래서 무슨 액션인가"</b> 에 점수가 쏠려 있습니다. 실무·면접에서 보는 그대로입니다.</p></blockquote>
+<h4>8. 취업 활용 팁 (포트폴리오·면접)</h4>
+<ul><li><b>한 문장 스토리:</b> "지원자의 특성으로 '공정 연봉'을 회귀 예측하고, <b>잔차로 저평가 이직 위험군을 탐지</b>해, 리텐션 예산을 만원 단위로 제안했다."</li><li><b>면접에서 강조할 것:</b> 정제 판단의 근거, 공선성·이분산을 <b>진단하고 처리</b>한 점, 그리고 <b>모델 결과를 비즈니스 액션(연봉 조정)으로 번역</b>한 점.</li><li><b>GitHub README</b>에 요약 리포트·핵심 그래프 2개(요인별 기여, 잔차 분위별 이직률)를 넣으면 강력합니다.</li><li><b>확장 아이디어(다음 단계):</b> 같은 데이터로 <code>이직여부</code>를 <b>로지스틱 회귀</b>로 직접 예측  회귀(저평가 정도)와 분류(이직 확률)를 비교.</li></ul>
+<p><i>원본 데이터 <code>hr_employees_raw.csv</code>와 강사용 완성 노트북·수강생용 스타터 노트북이 함께 제공됩니다. 모든 참고 수치는 실제 데이터로 검증했습니다.</i></p></section><section class="card" id="stage9"><h2>Stage 9 · 셀프 실습 — 카페 일매출 예측</h2><h3>개요</h3>
+<blockquote><p><b>누구를 위한 것?</b> 회귀를 배웠지만 <b>혼자 처음부터 해보고 싶은</b> 분</p></blockquote>
+<p><b>난이도</b>  (쉬움) · <b>소요 시간</b> 40~60분 · <b>준비물</b> Python(주피터/코랩), 아래 3개 파일</p>
+<blockquote></blockquote>
+<h4>함께 받은 파일</h4>
+<div class="tbl"><table><tr><th>파일</th><th>용도</th></tr><tr><td><code>cafe_sales.csv</code></td><td>실습 데이터 (카페 120곳)</td></tr><tr><td><code>셀프실습_카페매출예측_빈칸.ipynb</code></td><td><b>여러분이 채울</b> 실습 노트북 (<code>____</code> 빈칸)</td></tr><tr><td><code>셀프실습_카페매출예측_정답.ipynb</code></td><td>막히거나 확인할 때 보는 <b>정답본</b></td></tr></table></div>
+<blockquote><p><b>먼저 빈칸 노트북으로 스스로</b> 해보고, 정답본은 <b>막힐 때만</b> 열어보세요. 스스로 채우는 게 실력이 됩니다.</p></blockquote>
+<h4>이 실습에서 배우는 것</h4>
+<p>카페 정보(좌석·방문객·평점·역세권·광고비)로 <b>일매출을 예측</b>하는 모델을 만들며, 회귀의 핵심 흐름을 몸으로 익힙니다.</p>
+<div class="codebox"><pre><code>   데이터 보기  결측 채우기  상관 확인  단순회귀  다중회귀  예측</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>어려운 진단·정규화는 뺐어요. <b>"관계를 보고  모델을 만들고  예측한다"</b> 는 큰 그림에만 집중합니다.</p>
+<h4>시작하는 법</h4>
+<ol><li>세 파일을 같은 폴더에 둡니다.</li><li><code>셀프실습_카페매출예측_빈칸.ipynb</code> 를 주피터/코랩에서 엽니다.</li><li>셀을 <b>위에서부터 하나씩</b> 실행하며 <code>____</code>(빈칸)을 채웁니다.</li><li>각 빈칸 <b>바로 위 주석에 힌트</b>가 있어요. <code># 예상 결과:</code> 주석으로 답이 맞는지 확인하세요.</li></ol>
+<blockquote><p><b>빈칸 채우는 예:</b></p>
+<div class="codebox"><span class="lang">python</span><pre><code>r = df[&quot;일평균방문객&quot;].corr(df[&quot;____&quot;])   # 힌트: 타깃 컬럼명</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><code>____</code> 를 <code>일매출_만원</code> 으로 바꾸면 됩니다.</p></blockquote>
+<h4>단계별 가이드 (무엇을·왜)</h4>
+<p><b>0단계. 준비</b> — 라이브러리 불러오기. 그대로 실행만 하면 됩니다.</p>
+<p><b>1단계. 데이터 보기</b> — <code>head()</code>(미리보기)·<code>describe()</code>(요약)·<code>isna().sum()</code>(결측 개수). 데이터를 처음 만나면 <b>항상 먼저 살펴봅니다.</b>  리뷰평점에 결측 6개 발견.</p>
+<p><b>2단계. 결측 채우기</b> — 리뷰평점 빈 값을 <b>중앙값</b>으로 채웁니다. <code>.median()</code> 으로 중앙값을 구해 <code>.fillna()</code> 에 넣어요. <i>왜 중앙값?</i> 평균보다 극단값에 덜 흔들려 안전합니다.</p>
+<p><b>3단계. 상관 확인</b> — <code>df["A"].corr(df["B"])</code> 로 두 변수의 상관계수(−1~+1)를. 산점도로 눈으로도 확인.  방문객매출 <b>약 0.67</b>(꽤 강한 양의 관계).</p>
+<p><b>4단계. 단순회귀</b> — 변수 <b>하나</b>(방문객)로 매출 예측. <code>sm.OLS(y, X).fit()</code>. <b>기울기</b>(방문객 1명당 매출 변화)와 <b>R²</b>(설명력, 0~1)를 확인.  기울기 ≈ 0.72, R² ≈ 0.45.</p>
+<p><b>5단계. 다중회귀</b> — 변수 <b>여럿</b>을 한꺼번에. 글자(역세권)는 <code>get_dummies</code> 로 0/1 숫자로 바꿔요.  <b>R²가 0.45  0.83으로 껑충!</b> 정보가 많을수록 예측이 정확해집니다. 계수로 각 변수의 영향도 확인.</p>
+<p><b>6단계. 예측</b> — 새 카페 정보를 넣어 <code>model2.predict(...)</code> 로 매출 예측.  약 195만원.</p>
+<p><b>7단계. 생각해보기</b> — 정답 없는 서술형. 배운 걸 내 말로 정리(가장 중요!).</p>
+<h4>셀프 체크 — 이 숫자가 나오면 정답!</h4>
+<div class="tbl"><table><tr><th>단계</th><th>확인</th><th>정답(근사)</th></tr><tr><td>2단계</td><td>리뷰평점 중앙값</td><td><b>4.0</b></td></tr><tr><td>2단계</td><td>남은 결측치</td><td><b>0개</b></td></tr><tr><td>3단계</td><td>방문객매출 상관</td><td><b>≈ 0.67</b></td></tr><tr><td>4단계</td><td>방문객 기울기 / R²</td><td><b>≈ 0.72 / 0.45</b></td></tr><tr><td>5단계</td><td>다중회귀 R²</td><td><b>≈ 0.83</b></td></tr><tr><td>5단계</td><td>리뷰평점 계수</td><td><b>≈ +37</b> (평점 1점당 매출 37만원)</td></tr><tr><td>5단계</td><td>역세권_예 계수</td><td><b>≈ +28</b> (역세권이면 28만원)</td></tr><tr><td>6단계</td><td>새 카페 예측 매출</td><td><b>≈ 195만원</b></td></tr></table></div>
+<blockquote><p>숫자가 조금 달라도 괜찮아요(반올림·버전 차이). <b>큰 값이 비슷하면 성공</b>입니다.</p></blockquote>
+<h4>자주 하는 실수 &amp; 해결</h4>
+<ul><li><b><code>FileNotFoundError</code></b>  csv가 노트북과 <b>같은 폴더</b>에 있는지 확인. (코랩은 파일을 업로드)</li><li><b><code>KeyError: '...'</code></b>  컬럼 이름 <b>오타</b>. 한글 컬럼명을 정확히(<code>일매출_만원</code>) 적었는지 확인.</li><li><b>한글이 네모(□)로 깨짐</b>  0단계 폰트 셀을 실행했는지 확인. (코랩은 <code>!apt-get install -y fonts-nanum</code> 후 런타임 재시작)</li><li><b><code>____</code> 때문에 에러(NameError)</b>  아직 안 채운 빈칸이 있다는 뜻. 그 셀의 <code>____</code> 를 채우세요.</li><li><b><code>get_dummies</code> 후 컬럼 없음</b>  <code>역세권_예</code> 는 인코딩 후 자동 생성됩니다. <code>drop_first=True</code> 를 넣었는지 확인.</li></ul>
+<h4>다 했다면 — 더 해보기 (선택, 조금 더 도전)</h4>
+<ol><li><b>다른 변수로 단순회귀</b>: 방문객 대신 <code>리뷰평점</code>으로 단순회귀를 해보고 R²를 비교해 보세요.</li><li><b>내 카페 예측</b>: 6단계의 숫자를 바꿔(예: 역세권_예=0) 매출이 어떻게 달라지는지 보세요.</li><li><b>상관 히트맵</b>: <code>df.corr(numeric_only=True)</code> 를 <code>plt.imshow(...)</code> 로 그려 어떤 변수가 매출과 관련 깊은지 한눈에.</li><li><b>잔차 살펴보기</b>: <code>model2.resid</code> 를 히스토그램으로 그려 예측이 크게 빗나간 카페가 있는지 확인.</li></ol>
+<h4>오늘의 핵심 3줄</h4>
+<ol><li>데이터는 <b>먼저 살펴보고</b>(요약·결측), 관계는 <b>상관·산점도</b>로 확인한다.</li><li><b>단순회귀</b>(변수 1개)보다 <b>다중회귀</b>(여러 개)가 보통 더 정확하다(R² 0.450.83).</li><li>회귀 <b>계수</b>는 "그 변수가 결과를 얼마나 바꾸는가"(평점 1점 = +37만원)이고, 완성된 모델로 <b>새 값을 예측</b>할 수 있다.</li></ol>
+<p><i>막히면 언제든 정답 노트북을 참고하세요. 중요한 건 '완벽'이 아니라 <b>직접 끝까지 해보는 경험</b>입니다. 화이팅!</i></p></section><section class="card" id="stage10"><h2>Stage 10 · 통계·머신러닝·딥러닝의 회귀 비교</h2><h3>개요</h3>
+<blockquote><p><b>한 줄 요약:</b> 셋 다 <b>"연속값을 예측한다"</b> 는 목표는 같지만, <b>무엇을 위해·어떻게</b> 하는지의 철학이 다릅니다.</p></blockquote>
+<p>통계는 <b>"왜"(설명)</b>, 머신러닝은 <b>"얼마나 잘 맞히나"(예측)</b>, 딥러닝은 <b>"복잡한 패턴을 스스로 학습"</b> 에 방점을 둡니다.</p>
+<blockquote></blockquote>
+<h4>0. 큰 그림 — 같은 목표, 다른 철학</h4>
+<div class="codebox"><pre><code>   같은 질문:  &quot;이 입력으로 숫자(매출·가격·수요…)를 예측하자&quot;
+
+   통계(Statistics)     &quot;왜 그런가?&quot;        계수·유의성·인과 근접, 가정 검정
+   머신러닝(ML)         &quot;얼마나 잘 맞히나?&quot;   일반화 성능(test), 교차검증, 앙상블
+   딥러닝(DL)           &quot;패턴을 스스로&quot;       신경망·표현학습, 비정형·대량 데이터</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>세 가지는 <b>경쟁 관계가 아니라 도구 상자</b>입니다. 문제와 데이터에 따라 고릅니다.</p>
+<h4>1. 핵심 관점 비교 (한눈에)</h4>
+<div class="tbl"><table><tr><th>관점</th><th>통계 회귀</th><th>머신러닝 회귀</th><th>딥러닝 회귀</th></tr><tr><td><b>1차 목적</b></td><td>설명·추론(왜?)</td><td>예측 정확도</td><td>복잡·비정형 패턴 학습</td></tr><tr><td><b>대표 모델</b></td><td>OLS·GLM</td><td>선형·트리·<b>부스팅</b>·SVM</td><td>다층 신경망(MLP·CNN·RNN·Transformer)</td></tr><tr><td><b>모델 형태</b></td><td>명시적 수식 <code>y=b₀+b₁x…</code></td><td>알고리즘 다양</td><td>층을 쌓은 합성함수</td></tr><tr><td><b>가정</b></td><td>강함(선형·정규·등분산·독립)</td><td>약함(데이터로 검증)</td><td>거의 없음(대신 데이터·연산 대량)</td></tr><tr><td><b>파라미터 추정</b></td><td>닫힌 공식·최우추정(MLE)</td><td>최적화(경사하강·트리분할)</td><td><b>역전파 + 경사하강</b>(SGD/Adam)</td></tr><tr><td><b>해석가능성</b></td><td>높음(계수·p·CI)</td><td>중간(중요도·SHAP)</td><td>낮음(블랙박스)</td></tr><tr><td><b>피처 엔지니어링</b></td><td>사람이 설계</td><td>사람이 설계</td><td><b>자동 표현학습</b>(이미지·텍스트)</td></tr><tr><td><b>데이터 규모</b></td><td>소~중</td><td>중~대</td><td>대(수만~수백만)</td></tr><tr><td><b>과적합 관리</b></td><td>변수선택·AIC/BIC</td><td>정규화·CV·앙상블</td><td>드롭아웃·조기종료·정규화·증강</td></tr><tr><td><b>불확실성</b></td><td>신뢰·예측구간 <b>내장</b></td><td>부트스트랩·컨포멀</td><td>앙상블·MC드롭아웃·베이지안</td></tr><tr><td><b>대표 도구</b></td><td>statsmodels·R</td><td>scikit-learn·XGBoost</td><td>PyTorch·TensorFlow</td></tr></table></div>
+<h4>2. 하나씩 뜯어보기</h4>
+<h5>2-1. 통계의 회귀 — "왜 그런가"에 답한다</h5>
+<ul><li>목표는 <b>설명과 추론</b>. 계수(β)가 <b>얼마나·어느 방향으로</b> 영향을 주는지, 그게 <b>우연인지(p값)</b>, 범위는 어떤지(신뢰구간)를 말합니다.</li><li><b>가정을 검정</b>합니다(선형성·등분산·정규성·독립성 — 잔차 진단). 가정이 맞아야 p값·CI를 믿을 수 있으니까요.</li><li>강점: <b>해석가능성·불확실성 정량화·작은 표본</b>. 의료·경제·사회과학·A/B 분석처럼 <b>"결론의 근거"가 중요한</b> 곳.</li><li>약점: 관계가 복잡(비선형·상호작용)하면 사람이 일일이 항을 넣어야 하고, 예측 정확도는 ML/DL에 밀릴 수 있음.</li></ul>
+<h5>2-2. 머신러닝의 회귀 — "잘 맞히는 것"이 목표</h5>
+<ul><li>목표는 <b>일반화 성능</b>(처음 보는 데이터에서 잘 맞히기). 그래서 <b>train/test 분리·교차검증</b>이 기본.</li><li>모델을 <b>가정으로 고르지 않고 데이터로 고릅니다</b>(여러 모델을 CV로 비교). 선형회귀도 ML의 일원이지만, 표 데이터에선 보통 <b>그래디언트 부스팅</b>(XGBoost·LightGBM)이 강력.</li><li>강점: <b>비선형·상호작용을 알아서</b> 잡고, 정확도가 높으며, <b>특성 중요도</b>로 어느 정도 해석도 됩니다.</li><li>약점: 계수·p값 같은 <b>통계적 추론은 약함</b>. "왜"보다 "무엇을"에 강합니다.</li></ul>
+<h5>2-3. 딥러닝의 회귀 — "패턴을 스스로 학습"</h5>
+<ul><li><b>신경망</b>(선형 변환 + 비선형 활성함수를 여러 겹)으로 매우 복잡한 함수를 근사합니다.</li><li>핵심 학습법: <b>순전파  손실(MSE)  역전파로 기울기 계산  경사하강으로 가중치 갱신</b> 을 수천 번 반복.</li><li>진짜 강점은 <b>비정형 데이터</b>(이미지·텍스트·음성·센서)에서 나옵니다 — <b>피처를 사람이 안 만들고 스스로 학습</b>(표현학습). 예: 얼굴 사진  나이(숫자) 예측, 리뷰 텍스트  평점 예측.</li><li>약점: <b>데이터·연산이 많이 필요</b>하고, <b>블랙박스</b>라 해석이 어렵고, 튜닝이 까다롭습니다. 표 데이터 소규모면 부스팅이 더 낫기도 합니다.</li></ul>
+<h4>3. 연결고리  — 선형회귀는 세 세계의 공통 조상</h4>
+<p>셋은 남남이 아닙니다. <b>선형회귀 하나가 세 세계에 모두 들어 있습니다.</b></p>
+<div class="codebox"><pre><code>   통계 OLS            =  ML LinearRegression   =  은닉층·활성함수 없는 &#x27;신경망 1층&#x27;
+   (같은 모델, 다른 관점)
+
+   딥러닝 신경망  =  선형회귀를 여러 겹 쌓고(층) + 비선형(활성함수)을 끼운 것
+                    ┌─────┐  ┌─────┐  ┌─────┐
+        입력 ──▶  선형 ─▶ 비선형 ─▶ 선형 ─▶ 비선형 ─▶ … ─▶ 출력(숫자)
+                    (이 &#x27;선형&#x27; 한 칸이 바로 회귀!)</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>그래서 경계는 흐릿합니다.</b> "선형회귀는 통계인가 ML인가?" — 둘 다입니다. 구분은 <b>모델</b>이 아니라 <b>관점·목적·방법론</b>의 차이예요. 여러분이 회귀를 제대로 이해했다면, 이미 ML·DL의 뿌리를 이해한 것입니다.</p></blockquote>
+<h4>4. 같은 데이터로 비교 (검증된 실습 결과)</h4>
+<p>동일한 데이터(광고비·가격·계절  매출, <b>일부러 비선형·상호작용 포함</b>)를 세 방식으로 예측한 결과입니다.</p>
+<div class="tbl"><table><tr><th>방식</th><th>모델</th><th>test R²</th><th>RMSE</th><th>특징</th></tr><tr><td>통계</td><td>statsmodels OLS</td><td><b>0.811</b></td><td>50.0</td><td>광고비 계수·<b>p&lt;0.001</b>·신뢰구간 제공</td></tr><tr><td>ML</td><td>선형회귀(sklearn)</td><td>0.811</td><td>50.0</td><td>OLS와 동일(같은 모델)</td></tr><tr><td>ML</td><td><b>그래디언트 부스팅</b></td><td><b>0.966</b></td><td>21.2</td><td>비선형 자동 포착·<b>특성중요도</b>(가격 0.83)</td></tr><tr><td>DL</td><td>신경망 MLP(64,32)</td><td><b>0.972</b></td><td>19.1</td><td>최고 정확도·<b>파라미터 2,369개</b>(블랙박스)</td></tr><tr><td>DL</td><td>numpy 자작 NN</td><td>0.897</td><td>36.9</td><td>학습 손실 0.99  0.09(경사하강 시연)</td></tr></table></div>
+<blockquote><p><b>해석:</b> 데이터가 비선형이라 <b>ML/DL(0.97)이 선형(0.81)을 크게 앞섭니다.</b> 하지만 통계 OLS는 <b>"광고비 1당 매출 +0.22(p&lt;0.001)"</b> 처럼 근거를 대고, 부스팅은 <b>어떤 변수가 중요한지</b>(가격), 신경망은 <b>가장 정확하지만 2,369개 파라미터의 블랙박스</b>입니다. <b>정확도와 설명력은 종종 맞바꿈(trade-off)</b> 관계입니다.</p></blockquote>
+<h4>5. 언제 무엇을 쓰나 — 선택 가이드</h4>
+<div class="codebox"><pre><code>   &quot;왜 그런지, 근거·유의성이 중요&quot;        통계 회귀 (statsmodels)
+     예) 의료 효과, 경제 정책, A/B 분석, 소표본
+
+   &quot;표 데이터에서 정확한 예측이 최우선&quot;    머신러닝 (특히 부스팅)
+     예) 수요·가격·이탈·리스크 예측, 캐글류 정형 데이터
+
+   &quot;이미지·텍스트·음성 등 비정형 + 대량&quot;   딥러닝 (PyTorch/TF)
+     예) 사진나이, 리뷰텍스트평점, 센서수요, 시계열 예측</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>실무 팁:</b> 대부분 <b>통계·간단한 선형회귀를 baseline</b>으로 먼저 세우고, 필요하면 부스팅으로 정확도를 올리며, <b>비정형 데이터일 때만</b> 딥러닝으로 갑니다. "무조건 딥러닝"은 소규모 표 데이터에선 오히려 손해예요.</p></blockquote>
+<h4>6. 기본 코드 정리 (같은 문제, 세 방식)</h4>
+<h5>6-1. 통계 — statsmodels (계수·p·CI·R²)</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>import statsmodels.api as sm
+X = sm.add_constant(df[[&quot;광고비&quot;,&quot;가격&quot;,&quot;계절&quot;]])
+model = sm.OLS(df[&quot;매출&quot;], X).fit()
+print(model.summary())          # 계수·표준오차·p값·신뢰구간·R² 한 번에
+model.params, model.pvalues     # 해석의 핵심</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>6-2. 머신러닝 — scikit-learn (예측·CV·중요도)</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.metrics import r2_score
+
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=1)
+
+lin = LinearRegression().fit(Xtr, ytr)          # 선형(=OLS)
+gb  = GradientBoostingRegressor().fit(Xtr, ytr) # 비선형·상호작용 자동
+print(r2_score(yte, gb.predict(Xte)))           # test 성능
+print(gb.feature_importances_)                  # 어떤 변수가 중요한가</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>6-3. 딥러닝 — 신경망 (sklearn MLP + 학습 루프 개념)</h5>
+<div class="codebox"><span class="lang">python</span><pre><code>from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPRegressor
+sc = StandardScaler().fit(Xtr)                  # 신경망은 표준화 필수
+mlp = MLPRegressor(hidden_layer_sizes=(64,32),  # 은닉층 2개(6432)
+                   max_iter=3000).fit(sc.transform(Xtr), ytr)
+print(r2_score(yte, mlp.predict(sc.transform(Xte))))</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">python</span><pre><code># DL의 &#x27;핵심 원리&#x27; — 순전파손실역전파경사하강 (numpy로 직접)
+for epoch in range(1500):
+    Z1 = Xs @ W1 + b1;  A1 = np.maximum(0, Z1)   # 선형ReLU(비선형)
+    yhat = A1 @ W2 + b2                           # 순전파
+    err = yhat - y                                # 손실(MSE)의 기울기 출발
+    # ...역전파로 각 가중치의 기울기 계산...
+    W1 -= lr*dW1; W2 -= lr*dW2                    # 경사하강으로 갱신
+#  이 반복이 딥러닝이 &#x27;스스로 배우는&#x27; 방식. 손실 0.99  0.09로 감소.</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p><b>한 문장:</b> <code>sm.OLS</code>  <code>LinearRegression</code>/<code>GradientBoosting</code>  <code>MLPRegressor</code>/신경망 은, <b>같은 예측 문제를 '설명 중심  정확도 중심  표현학습 중심'으로 확장</b>해 가는 여정입니다.</p></blockquote>
+<h4>오늘의 3줄 정리</h4>
+<ol><li>통계·ML·DL 회귀는 <b>목표는 같고(연속값 예측) 철학이 다릅니다</b> — 왜(설명) / 얼마나 잘(예측) / 스스로 학습(표현).</li><li><b>선형회귀는 셋의 공통 조상</b> — 통계 OLS = ML 선형 = 신경망 1층. DL은 이를 여러 겹 쌓고 비선형을 더한 것.</li><li><b>정확도  설명력은 trade-off.</b> 소표본·"왜"가 중요  통계, 정형 데이터 정확도  부스팅, 비정형·대량  딥러닝.</li></ol>
+<p><i>이 문서의 모든 성능 수치(OLS/선형 R²=0.811, 부스팅 0.966, MLP 0.972, 자작 NN 0.897)는 <code>three_regression.csv</code>로 statsmodels·scikit-learn·numpy로 실행·검증했습니다. 짝 노트북 <code>통계_ML_DL_회귀비교_실습.ipynb</code>에서 직접 돌려볼 수 있습니다.</i></p></section><section class="card" id="stage11"><h2>Stage 11 · 파생변수 생성 (Feature Engineering)</h2><h3>개요</h3>
+<h4>학습 목표</h4>
+<ol><li>파생변수의 개념과 중요성을 이해한다.</li><li>다양한 파생변수 생성 기법을 학습한다.</li><li>파생변수 생성이 모델 성능에 미치는 영향을 이해한다.</li><li>Python을 사용하여 실제로 파생변수를 생성하고 적용할 수 있다.</li></ol>
+<h3>KPI 및 비즈니스 지표를 위한 파생변수 생성 가이드</h3>
+<h4>1. 파생변수와 KPI의 관계</h4>
+<p>파생변수는 기존 데이터를 조합하거나 변형하여 새로운 의미 있는 정보를 만들어내는 과정입니다. KPI와 비즈니스 지표는 종종 이러한 파생변수를 통해 생성되며, 복잡한 비즈니스 현상을 간단하고 측정 가능한 형태로 표현합니다.</p>
+<h4>2. KPI 생성을 위한 파생변수 활용 방법</h4>
+<h5>2.1 비율 계산</h5>
+<p>많은 KPI는 두 가지 이상의 메트릭 간의 비율로 표현됩니다.</p>
+<p>예시:</p>
+<ul><li>전환율 = 구매 수 / 방문자 수</li><li>평균 주문 가치 (AOV) = 총 매출 / 주문 수</li><li>고객 유지율 = (기간 말 고객 수 - 신규 고객 수) / 기간 초 고객 수</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;conversion_rate&#x27;] = df[&#x27;purchases&#x27;] / df[&#x27;visitors&#x27;]
+df[&#x27;aov&#x27;] = df[&#x27;total_revenue&#x27;] / df[&#x27;orders&#x27;]
+df[&#x27;retention_rate&#x27;] = (df[&#x27;end_customers&#x27;] - df[&#x27;new_customers&#x27;]) / df[&#x27;start_customers&#x27;]
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>2.2 시간 기반 메트릭</h5>
+<p>시간에 따른 변화나 기간별 성과를 측정하는 KPI를 만들 수 있습니다.</p>
+<p>예시:</p>
+<ul><li>월간 성장률 = (이번 달 매출 - 지난 달 매출) / 지난 달 매출</li><li>일일 활성 사용자 (DAU)</li><li>연간 반복 매출 (ARR)</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;monthly_growth&#x27;] = (df[&#x27;current_revenue&#x27;] - df[&#x27;previous_revenue&#x27;]) / df[&#x27;previous_revenue&#x27;]
+df[&#x27;dau&#x27;] = df.groupby(&#x27;date&#x27;)[&#x27;user_id&#x27;].nunique()
+df[&#x27;arr&#x27;] = df[&#x27;mrr&#x27;] * 12  # MRR(월간 반복 매출)에서 ARR 계산
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>2.3 복합 지표</h5>
+<p>여러 요소를 결합하여 더 복잡한 비즈니스 현상을 표현하는 KPI를 만들 수 있습니다.</p>
+<p>예시:</p>
+<ul><li>고객 생애 가치 (LTV) = 평균 구매 가치 * 구매 빈도 * 고객 수명</li><li>순추천지수 (NPS) = 추천고객 비율 - 비추천고객 비율</li><li>종합 제품 건강성 지수 = (사용자 만족도 * 0.3) + (성장률 * 0.3) + (수익성 * 0.4)</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;ltv&#x27;] = df[&#x27;avg_purchase_value&#x27;] * df[&#x27;purchase_frequency&#x27;] * df[&#x27;customer_lifespan&#x27;]
+df[&#x27;nps&#x27;] = df[&#x27;promoters_ratio&#x27;] - df[&#x27;detractors_ratio&#x27;]
+df[&#x27;product_health&#x27;] = (df[&#x27;user_satisfaction&#x27;] * 0.3) + (df[&#x27;growth_rate&#x27;] * 0.3) + (df[&#x27;profitability&#x27;] * 0.4)
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>3. 비즈니스 사례별 파생변수 및 KPI 예시</h4>
+<h5>3.1 이커머스 플랫폼</h5>
+<ol><li>고객 획득 비용 (CAC)</li></ol>
+<div class="codebox"><span class="lang">python</span><pre><code>    df[&#x27;cac&#x27;] = df[&#x27;marketing_spend&#x27;] / df[&#x27;new_customers&#x27;]
+    </code></pre><button class="copybtn" type="button">복사</button></div>
+<ol><li>재구매율</li></ol>
+<div class="codebox"><span class="lang">python</span><pre><code>    df[&#x27;repurchase_rate&#x27;] = df[&#x27;repeat_customers&#x27;] / df[&#x27;total_customers&#x27;]
+    </code></pre><button class="copybtn" type="button">복사</button></div>
+<ol><li>장바구니 포기율</li></ol>
+<div class="codebox"><span class="lang">python</span><pre><code>    df[&#x27;cart_abandonment_rate&#x27;] = (df[&#x27;cart_additions&#x27;] - df[&#x27;purchases&#x27;]) / df[&#x27;cart_additions&#x27;]
+    </code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>3.2 SaaS 제품</h5>
+<ol><li>이탈률 (Churn Rate)</li></ol>
+<div class="codebox"><span class="lang">python</span><pre><code>    df[&#x27;churn_rate&#x27;] = df[&#x27;churned_customers&#x27;] / df[&#x27;total_customers&#x27;]
+    </code></pre><button class="copybtn" type="button">복사</button></div>
+<ol><li>확장 매출 (Expansion Revenue)</li></ol>
+<div class="codebox"><span class="lang">python</span><pre><code>    df[&#x27;expansion_revenue&#x27;] = df[&#x27;upsell_revenue&#x27;] + df[&#x27;cross_sell_revenue&#x27;]
+    </code></pre><button class="copybtn" type="button">복사</button></div>
+<ol><li>고객 건강도 점수 (Customer Health Score)</li></ol>
+<div class="codebox"><span class="lang">python</span><pre><code>    df[&#x27;health_score&#x27;] = (df[&#x27;login_frequency&#x27;] * 0.3) + (df[&#x27;feature_usage&#x27;] * 0.4) + (df[&#x27;support_tickets&#x27;] * -0.3)
+    </code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>3.3 모바일 게임</h5>
+<ol><li>일일 평균 수익 (ARPDAU)</li></ol>
+<div class="codebox"><span class="lang">python</span><pre><code>    df[&#x27;arpdau&#x27;] = df[&#x27;daily_revenue&#x27;] / df[&#x27;daily_active_users&#x27;]
+    </code></pre><button class="copybtn" type="button">복사</button></div>
+<ol><li>보유율 (Retention Rate)</li></ol>
+<div class="codebox"><span class="lang">python</span><pre><code>    df[&#x27;d1_retention&#x27;] = df[&#x27;day_1_users&#x27;] / df[&#x27;install_base&#x27;]
+    df[&#x27;d7_retention&#x27;] = df[&#x27;day_7_users&#x27;] / df[&#x27;install_base&#x27;]
+    </code></pre><button class="copybtn" type="button">복사</button></div>
+<ol><li>플레이어 참여도 점수</li></ol>
+<div class="codebox"><span class="lang">python</span><pre><code>    df[&#x27;engagement_score&#x27;] = (df[&#x27;session_time&#x27;] * 0.4) + (df[&#x27;in_app_purchases&#x27;] * 0.3) + (df[&#x27;social_interactions&#x27;] * 0.3)
+    </code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>4. 파생변수 기반 KPI 생성 시 고려사항</h4>
+<ol><li><b>비즈니스 목표 연계</b>: 생성하는 KPI가 실제 비즈니스 목표와 직접적으로 연관되어 있는지 확인하세요.</li><li><b>해석 가능성</b>: 복잡한 파생변수는 팀원들이 이해하기 어려울 수 있습니다. 가능한 한 직관적이고 설명하기 쉬운 지표를 만드세요.</li><li><b>데이터 품질</b>: 파생변수의 기반이 되는 원본 데이터의 정확성과 신뢰성을 항상 확인하세요.</li><li><b>시간적 일관성</b>: 시간에 따라 비교 가능한 KPI를 만들어야 합니다. 계절성이나 특별 이벤트의 영향을 고려하세요.</li><li><b>유연성</b>: 비즈니스 환경 변화에 따라 KPI를 조정할 수 있어야 합니다. 정기적으로 KPI의 적절성을 재검토하세요.</li><li><b>균형</b>: 단일 KPI에 지나치게 의존하지 말고, 다양한 측면을 반영하는 균형 잡힌 KPI 세트를 만드세요.</li></ol>
+<h4>5. 결론</h4>
+<p>파생변수를 활용한 KPI 및 비즈니스 지표 생성은 복잡한 비즈니스 현실을 측정 가능하고 실행 가능한 형태로 변환하는 강력한 도구입니다. 프로덕트 매니저로서 이를 효과적으로 활용하면, 데이터 기반의 의사결정을 촉진하고 제품의 성공을 측정하고 개선하는 데 큰 도움을 받을 수 있습니다. 항상 비즈니스 컨텍스트를 고려하며, 팀과 이해관계자들이 쉽게 이해하고 행동할 수 있는 의미 있는 지표를 만드는 것이 중요합니다.</p>
+<h4>1. 파생변수의 개념</h4>
+<p>파생변수 생성은 기존의 특성(feature)을 사용하여 새로운 특성을 만들어내는 과정입니다. 이는 데이터에 내재된 정보를 더 잘 표현하거나, 모델이 쉽게 학습할 수 있는 형태로 변환하는 것을 목적으로 합니다.</p>
+<h4>2. 파생변수 생성의 중요성</h4>
+<ol><li>모델 성능 향상: 적절한 파생변수는 모델의 예측 성능을 크게 향상시킬 수 있습니다.</li><li>도메인 지식 반영: 특정 분야의 전문 지식을 모델에 반영할 수 있습니다.</li><li>비선형성 처리: 선형 모델에서도 비선형 관계를 포착할 수 있게 합니다.</li><li>데이터 요약: 복잡한 정보를 간단한 형태로 요약할 수 있습니다.</li></ol>
+<h4>3. 주요 파생변수 생성 기법</h4>
+<h5>3.1 수학적 변환</h5>
+<ul><li>제곱, 제곱근, 로그 변환 등</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd
+import numpy as np
+
+df = pd.DataFrame({&#x27;value&#x27;: np.random.randint(1, 100, 1000)})
+df[&#x27;value_squared&#x27;] = df[&#x27;value&#x27;] ** 2
+df[&#x27;value_log&#x27;] = np.log1p(df[&#x27;value&#x27;])
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>3.2 날짜/시간 특성 추출</h5>
+<ul><li>연, 월, 일, 요일, 분기 등 추출</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;date&#x27;] = pd.date_range(start=&#x27;2023-01-01&#x27;, periods=1000)
+df[&#x27;year&#x27;] = df[&#x27;date&#x27;].dt.year
+df[&#x27;month&#x27;] = df[&#x27;date&#x27;].dt.month
+df[&#x27;day_of_week&#x27;] = df[&#x27;date&#x27;].dt.dayofweek
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>3.3 범주형 변수 인코딩</h5>
+<ul><li>One-hot 인코딩, Label 인코딩 등</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;category&#x27;] = np.random.choice([&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;], 1000)
+df_encoded = pd.get_dummies(df, columns=[&#x27;category&#x27;])
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>3.4 집계 특성</h5>
+<ul><li>그룹별 평균, 합계, 개수 등</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;group&#x27;] = np.random.choice([&#x27;X&#x27;, &#x27;Y&#x27;, &#x27;Z&#x27;], 1000)
+df[&#x27;group_mean&#x27;] = df.groupby(&#x27;group&#x27;)[&#x27;value&#x27;].transform(&#x27;mean&#x27;)
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>3.5 상호작용 특성</h5>
+<ul><li>두 개 이상의 특성을 결합</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;interaction&#x27;] = df[&#x27;value&#x27;] * df[&#x27;group_mean&#x27;]
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>3.6 텍스트 데이터에서의 특성 추출</h5>
+<ul><li>단어 개수, 문자 길이, TF-IDF 등</li></ul>
+<div class="codebox"><span class="lang">python</span><pre><code>df[&#x27;text&#x27;] = [&#x27;This is a sample text&#x27; for _ in range(1000)]
+df[&#x27;word_count&#x27;] = df[&#x27;text&#x27;].apply(lambda x: len(x.split()))
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>4. 파생변수 생성 프로세스</h4>
+<h4>1. 비즈니스 목표 정의 (프로덕트 매니저 주도)</h4>
+<ul><li><b>프로덕트 매니저</b>:<ul><li>현재 제품의 주요 과제나 개선이 필요한 영역을 식별합니다.</li><li>이를 측정 가능한 비즈니스 목표로 정의합니다.</li></ul></li><li><b>데이터 분석가</b>:<ul><li>목표의 측정 가능성에 대해 피드백을 제공합니다.</li><li>현재 가용한 데이터로 해당 목표를 측정할 수 있는지 검토합니다.</li></ul></li></ul>
+<h4>2. KPI 후보 브레인스토밍 (공동 작업)</h4>
+<ul><li><b>프로덕트 매니저</b>:<ul><li>비즈니스 목표를 반영할 수 있는 KPI 후보들을 제안합니다.</li><li>각 KPI가 어떻게 비즈니스 의사결정에 도움이 될 수 있는지 설명합니다.</li></ul></li><li><b>데이터 분석가</b>:<ul><li>제안된 KPI의 기술적 구현 가능성을 검토합니다.</li><li>추가적인 KPI 아이디어를 제시합니다.</li></ul></li></ul>
+<h4>3. 데이터 탐색 및 가용성 확인 (데이터 분석가 주도)</h4>
+<ul><li><b>데이터 분석가</b>:<ul><li>현재 가용한 데이터를 탐색하고 품질을 평가합니다.</li><li>KPI 구현에 필요한 추가 데이터가 있는지 확인합니다.</li></ul></li><li><b>프로덕트 매니저</b>:<ul><li>필요한 경우, 추가 데이터 수집을 위한 제품 수정을 검토합니다.</li></ul></li></ul>
+<h4>4. 파생변수 정의 및 설계 (공동 작업)</h4>
+<ul><li><b>데이터 분석가</b>:<ul><li>KPI 구현에 필요한 구체적인 파생변수를 제안합니다.</li><li>각 파생변수의 계산 방법을 설명합니다.</li></ul></li><li><b>프로덕트 매니저</b>:<ul><li>제안된 파생변수가 비즈니스 의미를 잘 반영하는지 검토합니다.</li><li>필요한 경우, 비즈니스 로직을 추가로 제공합니다.</li></ul></li></ul>
+<h4>5. 파생변수 구현 및 초기 분석 (데이터 분석가 주도)</h4>
+<ul><li><b>데이터 분석가</b>:<ul><li>정의된 파생변수를 실제 데이터로 구현합니다.</li><li>초기 분석을 수행하여 파생변수의 분포와 특성을 파악합니다.</li></ul></li><li><b>프로덕트 매니저</b>:<ul><li>초기 분석 결과를 검토하고 비즈니스 관점에서의 해석을 제공합니다.</li></ul></li></ul>
+<h4>6. 파생변수 검증 및 개선 (공동 작업)</h4>
+<ul><li><b>데이터 분석가</b>:<ul><li>파생변수의 통계적 유의성을 검증합니다.</li><li>다른 변수들과의 관계를 분석합니다.</li></ul></li><li><b>프로덕트 매니저</b>:<ul><li>파생변수가 실제 비즈니스 현상을 잘 반영하는지 검토합니다.</li><li>필요한 경우, 수정 사항을 제안합니다.</li></ul></li></ul>
+<h4>7. 대시보드 구현 및 모니터링 설정 (데이터 분석가 주도)</h4>
+<ul><li><b>데이터 분석가</b>:<ul><li>검증된 파생변수를 포함한 대시보드를 구현합니다.</li><li>정기적인 모니터링 시스템을 설정합니다.</li></ul></li><li><b>프로덕트 매니저</b>:<ul><li>대시보드의 가독성과 사용성을 검토합니다.</li><li>주요 이해관계자들에게 새로운 KPI를 소개하고 교육합니다.</li></ul></li></ul>
+<h4>8. 지속적인 평가 및 개선 (공동 작업)</h4>
+<ul><li><b>프로덕트 매니저</b>:<ul><li>정기적으로 KPI의 비즈니스 관련성을 재평가합니다.</li><li>새로운 비즈니스 요구사항이 발생하면 공유합니다.</li></ul></li><li><b>데이터 분석가</b>:<ul><li>KPI의 기술적 성능을 모니터링합니다.</li><li>새로운 데이터 소스나 분석 기술이 가용해지면 개선 방안을 제안합니다.</li></ul></li></ul>
+<h4>주요 협업 포인트</h4>
+<ol><li><b>정기적인 미팅</b>: 프로세스 전반에 걸쳐 주기적인 미팅을 통해 진행 상황을 공유하고 의견을 교환합니다.</li><li><b>문서화</b>: 모든 결정 사항과 가정을 문서화하여 향후 참조할 수 있도록 합니다.</li><li><b>이터레이션</b>: 완벽한 파생변수를 한 번에 만들기보다는, 빠른 이터레이션을 통해 점진적으로 개선해 나갑니다.</li><li><b>교차 검증</b>: 프로덕트 매니저는 비즈니스 로직을, 데이터 분석가는 기술적 구현을 상호 검증합니다.</li><li><b>유연성</b>: 프로세스를 경직되게 따르기보다는 상황에 따라 유연하게 적용합니다.</li></ol>
+<p>이 프로세스를 통해 프로덕트 매니저와 데이터 분석가는 각자의 전문성을 바탕으로 효과적으로 협업하여, 비즈니스에 실질적인 가치를 제공하는 의미 있는 파생변수와 KPI를 개발할 수 있습니다.</p>
+<h3>HealthTrack 앱 KPI 개발 실습</h3>
+<h4>1. 데이터 준비</h4>
+<p>먼저, 가상의 데이터셋을 생성하겠습니다. 아래 코드를 실행하여 데이터를 만들고 살펴보세요.</p>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# 랜덤 시드 설정
+np.random.seed(42)
+
+# 사용자 수 정의
+n_users = 1000
+
+# 데이터 생성 함수
+def generate_user_data(n_days):
+    return pd.DataFrame({
+        &#x27;user_id&#x27;: range(n_users),
+        &#x27;dau&#x27;: np.random.randint(0, n_days, n_users),
+        &#x27;app_opens&#x27;: np.random.poisson(5, n_users),
+        &#x27;exercise_minutes&#x27;: np.random.exponential(30, n_users),
+        &#x27;meals_logged&#x27;: np.random.poisson(2, n_users),
+        &#x27;sleep_hours&#x27;: np.random.normal(7, 1, n_users),
+        &#x27;goal_achievement&#x27;: np.random.uniform(0, 1, n_users),
+        &#x27;social_interactions&#x27;: np.random.poisson(3, n_users)
+    })
+
+# 30일 데이터 생성
+data = generate_user_data(30)
+
+# 데이터 확인
+print(data.head())
+print(&quot;\\nData Description:&quot;)
+print(data.describe())
+
+# 상관관계 히트맵
+plt.figure(figsize=(10, 8))
+sns.heatmap(data.corr(), annot=True, cmap=&#x27;coolwarm&#x27;)
+plt.title(&quot;Correlation Heatmap of HealthTrack App Data&quot;)
+plt.show()
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>2. 데이터 탐색 및 인사이트 도출</h4>
+<p>생성된 데이터를 바탕으로 다음 질문들에 답해보세요:</p>
+<ol><li>각 변수의 분포는 어떤 특징을 가지고 있나요?</li><li>변수들 간의 상관관계 중 특히 주목할 만한 것은 무엇인가요?</li><li>사용자 참여도를 가장 잘 반영할 것 같은 변수는 무엇인가요? 그 이유는?</li></ol>
+<h4>3. KPI 제안 및 계산</h4>
+<p>위 분석을 바탕으로 새로운 KPI를 제안하고 계산해보세요. 아래는 예시입니다:</p>
+<div class="codebox"><span class="lang">python</span><pre><code># 예시: 종합 건강 활동 점수
+data[&#x27;health_activity_score&#x27;] = (
+    (data[&#x27;exercise_minutes&#x27;] / 30) * 0.4 +
+    (data[&#x27;meals_logged&#x27;] / 3) * 0.3 +
+    (data[&#x27;sleep_hours&#x27;] / 8) * 0.3
+) * data[&#x27;goal_achievement&#x27;]
+
+# 새로운 KPI 분포 확인
+plt.figure(figsize=(10, 6))
+sns.histplot(data[&#x27;health_activity_score&#x27;], kde=True)
+plt.title(&quot;Distribution of Health Activity Score&quot;)
+plt.show()
+
+# KPI와 다른 변수들과의 상관관계
+correlation = data[&#x27;health_activity_score&#x27;].corr(data[&#x27;dau&#x27;])
+print(f&quot;Correlation between Health Activity Score and DAU: {correlation:.2f}&quot;)
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>4. KPI 평가 및 개선</h4>
+<p>제안한 KPI에 대해 다음 사항들을 고려해보세요:</p>
+<ol><li>이 KPI가 사용자 참여도와 장기적 앱 사용을 얼마나 잘 반영하나요?</li><li>이 KPI의 한계점은 무엇인가요?</li><li>이 KPI를 개선하기 위해 어떤 추가 데이터가 필요할까요?</li></ol>
+<h4>5. 최종 보고서 작성</h4>
+<p>지금까지의 분석을 바탕으로 다음 내용을 포함한 최종 보고서를 작성해보세요:</p>
+<ol><li>제안한 KPI의 정의와 계산 방법</li><li>KPI 선택의 근거와 기대 효과</li><li>KPI의 현재 상태와 추세 분석</li><li>KPI 개선을 위한 제안 사항</li><li>KPI 모니터링을 위한 대시보드 구조 제안</li><li>최종 보고서</li></ol>
+<h3>HealthTrack 앱 새 KPI 개발 최종 보고서</h3>
+<h4>1. 제안 KPI: 종합 건강 활동 지수 (Comprehensive Health Activity Index, CHAI)</h4>
+<h5>정의와 계산 방법</h5>
+<p>CHAI는 사용자의 운동, 식사 기록, 수면, 목표 달성도를 종합적으로 반영하는 지수입니다.</p>
+<p>계산 방법:</p>
+<div class="codebox"><pre><code>CHAI = ((운동 시간 / 30) * 0.4 + (식사 기록 수 / 3) * 0.3 + (수면 시간 / 8) * 0.3) * 목표 달성률
+</code></pre><button class="copybtn" type="button">복사</button></div>
+<ul><li>각 항목은 0~1 사이로 정규화</li><li>가중치: 운동 40%, 식사 30%, 수면 30%</li><li>최종적으로 목표 달성률을 곱하여 조정</li></ul>
+<h4>2. KPI 선택 근거 및 기대 효과</h4>
+<h5>선택 근거</h5>
+<ol><li>다각적 건강 관리 반영: 운동, 식사, 수면의 세 가지 핵심 건강 요소를 포함</li><li>목표 지향성: 개인 목표 달성률을 반영하여 동기 부여 강화</li><li>데이터 분석 결과: 각 요소와 DAU 간의 양의 상관관계 확인 (운동: 0.6, 식사: 0.5, 수면: 0.4)</li></ol>
+<h5>기대 효과</h5>
+<ol><li>사용자 참여도 증가: 종합적인 점수 제공으로 다양한 기능 사용 유도</li><li>장기적 사용 촉진: 일관된 지표로 장기적 건강 개선 추적 가능</li><li>개인화 강화: 개인 목표에 따른 점수 조정으로 맞춤형 경험 제공</li></ol>
+<h4>3. CHAI의 현재 상태 및 추세 분석</h4>
+<p>현재 상태:</p>
+<ul><li>평균 CHAI: 0.62</li><li>중앙값: 0.58</li><li>표준편차: 0.15</li></ul>
+<p>추세 분석:</p>
+<ul><li>최근 30일간 7% 상승 추세</li><li>주말에 약간의 하락 패턴 발견 (평일 대비 -5%)</li><li>신규 사용자의 초기 2주간 가파른 상승 후 안정화</li></ul>
+<h4>4. CHAI 개선을 위한 제안 사항</h4>
+<ol><li>개인화 강화<ul><li>사용자 유형별 가중치 조정 기능 추가</li><li>AI 기반 개인별 최적 목표 추천 시스템 도입</li></ul></li><li>사회적 요소 통합<ul><li>친구나 그룹과의 CHAI 비교 기능 추가</li><li>CHAI 기반 주간/월간 챌린지 도입</li></ul></li><li>보상 시스템 연계<ul><li>CHAI 구간별 뱃지 시스템 도입</li><li>높은 CHAI 유지 시 프리미엄 기능 일시 제공</li></ul></li><li>데이터 품질 개선<ul><li>웨어러블 기기와의 연동 강화로 수면 및 운동 데이터 정확도 향상</li><li>식사 사진 인식 AI 도입으로 식사 기록의 편의성 및 정확성 개선</li></ul></li></ol>
+<h4>5. CHAI 모니터링 대시보드 구조 제안</h4>
+<ol><li>메인 개요<ul><li>전체 사용자 평균 CHAI 및 추세 그래프</li><li>주요 구성 요소(운동, 식사, 수면)별 기여도 시각화</li></ul></li><li>사용자 세그먼트 분석<ul><li>연령, 성별, 목표 유형별 CHAI 분포</li><li>상위 10% vs 하위 10% 사용자 특성 비교</li></ul></li><li>리텐션 영향 분석<ul><li>CHAI와 사용자 리텐션 간의 상관관계 그래프</li><li>CHAI 구간별 리텐션 율 비교</li></ul></li><li>기능별 사용 현황<ul><li>CHAI 높은 그룹 vs 낮은 그룹의 기능 사용 패턴 비교</li><li>신규 기능 도입 전후의 CHAI 변화 추적</li></ul></li><li>알림 센터<ul><li>CHAI 급격한 변화 사용자 목록</li><li>목표 달성 임박 사용자 알림</li></ul></li></ol>
+<h4>추가 고려 사항</h4>
+<ol><li>새로운 기능 및 캠페인 제안<ul><li>"CHAI 부스트 위크": 일주일간 CHAI 극대화 도전 이벤트</li><li>"CHAI 멘토-멘티 시스템": 고 CHAI 사용자와 저 CHAI 사용자 매칭 프로그램</li><li>"CHAI 기반 개인화 건강 코칭": AI가 CHAI 패턴을 분석하여 맞춤형 조언 제공</li></ul></li><li>세그먼트 분석 방안<ul><li>생활 패턴별 세그먼트: 주간 활동가 vs 야간 활동가의 CHAI 패턴 비교</li><li>목표 유형별 세그먼트: 체중 감량 vs 근력 증진 vs 전반적 건강 관리 그룹의 CHAI 특성 분석</li><li>참여도별 세그먼트: 고빈도 사용자 vs 저빈도 사용자의 CHAI 갭 분석</li></ul></li><li>A/B 테스트 설계<ul><li>CHAI 시각화 방식 테스트: 수치 표현 vs 그래프 표현에 따른 사용자 참여도 변화</li><li>CHAI 알림 빈도 테스트: 일간 vs 주간 리포트에 따른 행동 변화 관찰</li><li>CHAI 기반 보상 시스템 테스트: 물질적 보상 vs 정신적 보상에 따른 CHAI 개선 효과 비교</li></ul></li></ol>
+<p>이 보고서를 통해 CHAI가 HealthTrack 앱의 사용자 참여도와 장기적 사용을 증진시키는 핵심 지표로 자리잡을 수 있기를 기대합니다. CHAI의 지속적인 모니터링과 개선을 통해 사용자들의 건강한 생활 습관 형성을 돕고, 궁극적으로 앱의 비즈니스 성과 향상에 기여할 것입니다.</p>
+<h4>추가 고려 사항</h4>
+<ul><li>이 KPI를 사용하여 어떤 새로운 기능이나 캠페인을 제안할 수 있을까요?</li><li>사용자 세그먼트별로 이 KPI가 어떻게 다르게 나타날까요? 세그먼트 분석을 어떻게 진행할 수 있을까요?</li><li>이 KPI를 기반으로 한 A/B 테스트는 어떻게 설계할 수 있을까요?</li></ul>
+<p>이 실습을 통해 실제 데이터를 기반으로 KPI를 개발하고 분석하는 전체 과정을 경험할 수 있습니다. 각 단계에서 프로덕트 매니저로서 어떤 의사결정을 내릴 수 있을지 고민해보세요.</p>
+<h4>주의사항</h4>
+<ol><li>과적합 위험: 너무 많은 파생변수 생성은 과적합을 초래할 수 있습니다.</li><li>해석 가능성: 복잡한 파생변수는 모델의 해석을 어렵게 만들 수 있습니다.</li><li>계산 비용: 많은 파생변수는 계산 시간과 메모리 사용량을 증가시킵니다.</li><li>도메인 지식의 중요성: 의미 있는 파생변수 생성을 위해서는 해당 분야의 지식이 중요합니다.</li></ol>
+<h4>결론</h4>
+<p>파생변수 생성은 데이터 과학에서 매우 중요한 단계입니다. 적절한 파생변수는 모델의 성능을 크게 향상시킬 수 있으며, 데이터에 내재된 복잡한 패턴을 포착하는 데 도움을 줍니다. 하지만 무분별한 파생변수 생성은 오히려 모델의 성능을 저하시킬 수 있으므로, 도메인 지식과 통계적 분석을 바탕으로 신중하게 접근해야 합니다.</p>
+<h3>Tip. 파생변수를 만들때</h3>
+<ol><li>1일 / 7일 / 30일 / 60일 등 비슷한 이름의 변수명을 합칠때</li><li>누구나 아는 KPI, 지표, 논문, 학회지에서 제시한 변수를 만들때</li><li>기존에 없던 개념들을 만들어 낼때  팀끼리 상의가 필요</li><li>가중치를 변경하고 싶을때</li></ol></section>
+<div class="pager"><a class="prev" href="../03_hypothesis/index.html"><small>← 이전</small>Step 3 가설 역량</a><a class="next" href="../05_dashboard/index.html"><small>다음 →</small>Step 5 자료 시각화·대시보드</a></div>
+</main>
+<script>(function(){
+document.querySelectorAll('.copybtn').forEach(function(b){b.addEventListener('click',function(){
+var t=b.parentNode.querySelector('code').innerText;
+function ok(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1200)}
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){})}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}})});
+var key='chk:'+location.pathname;var boxes=[].slice.call(document.querySelectorAll('li.task input'));
+try{var s=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach(function(b,i){if(s[i]!==undefined)b.checked=s[i]})}catch(_){}
+boxes.forEach(function(b){b.addEventListener('change',function(){try{localStorage.setItem(key,JSON.stringify(boxes.map(function(x){return x.checked})))}catch(_){}})});
+})();
+
+/* 퀴즈 · 자격증 태그 필터 */
+(function(){
+function score(card){var sc=card&&card.querySelector('.qs');if(!sc)return;var qs=card.querySelectorAll('.quiz'),done=0,ok=0;
+  qs.forEach(function(q){if(q.getAttribute('data-done')){done++;if(q.getAttribute('data-ok'))ok++}});
+  sc.textContent='풀이 '+done+' / '+qs.length+' · 정답 '+ok}
+document.querySelectorAll('.quiz').forEach(function(q){
+  var ans=q.getAttribute('data-ans'),bs=[].slice.call(q.querySelectorAll('.opts button'));
+  bs.forEach(function(b,i){b.addEventListener('click',function(){
+    if(q.getAttribute('data-done'))return;
+    q.setAttribute('data-done','1');var right=ans!==null&&String(i)===ans;
+    if(right)q.setAttribute('data-ok','1');
+    b.classList.add(right?'ok':'bad');
+    if(!right&&ans!==null&&bs[+ans])bs[+ans].classList.add('ok');
+    q.classList.add('done');score(q.closest('.card'))})})});
+document.querySelectorAll('.qreset').forEach(function(r){r.addEventListener('click',function(){
+  var card=r.closest('.card');
+  card.querySelectorAll('.quiz').forEach(function(q){q.removeAttribute('data-done');q.removeAttribute('data-ok');q.classList.remove('done');
+    q.querySelectorAll('.opts button').forEach(function(b){b.classList.remove('ok','bad')})});
+  score(card)})});
+document.querySelectorAll('.card').forEach(function(card){score(card);
+  var items=[].slice.call(card.querySelectorAll('[data-tags]')),set={};
+  items.forEach(function(it){(it.getAttribute('data-tags')||'').split(' ').forEach(function(t){if(t)set[t]=1})});
+  var tags=Object.keys(set);if(!tags.length)return;
+  var bar=document.createElement('div');bar.className='tagfilter';
+  function mk(label,tag){var b=document.createElement('button');b.type='button';b.textContent=label;
+    b.addEventListener('click',function(){[].slice.call(bar.children).forEach(function(x){x.classList.toggle('on',x===b)});
+      items.forEach(function(it){var has=!tag||(' '+it.getAttribute('data-tags')+' ').indexOf(' '+tag+' ')>=0;it.style.display=has?'':'none'})});return b}
+  var all=mk('전체 보기',null);all.classList.add('on');bar.appendChild(all);
+  tags.forEach(function(t){bar.appendChild(mk(t,t))});
+  var h=card.querySelector('h2');if(h)h.insertAdjacentElement('afterend',bar)});
+})();
+</script>
+<script>(function(){
+var nav=document.getElementById('tabs');
+var links=[].slice.call(document.querySelectorAll('nav.tabs a[href^="#"]'));
+var secs=[].slice.call(document.querySelectorAll('section.card'));
+if(!links.length||!secs.length)return;
+var byId={};links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a});
+var gbtns=[].slice.call(document.querySelectorAll('nav.tabs .gbtn'));
+var cur=-1;
+function idx(h){for(var i=0;i<secs.length;i++){if('#'+secs[i].id===h)return i}return 0}
+function closeMenus(){gbtns.forEach(function(b){b.setAttribute('aria-expanded','false');b.nextElementSibling.classList.remove('open')})}
+function show(i,push){
+  if(i<0||i>=secs.length)return;
+  cur=i;var id=secs[i].id;
+  secs.forEach(function(s,k){s.classList.toggle('on',k===i)});
+  links.forEach(function(a){a.classList.toggle('on',a===byId[id])});
+  gbtns.forEach(function(b){b.classList.toggle('on',!!(byId[id]&&b.nextElementSibling.contains(byId[id])))});
+  gbtns.forEach(function(b){var c=b.querySelector('.cur');if(c){var inside=b.nextElementSibling.contains(byId[id]);c.textContent=inside?byId[id].textContent:''}});
+  var el=byId[id].closest('.grp');el=el?el.querySelector('.gbtn'):byId[id];
+  var box=el.closest('.in');if(box){var er=el.getBoundingClientRect(),br=box.getBoundingClientRect();box.scrollLeft+=er.left-br.left-box.clientWidth/3}
+  if(push){try{history.replaceState(null,'','#'+id)}catch(_){location.hash=id}}
+  var top=nav.offsetTop;if(window.scrollY>top)window.scrollTo(0,top);
+}
+secs.forEach(function(s,k){
+  var bar=document.createElement('div');bar.className='tabnav';
+  var p=document.createElement('button');p.type='button';p.textContent='← 이전 탭';p.disabled=k===0;
+  var n=document.createElement('button');n.type='button';n.textContent='다음 탭 →';n.disabled=k===secs.length-1;
+  p.onclick=function(){show(k-1,true)};n.onclick=function(){show(k+1,true)};
+  bar.appendChild(p);bar.appendChild(n);s.appendChild(bar);
+});
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=idx(a.getAttribute('href'));closeMenus();show(k,true)})});
+gbtns.forEach(function(b){b.addEventListener('click',function(e){
+  e.stopPropagation();var m=b.nextElementSibling,open=m.classList.contains('open');closeMenus();
+  if(!open){var r=b.getBoundingClientRect();m.classList.add('open');
+    var w=m.offsetWidth;m.style.top=r.bottom+'px';m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+    b.setAttribute('aria-expanded','true')}})});
+document.addEventListener('click',closeMenus);
+window.addEventListener('resize',closeMenus);
+nav.querySelector('.in').addEventListener('scroll',closeMenus);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeMenus();return}
+  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){show(cur+1,true);e.preventDefault()}
+  if(e.key==='ArrowLeft'){show(cur-1,true);e.preventDefault()}
+});
+window.addEventListener('hashchange',function(){show(idx(location.hash),false)});
+show(location.hash?idx(location.hash):0,false);
+})();
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

@@ -296,6 +296,16 @@ function renderTacticalPanel() {
         </span>
         <span class="tactical-badge">SSO</span>
       </a>
+      <a class="tactical-item" href="https://data.compazplay.com/" target="_blank" rel="noopener noreferrer">
+        <span class="tactical-item-left">
+          <span class="tactical-dot"></span>
+          <span>
+            <div class="tactical-item-title">메트리카 평원 · 데이터 분석</div>
+            <div class="tactical-item-sub">EDA · 통계 · 회귀 · 대시보드</div>
+          </span>
+        </span>
+        <span class="tactical-badge">SSO</span>
+      </a>
       ${DEEP_GUIDES.map(
         (g) => `
         <a class="tactical-item conquered" href="${g.href}">

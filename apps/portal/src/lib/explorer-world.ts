@@ -408,6 +408,8 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     stageCertTitle: "데이터 분석 탐험 자격",
     offlineCertTitle: "컴파즈플레이 데이터 분석 공인인증",
     bookSpineColor: "#38665a",
+    directSiteUrl: "https://data.compazplay.com",
+    directSiteLabel: "data.compazplay.com 바로 이동",
   },
   ml: {
     key: "ml",

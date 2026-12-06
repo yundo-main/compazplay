@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme" content="teal-zones">
+<title>Step 5: 자료 시각화·대시보드 · 데이터 분석</title>
+<style>/* 테마: teal-zones — 상단 탭형, 라이트/다크 자동. 외부 폰트 미사용 */
+:root{
+  color-scheme:light dark;
+  --bg:#f5f7f8;--card:#ffffff;--ink:#15212b;--muted:#5a6a76;--line:#d7dfe4;--grid:#e8eef1;
+  --accent:#0e6e78;--accent-soft:#dff0f1;
+  --c1:#7a5a14;--c1s:#f6eedb;--c2:#4b4f9e;--c2s:#e7e8f7;--c3:#0e6e78;--c3s:#dff0f1;--c4:#9c3d5a;--c4s:#f7e3ea;--c5:#3f6b2a;--c5s:#e5f0dc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f161b;--card:#16212a;--ink:#e3eaee;--muted:#93a4af;--line:#2a3842;--grid:#1b2831;
+  --accent:#5cc3cc;--accent-soft:#163a3f;
+  --c1:#e0b65c;--c1s:#33290f;--c2:#a4a8f0;--c2s:#24264a;--c3:#5cc3cc;--c3s:#163a3f;--c4:#ec8eab;--c4s:#3e1c28;--c5:#9fd17f;--c5s:#1f3317;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);line-height:1.7;font-size:1rem;
+  font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+a{color:var(--accent)}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.bar{display:none}
+
+/* 홈(제목 띠) */
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:2.4rem 0 2rem}
+header.top .in{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top .eyebrow{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;letter-spacing:.08em;color:var(--accent)}
+header.top h1{margin:.3rem 0 0;font-size:clamp(1.625rem,4.2vw,2.6rem);line-height:1.3;letter-spacing:-.01em}
+header.top .tag{margin:.5rem 0 0;color:var(--muted)}
+
+/* 탭 막대 (스크롤바는 숨기고 가로 스크롤은 유지) */
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;align-items:stretch;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs .home{flex:none;display:flex;align-items:center;padding:0 12px 0 0;margin-right:6px;font-weight:700;font-size:.8125rem;text-decoration:none;color:var(--muted);border-right:1px solid var(--line)}
+nav.tabs ol{list-style:none;margin:0;padding:0;display:flex;gap:2px}
+nav.tabs li a{display:block;white-space:nowrap;padding:.8rem .9rem;font-size:.9rem;font-weight:600;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+nav.tabs li a:hover{color:var(--ink)}
+nav.tabs li a.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+
+/* 탭 본문: JS가 켜지면 한 섹션만 표시 */
+main{padding:1.6rem 0 3rem}
+.js section.card{display:none}
+.js section.card.on{display:block}
+section.card{margin:0 0 1.5rem}
+section.card>h2{margin:0 0 1.1rem;padding-bottom:.55rem;border-bottom:2px solid var(--ink);font-size:1.625rem;line-height:1.35}
+section.card h3{margin:1.8rem 0 .6rem;font-size:1.25rem}
+section.card h4{margin:1.3rem 0 .4rem;font-size:1rem}
+p,li{font-size:1rem}
+.key{background:var(--accent-soft);border-left:6px solid var(--accent);border-radius:0 10px 10px 0;padding:.7rem 1rem;margin:1rem 0}
+.key b{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;color:var(--accent);margin-right:.5rem}
+blockquote{margin:1rem 0;padding:.4rem 1rem;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c1);border-radius:10px;color:var(--muted)}
+blockquote>:first-child{margin-top:.3rem}blockquote>:last-child{margin-bottom:.3rem}
+code{font-size:.875em;background:var(--grid);padding:.1em .4em;border-radius:5px}
+.codebox{position:relative;margin:1rem 0}
+.codebox pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow:auto;font-size:.8125rem;line-height:1.6}
+.codebox pre code{background:none;padding:0;font-size:inherit}
+.copybtn{position:absolute;top:8px;right:8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--muted);cursor:pointer}
+.copybtn:hover{color:var(--accent);border-color:var(--accent)}
+.lang{position:absolute;top:10px;right:64px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;color:var(--muted)}
+.tbl{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--grid);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+details.fold{margin:1rem 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 1rem}
+details.fold summary{cursor:pointer;padding:.7rem 0;font-weight:600;color:var(--accent)}
+li.task{list-style:none;margin-left:-1.3rem}li.task input{margin-right:.5rem;accent-color:var(--accent)}
+img{max-width:100%;border-radius:10px}
+
+/* 탭 하단 이전·다음 */
+.tabnav{display:flex;justify-content:space-between;gap:12px;margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.tabnav button{flex:0 1 auto;font:inherit;font-size:.9rem;font-weight:600;padding:.55rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.tabnav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.tabnav button:disabled{opacity:.4;cursor:default}
+
+/* 단계 간 이동 */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0 0}
+.pager a{display:block;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.pager .next{text-align:right}
+
+/* 포털 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:1.4rem}
+.step{position:relative;display:block;padding:1rem 1.1rem 1rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;overflow:hidden}
+.step::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--sc,var(--c3))}
+.step:hover{border-color:var(--sc,var(--c3))}
+.step .no{display:inline-block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:.1rem .6rem;border-radius:999px;color:var(--sc,var(--c3));background:var(--scs,var(--c3s))}
+.step h2{margin:.5rem 0 .2rem;font-size:1.25rem}
+.step p{margin:.2rem 0;color:var(--muted);font-size:.9rem}
+.step .tech{margin-top:.4rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.step:nth-child(5n+1){--sc:var(--c1);--scs:var(--c1s)}.step:nth-child(5n+2){--sc:var(--c2);--scs:var(--c2s)}
+.step:nth-child(5n+3){--sc:var(--c3);--scs:var(--c3s)}.step:nth-child(5n+4){--sc:var(--c4);--scs:var(--c4s)}
+.step:nth-child(5n+5){--sc:var(--c5);--scs:var(--c5s)}
+
+@media(max-width:640px){section.card>h2{font-size:1.25rem}.pager{grid-template-columns:1fr}.tabnav button{flex:1}}
+
+/* 드롭다운 묶음 */
+nav.tabs .grp{position:relative}
+nav.tabs .gbtn{display:block;white-space:nowrap;padding:.8rem .9rem;font:inherit;font-size:.9rem;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
+nav.tabs .gbtn:hover{color:var(--ink)}
+nav.tabs .gbtn.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+nav.tabs .gbtn .car{font-size:.7rem;margin-left:.15rem}
+nav.tabs .menu{display:none;list-style:none;margin:0;padding:6px;min-width:220px;max-width:min(420px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);z-index:30}
+nav.tabs .menu.open{display:block;position:fixed}
+nav.tabs .menu li a{white-space:normal;padding:.5rem .8rem;border-bottom:0;border-radius:7px;font-weight:500}
+nav.tabs .menu li a:hover{background:var(--grid);color:var(--ink)}
+nav.tabs .menu li a.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+
+/* 영역 드롭다운: 사전준비 ▾ | 일반 스테이지 ▾ | 복습 ▾ */
+nav.tabs ol.zones{display:flex;align-items:stretch;gap:2px}
+nav.tabs .zone .gbtn{display:flex;flex-wrap:wrap;align-items:center;gap:0 .15rem;min-width:9.5rem;text-align:left;padding:.55rem 1rem .5rem}
+nav.tabs .zone .gbtn .zn::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--zc,var(--accent));margin-right:.45rem}
+nav.tabs .zone .gbtn .cur{flex-basis:100%;max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;font-weight:500;color:var(--muted);min-height:1.1em}
+nav.tabs .zone .gbtn.on{border-bottom-color:var(--zc,var(--accent))}
+nav.tabs .z-pre{--zc:var(--c1)}nav.tabs .z-main{--zc:var(--c3)}nav.tabs .z-post{--zc:var(--c2)}
+nav.tabs .menu .mh{padding:.5rem .8rem .2rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;letter-spacing:.06em;color:var(--muted)}
+nav.tabs .menu .mh:not(:first-child){margin-top:.3rem;border-top:1px solid var(--line)}
+
+/* 레이아웃 정리: 배너는 모눈 배경이 보이게, 탭 막대·본문은 패널로 구분 */
+header.top{background:transparent;border-bottom:0;padding:2.4rem 0 1.5rem}
+header.top .in{display:block}
+header.top h1{margin-top:.35rem}
+nav.tabs{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+nav.tabs .in{align-items:center}
+nav.tabs .home{align-self:stretch}
+main.wrap{padding-top:1.4rem;padding-bottom:3rem}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.6rem 1.8rem 1.4rem;margin:0 0 1.2rem}
+section.card>h2{border-bottom-color:var(--accent)}
+.pager{margin-top:0}
+@media(max-width:640px){header.top{padding:1.6rem 0 1rem}section.card{padding:1.1rem 1rem}}
+
+/* 탭 막대도 모눈 배경: 모눈을 화면에 고정해 배너·탭 막대·본문이 같은 격자로 이어지게 함 */
+body,nav.tabs{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+nav.tabs{box-shadow:none}
+nav.tabs .zone .gbtn{background:transparent}
+nav.tabs .zone .gbtn.on{background:var(--accent-soft)}
+
+/* 용어 정리·퀴즈·자격증 태그 (모든 테마 공통 규약: .glossary .quiz .opts .exp .qscore .tagfilter .chip) */
+.chip{display:inline-block;margin:0 .2rem .1rem 0;padding:.05rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.5;color:var(--accent);background:var(--accent-soft);vertical-align:middle;white-space:nowrap}
+.tagfilter{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}
+.tagfilter button{font:inherit;font-size:.82rem;font-weight:600;padding:.25rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.tagfilter button:hover{border-color:var(--accent);color:var(--accent)}
+.tagfilter button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.glossary td:first-child{white-space:nowrap}
+.card{counter-reset:q}
+.quiz{counter-increment:q;margin:.9rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card))}
+.quiz .q{margin:0 0 .6rem;font-weight:700}
+.quiz .q::before{content:"Q" counter(q) ". ";color:var(--accent)}
+.quiz .opts{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.quiz .opts button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.quiz:not(.done) .opts button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.quiz .opts button.ok{border-color:#2f7d3a;background:rgba(47,125,58,.14);font-weight:700}
+.quiz .opts button.bad{border-color:#b3372f;background:rgba(179,55,47,.14)}
+.quiz.done .opts button{cursor:default}
+.quiz .exp{display:none;margin-top:.7rem;padding:.6rem .8rem;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:.9rem}
+.quiz.done .exp{display:block}
+.qscore{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .6rem;font-weight:700;color:var(--accent)}
+.qscore .qreset{font:inherit;font-size:.8rem;font-weight:600;padding:.2rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.qscore .qreset:hover{border-color:var(--accent);color:var(--accent)}
+
+/* SVG 도식 (인라인): 글자는 본문 색, 강조는 테마 변수 사용 */
+figure.diagram{margin:1.1rem 0;text-align:center}
+figure.diagram svg{max-width:100%;height:auto;color:var(--ink)}
+figure.diagram figcaption{margin-top:.4rem;font-size:.82rem;color:var(--muted)}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="cp-data-strip" style="background:var(--grid);border-bottom:1px solid var(--line);font-size:.82rem"><div style="max-width:1120px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><a href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:var(--ink)"><img src="../assets/compaz-icon.png" alt="" style="width:20px;height:20px;border-radius:999px;object-fit:cover;border:1px solid var(--line)"><span>compazplay</span></a><span style="opacity:.45">/</span><a href="../index.html" style="text-decoration:none;font-weight:600;color:var(--accent)">← 메트리카 평원 지도</a><span style="opacity:.45">/</span><span style="color:var(--muted)">STEP 05 · 자료 시각화·대시보드</span></div></div></div>
+
+<header class="top"><div class="in"><div class="eyebrow">STEP 05</div><h1>Step 5: 자료 시각화·대시보드</h1></div></header>
+<nav class="tabs" id="tabs"><div class="in"><a class="home" href="../index.html">← 데이터 분석</a><ol class="zones"><li class="zone grp z-main"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">일반 스테이지</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#c1">개요</a></li><li><a href="#c2">구성</a></li><li class="mh">Stage 1~5</li><li><a href="#stage1">Stage 1 · 대시보드 설계 이론</a></li><li><a href="#stage2">Stage 2 · Tip — 대시보드를 어떻게 표현할 것인가?</a></li><li><a href="#stage3">Stage 3 · 대시보드를 만들때 무엇이 필요할까?</a></li><li><a href="#stage4">Stage 4 · Tip — 차트에 대한 이해</a></li><li><a href="#stage5">Stage 5 · 대시보드의 요구, 요건은 어떻게 충족하는가?</a></li><li class="mh">Stage 6~9</li><li><a href="#stage6">Stage 6 · 대시보드 설계</a></li><li><a href="#stage7">Stage 7 · 데이터사이언티스트 핵심역량 - 시각화 &amp; 대시보드 구축</a></li><li><a href="#stage8">Stage 8 · 공공데이터로 만드는 제주 인구 지도 대시보드</a></li><li><a href="#stage9">Stage 9 · 지리 데이터 대시보드 - 클로드로 지리 데이터 대시보드 작성하기</a></li></ul></li></ol></div></nav>
+<main class="wrap">
+<section class="card" id="c1"><h2>개요</h2><p>대시보드 설계 이론과 요구사항 정의, 차트 선택, 실제 대시보드 제작(제주 인구 지도·지리 데이터)까지 — 시각화 결과물을 기획하고 만드는 과정입니다.</p></section><section class="card" id="c2"><h2>구성</h2><ul><li>Stage 1 — 대시보드 설계 이론</li><li>Stage 2 — Tip: 대시보드를 어떻게 표현할 것인가</li><li>Stage 3 — 대시보드를 만들 때 무엇이 필요할까</li><li>Stage 4 — Tip: 차트에 대한 이해</li><li>Stage 5 — 대시보드의 요구·요건 충족 방법</li><li>Stage 6 — 대시보드 설계</li><li>Stage 7 — 데이터사이언티스트 핵심역량: 시각화 &amp; 대시보드</li><li>Stage 8 — 공공데이터로 만드는 제주 인구 지도 대시보드</li><li>Stage 9 — 지리 데이터 대시보드 (클로드 실습)</li></ul></section><section class="card" id="stage1"><h2>Stage 1 · 대시보드 설계 이론</h2><h3>개요</h3>
+<p>&lt;aside&gt;</p>
+<p>대시보드도 프로덕트다? 대시보드를 어떻게 구축해야할지 이론적인 부분을 다져놓지 않으면 계속 제자리 걸음을 해나갈 것 입니다.</p>
+<p>&lt;/aside&gt;</p>
+<h5>대시보드 설계 이론</h5>
+<h5>1. <b>대시보드의 정의와 프로덕트 매니저에게의 중요성</b></h5>
+<h5>a. <b>대시보드란 무엇인가?</b></h5>
+<p>대시보드는 핵심 성과 지표(KPI)를 한눈에 파악할 수 있는 시각적 도구입니다. 실시간 혹은 정기적으로 업데이트되는 데이터를 모아, 사용자가 사업 목표 달성을 위한 진척 상황을 쉽게 모니터링하고 분석할 수 있게 해줍니다.</p>
+<p>&lt;aside&gt;</p>
+<p>다양한 차트나 표 등 여러가지 정보를 하나의 화면으로 구성한 것 여러가지 정보(매출, 이익, 이익률, 판매량, 평균단가</p>
+<p>&lt;/aside&gt;</p>
+<p>대시보드는 시각화의 과정이 아니라 비즈니스 과제 해결!</p>
+<p>&lt;aside&gt;</p>
+<p>대시보드는 목적과 직접적으로 연결되어야하고, 행동으로 옮길 수 있게 시각화 해야하며, 내일도 출근해서 현황을 바로 확인해서 문제에 대처할 수 있게 해야합니다.</p>
+<p>&lt;/aside&gt;</p>
+<h5>비즈니스 과제 해결을 위한 대시보드의 조건은?</h5>
+<ul><li>비즈니스 목적에 맞는 데이터가 필요</li><li>실시간으로 반영되는 대시보드</li><li>의사결정을 하는데 필요한 시각화</li><li>목적과 직접적으로 연결</li><li>행동으로 옮기는데 필요한 의사결정을 할 수 있게 해야함</li></ul>
+<p>대시보드의 주요 종류를 다음과 같이 표로 정리했습니다:</p>
+<div class="tbl"><table><tr><th>대시보드 종류</th><th>주요 목적</th><th>주 사용자</th><th>데이터 특성</th><th>주요 기능</th></tr><tr><td>전략적 대시보드</td><td>조직의 전반적인 성과 모니터링 및 장기 계획 수립</td><td>경영진, CEO</td><td>고수준의 KPI, 장기 트렌드</td><td>KPI 추적, 목표 대비 성과, 예측</td></tr><tr><td>운영적 대시보드</td><td>일상적인 업무 프로세스 모니터링 및 문제 식별</td><td>중간 관리자, 팀 리더</td><td>실시간 또는 근실시간 데이터</td><td>실시간 모니터링, 알림, 간단한 분석</td></tr><tr><td>분석적 대시보드</td><td>심층적인 데이터 분석 및 인사이트 도출</td><td>데이터 분석가, 비즈니스 인텔리전스 전문가</td><td>대량의 히스토리컬 데이터</td><td>고급 필터링, 드릴다운, 예측 분석</td></tr><tr><td>전술적 대시보드</td><td>중기적 성과 분석 및 의사결정 지원</td><td>부서장, 프로젝트 매니저</td><td>중기 트렜드, 부서별 KPI</td><td>성과 비교, 트렌드 분석, 목표 설정</td></tr></table></div>
+<p>이 표는 각 대시보드 유형의 주요 특징을 간략히 요약한 것입니다. 전략적 대시보드는 조직의 전체적인 방향을 설정하는 데 사용되며, 운영적 대시보드는 일상적인 업무 관리에 초점을 맞춥니다. 분석적 대시보드는 심층적인 데이터 탐색을 위해 설계되었으며, 전술적 대시보드는 중간 수준의 의사결정을 지원합니다. 각 유형은 특정 사용자 그룹과 비즈니스 요구에 맞춰 설계되어 있습니다.</p>
+<p><img src="1%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84%20%EC%9D%B4%EB%A1%A0/image.png" alt="image.png"></p>
+<p>Citations: [1] <a href="https://surveysparrow.com/blog/types-of-dashboards/">https://surveysparrow.com/blog/types-of-dashboards/</a> [2] <a href="https://trevor.io/blog/types-of-bi-dashboards">https://trevor.io/blog/types-of-bi-dashboards</a> [3] <a href="https://www.bdo.com/insights/digital/the-3-types-of-data-analytics-dashboards-which-one-are-you-designing">https://www.bdo.com/insights/digital/the-3-types-of-data-analytics-dashboards-which-one-are-you-designing</a> [4] <a href="https://www.luzmo.com/blog/dashboard-types-strategic-operational-tactical">https://www.luzmo.com/blog/dashboard-types-strategic-operational-tactical</a></p>
+<h5>b. <b>프로덕트 매니저에게 대시보드가 중요한 이유</b></h5>
+<ul><li><b>제품 성과를 빠르게 파악:</b> 대시보드는 제품 성과와 관련된 주요 지표들을 빠르게 확인하고, 트렌드나 문제점을 즉시 파악할 수 있게 도와줍니다.</li><li><b>데이터 기반 의사결정 지원:</b> 대시보드를 통해 데이터를 기반으로 전략적 의사결정을 내릴 수 있으며, 비즈니스 목표 달성을 위한 방향성을 잡을 수 있습니다.</li><li><b>팀 커뮤니케이션 개선:</b> 대시보드는 모든 팀원들이 같은 데이터를 기반으로 협력할 수 있게 하며, 커뮤니케이션의 효율성을 높입니다.</li></ul>
+<h5>c. <b>효과적인 대시보드의 특징</b></h5>
+<ul><li><b>명확성:</b> 중요한 정보를 누구나 쉽게 이해할 수 있도록 시각적으로 명확하게 표현해야 합니다.</li><li><b>관련성:</b> 프로덕트 매니저가 필요한 의사결정을 내리는 데 중요한 정보만 포함되어야 합니다.</li><li><b>실행 가능성:</b> 데이터를 통해 구체적인 행동 계획을 도출할 수 있어야 합니다.</li></ul>
+<h5><b>프로덕트 매니저를 위한 팁:</b></h5>
+<p>대시보드는 복잡한 데이터를 많이 담기보다는, 가장 중요한 정보를 간결하고 명확하게 보여주는 것이 중요합니다. 시각적으로 과도한 정보는 혼란을 줄 수 있으므로, 핵심 지표에 집중하세요.</p>
+<h3>이러한 대시보드를 만들기 위해서 기업에서는 어느정도 시간일 걸릴까요?</h3>
+<p><img src="https://agencyanalytics.com/dashboards/web-analytics-dashboard" alt="<a href="1%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84%20%EC%9D%B4%EB%A1%A0/image%201.png">https://agencyanalytics.com/dashboards/web-analytics-dashboard"></a></p>
+<p><a href="https://agencyanalytics.com/dashboards/web-analytics-dashboard">https://agencyanalytics.com/dashboards/web-analytics-dashboard</a></p>
+<p>https://www.martinee.io/4db71631-3742-42cf-9036-4b8f590db746</p>
+<h3>대시보드 구축을 위해 필요한 기술</h3>
+<p>프로덕트 매니저가 대시보드를 만들기 위해 갖추어야 할 역량을 하드 스킬과 소프트 스킬로 나누어 조금 더 상세히 설명드리겠습니다.</p>
+<h5>1. 하드 스킬 (Hard Skills)</h5>
+<ol><li><b>BI 툴을 다루거나 검토할 수 있는 기술</b></li></ol>
+<p>대시보드 제작을 위해 다양한 BI(Business Intelligence) 도구를 사용할 줄 알아야 합니다. 대표적인 툴로는 <b>Tableau</b>, <b>Power BI</b>, <b>Google Data Studio</b>와 같은 시각화 툴이 있으며, <b>Excel</b>을 이용한 간단한 데이터 분석 및 차트 제작도 유용합니다. 또한, <b>Python</b>을 이용해 맞춤형 대시보드나 <b>Dash</b>, <b>Plotly</b>, <b>Streamlit</b>과 같은 라이브러리를 활용한 프로토타입 제작도 가능해야 합니다.</p>
+<ol><li><b>SQL 데이터 추출 기술</b></li></ol>
+<p>데이터를 데이터베이스에서 추출하는 기본적인 능력은 필수입니다. <b>SQL</b>을 사용하여 데이터베이스로부터 필요한 데이터를 가져오고, 이를 기반으로 분석 및 시각화를 할 수 있어야 합니다. 또한, <b>JOIN</b>, <b>GROUP BY</b>, <b>HAVING</b> 등의 SQL 기본 문법에 익숙해야 하고, 복잡한 쿼리를 작성해 원하는 데이터를 효율적으로 추출하는 것이 중요합니다.</p>
+<ol><li><b>데이터 파이프라인 구축 기술</b></li></ol>
+<p>데이터를 수집하고 가공하여 대시보드에 전달하는 과정이 원활하게 이루어지기 위해서는 기본적인 <b>ETL(Extract, Transform, Load)</b> 파이프라인에 대한 이해가 필요합니다. 실제 파이프라인을 구축하지 않더라도, 이를 설계하고 엔지니어와 협의할 수 있을 정도의 이론적 이해가 요구됩니다.</p>
+<ol><li><b>데이터베이스 환경 구축 및 유지보수 기술</b></li></ol>
+<p>데이터베이스를 관리하고 유지보수할 수 있는 능력은 엔지니어와 협력할 때 중요한 자산이 될 수 있습니다. 데이터베이스 설계, 최적화, 성능 관리 등에 대한 기본 지식을 가지고 있다면, 데이터 관리와 관련된 문제 해결에 있어서도 중요한 역할을 할 수 있습니다.</p>
+<ol><li><b>기타 데이터 관련 기술</b></li></ol>
+<p><b>Python</b>이나 <b>R</b>과 같은 프로그래밍 언어를 활용해 데이터 분석과 시각화를 자동화하거나 커스텀할 수 있는 능력도 유용합니다. 또한, <b>API</b>를 활용하여 외부 데이터를 수집하거나 연동하는 능력도 있으면 실무에서 매우 유리합니다.</p>
+<h5>2. 소프트 스킬 (Soft Skills)</h5>
+<ol><li><b>요구사항 및 요건 정의 능력</b></li></ol>
+<p>대시보드 프로젝트를 성공적으로 이끌기 위해서는 이해관계자들의 요구사항을 명확히 이해하고 정의하는 능력이 필요합니다. 이는 비즈니스 목표와 연관된 핵심 성과 지표(KPI)를 도출하고, 이를 시각화할 수 있는 대시보드 요건을 설정하는 과정을 포함합니다.</p>
+<ol><li><b>심미적으로 바라볼 수 있는 능력</b></li></ol>
+<p>대시보드는 데이터를 보기 좋게 표현하는 것도 중요한데, 이를 위해서는 시각적 심미성이 필수적입니다. 색상 선택, 레이아웃 구성, 차트 종류 등을 고려해 사용자가 데이터를 쉽게 이해할 수 있도록 설계하는 능력이 필요합니다.</p>
+<ol><li><b>대시보드로 핵심 정보를 끌어내는 능력</b></li></ol>
+<p>대시보드를 단순히 데이터 시각화 도구로 사용하지 않고, 중요한 정보를 신속히 찾아낼 수 있도록 설계하는 것이 중요합니다. 어떤 데이터를 강조할 것인지, 어떻게 사용자에게 통찰을 제공할 것인지에 대한 사고력과 데이터 읽기 능력이 요구됩니다.</p>
+<ol><li><b>디자인 기술</b></li></ol>
+<p>대시보드의 구조적 디자인뿐만 아니라, 사용자가 편리하게 데이터를 탐색할 수 있도록 UI/UX 설계에 대한 기본 이해가 필요합니다. 직관적인 인터페이스를 설계하고, 사용자 경험을 고려하여 데이터를 시각화하는 능력은 대시보드의 효과를 극대화하는 데 중요한 요소입니다.</p>
+<ol><li><b>데이터마트 설계 능력</b></li></ol>
+<p>대시보드에서 사용할 데이터마트의 구조를 이해하고 설계할 수 있는 능력도 요구됩니다. 데이터를 적절히 분류하고 모델링하여 대시보드에서 바로 사용할 수 있도록 준비하는 것이 중요하며, 이를 통해 데이터의 효율적인 활용과 분석이 가능해집니다.</p>
+<p>이러한 하드 스킬과 소프트 스킬을 종합적으로 갖추면, 프로덕트 매니저는 효과적인 대시보드를 구축하고, 이를 기반으로 데이터 중심의 의사결정을 이끌어낼 수 있을 것입니다.</p>
+<h3>Tip. 표현하지 않으면 아무도 알아주지 않는다.</h3>
+<p>비즈니스의 최고의 재료인 데이터가 있어도 이것을 사용하지 못하면 캐비어를 놔두고 요리하지 못하는 미슐랭 가이드 쉐프나 다름이 없습니다.</p>
+<p>아무리 여러 경험을 쌓아도 데이터가 없으면 이것이 정답이다. 라는 방점을 찍을 수 없고, 결국 결과에서 데이터를 기반으로 말을 해야 알아줄것입니다.</p>
+<h4>1) 대시보드는 타인을 위한 것</h4>
+<p>대시보드를 만드는 이유는 예쁘게 꾸미려고 보는 것은 아닙니다. 의사결정을 위한 도구로써 만들어야 의미가 있는 것이죠. 그러나 그 대시보드는 나만 보려고 만든 것은 아닙니다. 그렇기 때문에 대시보드는 경청을 기반으로 만들어야합니다. 그렇지 않으면 예쁜 쓰레기가 될 가능성이 농후합니다.</p>
+<h4>2) 그래서 독자가 명확해야합니다.</h4>
+<p>똑같은 자료라고 하더라도 동료들과 임원들에게 보고할때가 다릅니다. 실무자와 비실무자의 관심도도 다릅니다. 이러한 부분을 알고서 작성해야하는데, 독자가 명확해야 표현을 제대로 할 수 있겠죠?</p>
+<h4>3) 정확히, 제대로 표현해야합니다.</h4>
+<p>어? 라는 짧은 침묵이 나오는 순간 모든 신뢰가 깨지는 것이 데이터 시각화/대시보드 입니다. 그만큼 만드는 것이 쉽지 않고, 데이터를 기반으로 해야하기 때문에 이 부분을 조심해야합니다.</p>
+<h4>4) (최강 Tip) 대시보드를 만들면 나만의 표현 장치들을 구축해놓아야합니다.</h4>
+<p>매출이 떨어졌을때, 고객이 감소했을때 등 대시보드가 구축이 되면 처음 나오는 질문들은 대부분 뻔하고, 초반에 하는 것들도 굉장히 뻔할 수 있습니다. 그러한 일들을 수행한 뒤에 더나은 데이터 더 나은 분석들로 향하는 거죠.</p>
+<p>문제는 대시보드를 구축하기 전에 생각해야한다는 건데요. 구축한 이후에는 특히 부정적인 측면의 데이터에 대해서 상황 조사가 많이 들어가게 됩니다. 그래서 나만의 탈출구가 필요합니다.</p>
+<p>&lt;aside&gt;</p>
+<p>(10분 실습) 여러분들에게 다음과 같은 서머리 자료에 대한 대시보드 구축 업무가 왔다면 여러분들은 어떻게 그릴 건가요?</p>
+<p>&lt;/aside&gt;</p></section><section class="card" id="stage2"><h2>Stage 2 · Tip — 대시보드를 어떻게 표현할 것인가?</h2><h3>1. 절대.. 기본 그래프 사용하지 말아라</h3>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image.png" alt="image.png"></p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%201.png" alt="image.png"></p>
+<p>이 조언의 핵심은 단순히 데이터를 보여주는 것이 아니라, 데이터를 통해 의미 있는 인사이트를 전달하는 것입니다. 기본 그래프(예: 엑셀이나 구글 시트의 기본 차트)는 종종 데이터를 표면적으로만 보여주며, 깊이 있는 분석이나 맥락을 제공하지 못합니다.</p>
+<p>대신, 다음과 같은 방식으로 대시보드를 개선할 수 있습니다:</p>
+<ol><li>맞춤형 시각화:</li></ol>
+<p>데이터의 특성과 전달하고자 하는 메시지에 맞는 맞춤형 시각화를 사용하세요. 예를 들어, 사용자 여정을 보여주기 위해 단순한 선그래프 대신 사용자 흐름도(User Flow Diagram)를 사용할 수 있습니다.</p>
+<ol><li>인터랙티브 요소 추가:</li></ol>
+<p>사용자가 데이터와 상호작용할 수 있는 요소를 추가하세요. 예를 들어, 날짜 범위를 조절하거나 특정 세그먼트를 선택할 수 있는 필터를 제공합니다.</p>
+<ol><li>컨텍스트 제공:</li></ol>
+<p>단순히 숫자나 그래프만 보여주지 말고, 해당 데이터가 의미하는 바를 설명하는 주석이나 인사이트를 함께 표시하세요.</p>
+<ol><li>색상의 전략적 사용:</li></ol>
+<p>색상을 단순히 장식이 아닌 의미를 전달하는 도구로 사용하세요. 예를 들어, 빨간색은 주의가 필요한 영역, 녹색은 목표를 달성한 영역을 나타낼 수 있습니다.</p>
+<ol><li>계층적 정보 구조:</li></ol>
+<p>가장 중요한 정보를 먼저 보여주고, 세부 정보는 드릴다운할 수 있게 구성하세요.</p>
+<ol><li>스토리텔링 요소 통합:</li></ol>
+<p>데이터 포인트들을 연결하여 하나의 일관된 스토리를 전달할 수 있도록 대시보드를 구성하세요.</p>
+<p>예시: 기본 그래프 대신  개선된 방식</p>
+<ol><li>기본 막대그래프로 월별 매출 표시</li></ol>
+<p>목표 대비 실적을 보여주는 불릿 차트와 함께 전월 대비 증감률을 화살표로 표시</p>
+<p><img src="https://support.google.com/looker-studio/answer/7205385?hl=ko#zippy=%2C%EC%9D%B4-%EB%8F%84%EC%9B%80%EB%A7%90%EC%97%90%EC%84%9C%EB%8A%94-%EB%8B%A4%EC%9D%8C-%EB%82%B4%EC%9A%A9%EC%9D%84-%EB%8B%A4%EB%A3%B9%EB%8B%88%EB%8B%A4" alt="<a href="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%202.png">https://support.google.com/looker-studio/answer/7205385?hl=ko#zippy=%2C이-도움말에서는-다음-내용을-다룹니다"></a></p>
+<p><a href="https://support.google.com/looker-studio/answer/7205385?hl=ko#zippy=%2C%EC%9D%B4-%EB%8F%84%EC%9B%80%EB%A7%90%EC%97%90%EC%84%9C%EB%8A%94-%EB%8B%A4%EC%9D%8C-%EB%82%B4%EC%9A%A9%EC%9D%84-%EB%8B%A4%EB%A3%B9%EB%8B%88%EB%8B%A4">https://support.google.com/looker-studio/answer/7205385?hl=ko#zippy=%2C이-도움말에서는-다음-내용을-다룹니다</a></p>
+<ol><li>기본 파이차트로 사용자 세그먼트 표시</li></ol>
+<p>트리맵을 사용하여 세그먼트 크기와 성장률을 동시에 표현</p>
+<p><img src="https://www.google.com/search?q=%ED%8C%8C%EC%9D%B4%EC%B0%A8%ED%8A%B8+%ED%8A%B8%EB%A6%AC%EB%A7%B5&amp;sca_esv=a5db118e05c2ad26&amp;udm=2&amp;biw=960&amp;bih=467&amp;sxsrf=ADLYWIKRGo-RY-p--D43moIqQy-o9jAKTQ%3A1728220963876&amp;ei=I48CZ4GPNe7l2roP3ZCSkQ4&amp;ved=0ahUKEwjBrJTl7PmIAxXuslYBHV2IJOIQ4dUDCBA&amp;uact=5&amp;oq=%ED%8C%8C%EC%9D%B4%EC%B0%A8%ED%8A%B8+%ED%8A%B8%EB%A6%AC%EB%A7%B5&amp;gs_lp=Egxnd3Mtd2l6LXNlcnAiFu2MjOydtOywqO2KuCDtirjrpqzrp7VImhJQZ1iXEXADeACQAQKYAXqgAckGqgEDMi42uAEDyAEA-AEBmAICoAJYwgIFEAAYgATCAgYQABgHGB6YAwCIBgGSBwEyoAfYBw&amp;sclient=gws-wiz-serp#vhid=VEFz05FHbOrbPM&amp;vssid=mosaic" alt="<a href="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%203.png">https://www.google.com/search?q=파이차트+트리맵&amp;sca_esv=a5db118e05c2ad26&amp;udm=2&amp;biw=960&amp;bih=467&amp;sxsrf=ADLYWIKRGo-RY-p--D43moIqQy-o9jAKTQ%3A1728220963876&amp;ei=I48CZ4GPNe7l2roP3ZCSkQ4&amp;ved=0ahUKEwjBrJTl7PmIAxXuslYBHV2IJOIQ4dUDCBA&amp;uact=5&amp;oq=파이차트+트리맵&amp;gs_lp=Egxnd3Mtd2l6LXNlcnAiFu2MjOydtOywqO2KuCDtirjrpqzrp7VImhJQZ1iXEXADeACQAQKYAXqgAckGqgEDMi42uAEDyAEA-AEBmAICoAJYwgIFEAAYgATCAgYQABgHGB6YAwCIBgGSBwEyoAfYBw&amp;sclient=gws-wiz-serp#vhid=VEFz05FHbOrbPM&amp;vssid=mosaic"></a></p>
+<p><a href="https://www.google.com/search?q=%ED%8C%8C%EC%9D%B4%EC%B0%A8%ED%8A%B8+%ED%8A%B8%EB%A6%AC%EB%A7%B5&amp;sca_esv=a5db118e05c2ad26&amp;udm=2&amp;biw=960&amp;bih=467&amp;sxsrf=ADLYWIKRGo-RY-p--D43moIqQy-o9jAKTQ%3A1728220963876&amp;ei=I48CZ4GPNe7l2roP3ZCSkQ4&amp;ved=0ahUKEwjBrJTl7PmIAxXuslYBHV2IJOIQ4dUDCBA&amp;uact=5&amp;oq=%ED%8C%8C%EC%9D%B4%EC%B0%A8%ED%8A%B8+%ED%8A%B8%EB%A6%AC%EB%A7%B5&amp;gs_lp=Egxnd3Mtd2l6LXNlcnAiFu2MjOydtOywqO2KuCDtirjrpqzrp7VImhJQZ1iXEXADeACQAQKYAXqgAckGqgEDMi42uAEDyAEA-AEBmAICoAJYwgIFEAAYgATCAgYQABgHGB6YAwCIBgGSBwEyoAfYBw&amp;sclient=gws-wiz-serp#vhid=VEFz05FHbOrbPM&amp;vssid=mosaic">https://www.google.com/search?q=파이차트+트리맵&amp;sca_esv=a5db118e05c2ad26&amp;udm=2&amp;biw=960&amp;bih=467&amp;sxsrf=ADLYWIKRGo-RY-p--D43moIqQy-o9jAKTQ%3A1728220963876&amp;ei=I48CZ4GPNe7l2roP3ZCSkQ4&amp;ved=0ahUKEwjBrJTl7PmIAxXuslYBHV2IJOIQ4dUDCBA&amp;uact=5&amp;oq=파이차트+트리맵&amp;gs_lp=Egxnd3Mtd2l6LXNlcnAiFu2MjOydtOywqO2KuCDtirjrpqzrp7VImhJQZ1iXEXADeACQAQKYAXqgAckGqgEDMi42uAEDyAEA-AEBmAICoAJYwgIFEAAYgATCAgYQABgHGB6YAwCIBgGSBwEyoAfYBw&amp;sclient=gws-wiz-serp#vhid=VEFz05FHbOrbPM&amp;vssid=mosaic</a></p>
+<ol><li>기본 선그래프로 시간에 따른 사용자 수 변화 표시</li></ol>
+<p>히트맵을 사용하여 시간대별, 요일별 사용자 활동 패턴을 한눈에 파악할 수 있게 표현</p>
+<p><img src="https://www.mobiinside.co.kr/2021/04/23/heatmap-chart/" alt="<a href="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%204.png">https://www.mobiinside.co.kr/2021/04/23/heatmap-chart/"></a></p>
+<p><a href="https://www.mobiinside.co.kr/2021/04/23/heatmap-chart/">https://www.mobiinside.co.kr/2021/04/23/heatmap-chart/</a></p>
+<ol><li>기본 스캐터플롯으로 고객 행동 표시</li></ol>
+<p>인터랙티브한 버블차트를 사용하여 고객 세그먼트, 구매 빈도, 평균 구매액을 동시에 표현하고, 호버 시 추가 정보 제공</p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%205.png" alt="image.png"></p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%206.png" alt="image.png"></p>
+<p>이러한 접근 방식을 통해, 단순히 데이터를 나열하는 것이 아니라 데이터를 통해 스토리를 전달하고, 의사 결정자들이 빠르고 정확하게 인사이트를 얻을 수 있도록 도와줄 수 있습니다. 기억하세요, 좋은 대시보드는 단순히 데이터를 보여주는 것이 아니라, 데이터를 통해 행동을 유도하는 것입니다.</p>
+<h3>2. 애매하고 난해한 그래프 보다는 간단한 그래프 +  숫자로 표현하는게 더 낫다.</h3>
+<p>핵심은 단순히 데이터를 보여주는 것이 아니라, 데이터를 통해 의미 있는 인사이트를 전달하는 것입니다. 기본 그래프(예: 엑셀이나 구글 시트의 기본 차트)는 종종 데이터를 표면적으로만 보여주며, 깊이 있는 분석이나 맥락을 제공하지 못합니다.</p>
+<p>대신, 다음과 같은 방식으로 대시보드를 개선할 수 있습니다:</p>
+<ol><li>맞춤형 시각화:</li></ol>
+<p>데이터의 특성과 전달하고자 하는 메시지에 맞는 맞춤형 시각화를 사용하세요. 예를 들어, 사용자 여정을 보여주기 위해 단순한 선그래프 대신 사용자 흐름도(User Flow Diagram)를 사용할 수 있습니다.</p>
+<ol><li>인터랙티브 요소 추가:</li></ol>
+<p>사용자가 데이터와 상호작용할 수 있는 요소를 추가하세요. 예를 들어, 날짜 범위를 조절하거나 특정 세그먼트를 선택할 수 있는 필터를 제공합니다.</p>
+<ol><li>컨텍스트 제공:</li></ol>
+<p>단순히 숫자나 그래프만 보여주지 말고, 해당 데이터가 의미하는 바를 설명하는 주석이나 인사이트를 함께 표시하세요.</p>
+<ol><li>색상의 전략적 사용:</li></ol>
+<p>색상을 단순히 장식이 아닌 의미를 전달하는 도구로 사용하세요. 예를 들어, 빨간색은 주의가 필요한 영역, 녹색은 목표를 달성한 영역을 나타낼 수 있습니다.</p>
+<ol><li>계층적 정보 구조:</li></ol>
+<p>가장 중요한 정보를 먼저 보여주고, 세부 정보는 드릴다운할 수 있게 구성하세요.</p>
+<ol><li>스토리텔링 요소 통합:</li></ol>
+<p>데이터 포인트들을 연결하여 하나의 일관된 스토리를 전달할 수 있도록 대시보드를 구성하세요.</p>
+<p>예시: 기본 그래프 대신  개선된 방식</p>
+<ol><li>기본 막대그래프로 월별 매출 표시</li></ol>
+<p>목표 대비 실적을 보여주는 불릿 차트와 함께 전월 대비 증감률을 화살표로 표시</p>
+<ol><li>기본 파이차트로 사용자 세그먼트 표시</li></ol>
+<p>트리맵을 사용하여 세그먼트 크기와 성장률을 동시에 표현</p>
+<ol><li>기본 선그래프로 시간에 따른 사용자 수 변화 표시</li></ol>
+<p>히트맵을 사용하여 시간대별, 요일별 사용자 활동 패턴을 한눈에 파악할 수 있게 표현</p>
+<ol><li>기본 스캐터플롯으로 고객 행동 표시</li></ol>
+<p>인터랙티브한 버블차트를 사용하여 고객 세그먼트, 구매 빈도, 평균 구매액을 동시에 표현하고, 호버 시 추가 정보 제공</p>
+<p>이러한 접근 방식을 통해, 단순히 데이터를 나열하는 것이 아니라 데이터를 통해 스토리를 전달하고, 의사 결정자들이 빠르고 정확하게 인사이트를 얻을 수 있도록 도와줄 수 있습니다. 기억하세요, 좋은 대시보드는 단순히 데이터를 보여주는 것이 아니라, 데이터를 통해 행동을 유도하는 것입니다.</p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%207.png" alt="image.png"></p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%208.png" alt="image.png"></p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%209.png" alt="image.png"></p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%2010.png" alt="image.png"></p>
+<p>&lt;aside&gt;</p>
+<p>핵심은 주요 수치에 대한 각인입니다. 그리고, 그에 대한 백 데이터는 정말 잘 정리가 되어있어서 언제든 수정하거나 다시 보고할 수 있도록 준비가 되어있어야 해요. 그래서 SQL, Pandas와 같은 처리 능력이 중요합니다.</p>
+<p>&lt;/aside&gt;</p>
+<h3>3. 보고용 자료를 구축하는 것은?</h3>
+<p>보고용 자료는 물론 각 회사나 상사의 스타일에 따라 다를수는 있지만 보고용 자료는 일단 예쁜 것 보다는 깔끔함. 그리고 나의 주장을 대변할 수 있는 좀더 심플한 데이터가 핵심입니다.</p>
+<p>다음 엑셀 표 등을 보면서 구성하면 되는데, 보통 제목부분의 표에 색칠을 연하게라도 하던가, 볼드를 칠하거나 구분선을 두던가 합니다.</p>
+<p>&lt;aside&gt;</p>
+<p>해당 데이터가 구축이 되면 좀더 의사결정하기도 쉬워집니다.</p>
+<p>&lt;/aside&gt;</p>
+<h3>4. 막대차트는 강력하다. 강력함을 넘어 대단하다.</h3>
+<p>막대 차트가 이렇게 높이 평가받는 이유는 다음과 같습니다:</p>
+<ol><li>직관성: 막대의 길이를 통해 데이터의 크기를 즉각적으로 인지할 수 있습니다.</li><li>비교의 용이성: 여러 항목 간의 크기 차이를 쉽게 비교할 수 있습니다.</li><li>다양한 정보 표현: 단일 차트에서 여러 차원의 데이터를 효과적으로 표현할 수 있습니다.</li><li>유연성: 수직, 수평, 누적 등 다양한 형태로 변형이 가능합니다.</li><li>시간에 따른 변화 표현: 시계열 데이터를 효과적으로 보여줄 수 있습니다.</li><li>정확성: 정확한 수치를 쉽게 표기할 수 있어 오해의 소지가 적습니다.</li></ol>
+<p>막대 차트의 활용 방법:</p>
+<ol><li>기본 비교:</li></ol>
+<p>제품별 매출액을 수직 막대 차트로 표현하여 한눈에 비교할 수 있게 합니다.</p>
+<ol><li>시간에 따른 변화:</li></ol>
+<p>월별 사용자 증가율을 막대 차트로 표현하여 추세를 쉽게 파악할 수 있게 합니다.</p>
+<ol><li>부분과 전체의 관계:</li></ol>
+<p>누적 막대 차트를 사용하여 전체 매출에서 각 제품 카테고리가 차지하는 비중을 보여줍니다.</p>
+<ol><li>목표 대비 실적:</li></ol>
+<p>목표선이 있는 막대 차트를 사용하여 각 부서의 목표 달성도를 표현합니다.</p>
+<ol><li>분포 표현:</li></ol>
+<p>히스토그램 형태의 막대 차트로 고객의 연령 분포를 보여줍니다.</p>
+<ol><li>다중 비교:</li></ol>
+<p>그룹화된 막대 차트를 사용하여 여러 제품의 연도별 판매량을 비교합니다.</p>
+<p>막대 차트의 고급 활용:</p>
+<ol><li>오차 막대:</li></ol>
+<p>막대 위에 오차 범위를 표시하여 데이터의 불확실성을 함께 전달합니다.</p>
+<ol><li>색상 코드화:</li></ol>
+<p>막대의 색상으로 추가적인 정보(예: 목표 달성 여부)를 전달합니다.</p>
+<ol><li>정렬:</li></ol>
+<p>데이터를 크기순으로 정렬하여 순위를 즉각적으로 파악할 수 있게 합니다.</p>
+<ol><li>인터랙티브 요소:</li></ol>
+<p>막대에 호버 효과를 추가하여 상세 정보를 제공하거나, 클릭시 관련 데이터로 드릴다운할 수 있게 합니다.</p>
+<ol><li>이중 축:</li></ol>
+<p>두 개의 Y축을 사용하여 서로 다른 단위의 데이터를 동시에 표현합니다(예: 매출액과 판매량).</p>
+<p>예시:</p>
+<ol><li>기본 예시:</li></ol>
+<p>분기별 매출을 단순 막대 차트로 표현. 각 막대 위에 정확한 수치를 표기하고, 전 분기 대비 증감률을 색상으로 코드화(증가: 녹색, 감소: 빨간색).</p>
+<ol><li>고급 예시:</li></ol>
+<p>연간 제품별 매출을 누적 막대 차트로 표현. 각 제품을 색상으로 구분하고, 막대 옆에 전년 대비 성장률을 작은 막대로 추가. 차트 상단에 전체 매출 요약 정보를 큰 숫자로 표시.</p>
+<ol><li>복합 예시:</li></ol>
+<p>고객 만족도와 재구매율을 함께 보여주는 이중 축 막대 차트. 만족도는 막대로, 재구매율은 선으로 표현. 각 데이터 포인트에 정확한 수치를 표기하고, 업계 평균을 점선으로 표시하여 비교 기준 제공.</p>
+<p>결론적으로, 막대 차트는 그 단순함에도 불구하고 (아니, 단순함 때문에) 데이터 시각화에서 가장 강력하고 효과적인 도구 중 하나입니다. 적절히 사용하면 복잡한 데이터도 명확하고 인상적으로 전달할 수 있으며, 의사결정자들이 빠르고 정확한 판단을 내리는 데 큰 도움을 줄 수 있습니다.</p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%2011.png" alt="image.png"></p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%2012.png" alt="image.png"></p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%2013.png" alt="image.png"></p>
+<h3>5. 보조축차트는 심플해야합니다.</h3>
+<p>하지만 두 자료의 추세가 모두 잘 보여야합니다. 하나의 추세가 아예 보이지 않거나 서로 비슷한 것들을 두거나 연관되지 않은 것들을 표시해주면 굉장히 헷갈릴 수 있습니다.</p>
+<p>보조축은 보통 매출액, 고객수 / MAU, 전체 모바일 고객수 등 으로 구성하는 것이 좋습니다. 그리고 단위에 대한 통일이나 단위에 대한 명시가 제대로 되지 않으면 헷갈릴 수 있습니다.</p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%2014.png" alt="image.png"></p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%2015.png" alt="image.png"></p>
+<p><img src="Tip%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%ED%91%9C%ED%98%84%ED%95%A0%20%EA%B2%83%EC%9D%B8%EA%B0%80/image%2016.png" alt="image.png"></p></section><section class="card" id="stage3"><h2>Stage 3 · 대시보드를 만들때 무엇이 필요할까?</h2><h3>1. 역할</h3>
+<h4>1. 프로덕트 매니저</h4>
+<ul><li>프로젝트 Role<ul><li>전체 프로젝트 조율 및 관리</li><li>각 팀 간 커뮤니케이션 촉진</li><li>프로젝트 일정 및 예산 관리</li></ul></li><li>요구사항과 요건정의 시<ul><li>사용자 요구사항 수집 및 분석</li><li>주요 성과 지표(KPI) 정의</li><li>우선순위 설정 및 로드맵 작성</li></ul></li><li>대시보드 설계 및 구축 시<ul><li>사용자 경험(UX) 설계 감독</li><li>기능 명세서 작성 및 관리</li><li>개발 진행 상황 모니터링</li></ul></li><li>운용검토 및 설계 시<ul><li>사용자 피드백 수집 및 분석</li><li>개선사항 도출 및 우선순위 설정</li><li>향후 버전 업데이트 계획 수립</li></ul></li></ul>
+<h4>2. 경영기획 및 사업 부서</h4>
+<ul><li>프로젝트 Role<ul><li>비즈니스 목표 및 전략 제시</li><li>주요 의사결정 지원</li><li>예산 할당 및 관리</li></ul></li><li>요구사항과 요건정의 시<ul><li>비즈니스 핵심 지표 정의</li><li>부서별 필요 데이터 식별</li><li>규제 및 컴플라이언스 요구사항 제시</li></ul></li><li>대시보드 설계 및 구축 시<ul><li>비즈니스 로직 검증</li><li>데이터 해석 및 인사이트 제공</li><li>부서간 협업 촉진</li></ul></li><li>운용검토 및 설계 시<ul><li>대시보드 활용 전략 수립</li><li>ROI 분석 및 평가</li><li>비즈니스 임팩트 측정 및 보고</li></ul></li></ul>
+<h4>3. 데이터 분석가</h4>
+<ul><li>프로젝트 Role<ul><li>데이터 품질 및 정확성 보장</li><li>데이터 모델링 및 분석 방법론 제시</li><li>고급 분석 기법 적용</li></ul></li><li>요구사항과 요건정의 시<ul><li>데이터 소스 식별 및 평가</li><li>데이터 정제 및 전처리 계획 수립</li><li>분석 모델 설계</li></ul></li><li>대시보드 설계 및 구축 시<ul><li>데이터 시각화 방안 제안</li><li>고급 분석 모델 구현</li><li>데이터 정확성 검증</li></ul></li><li>운용검토 및 설계 시<ul><li>데이터 트렌드 및 패턴 분석</li><li>예측 모델 개발 및 적용</li><li>지속적인 데이터 품질 모니터링</li></ul></li></ul>
+<h4>4. 엔지니어 및 개발자</h4>
+<ul><li>프로젝트 Role<ul><li>기술적 실현 가능성 평가</li><li>개발 환경 및 도구 선정</li><li>기술 아키텍처 설계</li></ul></li><li>요구사항과 요건정의 시<ul><li>기술 요구사항 명세</li><li>데이터 통합 방안 수립</li><li>성능 및 보안 요구사항 정의</li></ul></li><li>대시보드 설계 및 구축 시<ul><li>데이터베이스 설계 및 구축</li><li>대시보드 UI/UX 구현</li><li>API 및 백엔드 시스템 개발</li></ul></li><li>운용검토 및 설계 시<ul><li>시스템 성능 최적화</li><li>보안 취약점 점검 및 개선</li><li>신기술 적용 가능성 검토</li></ul></li></ul>
+<h4>5. 최종 의사결정자</h4>
+<ul><li>프로젝트 Role<ul><li>프로젝트 승인 및 후원</li><li>전략적 방향성 제시</li><li>주요 이해관계자 관리</li></ul></li><li>요구사항과 요건정의 시<ul><li>최종 요구사항 승인</li><li>우선순위 및 범위 확정</li><li>예산 및 자원 할당 결정</li></ul></li><li>대시보드 설계 및 구축 시<ul><li>주요 단계별 승인</li><li>리스크 관리 및 의사결정</li><li>조직 내 변화 관리 주도</li></ul></li><li>운용검토 및 설계 시<ul><li>최종 결과물 승인</li><li>대시보드 활용 전략 확정</li><li>프로젝트 성과 평가 및 향후 계획 수립</li></ul></li></ul>
+<h3>2. 로드맵</h3>
+<p>각 실무자 별로 대시보드를 구상하고, 협의하는 방식도 있고, 전체 오더 아래에 진행하는 방법도 있습니다.</p>
+<p>대시보드 로드맵(Roadmap)은 프로젝트나 제품의 목표와 주요 마일스톤을 시간 축에 따라 시각적으로 표현하는 전략적 도구입니다. 로드맵은 세부 사항을 담지 않고, 큰 그림에서 목표를 달성하기 위한 주요 단계를 요약해 보여줍니다. 이를 통해 다양한 팀이나 이해관계자 간에 목표와 전략을 명확하게 공유할 수 있으며, 목표에 이르는 경로를 보여줍니다.</p>
+<p><img src="2%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EB%A7%8C%EB%93%A4%EB%95%8C%20%EB%AC%B4%EC%97%87%EC%9D%B4%20%ED%95%84%EC%9A%94%ED%95%A0%EA%B9%8C/image.png" alt="image.png"></p>
+<h5>대시보드 구축 시 로드맵의 중요성</h5>
+<p>대시보드 구축에서 로드맵은 프로젝트의 방향성을 명확하게 제시하는 중요한 도구입니다. 로드맵을 통해 대시보드 구축 과정에서 다음과 같은 이점을 얻을 수 있습니다:</p>
+<ol><li><b>명확한 목표 설정</b>: 로드맵을 통해 대시보드에서 시각화해야 할 KPI나 주요 데이터 포인트를 명확히 설정할 수 있습니다.</li><li><b>팀 간 협업</b>: 여러 부서나 이해관계자가 관련된 대시보드 프로젝트의 경우, 로드맵은 협업을 위한 명확한 기준을 제시하고 목표를 공유하는 데 도움을 줍니다.</li><li><b>우선순위 관리</b>: 대시보드에 포함될 핵심 데이터를 우선순위에 따라 정리하고, 구현할 시각화 요소를 단계별로 계획할 수 있습니다.</li><li><b>투명한 진행 상황</b>: 대시보드 구축 과정에서 중요한 마일스톤과 완료된 작업을 쉽게 추적할 수 있으며, 이해관계자들에게 프로젝트 진행 상황을 명확히 보고할 수 있습니다.</li><li><b>전략적 의사결정</b>: 로드맵을 통해 대시보드가 비즈니스 목표와 어떻게 연결되는지 명확하게 보여주고, 각 단계에서의 의사결정에 전략적 방향성을 제공합니다.</li></ol>
+<h3>BI 프로젝트시 고려해야할 것</h3>
+<h5>1. <b>데이터 보안과 프라이버시</b></h5>
+<ul><li>대시보드를 구축할 때는 데이터의 <b>보안</b>과 <b>프라이버시</b>도 중요한 요소입니다. 데이터가 적절하게 보호되고, 권한이 있는 사용자만 접근할 수 있도록 설정하는 것이 중요합니다. 또한, 개인 식별 정보(PII)나 민감한 데이터가 포함된 경우 <b>데이터 익명화</b> 또는 <b>마스킹</b>을 적용해야 합니다.</li><li><b>추가 고려 사항</b>:<ul><li>데이터 접근 권한 관리</li><li>데이터 암호화</li><li>감사 로그(누가 데이터를 언제 조회했는지 추적)</li></ul></li></ul>
+<h5>2. <b>유연한 사용자 맞춤형 기능</b></h5>
+<ul><li>대시보드는 다양한 사용자의 요구를 충족해야 하기 때문에 <b>사용자 맞춤형 기능</b>이 필요합니다. 각 사용자가 자신에게 필요한 데이터를 필터링하거나 커스터마이징할 수 있는 기능이 있으면 대시보드의 활용도가 높아집니다.</li><li>예를 들어:<ul><li><b>필터 기능</b>: 사용자가 관심 있는 기간, 지역, 제품군 등으로 데이터를 필터링할 수 있어야 합니다.</li><li><b>드릴다운 기능</b>: 데이터를 더 자세히 분석하기 위해 상위 레벨에서 하위 레벨로 드릴다운할 수 있어야 합니다.</li></ul></li></ul>
+<h5>3. <b>접근성 고려</b></h5>
+<ul><li>대시보드는 다양한 디바이스(모바일, 태블릿, 데스크탑)에서 접근 가능하도록 <b>반응형 디자인</b>이 필요합니다. 또한, 색맹이나 시각 장애를 가진 사람들을 위한 <b>접근성</b>도 고려해야 합니다. 예를 들어, 색상 대비를 높이거나 텍스트 설명을 추가하는 방식으로 시각화할 수 있습니다.</li></ul>
+<h5>4. <b>확장 가능성 및 통합</b></h5>
+<ul><li>대시보드가 기존 시스템과 원활하게 통합되고, 추후 확장 가능해야 합니다. 예를 들어, ERP 시스템, CRM 시스템과의 통합을 통해 실시간 데이터 업데이트가 가능하도록 하고, 회사의 성장이 있을 때 대시보드도 손쉽게 확장할 수 있어야 합니다.</li></ul>
+<h5>5. <b>실시간 데이터 및 자동화</b></h5>
+<ul><li>대시보드에서 실시간 데이터를 제공하거나, 일정 주기로 자동으로 데이터가 업데이트되도록 하는 것도 중요한 요소입니다. 이렇게 하면 데이터의 최신 상태를 유지할 수 있고, 실시간 의사결정에 도움을 줄 수 있습니다.</li></ul>
+<h4>평가기준</h4>
+<p>[주요 평가 기준]</p>
+<ol><li>기능성 - 설계한 대시보드를 실현하는데 충분한 기능이 있는가?</li><li>비용 - 무료 / 유료 버전에 따른 유료 비용은 어느정도 드는가?</li><li>학습용이성 - 빠른 시간안에 학습해서 구현할 수 있는가?</li><li>확장성 - 자사 IT 서비스와 맞는지? 확장성은 높은지?</li></ol>
+<p>[기능성 평가 항목]</p>
+<ol><li>데이터베이스나 서비스에 접속이 가능한지?</li><li>데이터 전처리를 할 수 있는지?</li><li>차트의 종류는 적절한지?</li><li>대시보드 디자인을 자유롭게 구성할 수 있는지?</li><li>너무 느리거나 조잡하지 않는지?</li><li>인터렉티브한 요소도 추가할 수 있는지?</li></ol></section><section class="card" id="stage4"><h2>Stage 4 · Tip — 차트에 대한 이해</h2><h3>1. 막대그래프 / 선그래프</h3>
+<h5>1. <b>막대 그래프 (Bar Chart)</b></h5>
+<ul><li><b>사용 사례:</b> 다른 그룹 간의 수치를 비교할 때 매우 유용합니다. 예를 들어, <b>제품별 매출</b>을 비교할 때 또는 <b>지역별 매출</b> 차이를 시각적으로 나타낼 수 있습니다.</li><li><b>PM의 활용 포인트:</b> 세로 막대그래프는 비교할 대상이 적을 때 사용하고, 카테고리 수가 많거나 이름이 길다면 가로 막대그래프로 전환하여 가독성을 높이는 것이 중요합니다. 기본은 세로 막대그래프이나 범주의 수가 5~7개 이상을 넘어갈때는 가로 막대그래프로 전환하는 것이 좋습니다. 또는 카테고리 이름이 길때도 가로 막대그래프로 사용합니다.</li></ul>
+<h5>2. <b>선 그래프 (Line Chart)</b></h5>
+<ul><li><b>사용 사례:</b> 시간의 흐름에 따른 변화를 분석할 때 유용합니다. 예를 들어, <b>월별 매출 변화</b>나 <b>사용자 증가 추이</b>를 나타내는 데 적합합니다.</li><li><b>PM의 활용 포인트:</b> 트렌드와 시즌별 변화를 파악하는 데 강점이 있습니다. 필요시 보조선을 추가하여 특정 시점의 변화를 강조할 수 있습니다. 기본은 일반적인 선그래프 이지만 포인트를 찍거나 보조선등을 활용하면 좀더 그래프의 추세를 나타내기 좋습니다.</li></ul>
+<h5>3. <b>막대 &amp; 선 그래프 혼합</b></h5>
+<ul><li><b>사용 사례:</b> <b>매출액과 고객 수</b>처럼 두 가지 이상의 시계열 데이터를 동시에 보고 싶을 때 유용합니다. 특히, 두 지표의 크기가 다를 때 보조축을 추가하여 비교할 수 있습니다.</li><li><b>PM의 활용 포인트:</b> 복합적인 지표를 한 번에 비교할 수 있지만, 가독성이 떨어질 수 있으므로 범례 및 축 설정에 신경을 써야 합니다. 시계열 적인 수치에 보조적인 지표가 필요할 경우 사용합니다. 보통 매출액과 고객수 / MAU와 사용자 수 등 시계열 부분으로 두가지 이상의 수치를 보는 상황에서 수치가 다를 경우 사용하는 경우가 빈번합니다.</li></ul>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image.png" alt="image.png"></p>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image%201.png" alt="image.png"></p>
+<p>&lt;aside&gt;</p>
+<p>다만 이러한 자료가 가독성이 떨어질 경우 오히려 역효과가 있을 수 있고, 보조축 및 범례 구성이 잘 되어야합니다.</p>
+<p>&lt;/aside&gt;</p>
+<h3>2. 스코어카드</h3>
+<ul><li><b>사용 사례:</b> <b>고객 수</b>, <b>총 매출</b>과 같이 중요한 지표를 한눈에 파악할 수 있습니다. 숫자로 명확하게 표현하여 빠른 의사결정에 도움을 줍니다.</li><li><b>PM의 활용 포인트:</b> 주요 KPI를 강조하여 빠르게 성과를 평가할 수 있지만, 숫자의 의미를 부여하는 <b>차트 제목</b>과 <b>증감율</b>을 함께 표시하는 것이 중요합니다. 스코어 카드는 숫자로 표현된 그래프이며, 숫자가 메인입니다. 다만 숫자가 무엇인지 의미를 부여하기 위해 차트제목이 필요하며, 증감율을 같이 구성하여 작성합니다.</li></ul>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image%202.png" alt="image.png"></p>
+<p>&lt;aside&gt;</p>
+<p>스코어 카드는 고객수, 사용자수, 총 금액 등을 나타낼때 유용합니다. 다만 금액이 너무 커지거나 변화가 더디면 오히려 의사결정을 헷갈리게 만들 수 있습니다.</p>
+<p>&lt;/aside&gt;</p>
+<h3>3. 성과 차트</h3>
+<ul><li><b>사용 사례:</b> 목표 대비 성과를 비율로 나타내는 데 유용합니다. 예를 들어, <b>매출 목표 달성률</b>을 시각화할 때 사용합니다.</li><li><b>PM의 활용 포인트:</b> 성과 관리와 목표 달성률을 직관적으로 파악할 수 있습니다. 성과가 목표에 비해 얼마나 달성되었는지 쉽게 확인할 수 있습니다.</li></ul>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image%203.png" alt="image.png"></p>
+<h3>4. 누적 막대 차트</h3>
+<ul><li><b>사용 사례:</b> 여러 범주가 있을 때 각 범주의 비율을 한 막대 안에서 비교할 수 있습니다. 예를 들어, <b>채널별 매출 비율</b>을 시각화할 때 사용합니다.</li><li><b>PM의 활용 포인트:</b> 전체 규모와 각 카테고리의 비율을 동시에 보여주므로, 각 요소의 기여도를 분석하는 데 유용합니다.</li></ul>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image%204.png" alt="image.png"></p>
+<h3>5. 테이블 차트</h3>
+<ul><li><b>사용 사례:</b> 다양한 데이터를 구체적으로 보고할 때 유용합니다. 예를 들어, <b>채널별 세부 매출</b> 또는 <b>프로모션 별 효과</b>를 분석할 수 있습니다.</li><li><b>PM의 활용 포인트:</b> 데이터의 디테일을 한눈에 볼 수 있지만, 복잡한 데이터는 시각화보다 테이블로 표현할 때 더 나은 경우가 많습니다.</li></ul>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image%205.png" alt="image.png"></p>
+<h3>6. 도넛 차트</h3>
+<ul><li><b>사용 사례:</b> <b>전체 대비 각 요소의 비율</b>을 시각화하는 데 유용합니다. 예를 들어, <b>고객 분포</b>나 <b>매출 구성</b>을 도넛 차트로 표시할 수 있습니다.</li><li><b>PM의 활용 포인트:</b> 도넛 차트는 비율을 한눈에 보여주지만, 비율 차이가 작을 경우 해석이 어려울 수 있어 주의가 필요합니다.</li></ul>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image%206.png" alt="image.png"></p>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image%207.png" alt="image.png"></p>
+<p>[이렇게 사용하는 것은 그리 효과적이지 않습니다.]</p>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image%208.png" alt="image.png"></p>
+<h3>7. 기타 차트 설명</h3>
+<p><img src="Tip%20%EC%B0%A8%ED%8A%B8%EC%97%90%20%EB%8C%80%ED%95%9C%20%EC%9D%B4%ED%95%B4/image%209.png" alt="image.png"></p>
+<h5>9. <b>지도 차트 (Map Chart)</b></h5>
+<ul><li><b>사용 사례:</b> <b>지역별 매출</b>이나 <b>지역별 고객 분포</b>를 시각화할 때 매우 유용합니다.</li><li><b>PM의 활용 포인트:</b> 매출이 특정 지역에 집중되어 있는지, 지역별 성과를 분석하는 데 효과적입니다.</li></ul>
+<h5>10. <b>불릿 차트 (Bullet Chart)</b></h5>
+<ul><li><b>사용 사례:</b> <b>목표 대비 성과</b>를 시각화하는 데 유용하며, 목표, 현재 값, 비교 값을 한 차트에 담을 수 있습니다.</li><li><b>PM의 활용 포인트:</b> 목표 달성 여부를 간단하고 직관적으로 시각화할 수 있어 성과 관리에 적합합니다.</li></ul>
+<h5>11. <b>트리맵 차트 (Treemap Chart)</b></h5>
+<ul><li><b>사용 사례:</b> <b>전체를 구성하는 항목들의 비율</b>을 직사각형으로 나타내는 트리맵은 비율을 시각적으로 직관적으로 파악할 수 있습니다.</li><li><b>PM의 활용 포인트:</b> 트리맵은 전체적인 비율을 쉽게 파악하게 해주며, 각 항목이 차지하는 중요도를 분석할 때 효과적입니다.</li></ul>
+<h5>12. <b>분산형 차트 (Scatter Plot)</b></h5>
+<ul><li><b>사용 사례:</b> 두 가지 변수 간의 상관관계를 분석할 때 유용합니다. 예를 들어, <b>광고비와 매출 간의 상관관계</b>를 시각화할 때 사용합니다.</li><li><b>PM의 활용 포인트:</b> 상관관계 분석에 매우 유용하며, 특정 패턴이나 이상치를 발견하는 데 도움을 줍니다.</li></ul>
+<h5>13. <b>영역 차트 (Area Chart)</b></h5>
+<ul><li><b>사용 사례:</b> 시간에 따른 누적 값을 시각화할 때 유용합니다. 예를 들어, <b>시간별 사용자 증가</b>를 시각화할 때 사용합니다.</li><li><b>PM의 활용 포인트:</b> 시간의 흐름에 따른 데이터를 시각적으로 명확하게 보여줍니다. 누적되는 데이터를 표현하기에 적합합니다.</li></ul></section><section class="card" id="stage5"><h2>Stage 5 · 대시보드의 요구, 요건은 어떻게 충족하는가?</h2><h3>대시보드도 프로젝트다. 프로덕트다.</h3>
+<ol><li>요구사항에 대한 요건 정의</li><li>대시보드를 설계</li><li>데이터 준비</li><li>대시보드 구축</li><li>피드백  구축 반복</li><li>자동화 체계 구축</li></ol>
+<h3>대시보드에서 요구 사항을 어떻게 정의할까요?</h3>
+<p>대시보드는 보는 사람이 정해져있는 프로덕트입니다. 내가 혼자 보는 거라면 그렇게 필요하지 않을 수 있지만 전사가 또는 임직원들이 보기 때문에 대시보드가 중요할 수도 있는 겁니다.</p>
+<p>비즈니스 담당자(= 대시보드 사용자)를 대상으로 대시보드로 실현하고자 하는 것을 정리하고 구체화하는 것입니다. 그렇기 때문에 요구 사항을 제대로 정의하는 것은 대시보드가 향후 가치를 가지기 위해 매우 중요한 요소가 됩니다.</p>
+<p>&lt;aside&gt;</p>
+<p>대시보드를 통해 일단 무엇을 나타낼 것인가? 라는 생각을 끊임없이 해야합니다.</p>
+<p>&lt;/aside&gt;</p>
+<p>[프로덕트 매니저로써의 관점]</p>
+<ol><li>대시보드에서 무엇을 실현하고 싶은가?</li><li>어떤 비즈니스 과제에 사용할 것인가?</li><li>무엇을 개선하면 비즈니스 과제 해결에 가까워 지는가?</li></ol>
+<p>[요구사항 정의자로써의 관점]</p>
+<ol><li>개선을 위해 대시보드를 어떻게 사용하도록 할 것인가?</li><li>대시보드에서 무엇을 봐야하는가?</li><li>대시보드에 어떤 데이터가 필요한가?</li></ol>
+<h3>대시보드에서 무엇을 실현하고 싶은가?</h3>
+<h5>프로덕트 매니저 관점에서의 주요 목표:</h5>
+<h5>1. <b>제품의 핵심 성과 지표(KPI) 실시간 모니터링</b></h5>
+<ul><li><b>목적:</b> 프로덕트 매니저는 중요한 KPI를 실시간으로 모니터링하여 제품의 성과와 목표 달성 여부를 신속히 파악해야 합니다. KPI는 <b>매출, 사용자 수, 유지율</b>, <b>고객 만족도(CSAT)</b>와 같은 지표들이 포함될 수 있으며, 이를 기반으로 즉각적인 피드백을 받아 의사결정을 빠르게 내릴 수 있습니다.</li><li><b>추가 설명:</b> 실시간 데이터는 변동 상황에 민감하게 반응할 수 있게 해주며, 지연 없이 시장 변화나 사용자 요구에 맞춰 전략을 수정하는 데 매우 유용합니다.</li></ul>
+<h5>2. <b>사용자 행동 패턴 및 트렌드 파악</b></h5>
+<ul><li><b>목적:</b> 제품 사용자의 행동 패턴(예: 페이지 탐색, 특정 기능 사용 빈도)과 장기적인 트렌드를 분석해 <b>사용자의 니즈</b>를 보다 명확하게 이해할 수 있습니다. 이를 통해 사용자 경험을 향상시키고, 제품의 발전 방향을 설정할 수 있습니다.</li><li><b>추가 설명:</b> 대시보드를 통해 특정 시간대에 사용량이 급증하는 경우나 특정 기능에 대한 사용이 집중되는 패턴을 분석할 수 있습니다. 이 정보를 바탕으로 사용자 경험을 개선하는 업데이트를 계획할 수 있습니다.</li></ul>
+<h5>3. <b>제품 기능별 사용률과 효과성 측정</b></h5>
+<ul><li><b>목적:</b> 제품의 다양한 기능 중 어떤 기능이 자주 사용되는지, 사용률이 낮은 기능은 무엇인지 분석하여 <b>기능 개선</b> 또는 <b>기능 추가/제거</b>에 대한 결정을 내릴 수 있습니다.</li><li><b>추가 설명:</b> 각 기능의 사용률을 추적하여, 이와 관련된 <b>효과성(사용자 만족도, 전환율 증가 여부)</b>을 함께 분석하는 것이 중요합니다. 기능의 성과를 측정하고 사용자들에게 가장 큰 가치를 제공하는 기능에 집중할 수 있습니다.</li></ul>
+<h5>4. <b>A/B 테스트 결과의 실시간 추적</b></h5>
+<ul><li><b>목적:</b> 대시보드를 통해 A/B 테스트의 진행 상황을 실시간으로 추적하고, 즉각적인 결과를 분석하여 <b>테스트 성공 여부</b>를 빠르게 평가할 수 있습니다. 예를 들어, UI 변경이나 특정 기능의 배포가 실제 사용자 행동에 어떤 영향을 미치는지 확인합니다.</li><li><b>추가 설명:</b> A/B 테스트에서 도출된 데이터를 기반으로 <b>의사결정 속도</b>를 높이고, 테스트 결과에 따른 제품의 방향성을 빠르게 조정할 수 있습니다. 실시간 분석을 통해 <b>조기 결론</b>을 내리는 데에도 유용합니다.</li></ul>
+<h5>5. <b>고객 피드백과 정량적 데이터의 연계성 파악</b></h5>
+<ul><li><b>목적:</b> 고객의 주관적인 피드백(리뷰, 설문조사)과 <b>실제 데이터(KPI)</b>를 연결하여 <b>고객 만족도를 더 깊이 있게</b> 분석할 수 있습니다. 이를 통해 사용자 만족도가 낮은 부분에 대한 해결책을 찾아냅니다.</li><li><b>추가 설명:</b> 고객 피드백을 단순 텍스트로만 분석하는 것이 아닌, 이와 매출, 사용자 참여도 등의 지표를 연결하면 보다 구체적인 <b>행동 계획</b>을 수립할 수 있습니다. 예를 들어, 고객 불만이 많은 기능에서 이탈률이 높다면 이를 해결하기 위한 개선 조치를 빠르게 취할 수 있습니다.</li></ul>
+<h5><b>종합적으로 대시보드의 역할:</b></h5>
+<p>대시보드는 단순히 데이터를 시각화하는 도구가 아니라, <b>의사결정의 중심</b>이 되는 플랫폼입니다. 실시간으로 데이터를 분석하고, 트렌드를 파악하며, 사용자의 행동과 피드백을 바탕으로 제품을 개선할 수 있는 중요한 도구입니다. 프로덕트 매니저는 이 대시보드를 통해 제품의 전반적인 성과를 한눈에 파악하고, 빠르고 정확한 의사결정을 내리는 데 있어 핵심적인 역할을 할 수 있습니다.</p>
+<h3>어떤 비즈니스 과제에 사용할 것인가?</h3>
+<h5>프로덕트 매니저 관점에서의 주요 목표:</h5>
+<h5>1. <b>제품-시장 적합성(Product-Market Fit) 검증</b></h5>
+<ul><li><b>목적:</b> 프로덕트 매니저는 <b>제품이 시장의 요구를 얼마나 잘 충족시키는지</b>를 지속적으로 검증해야 합니다. 제품-시장 적합성이 높다면, 사용자 참여도와 만족도가 높아지고, 시장에서의 성공 가능성도 커집니다.</li><li><b>추가 설명:</b> 이를 확인하기 위해 <b>사용자 피드백</b>과 <b>구매 전환율</b>, <b>반복 구매율</b> 등을 분석하여 제품이 실제 사용자들에게 가치를 제공하고 있는지 검토합니다. 또한, 새로운 시장으로 확장할 때도 이 적합성을 평가하는 것이 중요합니다.</li></ul>
+<h5>2. <b>사용자 유지율(Retention) 개선</b></h5>
+<ul><li><b>목적:</b> 제품을 계속 사용하는 <b>사용자의 비율</b>을 높이는 것은 장기적인 비즈니스 성공에 필수적입니다. 유지율을 높이기 위해, 사용자가 이탈하는 주요 원인을 분석하고, 이를 기반으로 기능 개선, 프로모션, 맞춤형 콘텐츠 제공 등의 전략을 세울 수 있습니다.</li><li><b>추가 설명:</b> <b>코호트 분석</b>을 통해 각 사용자 그룹의 행동을 추적하고, 이들이 언제, 왜 이탈하는지 파악할 수 있습니다. 유지율이 낮은 구간에서 개선책을 마련하고, <b>리텐션 전략</b>을 구체화하는 것이 핵심입니다.</li></ul>
+<h5>3. <b>신규 기능의 채택률 향상</b></h5>
+<ul><li><b>목적:</b> 새로 출시된 기능이 얼마나 많은 사용자에게 <b>채택</b>되었는지 분석하고, 사용자가 해당 기능을 적극적으로 사용하는지 평가합니다. 이를 통해 기능의 필요성을 검증하거나, 추가적인 개선 작업을 수행할 수 있습니다.</li><li><b>추가 설명:</b> <b>피처 사용 분석</b>과 <b>사용자 피드백</b>을 결합하여 기능 채택률을 높이는 전략을 마련합니다. 필요하다면 사용자 교육, 온보딩 프로세스 개선, 기능 사용을 장려하는 인센티브 등을 추가할 수 있습니다.</li></ul>
+<h5>4. <b>사용자 경험(UX) 최적화</b></h5>
+<ul><li><b>목적:</b> 사용자가 제품을 사용할 때 겪는 <b>경험을 최적화</b>하는 것은 사용자의 만족도와 유지율을 높이는 데 중요한 요소입니다. 특히 <b>네비게이션 편의성</b>, <b>응답 속도</b>, <b>시각적 요소</b> 등을 개선하여 UX를 향상시킵니다.</li><li><b>추가 설명:</b> <b>사용자 행동 데이터(예: 페이지 이탈률, 클릭 패턴)</b>를 분석하고, <b>설문조사</b>와 같은 정성적 데이터를 함께 활용하여 UX 개선점을 도출할 수 있습니다. 이러한 개선은 사용자의 제품 사용 시간을 늘리고, 더 많은 기능을 활용하도록 유도할 수 있습니다.</li></ul>
+<h5>5. <b>수익화 모델의 효과성 평가</b></h5>
+<ul><li><b>목적:</b> 제품의 수익화 모델이 <b>얼마나 효과적으로 작동하는지</b>를 평가하여 매출 증대를 위한 전략을 수립합니다. 예를 들어, <b>구독형 모델</b>, <b>광고 기반 모델</b>, 또는 <b>프리미엄 제품 업셀링</b> 등이 수익화 전략에 포함될 수 있습니다.</li><li><b>추가 설명:</b> 각 수익화 모델이 사용자 경험에 미치는 영향도 함께 고려해야 하며, <b>ARPU(사용자당 평균 수익)</b>, <b>구독 취소율</b>, <b>결제 전환율</b> 등의 데이터를 분석해 <b>지속 가능한 수익 모델</b>을 구축할 수 있습니다.</li></ul>
+<h5>6. <b>제품 로드맵 우선순위 결정</b></h5>
+<ul><li><b>목적:</b> 다양한 기능, 개선사항, 버그 수정 등이 포함된 <b>제품 로드맵에서 어떤 작업을 우선적으로 처리할지</b> 결정하는 것은 프로덕트 매니저의 핵심 역할입니다. 사용자 요구사항, 비즈니스 목표, 리소스 가용성 등을 종합적으로 고려하여 우선순위를 정합니다.</li><li><b>추가 설명:</b> 우선순위를 결정할 때는 <b>고객의 요구 사항과 비즈니스 임팩트</b>를 모두 고려해야 하며, <b>고객 설문조사</b>, <b>시장 분석</b>, <b>경쟁사 분석</b> 등을 통해 제품의 향후 방향성을 설정할 수 있습니다. <b>가장 큰 가치를 창출할 수 있는</b> 기능에 집중하여 자원을 효율적으로 배분하는 것이 중요합니다.</li></ul>
+<h5><b>결론적으로:</b></h5>
+<p>프로덕트 매니저는 데이터 기반으로 제품의 성과를 분석하고, 사용자 요구를 충족시키며, 지속적으로 제품을 개선하는 전략을 세워야 합니다. 제품의 성장을 지속하기 위해서는 <b>시장 적합성</b>, <b>사용자 유지율</b>, <b>신규 기능 채택</b>, <b>UX 최적화</b> 등의 요소들을 균형 있게 관리하는 것이 필수적입니다. 또한, 수익화 모델과 로드맵 우선순위를 적절히 설정하여 비즈니스 목표를 달성할 수 있도록 해야 합니다.</p>
+<h3>프로덕트 개선을 위해 대시보드를 어떻게 사용하도록 할 것인가?</h3>
+<h5>1. <b>일일 미팅에서 핵심 지표 동향 리뷰</b></h5>
+<ul><li><b>목적:</b> 팀의 일일 미팅에서 <b>가장 중요한 성과 지표(KPI)</b>들을 신속히 리뷰하여, 현재 제품 상태를 파악하고 즉각적인 대응이 필요한지 결정할 수 있습니다. 예를 들어, <b>매출, 사용자 수, 오류 발생률</b> 등의 지표를 실시간으로 모니터링하여, 제품의 건강 상태를 점검합니다.</li><li><b>추가 설명:</b> 대시보드를 통해 중요한 수치들을 빠르게 검토할 수 있으므로, 미팅 시간 절약과 함께 핵심 사항에 집중할 수 있습니다. 지표의 급격한 변화가 감지되면 그 원인을 분석하고 빠르게 대응할 수 있는 기반이 됩니다.</li></ul>
+<h5>2. <b>주간 회의에서 트렌드 분석 및 인사이트 도출</b></h5>
+<ul><li><b>목적:</b> 주간 회의에서는 <b>장기적인 데이터 트렌드</b>를 분석하여 제품 성과에 대한 <b>인사이트를 도출</b>하고, 향후 계획을 수립할 수 있습니다. 예를 들어, <b>사용자 참여율</b>, <b>구매 전환율</b>과 같은 지표의 주간 또는 월간 변화를 검토하여 시장 반응을 분석합니다.</li><li><b>추가 설명:</b> 트렌드 분석을 통해 장기적으로 어떤 전략이 효과적인지, 제품의 성과에 어떤 요인이 영향을 미쳤는지 파악할 수 있습니다. 이를 바탕으로 다음 주의 목표와 개선사항을 설정하게 됩니다.</li></ul>
+<h5>3. <b>A/B 테스트 결과를 실시간으로 지표 변화를 모니터링하여 빠른 의사결정</b></h5>
+<ul><li><b>목적:</b> A/B 테스트의 결과가 실시간으로 대시보드에 반영되면, 지표 변화를 모니터링하면서 <b>빠른 의사결정</b>을 할 수 있습니다. 예를 들어, 새로운 기능이 사용자 행동에 미치는 영향을 실시간으로 확인하고, 빠르게 피드백을 반영하여 최종 결정을 내릴 수 있습니다.</li><li><b>추가 설명:</b> 실시간 대시보드를 통해 A/B 테스트 결과가 목표치에 도달하지 못하면, 더 이상 시간을 낭비하지 않고 신속하게 테스트를 종료하거나 다른 전략을 시도할 수 있습니다. 데이터에 기반한 결정을 내릴 수 있는 매우 중요한 도구가 됩니다.</li></ul>
+<h5>4. <b>사용자 피드백과 정량적 데이터를 연계하여 우선순위 결정</b></h5>
+<ul><li><b>목적:</b> 대시보드는 <b>고객 피드백</b>과 <b>정량적 데이터</b>를 결합하여 제품 개선의 우선순위를 설정하는 데 큰 도움을 줍니다. 고객의 정성적 피드백을 <b>사용자 행동 데이터</b>, <b>매출 데이터</b>와 연결함으로써 <b>사용자 경험을 실제 데이터에 기반</b>하여 분석할 수 있습니다.</li><li><b>추가 설명:</b> 예를 들어, 특정 기능에 대한 부정적인 피드백이 많을 경우, 해당 기능의 사용률이나 이탈률 데이터를 함께 분석하여 개선 우선순위를 결정합니다. 고객의 요구와 제품 성과 사이의 연결고리를 명확하게 파악할 수 있습니다.</li></ul>
+<h5>5. <b>팀 전체가 대시보드에 접근하여 데이터 기반 문화 조성</b></h5>
+<ul><li><b>목적:</b> 팀의 모든 구성원이 대시보드에 접근할 수 있도록 하여 <b>데이터 기반 문화</b>를 조성합니다. 이를 통해 팀원들은 각자 맡은 역할에 맞는 <b>지표와 데이터를 실시간으로 확인</b>하고, 데이터에 기반한 결정을 내리는 습관을 기를 수 있습니다.</li><li><b>추가 설명:</b> 데이터 접근이 제한적일 경우, 의사결정이 느려질 수 있습니다. 팀이 공통된 데이터를 보고 실시간으로 정보를 공유할 수 있도록 대시보드를 구성하여 <b>협업 효율성을 높이는 것</b>이 중요합니다. 이는 또한 데이터 분석에 대한 책임감을 높이고, 팀 내에서 정보의 투명성을 유지하는 데 도움을 줍니다.</li></ul>
+<h5><b>결론적으로:</b></h5>
+<p>대시보드는 제품 관리에 있어서 중요한 의사결정 도구로 활용될 수 있습니다. 일일 미팅에서 핵심 지표를 빠르게 점검하고, 주간 회의에서 장기적인 트렌드를 분석하며, 실시간으로 A/B 테스트 결과를 모니터링함으로써 신속한 결정을 내릴 수 있습니다. 또한, 사용자 피드백과 데이터를 결합하여 제품의 우선순위를 결정하고, 팀 전체가 데이터를 실시간으로 공유하여 <b>데이터 중심의 의사결정 문화</b>를 구축하는 것이 중요합니다.</p>
+<h3>대시보드에서 무엇을 봐야 하는가?</h3>
+<h5>프로덕트 매니저 관점:</h5>
+<ul><li><b>북극성 지표(North Star Metric)와 그 구성 요소 - 주요 KPI</b></li><li><b>AARRR 단계별(획득, 활성화, 유지, 수익화, 추천) 핵심 지표 - 향후 로그 분석시</b></li><li><b>주요 사용자 행동 흐름(User Flow) 및 전환율 - 마케팅 및 서비스 데이터</b></li><li><b>기능별 사용률 및 참여도</b></li><li><b>고객 만족도 지표(NPS, CSAT 등)</b></li><li><b>제품 성능 지표(로딩 시간, 오류율 등)</b></li></ul>
+<h3>대시보드에 어떤 데이터가 필요한가?</h3>
+<h5>프로덕트 매니저 관점: 향후 더 많은 데이터들로 실습해야할 내용들</h5>
+<p>이러한 데이터를 향후에 수집을 해야하며, 문제 파악  대시보드 구축  문제 해결  추가 데이터 구축  문제 파악으로 지속적인 사이클링이 되어야합니다.</p>
+<ul><li><b>사용자 행동 데이터</b> (클릭, 페이지뷰, 체류 시간 등)</li><li><b>사용자 속성 데이터</b> (인구통계, 사용 기기, 지역 등)</li><li><b>제품 성과 데이터</b> (전환율, 리텐션, ARPU 등)</li><li><b>고객 피드백 데이터</b> (리뷰, 서포트 티켓, NPS 점수 등)</li><li><b>기술적 성능 데이터</b> (서버 응답 시간, 앱 크래시 횟수 등)</li><li><b>비즈니스 메트릭스</b> (매출, CAC, LTV 등)</li></ul>
+<h3>프로덕트 매니저로서 추가 고려사항:</h3>
+<ol><li><b>데이터의 실시간성</b>: 얼마나 최신의 데이터를 볼 수 있는지, 업데이트 주기 고려</li><li><b>맞춤형 대시보드</b>: 다양한 이해관계자(경영진, 개발팀, 마케팅팀 등)를 위한 맞춤형 대시보드 뷰 제공</li><li><b>액션 포안트</b>: 데이터를 보고 즉각적인 액션을 취할 수 있도록 인사이트와 추천 액션 포함</li><li><b>목표 설정</b>: 주요 지표에 대한 목표치를 설정하고 진행 상황을 시각적으로 표시</li><li><b>컨텍스트 제공</b>: 단순 수치가 아닌, 해당 데이터의 의미와 전후 맥락 제공</li><li><b>드릴다운 기능</b>: 상위 수준의 지표에서 세부적인 데이터까지 단계적으로 탐색할 수 있는 기능</li><li><b>알림 기능</b>: 중요 지표가 특정 임계값을 넘을 때 자동으로 알림을 받을 수 있는 기능</li></ol>
+<p>이러한 관점으로 대시보드를 설계하고 활용함으로써, 프로덕트 매니저는 더 효과적으로 제품을 관리하고 개선할 수 있으며, 궁극적으로 사용자 가치와 비즈니스 목표를 달성하는 데 큰 도움을 받을 수 있습니다.</p>
+<h3>대시보드 업무정의서 작성방법</h3>
+<h5>1. <b>내부 업무 정리</b></h5>
+<h5>1.1. <b>담당부서</b></h5>
+<ul><li><b>부서명</b>: 제품 관리 부서(Product Management)</li><li><b>역할</b>: 제품 성과 모니터링, 시장 적합성 검증, 사용자 경험 개선</li><li><b>연관 부서</b>: 마케팅, 개발, 고객 지원, 데이터 분석</li></ul>
+<p>&lt;aside&gt;</p>
+<p>현재 제품 관리 부서에서는 가구, 전자기기, 의류 카테고리의 판매 성과를 집중적으로 관리하고 있습니다. 서울특별시와 경기도가 주요 판매 지역이며, 각 제품별로 판매 목표를 설정하고 직원별 성과를 모니터링하는 구조입니다. 현 시점에서 가장 중요한 KPI는 <b>월간 판매량 증가</b>와 <b>목표 달성률</b>, 그리고 <b>이익률</b>입니다. 최종 목표는 <b>연간 10억 원 매출</b>과 <b>사용자 만족도(NPS) 90점 유지</b>로 설정되어 있습니다.</p>
+<p>&lt;/aside&gt;</p>
+<h5>1.2. <b>담당상품/서비스</b></h5>
+<ul><li><b>상품명</b>: XYZ 디지털 제품</li><li><b>서비스명</b>: 사용자 경험(UX) 개선 서비스</li><li><b>제품 주요 기능</b>: 사용자 로그인, 핵심 기능 활용, A/B 테스트 기능</li><li><b>타겟 사용자</b>: 18-35세 IT 기기 사용 빈도가 높은 사용자</li></ul>
+<h5>1.3. <b>목표 설정</b></h5>
+<ul><li><b>KPI</b> (Key Performance Indicator): 핵심 목표 지표<ul><li>월 사용자 활성화율 (MAU) 20% 증가</li><li>신규 기능 도입 후 사용자 채택률 15% 향상</li><li>리텐션율 10% 개선</li><li>사용자 온보딩 프로세스 완료율 90% 달성</li></ul></li><li><b>KGI</b> (Key Goal Indicator): 핵심 성과 지표<ul><li>1년 내 제품-시장 적합성(Product-Market Fit) 달성</li><li>사용자 만족도(NPS) 50점 이상 유지</li><li>월 매출 15% 이상 성장</li></ul></li></ul>
+<p>&lt;aside&gt;</p>
+<p>KPI를 달성하면 KGI가 달성되도록 목표를 정하는 것은 중요합니다.</p>
+<p>&lt;/aside&gt;</p>
+<ul><li><b>CSF</b> (Critical Success Factor): 핵심 성공 요인<ul><li>사용자 피드백을 기반으로 기능 개선 주기 단축 (분기별 릴리즈)</li><li>제품 로드맵에 따른 우선순위 기능 출시</li><li>사용자 중심의 A/B 테스트 및 결과 반영</li><li>시장 변화에 신속한 대응</li></ul></li></ul>
+<p>&lt;aside&gt;</p>
+<p>대시보드를 구축한 이후에 어떻게 액션포인트를 가져가서 KGI, KPI를 달성할 것이냐. CSF에 대한 세분화를 구현해야합니다.</p>
+<p>&lt;/aside&gt;</p>
+<ul><li><b>OKR</b> (Objectives and Key Results):<ul><li><b>목표</b>: 사용자 유지율 개선<ul><li><b>결과</b>: 사용자 재방문율 25% 향상</li></ul></li><li><b>목표</b>: 신규 사용자 채택률 증대<ul><li><b>결과</b>: 신규 기능 3개월 내 20% 채택률 달성</li></ul></li></ul></li></ul>
+<h5>2. <b>현황 정리</b></h5>
+<p>&lt;aside&gt;</p>
+<p>자사의 가구 및 전자기기 제품은 주요 지역(서울, 경기도)에서 꾸준히 성과를 내고 있지만, 일부 의류 카테고리는 상대적으로 저조한 실적을 보이고 있습니다. 주요 경쟁사는 특히 <b>서울과 부산</b>에서 높은 시장 점유율을 확보하고 있으며, 기술적 트렌드에 맞춰 빠르게 적응하는 모습이 보입니다. <b>정치적, 경제적 요인</b>에 따라 제품 수급과 소비자 구매력에 변화가 발생하고 있으며, 이에 대응하기 위한 새로운 전략이 필요합니다.</p>
+<p>&lt;/aside&gt;</p>
+<h5>2.1. <b>도메인 이해</b></h5>
+<ul><li><b>자사</b><ul><li>자사 제품은 시장 내 주도적 위치를 확보 중이나, UX와 사용성 측면에서 경쟁 우위 확보가 필요함.</li><li>사용자 피드백 분석 결과, 기능 사용성에 대한 불만이 지속적으로 제기되고 있음.</li></ul></li><li><b>경쟁사</b><ul><li>주요 경쟁사는 사용자 친화적 UX로 빠르게 사용자 확보 중.</li><li>경쟁사는 자사보다 빠른 기능 출시 주기와 혁신적 기술 도입을 통해 사용자의 긍정적 평가를 받고 있음.</li><li>경쟁사의 리텐션율은 자사 대비 10%p 높음.</li></ul></li><li><b>고객</b><ul><li>고객은 복잡한 기능보다는 직관적이고 빠른 사용 경험을 선호함.</li><li>고객 피드백을 통해 분석된 주요 니즈는 "간편한 온보딩", "핵심 기능 접근성 향상", "신뢰성 있는 성능"임.</li></ul></li></ul>
+<h5>2.2. <b>현상 이해</b></h5>
+<ul><li><b>정치적 요인</b>: 개인정보 보호 규제 강화로 인해 사용자 데이터 수집과 활용에 제한이 증가함.<ul><li>해결 방안: 개인정보 보호 정책 준수를 위한 투명한 데이터 수집 방식 도입.</li></ul></li><li><b>경제적 요인</b>: 글로벌 경기 침체로 인해 소비자들의 지출이 줄어들고 있으며, 무료 서비스에 대한 선호도가 높아지고 있음.<ul><li>해결 방안: 무료 체험 기간 연장 및 프리미엄 모델의 가치 제안 강화.</li></ul></li><li><b>사회적 요인</b>: 팬데믹 이후 디지털 제품 사용이 폭발적으로 증가함에 따라, 사용자의 디지털 경험에 대한 기대치가 높아졌음.<ul><li>해결 방안: UX 개선을 통해 사용자 기대치에 부합하는 경험 제공.</li></ul></li><li><b>기술적 요인</b>: 최신 기술(AI, ML)을 활용한 맞춤형 사용자 경험 제공이 업계 표준으로 자리 잡고 있음.<ul><li>해결 방안: AI 기반 추천 시스템 및 개인화된 UX 도입 검토.</li></ul></li></ul>
+<h5>3. <b>대시보드 요구사항</b></h5>
+<p>&lt;aside&gt;</p>
+<p>대시보드는 실시간으로 판매 성과를 모니터링하고, 각 제품 카테고리별 목표 달성 여부를 추적할 수 있는 기능을 제공합니다. <b>주요 기능</b>으로는 다음을 제안합니다:</p>
+<ul><li><b>실시간 판매량 및 매출 모니터링</b>: 월간 목표 대비 성과를 즉각적으로 확인할 수 있어, 빠른 조치가 가능합니다.</li><li><b>지역별 판매 분석</b>: 서울특별시, 경기도, 부산 등의 주요 판매 지역에서의 성과를 분석하고, 지역별 판매 비중을 파악하여 자원 배분을 최적화할 수 있습니다.</li><li><b>직원별 성과 평가</b>: 직원별로 판매 실적을 분석하여, 인센티브 프로그램의 효율성을 높일 수 있는 방안을 마련합니다.</li></ul>
+<p>&lt;/aside&gt;</p>
+<h5>3.1. <b>대시보드 목표</b></h5>
+<ul><li>실시간 KPI 모니터링을 통해 제품 성과를 평가하고, 즉각적인 의사결정이 가능하도록 지원.</li><li>사용자 행동 데이터를 기반으로 제품 개선점을 도출하고, A/B 테스트 결과를 실시간으로 반영.</li><li>주요 비즈니스 목표(KGI)와 OKR을 추적하여 성과 개선 여부 파악.</li></ul>
+<h5>3.2. <b>대시보드 핵심 기능</b></h5>
+<ul><li><b>실시간 데이터 반영</b>: 월간 사용자 활성화율, 리텐션율, 신규 기능 채택률 실시간 모니터링.</li><li><b>사용자 행동 분석</b>: 주요 사용자 플로우, 사용자 세그먼트별 행동 패턴 시각화.</li><li><b>A/B 테스트 결과 추적</b>: 실시간으로 테스트 결과를 반영하고, 의사결정 지원.</li><li><b>KPI 트래킹</b>: 북극성 지표와 관련된 KPI 시각적 표시, 목표 대비 성과 분석.</li></ul>
+<h5>3.3. <b>대시보드 필요 데이터</b></h5>
+<p>&lt;aside&gt;</p>
+<p>대시보드에서는 <b>판매 데이터</b>, <b>지역 데이터</b>, <b>직원 성과 데이터</b>, <b>목표 데이터</b>가 필요합니다. 구체적으로는 다음과 같습니다:</p>
+<ul><li><b>판매 데이터</b>: 주문 ID, 주문일, 제품 카테고리, 판매 금액, 이익 등</li><li><b>지역 데이터</b>: 각 도시와 구별 판매 성과</li><li><b>직원 데이터</b>: 직원별 월간 판매 실적</li><li><b>목표 데이터</b>: 제품별, 직원별 판매 목표 및 달성률</li></ul>
+<p>&lt;/aside&gt;</p>
+<ul><li><b>사용자 행동 데이터</b>: 페이지뷰, 클릭률, 체류 시간, 전환율 등.</li><li><b>사용자 속성 데이터</b>: 연령, 지역, 사용 기기 등.</li><li><b>제품 성과 데이터</b>: 신규 기능 채택률, 리텐션율, 매출 데이터 등.</li><li><b>고객 피드백 데이터</b>: NPS, CSAT, 서포트 티켓 등.</li></ul>
+<h5>3.4. <b>대시보드 사용 목적</b></h5>
+<ul><li>제품 성과를 종합적으로 평가하고, 즉각적인 조치가 필요한 영역을 빠르게 식별.</li><li>사용자 행동 데이터를 통해 제품 로드맵 우선순위를 정하고, 개선 방향 제시.</li><li>A/B 테스트 결과를 실시간으로 반영하여, 신속한 의사결정 지원.</li><li>팀 간 협업을 위한 데이터 공유 및 실시간 보고.</li></ul>
+<h5>3.5. <b>대시보드 사용자</b></h5>
+<ul><li><b>프로덕트 매니저</b>: 제품 성과 모니터링 및 사용자 피드백 기반 개선안 도출.</li><li><b>마케팅 팀</b>: 사용자 행동 데이터 분석을 통해 마케팅 캠페인 전략 수립.</li><li><b>개발 팀</b>: 사용자 행동 및 피드백 데이터를 기반으로 기능 개선 작업.</li><li><b>경영진</b>: KPI와 KGI를 통해 제품 성과 및 비즈니스 목표 달성 여부 평가.</li></ul>
+<h5>4. <b>추가 고려사항</b></h5>
+<p>&lt;aside&gt;</p>
+<p>대시보드는 <b>실시간성</b>이 가장 중요한 요소입니다. 데이터가 즉각적으로 반영되어야 하며, 모든 이해관계자가 맞춤형으로 사용할 수 있는 뷰를 제공해야 합니다. <b>보안</b>은 중요한 고려사항으로, 고객 데이터와 판매 데이터를 안전하게 관리할 방안도 필요합니다.</p>
+<p>이 대시보드를 통해 각 제품의 실적과 성과를 보다 명확히 파악할 수 있으며, 목표 달성 여부를 실시간으로 모니터링할 수 있습니다. 또한, 이를 기반으로 한 신속한 의사결정이 가능해질 것입니다.</p>
+<p>&lt;/aside&gt;</p>
+<ul><li><b>실시간성</b>: 데이터 업데이트 주기 설정 및 실시간 반영을 위한 기술적 준비 필요.</li><li><b>맞춤형 뷰</b>: 이해관계자 별로 필요한 정보만 볼 수 있도록 맞춤형 대시보드 뷰 제공.</li><li><b>데이터 보안</b>: 개인정보 보호법 준수를 위한 데이터 보호 및 보안 설정 강화.</li><li><b>지속적 개선</b>: 사용자 피드백을 기반으로 대시보드 기능과 UX 지속적으로 개선.</li></ul>
+<h3>로직트리 실습</h3>
+<h5>로직트리 (Logic Tree)란?</h5>
+<p>로직트리(Logic Tree)는 문제 해결이나 목표 달성을 위한 구조적 사고 도구로, 상위 목표(KGI, Key Goal Indicator)를 달성하기 위한 구체적인 하위 목표와 성과지표(KPI, CSF)를 단계적으로 나누어 나가는 방식입니다. 이를 통해 전체적인 목표와 각 부분의 목표 달성 여부를 시각적으로 이해하고 추적할 수 있습니다.</p>
+<p>[이슈트리의 종류]</p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/image.png" alt="image.png"></p>
+<p>[이슈트리 적용 유의 사항]</p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/image%201.png" alt="image.png"></p>
+<p><b>O 폭과 깊이가 유사한 수준이어야 하고 전개가 논리적이어야 함</b></p>
+<p><b>1) 폭의 관점 - 정보의 누락이 발생되지 않아야 함</b></p>
+<p><b>2) 깊이의 관점 - 깊이가 깊어질수록 주제가 세분화 되어야 한다</b></p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/image%202.png" alt="image.png"></p>
+<p><b>O ~외를 사용하거나, ~기타를 사용하면 이슈트리의 깊이에 도움이 됨</b></p>
+<p><b>1) 폭의 관점 - 정보의 누락이 발생되지 않아야 함</b></p>
+<p><b>2) 깊이의 관점 - 깊이가 깊어질수록 주제가 세분화 되어야 한다.</b></p>
+<p>[로직트리의 유의사항]</p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/image%203.png" alt="image.png"></p>
+<p><b>What Tree -</b>  <b>한번에 해결하기 어려운 문제에 대해 세부적인 부분까지 나눈 뒤, 해결하기 쉬운 부분을 해결해 나가면서 결론적으로 어려운 문제를 해결하는 문제해결 방법</b></p>
+<p><b>Ex) 이마트의 1일 매출을 15% 늘리기 위해서는?</b></p>
+<p>**이마트의 1일 매출 = 구매자수 * 1인당 평균 구매액**</p>
+<ol><li><b>1번째 세분화 – 구매자수를 분리</b></li></ol>
+<p>**이마트 점포(오프라인) 구매자수 * 1인당 평균 구매액 +**</p>
+<p>**이마트 몰(온라인) 구매자수 * 1인당 평균 구매액**</p>
+<ol><li><b>2번째 세분화</b></li></ol>
+<p>**Sum(각 지역별 이마트 점포 구매자수 * 1인당 평균 구매액) +**</p>
+<p>**(이마트 몰(모바일) * 1인당 평균구매액)<b> </b>+ (이마트 몰(인터넷) * 1인당 평균구매액)**</p>
+<p>&lt;aside&gt;</p>
+<ol><li><b>사칙연산을 통한 세분화 -</b> </li></ol>
+<p>**앞의 장표처럼 매출액 = 구매자수 * 1인당 평균 구매액으로 정의를 하면 세분화를 할 수 있고, 생각을 뻗어나가기 용이함**</p>
+<ol><li><b>의미있는 기준을 통한 세분화</b></li></ol>
+<p><b>의미있는 기준이 세분화와 타당한 인과 관계를 증명하거나 최소한 이해관계자와의 소통가운데 일반적인 의미를 가지고 있어야 하고, 또한 의미있는 기준으로 나눌경우 더욱더 좋은 세분화로 접근이 가능</b></p>
+<p>**Ex) 매출액 = 구매자수 * 객단가라는 세분화에서**</p>
+<p><b>의미 있음 : 구매자수 =&gt; 나이, 성별, 시간대 등으로 나눔</b></p>
+<p><b>의미 없음 : 구매자수 =&gt; 구매자의 머리 스타일, 구매자의 눈동자 색깔 등</b></p>
+<p>&lt;/aside&gt;</p>
+<p><b>이러한 기준이 갖춰지고 아니고의 차이는 이슈트리의 깊이를 결정 누구나 공감할 수 있는 기준은 나의 부담을 줄일 수 있다.</b></p>
+<div class="tbl"><table><tr><th><b>온라인</b></th></tr></table></div>
+<p><b>오프라인</b> | <b>내부</b></p>
+<p><b>외부</b> | <b>긍정적</b></p>
+<p><b>부정적</b> | <b>남자</b></p>
+<p><b>여자</b> |</p>
+<div class="tbl"><table><tr><th>개인</th></tr></table></div>
+<p>사업자 | 가족</p>
+<p>개인 | 신규고객</p>
+<p>기존고객 | 구매액</p>
+<p>구매량 |</p>
+<p>[고객여정과 같이 접목하면 더 구성하기 쉽다.]</p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/c91f18a1-d088-411d-8738-88b8d51d09b9.png" alt="image.png"></p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/c7c279ea-5e08-4216-8c7a-d6aa511986b3.png" alt="image.png"></p>
+<p>[What Tree의 구성] - 해당 내용들이 대시보드의 하나의 구성 그래프로 연결된다.</p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/image%204.png" alt="image.png"></p>
+<h3>Why Tree</h3>
+<p>대시보드를 구축한 이후 원인을 파악하기 위해 사용되는 Why Tree.  <b>원인분석형 이슈트리로 하나의 문제에 대해 Why라는 질문을 던지면서 해당 문제를 세부적으로 분석할때 사용 -&gt; 보통은 3~5번의 Why를 던져보는 것이 좋음</b></p>
+<p>&lt;aside&gt;</p>
+<p>Why Tree는 원인을 찾는데 중요한 방법론.</p>
+<p>&lt;/aside&gt;</p>
+<p>Ex) 이마트의 고객 불만 사항(VOC)가 증가했다면?</p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/image%205.png" alt="image.png"></p>
+<h3>How Tree</h3>
+<p><b>원인에 대한 결과나 어떻게 풀어나가야 할지에 대해 집중 두가지의 방법론을 잘 활용하면 다른 시각으로 주제를 볼 수 있음</b></p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/image%206.png" alt="image.png"></p>
+<p><b>So How라는 질문을 던지면서 최종적인 질문에 해답을 발견 -&gt; 해당 주제와 Tree가 연계성을 가지는지 계속적으로 파악</b></p>
+<p><img src="3%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EC%9D%98%20%EC%9A%94%EA%B5%AC,%20%EC%9A%94%EA%B1%B4%EC%9D%80%20%EC%96%B4%EB%96%BB%EA%B2%8C%20%EC%B6%A9%EC%A1%B1%ED%95%98%EB%8A%94%EA%B0%80/image%207.png" alt="image.png"></p>
+<h5>로직트리의 비즈니스 활용</h5>
+<p>비즈니스에서 로직트리는 복잡한 문제를 단순화하여 각 단계에서 구체적인 성과지표를 설정하고, 이를 관리하여 최종 목표를 달성하는 데 사용됩니다. 주로 전략 수립, 성과 관리, 프로젝트 계획 등에서 활용되며, 아래와 같은 방식으로 구현됩니다:</p>
+<ol><li><b>KGI 설정</b>: 가장 상위 목표를 정의 (예: 연간 매출 목표 달성).</li><li><b>CSF 설정</b>: 목표 달성을 위한 핵심 성공 요인(Critical Success Factors)을 정의 (예: 주요 제품 카테고리에서 매출 증가).</li><li><b>KPI 설정</b>: CSF를 달성하기 위한 구체적인 성과지표(Key Performance Indicators)를 정의 (예: 제품별 월간 판매량 증가).</li></ol>
+<h5>샘플 로직트리 구조도</h5>
+<p><b>주제</b>: 연간 매출 목표 10억 원(KGI)을 달성하기 위한 로직트리</p>
+<ol><li><b>KGI</b>: 연간 매출 목표 10억 원 달성<ul><li><b>CSF 1</b>: 주요 제품 카테고리 매출 증가<ul><li><b>KPI 1.1</b>: 가구 카테고리 월간 매출 20% 증가</li><li><b>KPI 1.2</b>: 전자기기 카테고리 월간 매출 15% 증가</li></ul></li><li><b>CSF 2</b>: 지역별 매출 성과 최적화<ul><li><b>KPI 2.1</b>: 서울특별시 월간 매출 30% 증가</li><li><b>KPI 2.2</b>: 경기도 월간 매출 25% 증가</li></ul></li><li><b>CSF 3</b>: 직원별 판매 성과 향상<ul><li><b>KPI 3.1</b>: 김철수 월간 판매량 5% 증가</li><li><b>KPI 3.2</b>: 이영희 월간 판매량 10% 증가</li></ul></li></ul></li></ol>
+<h5>실습 주제: 원하는 앱/서비스를 선정하여 대시보드 구축을 위한  What Tree 이슈 트리 구성하기</h5>
+<p>학생들이 실제로 사용하는 앱이나 서비스(예: 카카오톡, 배달의민족, 쿠팡 등)를 선택하여, 그 앱의 성과를 분석하고 목표를 달성할 수 있는 대시보드를 설계하는 과정에서 <b>이슈 트리</b>를 활용해 로직을 체계적으로 구성하는 실습을 진행합니다.</p>
+<h5>실습 개요</h5>
+<ol><li><b>목표</b>: 학생들이 앱 또는 서비스의 주요 성과 지표를 이해하고, 그 지표를 기반으로 대시보드를 구축할 때 이슈 트리를 활용하여 체계적인 전략을 수립하는 방법을 학습합니다.</li><li><b>목적</b>: 주어진 앱/서비스의 성과를 시각화하고, 핵심 목표 달성을 위한 주요 이슈들을 분석 및 해결하는 과정을 체험합니다.</li></ol>
+<h5>What Tree 실습 단계</h5>
+<ol><li><b>앱/서비스 선택하기</b><ul><li>각 학생 또는 팀은 자신이 원하는 앱/서비스를 하나 선택합니다.</li><li>예시: 쿠팡, 배달의민족, 카카오톡, 멜론 등</li></ul></li><li><b>목표 설정 (KGI/KPI 설정)</b><ul><li>해당 앱/서비스의 주요 목표를 설정합니다. 이 목표는 대시보드에서 추적하고 시각화할 가장 중요한 성과 지표가 됩니다.</li><li>예: <b>배달의민족</b>에서 목표는 <b>연간 주문량  매출 직결</b>달성일 수 있습니다.</li><li>예: 멜론의 경우 실시간 스트리밍 수  서비스 이용수 증대가 될 수 있습니다.</li></ul></li><li><b>이슈 트리 구조화하기</b><ul><li>이슈 트리는 목표(KGI, KPI)를 달성하기 위해 해결해야 할 주요 문제들을 체계적으로 분석하고 단계별로 세부적인 해결책을 도출하는 구조입니다.</li><li>각 팀은 KGI(목표)를 달성하기 위한 <b>주요 성공 요인(CSF)</b>을 2개 이상 도출합니다.</li><li>각 CSF에 대응하는 <b>구체적인 KPI</b>를 2개 이상 설정합니다.</li></ul></li></ol>
+<h4>이슈 트리 예시:</h4>
+<ul><li><b>KGI</b>: 연간 주문량 1억 건 달성<ul><li><b>CSF 1</b>: 주문 편의성 향상<ul><li><b>KPI 1</b>: 주문 과정 단축 (클릭 수 감소, 평균 주문 시간 단축)</li><li><b>KPI 2</b>: 사용자 경험(UX) 개선 (사용자 만족도 조사 결과)</li></ul></li><li><b>CSF 2</b>: 배달 범위 확대 및 배달 속도 개선<ul><li><b>KPI 1</b>: 배달 가능 지역 확대 (지역별 성장률)</li><li><b>KPI 2</b>: 평균 배달 시간 단축 (배달 시간 데이터 분석)</li></ul></li></ul></li></ul><ol><li><b>대시보드 구축을 위한 전략 도출</b><ul><li>위에서 도출한 이슈 트리를 바탕으로, 대시보드에서 추적해야 할 KPI들을 시각화하고, 어떤 방식으로 데이터를 처리할지 전략을 세웁니다.</li><li>학생들은 다음과 같은 질문에 답해야 합니다:<ul><li>대시보드에서 어떤 데이터를 시각화할 것인가?</li><li>각 KPI는 어떻게 추적되고, 어떤 차트나 그래프로 표현할 것인가?</li><li>실시간 데이터를 보여주기 위해 어떤 데이터 소스와 연결할 것인가?</li><li>실제 그런 데이터가 존재할까? 상상해봅시다.</li></ul></li></ul></li></ol>
+<h5>실습 과제</h5>
+<h5>과제 1: What Tree 이슈 트리 구성하기</h5>
+<ol><li>선택한 앱/서비스에 대한 연간 목표(KGI)를 설정하세요.</li><li>목표 달성을 위한 <b>주요 성공 요인(CSF)</b> 2개 이상 도출하세요.</li><li>각 CSF를 달성하기 위한 구체적인 <b>KPI</b>를 2개 이상 설정하세요.</li><li>도출한 KGI, CSF, KPI를 기반으로 <b>이슈 트리</b>를 완성하세요.</li></ol>
+<h5>과제 2: 대시보드 KPI 설정 및 설계</h5>
+<ol><li>도출한 KPI를 기반으로 대시보드에서 시각화할 데이터를 결정하세요.</li><li>각 KPI를 시각화할 차트 유형을 제안하세요. (예: 막대 차트, 파이 차트, 선 그래프 등)</li><li>실시간 데이터를 활용하여 대시보드를 업데이트할 수 있는 방법을 구상하세요. (예: 데이터베이스 연동, API 활용)</li></ol>
+<h5>과제 3: 팀별 발표 및 피드백</h5>
+<ol><li>팀별로 이슈 트리 및 대시보드 설계 결과를 발표하세요.</li><li>다른 팀의 피드백을 받고, 대시보드 설계를 개선하세요.</li></ol>
+<h5>실습 질문</h5>
+<ol><li><b>KGI</b>: 선택한 앱/서비스에서 <b>가장 중요한 목표</b>는 무엇인가요? 이 목표를 달성하기 위해 대시보드가 어떻게 기여할 수 있습니까?</li><li><b>CSF</b>: 목표를 달성하기 위한 <b>주요 성공 요인</b>은 무엇인가요? 각 성공 요인에 필요한 KPI는 무엇입니까?</li><li><b>KPI</b>: 각 KPI를 측정하고 추적하기 위해 대시보드에서 어떤 데이터를 시각화해야 합니까?</li><li><b>실시간 데이터</b>: 실시간 KPI를 추적하고 모니터링하기 위해 어떤 기술적 전략이 필요합니까?</li></ol>
+<h5>실습 결과</h5>
+<p>이 실습을 통해 학생들은 <b>이슈 트리 분석</b>을 통해 대시보드 구축의 로직을 명확히 이해하고, <b>데이터 기반 의사결정</b>을 위한 대시보드를 설계하는 과정을 학습할 수 있습니다.</p></section><section class="card" id="stage6"><h2>Stage 6 · 대시보드 설계</h2><h3>개요</h3>
+<p>대시보드를 설계하는 이유는 ‘사용하는 대시보드’가 되길 바라는 것이고, ‘정말로 사용하는 대시보드’가 되기 위해서는 설계를 제대로 해야합니다.</p>
+<ul><li>어떤 질문에 답하도록 할 것인가?</li><li>그러러면 어떤 지표를 봐야할 것인가?</li><li>어떻게 이 지표를 배치할것인가?</li><li>그래서 어떻게 활용할 것인가?</li></ul>
+<h3>대시보드를 설계해보자</h3>
+<p>대시보드로 실시할 분석은 어떤 것이 있으며, 이를 통해 실현할 분석 경험을 설계하는 것이 목표입니다.</p>
+<ul><li>분석으로 알게 된 사실이 업무의 의사결정에 도움이 될까?</li><li>최소한의 데이터로 우리의 성과를 보여줄수 있을까?</li></ul>
+<p>[대시보드 상세 설계서]</p>
+<ol><li>대시보드 목적</li><li>대시보드의 이름 / 대시보드의 목적을 설정해라</li><li>어떤 차트를 사용할 것인지?</li><li>차트의 종류를 정해야한다.</li><li>차트를 어떻게 보여줄 것인지?</li><li>차트의 배치를 생각해야한다.</li><li>그 차트의 분석 대상자는 누구인지?</li><li>차트에서 드러내고자 하는 대상자는 누구인가?</li><li>대시보드를 보는 사람은 누구인지?</li><li>대시보드를 직접적으로 보는 사람은 누구인가?</li><li>데이터는 어떤 것을 사용할 것인지?</li><li>잘못된 데이터의 사용은 모든 것을 처음으로 돌릴 수 있다.</li><li>지표는 어떻게 구할 것인지?</li><li>지표에 대한 계산 방법과 서로 논의된 지표를 사용해야한다.</li><li>KPI는 어떻게 보여줄 것인지?</li><li>핵심지표의 경우 KPI도 대시보드에 녹일 것인지 정해야한다.</li></ol>
+<p>[대시보드 상세 설계서]</p>
+<ul><li>설계에서 빠진 분석 요건을 발견할 수 있음</li><li>사용할 데이터를 정의했으므로 데이터에 대해서 헷갈리지 않음</li><li>어떤 형식으로 차트를 만들지 정할 수 있음</li><li>지표 계산로직을 적으면 타 부서간의 논란이 줄어들음</li></ul>
+<div class="tbl"><table><tr><th>대시보드의 목적</th><th>대시보드의 이름</th><th>대시보드의 역할</th><th>지표 및 KPI</th><th>비교 기준</th><th>차트 형식</th><th>데이터 명</th></tr><tr><td>앱/웹 사용자 측정</td><td>앱/웹 사용자 대시보드</td><td>우리의 전체 고객을 파악하기 위함</td><td>인터넷 뱅킹 고객</td><td>일별/월별/고객별/전년대비</td><td>숫자 / 그래프 / 선그래프 / 막대그래프</td><td>개인사업자 데이터</td></tr><tr><td></td><td></td><td></td><td>앱 뱅킹 고객</td><td>일별/월별/고객별/전년대비</td><td>숫자 / 그래프 / 선그래프 / 막대그래프</td><td>앱로그 데이터</td></tr><tr><td></td><td></td><td></td><td>핵심 상품 건수</td><td>일별/월별/고객별/전년대비</td><td>숫자 / 그래프 / 선그래프 / 막대그래프</td><td>대출 상품 데이터</td></tr></table></div>
+<p>[대시보드 목업]</p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image.png" alt="image.png"></p>
+<p>[대시보드의 종류]</p>
+<ul><li>전체 상황 파악 대시보드</li><li>주제별 대시보드</li><li>상세 분석 대시보드 등</li></ul>
+<h5>1. 전체 상황 파악 대시보드</h5>
+<p>목적 : 기업이나 사업 전체의 KPI파악이 중요합니다.</p>
+<p>분석 : 현재값과 목표값간의 비교 / 현재와 과거간의 값 비교 / 시계열로 본 KPI추이 / 트랜드 확인 / 주요 고객간 구분</p>
+<h5>2. 주제별 대시보드</h5>
+<p>목적 : 각 상황에 맞게 커스터마이징된 대시보드</p>
+<p>분석 : 성과를 내는 사업에 대해서 건별로 만들어 지거나 마케팅 및 A/B테스트 등 1차원 적으로만 수행하고 끝나는 것이 아닌 지속적으로 하는 것 / 기간이 정해진 사업을 관리하기 위한 대시보드 등 다양하게 구축합니다.</p>
+<h5>3. 상세 분석 대시보드</h5>
+<p>목적 : 전체 상황 파악 대시보드로는 파악하기 힘들지만 꼭 봐야하는 뷰가 있을때 대시보드로 구축</p>
+<p>분석 : 다양한 업체를 관리하거나 이슈에 대한 트레킹 / 더 상세한 전체 상황에 대한 분석이 있는 경우 구축</p>
+<h3>좋은 분석 설계를 하기 위해</h3>
+<div class="tbl"><table><tr><th>비즈니스 상황</th><th>과제</th><th>질문</th></tr><tr><td>이번 달 고객 수가 줄어들음  KPI 달성이 힘들어 질 것 같음</td><td>타 은행에서 새로운 서비스를 출시하여 고객 증감</td><td>우리는 어떤 서비스를 강조할 것인지?</td></tr><tr><td></td><td>현재 우리 서비스를 추가로 개선하기는 쉽지 않음</td><td>만약 개선을 해야한다면 어떤 것을 먼저 개선할 것인지?</td></tr><tr><td></td><td>대출 서비스는 계속 유지되고 있는 상황</td><td>대출의 현재 연체율이나 판매는 어떻게 되고 있는지?</td></tr><tr><td></td><td>이벤트를 했지만 한달만 지속되고 리텐션이 오히려 더 떨어짐?</td><td></td></tr></table></div>
+<p>처음부터 사실 과제를 찾기는 쉽지가 않음 그럴때는 비즈니스 상황에 맞게 데이터를 통해 역추적을 하면서 그때의 상황을 듣는 방법이 가장 빠릅니다. 그리고 가설로 세운 과제가 실제로 우리 상황에서 해결할 수 있는지? 질문이 의미가 있는지 생각해봐야합니다.</p>
+<p>예를 들어 대출 서비스의 연체율이 증가되는 상황이지만 현재 우리가 개선할 수 없는 상태라면 대출에 대한 판매를 늘리는 것이 과연 우리에게 이득일까요?</p>
+<p>대시보드를 설계하기 전에 더 고민해봐야하는 것은 우리가 의사결정에 필요한 데이터와 그 데이터를 가지고 문제를 해결할지가 최종 목표가 되어야합니다.</p>
+<h4>1) 주의점 1 : 과제는 너무 포괄적이면 안된다.</h4>
+<p>질문 : 웹사이트 방문수가 너무 적음  ????</p>
+<p>너무 많은 질문거리가 생겨버리기 때문에 쉽지 않습니다.</p>
+<p>&lt;aside&gt;</p>
+<p>해결점 : 포괄적인 질문이 시작이라면 잘 나누어야 합니다.</p>
+<p>&lt;/aside&gt;</p>
+<p>질문에 이어진 질문 : 웹사이트 방문 수가 너무 적음  웹사이트 방문자 수가 감소 ? 웹페이지 체류시간이 감소? 무엇인 문제인지 쪼개야 합니다. 단! 데이터기반으로 나누어야합니다.</p>
+<h4>2) 주의점 2 : 대시보드에는 앞으로 드러날 과제와 질문이 있어야한다.</h4>
+<p>데이터기반의 의사결정에서 중요한것은 의사결정이지만 많은 데이터를 가지고 있는 기업에서 간과하는것은 데이터입니다. 데이터로 무언가를 보인 이후에 액션을 가져가기 쉽지가 않습니다. 그 이후의 데이터에 대해서 확보를 못한 기업들이 많고, 추가로 데이터를 수집할 수 있는 기업이 많지 않기 때문입니다.</p>
+<ol><li>대시보드 목적에 부합하는 과제 후보를 리스트업하기</li><li>질문으로 분해하고</li><li>다시 데이터 기반의 분석요건으로 나누어 보기</li></ol>
+<p>[마케팅 효과에 대한 비즈니스 효과 극대화]</p>
+<p>현재 마케팅의 전환율이 매달 비슷하다.  메세지에 문제가 있었는가? / 이후 서비스가 문제였는가?  마케팅에 대한 데이터가 있는가? / 우리는 수집이 가능한가?  가능! 데이터로 매번 조회하지 않게 대시보드로 만들자!</p>
+<p>고객들이 한두가지 서비스만 보고 나간다  기능에 문제가 있는건 아닌가? 고객들은 왜 그렇게 움직일까?  고객 행동에 대한 데이터가 있는가?  불가능! 향후 구축을 통해 알아봐야한다.</p>
+<h4>3) 주의점 3 : 가설을 세울때 주의할점</h4>
+<ol><li>숨은 요인은 데이터로 나타낼 수 없는 것들이 많다. 그것을 어떻게 처리하고 해결해나갈것인지 선 고민이 필요하다. </li></ol>
+<p>이 부분이 더 나은 프로덕트 매니저로 성장하는 지점! 입니다. 데이터로 모든 것을 확인했다면 그 다음은 데이터의 영역을 벗어나 PM의 업무 센스로 이어지는 부분입니다. 데이터로 증명하는 것은 데이터 분석가의 일이라면 데이터를 기반으로 의사결정을 하는 부분을 여러분들이 어떻게 해나갈지 고민해보셔야합니다.</p>
+<ol><li>현장의 경험과 직감에만 집착하지 않는다.</li></ol>
+<p>이는 시야를 좁게 하며, 다른 사람들의 말을 무시하게 하거나, 내가 분석한 데이터 조차도 믿지 못하게 되는 경우가 되기도 합니다. 그렇기 때문에 발상의 출발점은 되지만 다양한 해결을 할 수 있도록 열어두는 것은 중요합니다. 그래서 다양한 관점에서 생각하는 유연함이 필요합니다.</p>
+<h3>지표에 대한 검토는 면밀히 해야합니다.</h3>
+<p>구조를 정리하는 것부터 시작해야합니다. 그래서 우리는 트리를 계속 뻗어나가야합니다. 그리고 그 트리가 뻗어나갈 수록 내가 해야할 일과 내가 발견할 문제들이 많아집니다.</p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image%201.png" alt="image.png"></p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image%202.png" alt="image.png"></p>
+<h3>지표를 비교하는 방법</h3>
+<ol><li>크기를 비교하는 것</li></ol>
+<p>현재값과 기준 값 - 2024년 매출액과 목표매출액(KPI)</p>
+<p>현재값과 기준시점 값 - 2024년 매출액과 2023년 매출액</p>
+<p>현재값과 기준카테고리 값 - 2024년 대출금액과 2024년 적금금액</p>
+<p>현재값과 핵심고객간의 값 - 2024년 인터넷뱅킹 총 고객 수 및 1회 이상 방문한 고객</p>
+<ol><li>비교 방법</li></ol>
+<p>1) 차이를 통해 색깔로 구분을 하거나 차이에 대한 것을 표시하기도 합니다. 차이를 표시할때는 절대값으로 보통 표시를 많이 하며, 값의 차이부터 대시보드를 확장해나가는 것이 좋습니다.</p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image%203.png" alt="image.png"></p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image%204.png" alt="image.png"></p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image%205.png" alt="image.png"></p>
+<p>2) 비율도 많이 사용하는 방법입니다.</p>
+<p>달성율을 표시하는 것이 기본이고, 그 달성율을 보완하기 위한 기본 지표들을 세팅을 합니다. 그래서 어떤 KPI가 가장 핵심인가? 가 중요합니다.</p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image%206.png" alt="image.png"></p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image%207.png" alt="image.png"></p>
+<p>3) 변화에 대한 비교</p>
+<p>주로 MAU/DAU 등 시계열 자료에 대해서 많이 사용합니다.</p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image%208.png" alt="image.png"></p>
+<p>4) 구성비</p>
+<p>분포에 대한 비교를 하거나 구성비에 대한 시계열 추이를 보기도 합니다. 핵심고객이 여러가지인경우 한꺼번에 상황을 살펴봐야하는데 그럴때 유용합니다.</p>
+<p><img src="4%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%20%EC%84%A4%EA%B3%84/image%209.png" alt="image.png"></p>
+<p>&lt;aside&gt;</p>
+<p>주의할 점은 한번에 완벽한 대시보드가 나오지 않는다는 것이고, 완벽한 대시보드도 언젠가는 대체가 되고, 변화할 수 있다는 것입니다. 그렇기 때문에 초안부터 차근차근 구축하시는게 좋습니다.</p>
+<p>&lt;/aside&gt;</p>
+<h3>데이터에 대한 확인</h3>
+<p>데이터는 사실 좋은 분석을 하기 전에 3가지를 꼭 조사해야합니다.</p>
+<ol><li>데이터가 있는가?</li><li>데이터는 믿을만한가?</li><li>사용할때 보안적인 이슈나 제공받는데 힘들지는 않는가? 그리고 업데이트는 지속되는가?</li></ol>
+<h3>추가적으로 한번 더 고려해봐야할 것!</h3>
+<h5>1. <b>사용자 경험(UX) 고려</b></h5>
+<ul><li><b>사용자 중심의 설계</b>: 대시보드를 사용하는 사람들이 어떤 목적과 상황에서 사용하는지 고려해야 합니다. 대시보드의 주요 사용자 (경영진, 실무자, 데이터 분석가 등)에 따라 필요로 하는 정보의 수준과 형식을 맞춰야 합니다.</li><li><b>직관적인 인터페이스</b>: 대시보드가 <b>복잡하지 않고 직관적</b>으로 구성되어 있어야, 사용자가 쉽게 데이터를 탐색하고 원하는 정보를 찾을 수 있습니다. 중요한 정보는 상단에, 덜 중요한 정보는 하단에 배치하는 등 시각적 우선순위를 정해야 합니다.</li></ul>
+<h5>2. <b>모바일 최적화 및 접근성</b></h5>
+<ul><li>요즘 많은 사람들이 <b>모바일 장치</b>나 <b>태블릿</b>을 사용하여 대시보드를 조회하는 경우가 많습니다. 따라서 <b>반응형 디자인</b>을 고려해 다양한 기기에서 잘 보이도록 설계하는 것이 필요합니다.</li><li>또한, <b>접근성</b>을 고려해 색상 대비가 충분히 확보된 그래프와 차트를 제공하고, 다양한 사용자 그룹을 지원해야 합니다.</li></ul>
+<h5>3. <b>데이터 스토리텔링</b></h5>
+<ul><li>단순히 데이터를 나열하는 것을 넘어서, 데이터가 <b>어떤 의미를 가지며, 의사결정에 어떻게 기여할 수 있는지</b> 설명하는 것이 중요합니다. 이를 위해 차트나 그래프 옆에 <b>주석을 추가</b>하거나, 데이터의 <b>맥락</b>을 설명하는 섹션을 마련하면 효과적입니다.</li><li><b>내러티브</b>를 통해 중요한 시사점을 강조하고, 데이터를 바탕으로 도출한 <b>추천사항</b>을 명확하게 제시하는 것도 필요합니다.</li></ul>
+<h5>4. <b>대시보드 업데이트와 유지관리</b></h5>
+<ul><li><b>데이터의 지속적인 업데이트</b>가 가능한 시스템이 필요합니다. 실시간 데이터를 반영할 수 있는 자동화된 업데이트 시스템을 구현하거나, 일정 주기로 데이터가 업데이트되도록 설정해야 합니다.</li><li>대시보드는 <b>일회성</b>이 아닌, 시간이 지남에 따라 지속적으로 <b>유지 관리</b>되고 업데이트되어야 합니다. 새로운 비즈니스 요구사항이나 목표가 변경되었을 때 대시보드를 유연하게 수정할 수 있는 체계를 마련해야 합니다.</li></ul>
+<h5>5. <b>대시보드 성능 최적화</b></h5>
+<ul><li>대시보드가 너무 <b>무거워지거나 느리게 작동</b>하지 않도록 설계하는 것이 중요합니다. 데이터 양이 많을 경우, 데이터를 적절히 분할하거나 필터링 기능을 통해 필요한 데이터만 효율적으로 보여주는 방식으로 최적화할 수 있습니다.</li><li>성능을 높이기 위해 <b>캐싱</b>과 같은 기술을 적용하거나, 불필요한 데이터 로드를 방지하는 방법을 사용할 수 있습니다.</li></ul>
+<h5>6. <b>KPI 및 지표의 검증과 피드백</b></h5>
+<ul><li>설정한 KPI와 지표가 실제로 <b>비즈니스 목표에 부합</b>하는지 검증하는 과정이 필요합니다. 대시보드를 도입한 후에는 <b>정기적인 피드백</b>을 통해 KPI의 적합성을 평가하고, 필요하다면 지표를 수정하거나 추가해야 합니다.</li><li>KPI가 실질적으로 <b>비즈니스 성과에 영향을 미치고 있는지</b> 모니터링하고, 성과가 부진한 경우에는 새로운 KPI를 도입하는 것도 고려해야 합니다.</li></ul>
+<h5>7. <b>비교 및 벤치마킹</b></h5>
+<ul><li><b>동종 업계의 벤치마킹</b>을 통해, 우리의 성과를 다른 기업들과 비교할 수 있는 지표를 대시보드에 포함하면 좋습니다. 이를 통해 우리 회사의 성과가 어느 정도 위치에 있는지 파악하고, 향후 목표 설정에 활용할 수 있습니다.</li></ul></section><section class="card" id="stage7"><h2>Stage 7 · 데이터사이언티스트 핵심역량 - 시각화 &amp; 대시보드 구축</h2><h3>개요</h3>
+<blockquote><p><b>"분석은 전달되어야 비로소 가치가 된다."</b></p></blockquote>
+<p>아무리 정교한 분석도, 상대가 이해하지 못하면 존재하지 않는 것과 같습니다. 이 마지막 역량은 여러분이 만든 결과를 <b>보여주고, 설득하고, 움직이게 하는</b> 힘에 관한 것입니다.</p>
+<blockquote></blockquote>
+<h4>이 강의에서 배우는 것</h4>
+<ul><li>시각화와 대시보드가 실무에서 <b>왜</b> 중요한지 (숫자 몇 개가 아니라 '의사결정'을 만드는 이유)</li><li>좋은 시각화와 나쁜 시각화를 구분하는 기준</li><li>정적 차트와 대시보드의 차이, 그리고 좋은 대시보드의 조건</li><li><b>코드 없이</b> 클로드(Claude) 아티팩트로 인터랙티브 대시보드를 만드는 법</li><li>원하는 결과를 얻어내는 <b>프롬프트 작성 공식</b></li></ul>
+<p>실습 데이터는 <b>세종특별자치시 2025년 월별 예산집행 현황</b> 자료를 사용합니다. (파일: <code>세종시_2025_월별_예산집행현황.csv</code>)</p>
+<h4>1. 왜 시각화와 대시보드인가 — 실무 관점</h4>
+<p>데이터 분석 프로젝트에서 모델을 만들고 통계를 돌리는 일은 전체의 절반입니다. 나머지 절반은 <b>"그래서 뭐?"에 답하고, 그 답을 상대가 5초 안에 이해하게 만드는 일</b>입니다. 실무에서 시각화와 대시보드가 중요한 이유를 6가지로 정리합니다.</p>
+<h5>① 분석의 마지막 1cm — 전달되지 않은 분석은 0점이다</h5>
+<p>여러분이 3일 동안 데이터를 정제하고 인사이트를 찾아도, 보고 자리에서 의사결정자가 "그래서 결론이 뭔가요?"라고 되물으면 그 분석의 가치는 0이 됩니다. 반대로 잘 만든 차트 한 장은 회의 시간을 10분 단축시키고 결정을 앞당깁니다. <b>시각화는 분석의 장식이 아니라 분석의 완성</b>입니다.</p>
+<h5>② 의사결정자는 표가 아니라 '그림'으로 판단한다</h5>
+<p>경영진과 부서장은 숫자로 빼곡한 표를 읽을 시간이 없습니다. 예를 들어 세종시 예산 데이터에서 "10개 부서·회계의 12개월 집행 실적"을 표로 주면 <b>120개 셀</b>을 눈으로 훑어야 하지만, 막대 차트 하나로 정렬하면 "보건복지국이 집행률 97%로 가장 높고, 건설교통국 도시개발특별회계가 87%로 가장 낮다"는 사실이 <b>1초 만에</b> 보입니다. 사람의 뇌는 위치·길이·색을 숫자보다 훨씬 빠르게 처리합니다.</p>
+<h5>③ 표만 봐서는 안 보이는 패턴이 드러난다</h5>
+<p>같은 데이터라도 시각화하면 숨어 있던 이야기가 튀어나옵니다. 세종시 데이터를 월별로 그려 보면, <b>12월 한 달의 집행액(약 1,974억 원)이 1월의 2.4배</b>에 달하고 연간 집행의 13%가 12월에 몰리는 '연말 집행 쏠림'이 한눈에 보입니다. 표만 봤다면 그냥 지나쳤을 패턴이, 선 그래프로 그리는 순간 "왜 연말에 몰릴까? 예산 계획에 문제는 없나?"라는 질문으로 이어집니다. <b>시각화는 새로운 질문을 만들어내는 도구</b>입니다.</p>
+<h5>④ 데이터 민주화 — 비전문가도 스스로 탐색하게 한다</h5>
+<p>잘 만든 대시보드는 분석가가 없어도 현업 담당자가 스스로 답을 찾게 합니다. "우리 부서 집행률만 보고 싶다", "환경보호 분야 3개월치만 비교하고 싶다" 같은 요청이 올 때마다 분석가가 매번 새로 그려주는 대신, <b>필터가 달린 대시보드 하나</b>를 주면 담당자가 직접 클릭해서 확인합니다. 분석가는 반복 요청에서 해방되고, 조직 전체의 데이터 활용 능력이 올라갑니다.</p>
+<h5>⑤ 모니터링과 이상 감지 — 문제를 '한눈에' 포착한다</h5>
+<p>대시보드의 진짜 힘은 <b>반복해서 열어보는 상황</b>에서 나옵니다. 매달 갱신되는 예산 대시보드가 있으면, 집행률이 목표선 아래로 떨어진 부서에 빨간불이 켜지는 순간 바로 대응할 수 있습니다. 매번 원본 데이터를 다시 뒤질 필요 없이, <b>정해둔 지표(KPI)를 한 화면에서 계속 감시</b>하는 것이 대시보드의 핵심 용도입니다.</p>
+<h5>⑥ 신뢰와 설득 — 근거 있는 커뮤니케이션</h5>
+<p>"제 감으로는 예산이 부족합니다"와 "이 차트를 보면 사회복지 분야가 이미 9월에 집행률 68%를 넘겨 연말 추가 예산이 필요합니다"는 설득력이 다릅니다. 시각화는 주장에 <b>눈으로 확인 가능한 근거</b>를 붙여줍니다. 근거가 보이면 상대는 반박이 아니라 다음 행동을 논의하기 시작합니다.</p>
+<blockquote><p><b>한 줄 정리</b></p></blockquote>
+<p>시각화·대시보드는 "예쁘게 꾸미기"가 아니라 <b>① 빠른 이해  ② 빠른 의사결정  ③ 반복 가능한 모니터링</b>을 만드는, 분석 가치를 실현하는 마지막 단계입니다.</p>
+<blockquote></blockquote>
+<h4>2. 정적 시각화 vs 대시보드 — 무엇이 다른가</h4>
+<p>'차트'와 '대시보드'는 자주 혼동되지만 목적이 다릅니다.</p>
+<div class="tbl"><table><tr><th>구분</th><th>표 (Table)</th><th>정적 시각화 (Chart)</th><th>대시보드 (Dashboard)</th></tr><tr><td>형태</td><td>숫자 나열</td><td>차트 한두 개 (이미지)</td><td>여러 차트 + 필터 + 요약 지표</td></tr><tr><td>상호작용</td><td>없음</td><td>없음</td><td>클릭·필터·드릴다운 가능</td></tr><tr><td>용도</td><td>정확한 수치 확인</td><td>한 가지 메시지 전달</td><td>여러 관점을 한 화면에서 탐색·모니터링</td></tr><tr><td>예시</td><td>부서별 집행액 표</td><td>"부서별 집행률" 막대 차트</td><td>부서·월·분야를 골라 보는 예산 현황판</td></tr></table></div>
+<p><b>대시보드는 보통 3개 층으로 구성됩니다.</b></p>
+<ol><li><b>요약(KPI) 층</b> — 가장 중요한 숫자 몇 개를 큰 글씨로. 예: 총예산 1조 6,400억, 전체 집행률 92.4%, 미집행 잔액 1,243억.</li><li><b>추세·비교 층</b> — 시간에 따른 변화(월별 집행 추이)와 항목 간 비교(부서별 집행률).</li><li><b>상세·탐색 층</b> — 필터로 원하는 부서·분야·기간만 골라 파고드는 영역.</li></ol>
+<h5>좋은 대시보드의 5가지 조건</h5>
+<ol><li><b>한 화면 원칙</b> — 스크롤을 최소화하고 핵심을 한눈에. 다 보여주려다 아무것도 안 보이게 하지 않습니다.</li><li><b>가장 중요한 것을 가장 크게</b> — 시선은 왼쪽 위에서 시작합니다. 제일 중요한 KPI를 그 자리에 둡니다.</li><li><b>비교 기준이 있다</b> — 숫자 하나는 의미가 없습니다. "집행률 92%"는 목표(예: 95%)나 전월과 비교될 때 의미가 생깁니다.</li><li><b>필터로 스스로 탐색</b> — 보는 사람이 자기 관심사(내 부서, 특정 분야)로 좁힐 수 있어야 합니다.</li><li><b>군더더기 제거</b> — 화려한 3D 효과, 무지개색, 불필요한 배경은 이해를 방해합니다. 뺄수록 좋아집니다.</li></ol>
+<h4>3. 시각화 기본기 — 차트 고르기와 실수 피하기</h4>
+<p>대시보드를 만들기 전에, 좋은 차트의 기본기를 알아야 합니다. 클로드에게 시킬 때도 이 기준을 알아야 "이건 막대가 낫겠다"고 방향을 잡아줄 수 있습니다.</p>
+<h5>목적별 차트 선택</h5>
+<p>전달하려는 <b>목적</b>이 차트 종류를 결정합니다.</p>
+<ul><li><b>비교</b> (누가 더 큰가)  막대 차트. 예: 부서별 집행률 비교.</li><li><b>추세</b> (시간에 따라 어떻게 변하나)  선 차트. 예: 월별 집행 추이.</li><li><b>구성</b> (전체에서 차지하는 비중)  100% 누적 막대 또는 도넛. 예: 분야별 예산 비중. <i>(항목이 5개 이하일 때만 파이/도넛 사용)</i></li><li><b>관계</b> (두 값이 함께 움직이나)  산점도. 예: 예산 규모 대비 집행률.</li><li><b>분포</b> (값이 어떻게 퍼져 있나)  히스토그램·박스플롯.</li></ul>
+<h5>색과 강조의 3원칙</h5>
+<ol><li><b>색은 의미가 있을 때만</b> — 무지개색으로 항목을 구분하지 말고, 회색을 기본으로 두고 <b>강조할 하나만 색</b>을 씁니다. "우리 부서만 파란색, 나머지는 회색"처럼요.</li><li><b>정렬은 공짜 인사이트</b> — 막대 차트는 값 크기순으로 정렬만 해도 훨씬 잘 읽힙니다. 부서명 가나다순보다 집행률 높은 순으로.</li><li><b>색맹 배려</b> — 빨강·초록만으로 구분하지 않습니다. 인구의 약 8%(남성)가 이 둘을 구분하기 어렵습니다. 색과 함께 <b>위치·라벨·명암 차이</b>를 같이 씁니다.</li></ol>
+<h5>입문자가 자주 하는 실수 5가지</h5>
+<ol><li><b>3D 파이 차트</b> — 원근 때문에 크기가 왜곡됩니다. 2D 막대가 거의 항상 낫습니다.</li><li><b>막대 축을 0에서 시작하지 않음</b> — 작은 차이가 과장돼 보여 오해를 부릅니다. 막대는 반드시 0부터.</li><li><b>한 차트에 너무 많은 것</b> — 선이 10개 겹치면 아무것도 안 보입니다. 메시지 하나에 차트 하나.</li><li><b>정렬하지 않음</b> — 순서 없는 막대는 비교가 어렵습니다.</li><li><b>제목이 밋밋함</b> — "부서별 집행률"보다 "보건복지국이 집행률 1위(97%)" 처럼 <b>차트의 결론을 제목에</b> 넣으면 전달력이 확 올라갑니다.</li></ol>
+<h4>4. 실습 — 클로드 아티팩트로 대시보드 만들기</h4>
+<p>이제 코드 한 줄 없이, 클로드 아티팩트로 진짜 대시보드를 만들어 봅니다.</p>
+<h5>아티팩트(Artifact)란?</h5>
+<p>클로드에게 "대시보드를 만들어줘"라고 하면, 대화창 옆에 <b>실제로 동작하는 화면</b>을 띄워주는 기능입니다. 버튼을 누르고 필터를 클릭할 수 있는 결과물이 그 자리에서 만들어지고, 마음에 안 들면 "색을 바꿔줘", "필터를 추가해줘"라고 말해서 계속 고칠 수 있습니다. 엑셀이나 코딩 없이, <b>대화만으로</b> 대시보드를 완성하는 것이 이 실습의 목표입니다.</p>
+<h5>실습 데이터 소개 — 세종시 2025 예산집행 현황</h5>
+<div class="tbl"><table><tr><th>열 이름</th><th>의미</th></tr><tr><td>회계연도</td><td>2025 (고정)</td></tr><tr><td>부서명</td><td>건설교통국, 경제산업국, 기획조정실, 문화체육관광국, 보건복지국, 시민안전국, 자치행정국, 환경녹지국 (8개)</td></tr><tr><td>회계구분</td><td>일반회계, 도시개발특별회계, 상수도사업특별회계</td></tr><tr><td>분야</td><td>사회복지, 국토및지역개발, 일반공공행정, 환경보호 등 (7개)</td></tr><tr><td>월</td><td>1 ~ 12</td></tr><tr><td>예산현액(백만원)</td><td>그 부서·회계에 배정된 총예산</td></tr><tr><td>당월집행액(백만원)</td><td>해당 월에 실제 집행한 금액</td></tr><tr><td>누계집행액(백만원)</td><td>1월부터 그 달까지 누적 집행액</td></tr><tr><td>집행률(%)</td><td>누계집행액 ÷ 예산현액</td></tr><tr><td>집행잔액(백만원)</td><td>아직 안 쓴 예산</td></tr></table></div>
+<p><b>미리 알아두면 좋은 핵심 수치</b> (대시보드가 잘 만들어졌는지 검증용)</p>
+<ul><li>총예산: <b>1조 6,400억 원</b> (1,640,000 백만원)</li><li>연말 전체 집행률: <b>92.4%</b></li><li>집행률 1위: <b>보건복지국 97.0%</b> / 최저: <b>건설교통국(도시개발특별회계) 87.0%</b></li><li>예산 규모 1위: <b>보건복지국 4,800억 원</b>(사회복지 분야)</li><li>특징: <b>12월에 집행이 몰림</b> (12월 집행액이 1월의 2.4배)</li></ul>
+<blockquote><p><b>데이터 넣는 법</b>: 클로드 대화창에 CSV 파일을 그대로 <b>첨부</b>하거나, 파일 내용을 복사해 붙여넣으면 됩니다. 파일이 크면 "이런 열로 구성된 데이터야"라고 구조만 설명하고 일부 행만 예시로 줘도 됩니다.</p></blockquote>
+<h5>단계별 실습 프롬프트</h5>
+<p>아래 프롬프트를 <b>순서대로</b> 클로드에 붙여넣으며 대시보드를 키워 나갑니다. 한 번에 완성하려 하지 말고, 한 단계씩 만들고 확인하는 것이 핵심입니다.</p>
+<h6>STEP 0. 데이터를 이해시키기</h6>
+<p>먼저 클로드가 데이터를 제대로 파악했는지 확인합니다. (CSV 파일을 첨부한 뒤 아래를 입력)</p>
+<div class="codebox"><pre><code>방금 첨부한 파일은 세종특별자치시의 2025년 월별 예산집행 현황 데이터야.
+각 행은 &#x27;부서 × 회계구분 × 월&#x27; 단위이고, 예산현액·당월집행액·누계집행액·집행률·집행잔액 열이 있어.
+
+먼저 이 데이터를 표로 만들지 말고, 아래 3가지만 요약해서 알려줘:
+1) 총 몇 개 부서·회계·분야가 있는지
+2) 전체 예산 합계와 연말 기준 전체 집행률
+3) 집행률이 가장 높은 곳과 가장 낮은 곳
+
+숫자가 내가 준 데이터와 정확히 맞는지 꼭 확인하고 답해줘.</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 시각화 전에 데이터가 올바로 읽혔는지 검증하는 습관. 여기서 나온 숫자가 위 '핵심 수치'와 맞으면 다음 단계로 갑니다.</p>
+<h6>STEP 1. 첫 차트 — 부서별 집행률 막대</h6>
+<div class="codebox"><pre><code>연말(12월) 기준으로 부서별 집행률을 비교하는 가로 막대 차트를 HTML 아티팩트로 만들어줘.
+
+요구사항:
+- 집행률이 높은 순으로 정렬
+- 막대는 회색을 기본으로 하고, 가장 높은 곳과 가장 낮은 곳만 색으로 강조
+- 각 막대 끝에 집행률 숫자(%)를 표시
+- 차트 제목은 결론이 드러나게: 예) &quot;보건복지국이 집행률 1위(97%)&quot;
+- 축은 0부터 시작</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: '비교=막대', '정렬', '회색+강조 하나', '결론형 제목' 원칙을 실제로 적용. 이 한 장이 섹션 3의 기본기를 그대로 담고 있습니다.</p>
+<h6>STEP 2. 요약 지표(KPI) 카드 만들기</h6>
+<div class="codebox"><pre><code>대시보드 맨 위에 들어갈 요약 카드(KPI) 4개를 만들어줘. 각 카드는 큰 숫자 + 짧은 라벨 형태로.
+
+1) 총예산 (억 원 단위로 환산해서 보기 좋게)
+2) 연말 누계집행액
+3) 전체 집행률 (%)
+4) 미집행 잔액
+
+숫자는 천 단위 콤마를 넣고, 카드는 한 줄에 4개가 나란히 오도록 깔끔하게 배치해줘.</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 대시보드의 '요약 층'. 백만원 단위를 억/조로 바꿔 사람이 읽기 쉬운 형태로 다듬는 것도 실무 감각입니다.</p>
+<h6>STEP 3. 추세 보기 — 월별 집행 추이</h6>
+<div class="codebox"><pre><code>1월부터 12월까지 전체 당월집행액 합계를 선 차트로 그려줘.
+
+- x축은 월(1~12), y축은 당월집행액 합계(백만원)
+- 연말에 집행이 몰리는 패턴이 보이도록 12월 지점을 강조(점 크게 + 라벨)
+- 차트 아래에 이 패턴을 한 문장으로 설명하는 캡션도 넣어줘
+  (예: &quot;연간 집행의 상당액이 4분기에 집중됨&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: '추세=선 차트'. 그리고 차트가 스스로 '연말 쏠림'이라는 이야기를 하도록 만드는 법.</p>
+<h6>STEP 4. 상호작용 추가 — 필터 붙이기</h6>
+<div class="codebox"><pre><code>지금까지 만든 차트들을 하나의 화면에 모으고, 위쪽에 필터를 추가해줘.
+
+- &#x27;부서&#x27; 선택 드롭다운, &#x27;분야&#x27; 선택 드롭다운, &#x27;월&#x27; 범위 슬라이더
+- 필터를 바꾸면 아래 KPI 카드와 차트가 즉시 그 조건에 맞게 다시 계산되도록
+- 아무것도 선택 안 하면 전체(모든 부서·분야) 기준으로 보이게
+
+데이터는 코드 안에 넣어서 인터넷 없이도 동작하는 하나의 HTML 파일로 만들어줘.</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 정적 차트가 <b>대시보드로 바뀌는 순간</b>. 필터가 붙는 순간 보는 사람이 스스로 탐색할 수 있게 됩니다. "하나의 HTML 파일"을 요청하면 나중에 파일로 저장해 공유하기 좋습니다.</p>
+<h6>STEP 5. 통합 대시보드 완성</h6>
+<div class="codebox"><pre><code>아래 구성으로 하나의 완성된 예산 현황 대시보드를 만들어줘.
+
+[레이아웃]
+- 맨 위: 제목 &quot;세종시 2025 예산집행 현황판&quot; + 필터(부서·분야·월)
+- 그 아래: KPI 카드 4개 (총예산 / 집행액 / 집행률 / 잔액)
+- 중간 왼쪽: 부서별 집행률 막대 차트(정렬)
+- 중간 오른쪽: 월별 집행 추이 선 차트
+- 아래: 부서·분야별 집행 현황 표 (집행률 낮은 순 정렬, 90% 미만은 붉게 표시)
+
+[스타일]
+- 깔끔하고 전문적인 공공기관 보고용 톤, 흰 배경에 포인트 컬러 하나
+- 모바일에서도 깨지지 않게 반응형으로</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 요약  추세·비교  상세의 3층 구조를 한 화면에 조립하는 전체 설계. '90% 미만 붉게 표시' 같은 <b>조건부 강조</b>가 모니터링용 대시보드의 핵심입니다.</p>
+<h6>STEP 6. 다듬기 — 디자인과 개선 요청</h6>
+<p>한 번에 완벽할 수 없습니다. 아래처럼 <b>조금씩</b> 고쳐 나갑니다.</p>
+<div class="codebox"><pre><code>좋아. 여기서 몇 가지만 다듬자.
+- 집행률 90% 미만인 부서에는 카드나 행 옆에  표시를 달아줘
+- 색은 너무 화려하지 않게, 파란색 계열 한 가지로 통일해줘
+- 숫자 단위를 &#x27;억 원&#x27;으로 통일하고 소수점은 한 자리까지만
+- 제목 아래에 &quot;기준: 2025년 12월 / 단위: 백만원&quot; 같은 안내 문구를 작게 넣어줘</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 대시보드는 '완성'이 아니라 '개선'의 대상. 한 번에 다 요구하기보다 <b>한 가지씩 확인하며</b> 고치는 것이 좋은 결과로 가는 길입니다.</p>
+<h4>5. 좋은 프롬프트 작성 공식</h4>
+<p>같은 데이터라도 어떻게 요청하느냐에 따라 결과물의 질이 완전히 달라집니다. 좋은 프롬프트는 아래 <b>5가지 요소</b>를 담습니다.</p>
+<p><b>① 역할·맥락</b> + <b>② 데이터 설명</b> + <b>③ 목적·청중</b> + <b>④ 구체적 요구</b> + <b>⑤ 형식</b></p>
+<p>예를 들면 이렇게 조립됩니다.</p>
+<ul><li><b>① 역할·맥락</b>: "너는 공공기관 보고자료를 만드는 데이터 분석가야."</li><li><b>② 데이터 설명</b>: "부서×월 단위 예산집행 데이터이고, 집행률 열이 핵심이야."</li><li><b>③ 목적·청중</b>: "시장님 보고용이라, 전문 용어 없이 5초 안에 이해되게."</li><li><b>④ 구체적 요구</b>: "부서별 집행률 막대 차트, 높은 순 정렬, 90% 미만은 빨강."</li><li><b>⑤ 형식</b>: "하나의 반응형 HTML 대시보드로."</li></ul>
+<h5>Before  After</h5>
+<p><b> 나쁜 프롬프트</b></p>
+<blockquote><p>"예산 데이터로 대시보드 만들어줘."</p></blockquote>
+<p>무엇을 강조할지, 누구를 위한 건지 몰라 평범하고 애매한 결과가 나옵니다.</p>
+<p><b> 좋은 프롬프트</b></p>
+<blockquote><p>"부서장 보고용 예산 대시보드를 만들어줘. 맨 위에 총예산·집행률 KPI 카드, 아래에 부서별 집행률 막대(높은 순 정렬, 90% 미만 빨강)와 월별 집행 추이 선 차트. 필터로 부서를 고를 수 있게, 깔끔한 흰 배경 반응형 HTML 하나로."</p></blockquote>
+<p>목적·청중·구성·강조·형식이 모두 있어 바로 쓸 만한 결과가 나옵니다.</p>
+<h5>반복 개선 3가지 팁</h5>
+<ol><li><b>한 번에 다 넣지 말 것</b> — 큰 걸 한 번에 시키면 원하는 방향에서 멀어져도 고치기 어렵습니다. 작게 만들고 확인하며 키웁니다.</li><li><b>구체적인 단어로 고칠 것</b> — "별로야"보다 "막대를 가로로 바꾸고 색을 파랑 하나로 통일해줘"처럼.</li><li><b>검증을 요청할 것</b> — "이 숫자가 원본 데이터와 맞는지 확인해줘"라고 한 마디 덧붙이면 오류를 크게 줄일 수 있습니다.</li></ol>
+<h4>6. 마무리 — 완성도 체크리스트 &amp; 셀프 미션</h4>
+<h5>대시보드 완성도 체크리스트</h5>
+<p>만든 대시보드를 아래 기준으로 스스로 점검해 보세요.</p>
+<ul><li class="task"><label><input type="checkbox"> <span>가장 중요한 숫자(KPI)가 맨 위, 왼쪽 위에 크게 있는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>차트가 목적에 맞는 종류인가? (비교=막대, 추세=선)</span></label></li><li class="task"><label><input type="checkbox"> <span>막대는 값 크기순으로 정렬돼 있는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>색을 '강조'에만 절제해서 썼는가? (무지개색 금지)</span></label></li><li class="task"><label><input type="checkbox"> <span>제목이 결론을 말해 주는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>보는 사람이 필터로 스스로 탐색할 수 있는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>숫자 단위가 읽기 쉽게 정리돼 있는가? (억/조, 콤마)</span></label></li><li class="task"><label><input type="checkbox"> <span>원본 데이터와 숫자가 일치하는가?</span></label></li></ul>
+<h5>셀프 미션</h5>
+<p>배운 내용을 스스로 적용해 봅니다.</p>
+<ol><li><b>분야별 관점</b>: 부서가 아니라 <b>분야별</b>(사회복지·환경보호 등) 예산 비중과 집행률을 보여주는 대시보드를 만들어 보세요.</li><li><b>회계 비교</b>: 일반회계와 특별회계의 집행 패턴이 어떻게 다른지 비교하는 차트를 추가해 보세요.</li><li><b>경고 대시보드</b>: "연말인데 집행률이 낮은 부서 top 3"만 강조해서 보여주는 '관리자용 경고판'을 만들어 보세요.</li></ol>
+<blockquote><p><b>기억할 것</b>: 데이터사이언티스트의 마지막 역량은 화려한 차트를 그리는 기술이 아니라, <b>상대가 5초 안에 이해하고 행동하게 만드는 커뮤니케이션 능력</b>입니다. 도구(클로드 아티팩트)는 거들 뿐, 무엇을 왜 보여줄지 결정하는 것은 언제나 여러분입니다.</p></blockquote></section><section class="card" id="stage8"><h2>Stage 8 · 공공데이터로 만드는 제주 인구 지도 대시보드</h2><h3>개요</h3>
+<h4>지도 데이터의 이해와 구조</h4>
+<h5>제주 행정동 경계 + 250m 격자 인구</h5>
+<blockquote><p><b>학생용 교안</b> · 대시보드를 만들기 <b>전에</b>, 우리가 다룰 데이터가 *무엇이고 어떻게 생겼는지*부터 이해합니다.</p></blockquote>
+<h3>1부. 데이터에 대한 이해</h3>
+<h4>1-1. 우리가 받은 데이터는 무엇인가</h4>
+<div class="tbl"><table><tr><th>파일</th><th>정체</th><th>출처</th></tr><tr><td><b>아카이브.zip</b></td><td>제주 <b>행정동 경계</b> (43개 동의 경계선)</td><td>통계청 SGIS</td></tr><tr><td><b>인구정보_250m_제주시</b></td><td>제주시 <b>250m 격자별 인구</b></td><td>통계청 SGIS</td></tr><tr><td><b>인구정보_250m_서귀포</b></td><td>서귀포 <b>250m 격자별 인구</b></td><td>통계청 SGIS</td></tr></table></div>
+<p>하나는 <b>'구역'</b>(행정동), 하나는 <b>'인구 밀도'</b>(격자). 둘 다 <b>지도 위의 데이터</b>입니다.</p>
+<h4>1-2. '공간 데이터'란?</h4>
+<p>보통의 엑셀 표는 <i>"무엇이 얼마"</i> 만 담습니다. <b>공간 데이터</b>는 거기에 <b>"어디에"(위치)</b> 가 더해진 데이터입니다. 그래서 <b>지도에 그릴 수 있습니다.</b></p>
+<blockquote><p><b>공간 데이터 = 위치(도형) + 정보(속성)</b></p></blockquote>
+<p><b>공간 데이터의 3가지 모양 (벡터)</b></p>
+<div class="tbl"><table><tr><th>모양</th><th>무엇</th><th>예</th></tr><tr><td>점(Point)</td><td>한 지점</td><td>상가·시설 위치</td></tr><tr><td>선(Line)</td><td>이어진 길</td><td>도로·하천</td></tr><tr><td><b>면(Polygon)</b></td><td>닫힌 영역</td><td><b>행정동 경계 · 격자</b>  오늘</td></tr></table></div>
+<blockquote><p>오늘 다루는 두 데이터는 <b>모두 '면(Polygon)'</b> 입니다.</p></blockquote>
+<h4>1-3. 경계 vs 격자 — 무엇이 다른가</h4>
+<div class="tbl"><table><tr><th></th><th>행정동 경계</th><th>250m 격자</th></tr><tr><td>모양</td><td>불규칙 <i>(실제 행정구역)</i></td><td><b>균일한 정사각형</b></td></tr><tr><td>크기</td><td>제각각</td><td><b>모두 250m × 250m</b></td></tr><tr><td>의미</td><td>"어느 동인가"</td><td>"이 칸에 몇 명 사나"</td></tr></table></div>
+<div class="codebox"><pre><code>행정동(크기 제각각)            250m 격자(균일)
+┌───┐ ┌─────────┐            ┌─┬─┬─┬─┬─┐
+│ A │ │    B    │            ├─┼─┼─┼─┼─┤  각 칸 250m, 칸마다 인구
+└───┘ └─────────┘            └─┴─┴─┴─┴─┘</code></pre><button class="copybtn" type="button">복사</button></div>
+<h4>1-4. 왜 '격자 통계'를 쓰나</h4>
+<p>행정동만으로는 부족한 점을, 격자가 채워줍니다.</p>
+<ol><li><b>공정한 비교</b> — 행정동은 크기가 달라 밀도 비교가 불공정. 격자는 칸 크기가 같아 <b>공정</b>.</li><li><b>경계 변경에 무관</b> — 행정구역은 통폐합되지만, <b>격자는 고정</b>이라 시계열 비교에 안정적.</li><li><b>더 세밀함</b> — 동보다 작은 <b>250m 단위</b>라 도시 내부까지 보임.</li><li><b>결합이 쉬움</b> — 같은 격자끼리 인구·상가·시설 등 <b>다른 통계를 합치기</b> 좋음.</li></ol>
+<h4>1-5. 'N/A' — 데이터 이해의 핵심</h4>
+<p>격자 인구를 보면 값이 <b><code>N/A</code></b> 인 칸이 많습니다. 이건 오해하기 쉬운 부분입니다.</p>
+<blockquote><p><b>N/A = "사람이 없다"가 아니라 "인구가 적어서 가렸다"</b></p></blockquote>
+<p>인구가 너무 적은 격자(예: 몇 명)는 <b>개인이 특정될 수 있어</b> 통계법에 따라 <b>비공개(비식별)</b> 처리합니다. 즉, 이 데이터는 이미 <b>안전하게 보호 처리된</b> 상태입니다.</p>
+<h3>2부. 데이터의 구조</h3>
+<h4>2-1. Shapefile = '한 파일'이 아니다</h4>
+<p>지도 데이터의 대표 형식 <b>Shapefile</b>은 <b>여러 파일이 한 세트</b>입니다.</p>
+<div class="tbl"><table><tr><th>확장자</th><th>역할</th><th>비유</th></tr><tr><td><b>.shp</b></td><td>도형(좌표) — 경계·격자 모양</td><td>그림</td></tr><tr><td><b>.dbf</b></td><td>속성(표) — 이름·코드·인구</td><td>이름표</td></tr><tr><td><b>.prj</b></td><td>좌표계 — 어떤 좌표 체계인지</td><td>지도 기준</td></tr><tr><td><b>.shx</b></td><td>색인 — 도형 빠른 검색</td><td>목차</td></tr><tr><td><b>.cpg</b></td><td>인코딩 — 한글 깨짐 방지</td><td>글자 규칙</td></tr></table></div>
+<blockquote><p><b>옮길 땐 반드시 다 같이.</b> <code>.shp</code> 하나만으론 열리지 않습니다.</p></blockquote>
+<h4>2-2. 공간 데이터의 두 축 — 도형 + 속성</h4>
+<p>모든 공간 데이터는 <b>두 부분</b>으로 이뤄집니다.</p>
+<div class="codebox"><pre><code>   [도형(.shp)]            [속성(.dbf)]
+   어디에, 어떤 모양     +   무슨 정보
+   ────────────           ────────────
+   노형동 경계 모양          이름: 노형동 / 코드: 39010660</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>둘은 <b>행 순서로 1:1</b> 연결됩니다. <i>(첫 번째 도형 = 첫 번째 속성 줄)</i></p></blockquote>
+<h5>직접 확인 ① — .dbf를 Excel로 열기</h5>
+<p>격자 파일 <code>nlsp_031001001.dbf</code>를 Excel로 열어보세요.</p>
+<blockquote><p><b>확인</b> — <code>gid</code>·<code>val</code> 컬럼이 든 <b>표</b>가 보이면 OK. <i>"속성은 그냥 표"</i> 임을 체감합니다.</p></blockquote>
+<h4>2-3. 좌표계(CRS) — EPSG:5179</h4>
+<p>둥근 지구를 평면 지도로 펴려면 <b>투영(projection)</b> 이라는 약속이 필요합니다.</p>
+<ul><li>우리 파일의 좌표계: <b>EPSG:5179</b> <i>(Korea 2000 / Unified CS)</i></li><li>한국 전역을 하나로 다루는 <b>표준 투영</b>, <b>단위는 미터(m)</b></li><li>그래서 좌표값이 <b>873,719 / 1,458,603</b> 처럼 <b>큰 미터 숫자</b></li></ul>
+<div class="tbl"><table><tr><th></th><th>우리 파일(EPSG:5179)</th><th>웹 지도(EPSG:4326)</th></tr><tr><td>단위</td><td>미터(m)</td><td>위도·경도(°)</td></tr><tr><td>예시</td><td>873719, 1458603</td><td>126.5, 33.4</td></tr><tr><td>쓰임</td><td>정밀 측량·면적</td><td>구글·Leaflet 등</td></tr></table></div>
+<blockquote><p>그래서 웹 지도에 쓰려면 <b>5179  4326(위경도) 변환</b>이 필요합니다. <i>(이후 단계에서 다룸)</i></p></blockquote>
+<h4>2-4. 행정동 경계 데이터 구조 (상세)</h4>
+<div class="tbl"><table><tr><th>항목</th><th>내용</th></tr><tr><td>도형</td><td><b>폴리곤(면) 43개</b> = 행정동 43개</td></tr><tr><td>속성</td><td><code>BASE_DATE</code>(기준일) · <code>ADM_NM</code>(행정동명) · <code>ADM_CD</code>(행정동코드)</td></tr><tr><td>좌표계</td><td>EPSG:5179</td></tr></table></div>
+<p><b>속성 예시</b></p>
+<div class="tbl"><table><tr><th>BASE_DATE</th><th>ADM_NM</th><th>ADM_CD</th></tr><tr><td>20240630</td><td>한림읍</td><td>39010110</td></tr><tr><td>20240630</td><td>노형동</td><td>39010660</td></tr></table></div>
+<blockquote><p><code>ADM_CD</code>는 <b>통계청(SGIS) 행정동 코드</b>로 <code>39…</code>로 시작합니다. <i>(기관마다 코드 체계가 달라, 다른 데이터와 합칠 땐 주의 — 행안부 코드는 <code>50…</code>)</i></p></blockquote>
+<p>추자면처럼 섬이 여럿인 동은 도형이 <b>여러 조각(MultiPolygon)</b> 입니다.</p>
+<blockquote></blockquote>
+<h4>2-5. 250m 격자 인구 데이터 구조 (상세)</h4>
+<div class="tbl"><table><tr><th>항목</th><th>내용</th></tr><tr><td>도형</td><td><b>250m × 250m 정사각형</b> 격자</td></tr><tr><td>속성</td><td><code>gid</code>(격자코드) · <code>lbl</code>(라벨) · <code>val</code>(<b>인구수</b>)</td></tr><tr><td>격자 수</td><td>제주시 <b>16,431칸</b> / 서귀포 <b>14,549칸</b></td></tr><tr><td>인구 있는 칸</td><td>제주시 <b>5,705칸</b>(48.2만명) / 서귀포 <b>4,356칸</b>(17.7만명)</td></tr><tr><td>최대 격자</td><td>제주시 <b>3,165명</b> <i>(가장 밀집한 250m 칸)</i></td></tr><tr><td>좌표계</td><td>EPSG:5179</td></tr></table></div>
+<p><b>속성 예시</b></p>
+<div class="tbl"><table><tr><th>gid</th><th>lbl</th><th>val(인구)</th><th>의미</th></tr><tr><td>나나75ba78ab</td><td>23.00</td><td>23</td><td>23명 거주</td></tr><tr><td>나나75ba77bb</td><td>N/A</td><td>0</td><td>비식별(적어서 가림)</td></tr></table></div>
+<blockquote><p><b>격자 크기 확인:</b> 한 칸의 꼭짓점이 875,500  875,750 (= <b>250m</b>). 모든 칸이 동일합니다.</p></blockquote>
+<p><b>값의 3가지 상태:</b> ① 숫자(거주 인구) ② <code>N/A</code>(비식별) ③ 값 없음(무인·범위 밖)</p>
+<blockquote></blockquote>
+<h5>직접 확인 ② — 인구 격자 세어보기</h5>
+<p>데이터(또는 변환본)를 AI에 올리고: <i>"인구가 있는 격자, N/A 격자가 각각 몇 개인지, 인구 합계를 알려줘."</i></p>
+<blockquote><p><b>확인</b> — 제주시: 인구 격자 5,705칸 / 합계 482,382명이 나오면 OK.</p></blockquote>
+<h4>2-6. 격자 코드(gid) 체계</h4>
+<p><code>나나75ba78ab</code> 같은 코드는 <b>격자의 위치를 나타내는 고유 번호</b>입니다.</p>
+<ul><li><b>한글+영숫자</b> 조합으로, 큰 블록  작은 칸 순으로 위치를 인코딩</li><li><b>같은 물리적 칸 = 항상 같은 코드</b>  연도가 바뀌거나 다른 통계와 합칠 때 <b>안정적인 연결 키</b></li><li>행정구역이 통폐합돼도 <b>격자 코드는 변하지 않음</b></li></ul>
+<blockquote><p>그래서 <code>gid</code>는 <i>"이 칸의 주민등록번호"</i> 같은 역할 — 격자 통계를 결합·추적하는 기준입니다.</p></blockquote>
+<h3>3부. 한눈에 정리</h3>
+<div class="tbl"><table><tr><th>구분</th><th>행정동 경계</th><th>250m 격자 인구</th></tr><tr><td>모양</td><td>불규칙 면 43개</td><td>균일 정사각형(250m) 다수</td></tr><tr><td>핵심 속성</td><td><code>ADM_NM</code>·<code>ADM_CD</code></td><td><code>gid</code>·<code>val</code>(인구)</td></tr><tr><td>의미</td><td>"어느 동인가"</td><td>"이 칸 인구는"</td></tr><tr><td>특수성</td><td>MultiPolygon(섬)</td><td>N/A=비식별</td></tr><tr><td>좌표계</td><td>EPSG:5179 <i>(미터)</i></td><td>EPSG:5179 <i>(미터)</i></td></tr><tr><td>용도</td><td>구역 틀</td><td>인구 밀도</td></tr></table></div>
+<blockquote><p><b>데이터 이해의 3핵심</b></p></blockquote>
+<p>① 공간 데이터 = <b>위치(도형) + 정보(속성)</b> ② 격자 = <b>균일한 칸</b>이라 밀도를 공정 비교 / <code>N/A</code> = <b>비식별</b> ③ 좌표계는 <b>EPSG:5179(미터)</b> — 웹 지도엔 변환 필요</p>
+<blockquote></blockquote>
+<h4>부록. 용어 사전</h4>
+<ul><li><b>공간 데이터</b> — 위치 정보가 있는 데이터(지도에 그릴 수 있음)</li><li><b>폴리곤(Polygon)</b> — 닫힌 면(경계·격자)</li><li><b>Shapefile</b> — 도형+속성을 담은 파일 세트(.shp/.dbf/.prj/.shx/.cpg)</li><li><b>속성(Attribute)</b> — 각 도형에 붙은 정보 표(.dbf)</li><li><b>좌표계(CRS)</b> — 위치를 숫자로 나타내는 약속 <i>(우리 파일 EPSG:5179 = 미터)</i></li><li><b>격자(Grid)</b> — 균일 크기로 나눈 칸(250m)</li><li><b>gid</b> — 격자 고유 코드(위치 식별·결합 키)</li><li><b>N/A(비식별)</b> — 인구가 적어 보호 처리된 칸</li></ul></section><section class="card" id="stage9"><h2>Stage 9 · 지리 데이터 대시보드 - 클로드로 지리 데이터 대시보드 작성하기</h2><h3>개요</h3>
+<blockquote><p>①편에서 지리 데이터가 무엇이고 어떻게 생겼는지 배웠습니다. 이제 <b>손을 움직여</b> 클로드 아티팩트로 진짜 지도 대시보드를 만들어 봅니다. 코드는 한 줄도 직접 쓰지 않습니다. <b>프롬프트로 지시하고, 결과를 보고, 다시 다듬는 것</b>이 전부입니다.</p></blockquote>
+<p>이 교안은 두 편 중 두 번째입니다.</p>
+<ul><li>① 지리 데이터에 대한 이해 (앞 편)</li><li><b>② 클로드로 지리 데이터 대시보드 작성하기</b>  지금 이 편</li></ul>
+<h4>이 편에서 배우는 것</h4>
+<ul><li>셰이프파일을 아티팩트가 읽을 수 있는 형태로 준비(변환)하는 법</li><li>지도 라이브러리(Leaflet)를 이용해 클로드가 <b>지도를 그리게</b> 하는 법</li><li><b>단계구분도</b>와 <b>격자 히트맵</b>을 단계별 프롬프트로 만드는 법</li><li>클릭·툴팁·필터 같은 <b>상호작용</b>을 붙여 대시보드로 완성하는 법</li><li>지도 대시보드에서 자주 나는 <b>오류와 해결법</b></li></ul>
+<p>실습 파일 2개는 강의에서 제공됩니다. (아래 STEP 0 참고)</p>
+<h4>0. 전체 흐름 한눈에 보기</h4>
+<p>지리 대시보드는 늘 같은 순서로 만들어집니다.</p>
+<div class="codebox"><pre><code>① 데이터 준비      ② 이해·검증       ③ 지도 올리기      ④ 표현 입히기       ⑤ 상호작용·완성
+   (변환)              (확인)            (경계 표시)        (색·밀도)          (클릭·필터)
+셰이프파일  GeoJSON   &quot;제대로 읽혔나&quot;   Leaflet 지도 +    단계구분도 /       KPI·툴팁·필터 
+좌표계 5179  4326                       행정동 경계        히트맵             완성 대시보드</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>핵심은 <b>한 번에 완성하려 하지 않는 것</b>입니다. 작게 만들어 확인하고, 한 겹씩 쌓아 올립니다. 아래 STEP을 순서대로 따라가면 됩니다.</p>
+<h4>STEP 0. 실습 데이터 준비하기</h4>
+<h5>왜 '준비'가 필요한가 (①편 복습)</h5>
+<p>브라우저(= 클로드 아티팩트)는 셰이프파일을 <b>직접 읽지 못합니다.</b> 그리고 우리 원본 데이터는 좌표계가 <b>EPSG:5179(미터)</b>인데, 웹 지도는 EPSG:4326(위경도)를 씁니다. 그래서 지도에 올리기 전에 두 가지를 해줘야 합니다.</p>
+<ol><li><b>형식 변환</b>: 셰이프파일  <b>GeoJSON</b>(또는 CSV)</li><li><b>좌표계 변환</b>: EPSG:5179  <b>EPSG:4326(위경도)</b></li></ol>
+<h5>방법 A — 클로드에게 변환시키기 (권장)</h5>
+<p>가장 쉬운 방법은 클로드에게 원본 zip을 올리고 변환을 부탁하는 것입니다. 클로드가 내부에서 처리해 GeoJSON을 만들어 줍니다.</p>
+<div class="codebox"><pre><code>셰이프파일이 든 zip을 올렸어. 이걸 웹 지도에서 쓸 수 있게 변환해줘.
+- 좌표계를 위경도(EPSG:4326)로 바꿔줘
+- GeoJSON 형식으로 만들어줘
+- 파일이 무거우면 경계를 살짝 단순화해서 용량을 줄여줘
+- 인구가 0이거나 비어 있는 칸은 빼줘</code></pre><button class="copybtn" type="button">복사</button></div>
+<h5>방법 B — 무코드 변환 도구</h5>
+<p>코드나 클로드 없이 브라우저만으로 변환하려면 <b>mapshaper.org</b> 같은 무료 웹 도구를 씁니다. 셰이프파일 세트를 끌어다 놓고, 좌표계를 위경도로 바꾼 뒤 GeoJSON으로 내보내면 됩니다. (셰이프파일은 <code>.shp/.dbf/.shx/.prj</code>를 <b>모두 함께</b> 올려야 합니다.)</p>
+<h5>이번 실습용 파일 (제공됨)</h5>
+<p>이번 실습에서는 <b>이미 변환·정리된 파일 2개</b>를 사용합니다. 좌표계는 모두 위경도(EPSG:4326)입니다.</p>
+<div class="tbl"><table><tr><th>파일</th><th>용도</th><th>담긴 정보</th></tr><tr><td><b>제주_행정동_인구.geojson</b></td><td>단계구분도(구역 색칠)</td><td>43개 행정동 경계 + 각 동 인구(<code>pop</code>) + 시군구(<code>sigungu</code>)</td></tr><tr><td><b>제주_인구격자_점.csv</b></td><td>히트맵(밀도)</td><td>250m 격자 인구를 점으로 (<code>lon</code>, <code>lat</code>, <code>pop</code>, <code>sigungu</code>) 6,033개</td></tr></table></div>
+<blockquote><p><b>참고 수치</b> (대시보드가 잘 만들어졌는지 검증용)</p>
+<ul><li>행정동: <b>43개</b> · 전체 인구: <b>약 65.9만 명</b></li><li>인구 1위: <b>노형동 54,206명</b>, 2위 이도2동 47,095명, 3위 연동 41,331명</li><li>시별: <b>제주시 약 48.2만 명 / 서귀포시 약 17.7만 명</b></li><li>인구 최소: 추자면 1,214명, 우도면 1,384명</li></ul></blockquote>
+<h4>STEP 1. 데이터 이해·검증하기</h4>
+<p>지도를 그리기 전에, 클로드가 데이터를 제대로 읽었는지부터 확인합니다. (파일 2개를 클로드에 올린 뒤 입력)</p>
+<div class="codebox"><pre><code>방금 올린 두 파일은 제주도 지리 데이터야.
+- 제주_행정동_인구.geojson : 제주 43개 행정동 경계와 각 동 인구(pop)
+- 제주_인구격자_점.csv : 250m 격자 인구를 점(lon, lat, pop)으로 정리한 것
+둘 다 좌표계는 위경도(EPSG:4326)로 변환돼 있어.
+
+지도를 그리기 전에, 데이터가 제대로 읽혔는지 아래만 확인해줘:
+1) 행정동은 총 몇 개인지
+2) 인구가 가장 많은 동 5개와 인구
+3) 격자 점은 총 몇 개이고 인구 합계는 얼마인지</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>기대 출력</b>: 행정동 43개, 상위 5개(노형동·이도2동·연동·아라동·애월읍), 격자 점 6,033개·합계 약 65.9만 명. 위 '참고 수치'와 맞으면 다음으로 갑니다.</p>
+<p><b>무엇을 배우나</b>: 지도 작업의 첫 단추는 언제나 '데이터 검증'입니다. 여기서 숫자가 안 맞으면 지도도 틀립니다.</p>
+<h4>STEP 2. 지도에 경계 올리기 (첫 지도)</h4>
+<p>이제 제주도 지도를 띄우고 행정동 경계를 그립니다.</p>
+<div class="codebox"><pre><code>제주_행정동_인구.geojson 데이터를 코드 안에 넣어서, Leaflet 지도로 제주도 행정동 경계를 그려줘.
+
+- 지도 중심은 제주도, 처음에 제주 전체가 한눈에 보이는 확대 수준으로
+- 행정동 경계선을 얇게 표시
+- 동에 마우스를 올리면 동 이름이 뜨게(툴팁)
+- Leaflet은 cdnjs에서 불러오고, 데이터는 코드에 포함해서 인터넷 없이도 되는 하나의 HTML 파일로 만들어줘</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 지도 대시보드의 뼈대. <b>"Leaflet으로", "데이터는 코드에 포함", "하나의 HTML"</b> 이 세 마디가 아티팩트 지도의 핵심 주문입니다. 지도가 안 뜨면 대개 좌표계 문제이니 STEP 0을 확인합니다.</p>
+<h4>STEP 3. 단계구분도 만들기 (행정동별 인구)</h4>
+<p>경계 지도를 인구에 따라 색칠한 지도(단계구분도)로 바꿉니다. 강의 채팅에 제공된 '완성 예시' 이미지가 목표 모습입니다.</p>
+<div class="codebox"><pre><code>이제 이 지도를 단계구분도로 만들어줘.
+- 각 행정동을 인구(pop) 값에 따라 색칠
+- 색은 한 계열의 순차 색상(연함  진함) 한 가지로. 무지개색은 쓰지 마
+- 인구를 5개 구간(분위수)으로 나눠 칠하고, 오른쪽 아래에 범례 표시
+- 동에 마우스를 올리면 &#x27;동 이름 + 인구&#x27;가 툴팁으로 뜨게</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 단계구분도의 두 가지 원칙 — ① 인구 같은 '양'은 무지개색이 아니라 <b>한 색의 순차 팔레트</b>(연함진함)로 표현한다, ② 값이 한쪽으로 쏠려 있으면 <b>분위수(구간 나누기)</b>로 색을 배분해야 잘 구분된다. 이것이 ①편에서 배운 색 원칙의 지도 버전입니다.</p>
+<h4>STEP 4. 격자 밀도 히트맵 추가하기</h4>
+<p>행정동 단위보다 더 세밀한 <b>250m 격자 밀도</b>를 히트맵으로 얹습니다.</p>
+<div class="codebox"><pre><code>제주_인구격자_점.csv(lon, lat, pop)를 코드에 넣어서, 250m 격자 인구 밀도를 보여주는 히트맵 레이어를 추가해줘.
+
+- 인구가 많은 칸일수록 진하게
+- 점이 6천 개 정도라 무겁지 않게 처리해줘
+- &#x27;행정동 단계구분도&#x27;와 &#x27;격자 히트맵&#x27;을 버튼으로 전환해서 볼 수 있게</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 같은 데이터도 <b>표현 단위</b>에 따라 다른 이야기를 합니다. 단계구분도는 '어느 동이 인구가 많은가'를, 히트맵은 '동 안 어디가 붐비는가'를 보여줍니다. 참고로 단계구분도는 <b>면적이 넓은 읍·면이 실제보다 커 보이는 함정</b>이 있는데(예: 한라산까지 걸친 큰 동), 격자 히트맵이 이 왜곡을 보완해 줍니다. 그래서 둘을 <b>함께</b> 제공하는 것이 좋습니다.</p>
+<h4>STEP 5. 요약 지표(KPI)와 클릭 상호작용</h4>
+<p>지도 옆에 요약 정보를 붙이고, 클릭에 반응하게 만듭니다.</p>
+<div class="codebox"><pre><code>지도 화면 한쪽에 요약과 상호작용을 더해줘.
+- 상단 KPI 카드 4개: 제주 전체 인구 / 행정동 수 / 인구 1위 동 / 인구 2위 동
+- 행정동을 클릭하면 그 동의 인구와 인구 순위를 옆 패널에 표시
+- 클릭한 동은 지도에서 테두리를 굵게 강조
+- 숫자는 천 단위 콤마로</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 대시보드의 '요약 층'과 '탐색 층'. 지도는 큰 그림을, 클릭 패널은 개별 상세를 담당하게 역할을 나눕니다.</p>
+<h4>STEP 6. 필터와 레이어 전환 (제주시 / 서귀포시)</h4>
+<p>보는 사람이 스스로 좁혀 볼 수 있게 필터를 답니다.</p>
+<div class="codebox"><pre><code>탐색 기능을 추가해줘.
+- 상단에 &#x27;제주시 / 서귀포시 / 전체&#x27; 필터  선택하면 해당 지역만 보이고 KPI도 그 지역 기준으로 다시 계산
+- 행정동 선택 드롭다운  고르면 그 동으로 지도가 이동하며 강조
+- 레이어 토글: 단계구분도 / 격자 히트맵 / 경계만</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 필터가 붙는 순간 정적 지도가 <b>대시보드</b>가 됩니다. 우리 데이터의 <code>sigungu</code> 값(제주시·서귀포시)을 이용하면 지역 비교가 가능해집니다.</p>
+<h4>STEP 7. 통합 대시보드 완성</h4>
+<p>지금까지 만든 조각을 하나의 완성된 화면으로 조립합니다.</p>
+<div class="codebox"><pre><code>아래 구성으로 하나의 완성된 제주 인구 지리 대시보드를 만들어줘.
+
+[레이아웃]
+- 맨 위: 제목 &quot;제주 인구 현황 지도&quot; + 필터(제주시/서귀포시/전체, 행정동 선택, 레이어 토글)
+- 왼쪽(넓게): Leaflet 지도 (단계구분도 + 히트맵 전환)
+- 오른쪽(좁게): KPI 카드 + 선택한 동 상세 + 인구 상위 5개 동 순위표
+
+[동작]
+- 필터·선택에 따라 지도와 오른쪽 패널이 함께 갱신
+- 지도 클릭과 순위표가 서로 연동(클릭하면 순위표에서 강조)
+
+[형식]
+- 데이터는 코드에 포함, 하나의 반응형 HTML 파일, 모바일에서도 안 깨지게</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 요약(KPI)  지도(표현)  상세·순위(탐색)의 3층 구조를 한 화면에 조립하는 전체 설계.</p>
+<h4>STEP 8. 다듬기 &amp; 디자인</h4>
+<p>한 번에 완벽할 수 없습니다. 아래처럼 <b>한 가지씩</b> 고쳐 나갑니다.</p>
+<div class="codebox"><pre><code>좋아, 이제 다듬자.
+- 색은 파란색 계열 순차 색상 하나로 통일하고, 배경 지도는 회색 톤의 차분한 것으로
+- 범례에 인구 구간을 &#x27;명&#x27; 단위, 천 단위 콤마로 표시
+- 인구 상위 3개 동은 이름표를 지도에 항상 보이게
+- 제목 아래에 &quot;기준: 2024년 2분기 · 출처: 통계청 SGIS · 좌표계 WGS84&quot; 안내 문구를 작게
+- 색약인 사람도 구분되게 명암 차이를 충분히</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><b>무엇을 배우나</b>: 대시보드는 '완성'이 아니라 '개선'의 대상입니다. 색·범례·라벨·접근성을 조금씩 다듬어 완성도를 올립니다.</p>
+<h4>지도 대시보드 프롬프트 5가지 요령</h4>
+<p>지도는 일반 차트보다 까다로워서, 프롬프트에 아래를 꼭 넣으면 성공률이 올라갑니다.</p>
+<ol><li><b>좌표계를 명시한다</b> — "이 데이터는 위경도(EPSG:4326)야"라고 알려주면 클로드가 지도에 정확히 올립니다.</li><li><b>라이브러리를 지정한다</b> — "Leaflet으로"라고 못 박습니다. (지도 그리는 대표 라이브러리)</li><li><b>데이터를 코드에 포함시킨다</b> — "데이터를 코드 안에 넣어 하나의 HTML로". 아티팩트는 실행 중에 파일을 못 읽으므로, 데이터가 코드에 박혀 있어야 합니다.</li><li><b>색은 순차 색상 한 계열로</b> — "무지개색 금지, 연함진함 한 색"이라고 지정합니다.</li><li><b>데이터를 가볍게</b> — 점이 너무 많거나 경계가 복잡하면 "단순화·요약해서 가볍게"라고 요청합니다.</li></ol>
+<h5>자주 나는 오류와 해결</h5>
+<div class="tbl"><table><tr><th>증상</th><th>원인</th><th>해결</th></tr><tr><td>지도에 아무것도 안 뜸 / 엉뚱한 곳</td><td>좌표계가 위경도(4326)가 아님</td><td>"위경도로 변환" 다시 요청 (STEP 0)</td></tr><tr><td>지도가 너무 느림 / 멈춤</td><td>점·도형이 너무 많음</td><td>"인구 0 제거, 경계 단순화"로 가볍게</td></tr><tr><td>한글이 깨져 보임</td><td>인코딩 문제</td><td>"한글 인코딩(UTF-8)으로 처리" 요청</td></tr><tr><td>색 구분이 잘 안 됨</td><td>값이 쏠려 있음</td><td>"분위수 5구간으로 나눠 색칠" 요청</td></tr></table></div>
+<h4>마무리 — 체크리스트 &amp; 셀프 미션</h4>
+<h5>지리 대시보드 완성도 체크리스트</h5>
+<ul><li class="task"><label><input type="checkbox"> <span>지도가 제주도 위치에 정확히 떴는가? (좌표계 OK)</span></label></li><li class="task"><label><input type="checkbox"> <span>인구가 순차 색상(한 계열)으로 표현됐는가? (무지개색 아님)</span></label></li><li class="task"><label><input type="checkbox"> <span>범례가 있고, 단위·구간이 읽기 쉬운가?</span></label></li><li class="task"><label><input type="checkbox"> <span>마우스 오버·클릭에 반응하는가? (툴팁·상세)</span></label></li><li class="task"><label><input type="checkbox"> <span>필터로 지역·동을 좁혀 볼 수 있는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>단계구분도와 히트맵을 둘 다 볼 수 있는가?</span></label></li><li class="task"><label><input type="checkbox"> <span>원본 데이터와 숫자가 일치하는가? (전체 65.9만 명 등)</span></label></li></ul>
+<h5>셀프 미션</h5>
+<ol><li><b>밀도 순위 만들기</b>: 격자 히트맵을 보고, '인구가 가장 밀집한 지역 3곳'을 찾아 지도에 표시해 달라고 요청해 보세요.</li><li><b>두 도시 비교판</b>: 제주시와 서귀포시를 좌우로 나란히 놓고 인구 분포를 비교하는 화면을 만들어 보세요.</li><li><b>나만의 관심 레이어</b>: (여력이 되면) 관심 있는 다른 공공 데이터(예: 관광지, 학교 위치)를 점으로 추가해, 인구 분포와 겹쳐 보는 지도를 만들어 보세요.</li></ol>
+<blockquote><p><b>두 편을 마치며</b>: 지리 대시보드의 힘은 화려한 지도 기술이 아니라, <b>데이터를 이해하고(①편)  목적에 맞게 지도로 보여주는(②편)</b> 흐름에 있습니다. 도구(클로드 아티팩트)는 거들 뿐, 무엇을 왜 지도에 담을지 결정하는 것은 우리의 선택입니다.</p></blockquote></section>
+<div class="pager"><a class="prev" href="../04_regression/index.html"><small>← 이전</small>Step 4 회귀 모델 구축</a></div>
+</main>
+<script>(function(){
+document.querySelectorAll('.copybtn').forEach(function(b){b.addEventListener('click',function(){
+var t=b.parentNode.querySelector('code').innerText;
+function ok(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1200)}
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){})}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}})});
+var key='chk:'+location.pathname;var boxes=[].slice.call(document.querySelectorAll('li.task input'));
+try{var s=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach(function(b,i){if(s[i]!==undefined)b.checked=s[i]})}catch(_){}
+boxes.forEach(function(b){b.addEventListener('change',function(){try{localStorage.setItem(key,JSON.stringify(boxes.map(function(x){return x.checked})))}catch(_){}})});
+})();
+
+/* 퀴즈 · 자격증 태그 필터 */
+(function(){
+function score(card){var sc=card&&card.querySelector('.qs');if(!sc)return;var qs=card.querySelectorAll('.quiz'),done=0,ok=0;
+  qs.forEach(function(q){if(q.getAttribute('data-done')){done++;if(q.getAttribute('data-ok'))ok++}});
+  sc.textContent='풀이 '+done+' / '+qs.length+' · 정답 '+ok}
+document.querySelectorAll('.quiz').forEach(function(q){
+  var ans=q.getAttribute('data-ans'),bs=[].slice.call(q.querySelectorAll('.opts button'));
+  bs.forEach(function(b,i){b.addEventListener('click',function(){
+    if(q.getAttribute('data-done'))return;
+    q.setAttribute('data-done','1');var right=ans!==null&&String(i)===ans;
+    if(right)q.setAttribute('data-ok','1');
+    b.classList.add(right?'ok':'bad');
+    if(!right&&ans!==null&&bs[+ans])bs[+ans].classList.add('ok');
+    q.classList.add('done');score(q.closest('.card'))})})});
+document.querySelectorAll('.qreset').forEach(function(r){r.addEventListener('click',function(){
+  var card=r.closest('.card');
+  card.querySelectorAll('.quiz').forEach(function(q){q.removeAttribute('data-done');q.removeAttribute('data-ok');q.classList.remove('done');
+    q.querySelectorAll('.opts button').forEach(function(b){b.classList.remove('ok','bad')})});
+  score(card)})});
+document.querySelectorAll('.card').forEach(function(card){score(card);
+  var items=[].slice.call(card.querySelectorAll('[data-tags]')),set={};
+  items.forEach(function(it){(it.getAttribute('data-tags')||'').split(' ').forEach(function(t){if(t)set[t]=1})});
+  var tags=Object.keys(set);if(!tags.length)return;
+  var bar=document.createElement('div');bar.className='tagfilter';
+  function mk(label,tag){var b=document.createElement('button');b.type='button';b.textContent=label;
+    b.addEventListener('click',function(){[].slice.call(bar.children).forEach(function(x){x.classList.toggle('on',x===b)});
+      items.forEach(function(it){var has=!tag||(' '+it.getAttribute('data-tags')+' ').indexOf(' '+tag+' ')>=0;it.style.display=has?'':'none'})});return b}
+  var all=mk('전체 보기',null);all.classList.add('on');bar.appendChild(all);
+  tags.forEach(function(t){bar.appendChild(mk(t,t))});
+  var h=card.querySelector('h2');if(h)h.insertAdjacentElement('afterend',bar)});
+})();
+</script>
+<script>(function(){
+var nav=document.getElementById('tabs');
+var links=[].slice.call(document.querySelectorAll('nav.tabs a[href^="#"]'));
+var secs=[].slice.call(document.querySelectorAll('section.card'));
+if(!links.length||!secs.length)return;
+var byId={};links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a});
+var gbtns=[].slice.call(document.querySelectorAll('nav.tabs .gbtn'));
+var cur=-1;
+function idx(h){for(var i=0;i<secs.length;i++){if('#'+secs[i].id===h)return i}return 0}
+function closeMenus(){gbtns.forEach(function(b){b.setAttribute('aria-expanded','false');b.nextElementSibling.classList.remove('open')})}
+function show(i,push){
+  if(i<0||i>=secs.length)return;
+  cur=i;var id=secs[i].id;
+  secs.forEach(function(s,k){s.classList.toggle('on',k===i)});
+  links.forEach(function(a){a.classList.toggle('on',a===byId[id])});
+  gbtns.forEach(function(b){b.classList.toggle('on',!!(byId[id]&&b.nextElementSibling.contains(byId[id])))});
+  gbtns.forEach(function(b){var c=b.querySelector('.cur');if(c){var inside=b.nextElementSibling.contains(byId[id]);c.textContent=inside?byId[id].textContent:''}});
+  var el=byId[id].closest('.grp');el=el?el.querySelector('.gbtn'):byId[id];
+  var box=el.closest('.in');if(box){var er=el.getBoundingClientRect(),br=box.getBoundingClientRect();box.scrollLeft+=er.left-br.left-box.clientWidth/3}
+  if(push){try{history.replaceState(null,'','#'+id)}catch(_){location.hash=id}}
+  var top=nav.offsetTop;if(window.scrollY>top)window.scrollTo(0,top);
+}
+secs.forEach(function(s,k){
+  var bar=document.createElement('div');bar.className='tabnav';
+  var p=document.createElement('button');p.type='button';p.textContent='← 이전 탭';p.disabled=k===0;
+  var n=document.createElement('button');n.type='button';n.textContent='다음 탭 →';n.disabled=k===secs.length-1;
+  p.onclick=function(){show(k-1,true)};n.onclick=function(){show(k+1,true)};
+  bar.appendChild(p);bar.appendChild(n);s.appendChild(bar);
+});
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=idx(a.getAttribute('href'));closeMenus();show(k,true)})});
+gbtns.forEach(function(b){b.addEventListener('click',function(e){
+  e.stopPropagation();var m=b.nextElementSibling,open=m.classList.contains('open');closeMenus();
+  if(!open){var r=b.getBoundingClientRect();m.classList.add('open');
+    var w=m.offsetWidth;m.style.top=r.bottom+'px';m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+    b.setAttribute('aria-expanded','true')}})});
+document.addEventListener('click',closeMenus);
+window.addEventListener('resize',closeMenus);
+nav.querySelector('.in').addEventListener('scroll',closeMenus);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeMenus();return}
+  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){show(cur+1,true);e.preventDefault()}
+  if(e.key==='ArrowLeft'){show(cur-1,true);e.preventDefault()}
+});
+window.addEventListener('hashchange',function(){show(idx(location.hash),false)});
+show(location.hash?idx(location.hash):0,false);
+})();
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

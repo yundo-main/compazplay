@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme" content="teal-zones">
+<title>Step 1: 데이터 분석 기초 · 데이터 분석</title>
+<style>/* 테마: teal-zones — 상단 탭형, 라이트/다크 자동. 외부 폰트 미사용 */
+:root{
+  color-scheme:light dark;
+  --bg:#f5f7f8;--card:#ffffff;--ink:#15212b;--muted:#5a6a76;--line:#d7dfe4;--grid:#e8eef1;
+  --accent:#0e6e78;--accent-soft:#dff0f1;
+  --c1:#7a5a14;--c1s:#f6eedb;--c2:#4b4f9e;--c2s:#e7e8f7;--c3:#0e6e78;--c3s:#dff0f1;--c4:#9c3d5a;--c4s:#f7e3ea;--c5:#3f6b2a;--c5s:#e5f0dc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f161b;--card:#16212a;--ink:#e3eaee;--muted:#93a4af;--line:#2a3842;--grid:#1b2831;
+  --accent:#5cc3cc;--accent-soft:#163a3f;
+  --c1:#e0b65c;--c1s:#33290f;--c2:#a4a8f0;--c2s:#24264a;--c3:#5cc3cc;--c3s:#163a3f;--c4:#ec8eab;--c4s:#3e1c28;--c5:#9fd17f;--c5s:#1f3317;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);line-height:1.7;font-size:1rem;
+  font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+a{color:var(--accent)}
+code,pre{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.bar{display:none}
+
+/* 홈(제목 띠) */
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:2.4rem 0 2rem}
+header.top .in{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top .eyebrow{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;letter-spacing:.08em;color:var(--accent)}
+header.top h1{margin:.3rem 0 0;font-size:clamp(1.625rem,4.2vw,2.6rem);line-height:1.3;letter-spacing:-.01em}
+header.top .tag{margin:.5rem 0 0;color:var(--muted)}
+
+/* 탭 막대 (스크롤바는 숨기고 가로 스크롤은 유지) */
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;align-items:stretch;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs .home{flex:none;display:flex;align-items:center;padding:0 12px 0 0;margin-right:6px;font-weight:700;font-size:.8125rem;text-decoration:none;color:var(--muted);border-right:1px solid var(--line)}
+nav.tabs ol{list-style:none;margin:0;padding:0;display:flex;gap:2px}
+nav.tabs li a{display:block;white-space:nowrap;padding:.8rem .9rem;font-size:.9rem;font-weight:600;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+nav.tabs li a:hover{color:var(--ink)}
+nav.tabs li a.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+
+/* 탭 본문: JS가 켜지면 한 섹션만 표시 */
+main{padding:1.6rem 0 3rem}
+.js section.card{display:none}
+.js section.card.on{display:block}
+section.card{margin:0 0 1.5rem}
+section.card>h2{margin:0 0 1.1rem;padding-bottom:.55rem;border-bottom:2px solid var(--ink);font-size:1.625rem;line-height:1.35}
+section.card h3{margin:1.8rem 0 .6rem;font-size:1.25rem}
+section.card h4{margin:1.3rem 0 .4rem;font-size:1rem}
+p,li{font-size:1rem}
+.key{background:var(--accent-soft);border-left:6px solid var(--accent);border-radius:0 10px 10px 0;padding:.7rem 1rem;margin:1rem 0}
+.key b{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.8125rem;color:var(--accent);margin-right:.5rem}
+blockquote{margin:1rem 0;padding:.4rem 1rem;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c1);border-radius:10px;color:var(--muted)}
+blockquote>:first-child{margin-top:.3rem}blockquote>:last-child{margin-bottom:.3rem}
+code{font-size:.875em;background:var(--grid);padding:.1em .4em;border-radius:5px}
+.codebox{position:relative;margin:1rem 0}
+.codebox pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow:auto;font-size:.8125rem;line-height:1.6}
+.codebox pre code{background:none;padding:0;font-size:inherit}
+.copybtn{position:absolute;top:8px;right:8px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--muted);cursor:pointer}
+.copybtn:hover{color:var(--accent);border-color:var(--accent)}
+.lang{position:absolute;top:10px;right:64px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;color:var(--muted)}
+.tbl{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--grid);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+details.fold{margin:1rem 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 1rem}
+details.fold summary{cursor:pointer;padding:.7rem 0;font-weight:600;color:var(--accent)}
+li.task{list-style:none;margin-left:-1.3rem}li.task input{margin-right:.5rem;accent-color:var(--accent)}
+img{max-width:100%;border-radius:10px}
+
+/* 탭 하단 이전·다음 */
+.tabnav{display:flex;justify-content:space-between;gap:12px;margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.tabnav button{flex:0 1 auto;font:inherit;font-size:.9rem;font-weight:600;padding:.55rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.tabnav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.tabnav button:disabled{opacity:.4;cursor:default}
+
+/* 단계 간 이동 */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0 0}
+.pager a{display:block;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.pager .next{text-align:right}
+
+/* 포털 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:1.4rem}
+.step{position:relative;display:block;padding:1rem 1.1rem 1rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;overflow:hidden}
+.step::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--sc,var(--c3))}
+.step:hover{border-color:var(--sc,var(--c3))}
+.step .no{display:inline-block;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;padding:.1rem .6rem;border-radius:999px;color:var(--sc,var(--c3));background:var(--scs,var(--c3s))}
+.step h2{margin:.5rem 0 .2rem;font-size:1.25rem}
+.step p{margin:.2rem 0;color:var(--muted);font-size:.9rem}
+.step .tech{margin-top:.4rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.75rem;color:var(--muted)}
+.step:nth-child(5n+1){--sc:var(--c1);--scs:var(--c1s)}.step:nth-child(5n+2){--sc:var(--c2);--scs:var(--c2s)}
+.step:nth-child(5n+3){--sc:var(--c3);--scs:var(--c3s)}.step:nth-child(5n+4){--sc:var(--c4);--scs:var(--c4s)}
+.step:nth-child(5n+5){--sc:var(--c5);--scs:var(--c5s)}
+
+@media(max-width:640px){section.card>h2{font-size:1.25rem}.pager{grid-template-columns:1fr}.tabnav button{flex:1}}
+
+/* 드롭다운 묶음 */
+nav.tabs .grp{position:relative}
+nav.tabs .gbtn{display:block;white-space:nowrap;padding:.8rem .9rem;font:inherit;font-size:.9rem;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer}
+nav.tabs .gbtn:hover{color:var(--ink)}
+nav.tabs .gbtn.on{color:var(--accent);background:var(--accent-soft);border-bottom-color:var(--accent)}
+nav.tabs .gbtn .car{font-size:.7rem;margin-left:.15rem}
+nav.tabs .menu{display:none;list-style:none;margin:0;padding:6px;min-width:220px;max-width:min(420px,calc(100vw - 16px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);z-index:30}
+nav.tabs .menu.open{display:block;position:fixed}
+nav.tabs .menu li a{white-space:normal;padding:.5rem .8rem;border-bottom:0;border-radius:7px;font-weight:500}
+nav.tabs .menu li a:hover{background:var(--grid);color:var(--ink)}
+nav.tabs .menu li a.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+
+/* 영역 드롭다운: 사전준비 ▾ | 일반 스테이지 ▾ | 복습 ▾ */
+nav.tabs ol.zones{display:flex;align-items:stretch;gap:2px}
+nav.tabs .zone .gbtn{display:flex;flex-wrap:wrap;align-items:center;gap:0 .15rem;min-width:9.5rem;text-align:left;padding:.55rem 1rem .5rem}
+nav.tabs .zone .gbtn .zn::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--zc,var(--accent));margin-right:.45rem}
+nav.tabs .zone .gbtn .cur{flex-basis:100%;max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;font-weight:500;color:var(--muted);min-height:1.1em}
+nav.tabs .zone .gbtn.on{border-bottom-color:var(--zc,var(--accent))}
+nav.tabs .z-pre{--zc:var(--c1)}nav.tabs .z-main{--zc:var(--c3)}nav.tabs .z-post{--zc:var(--c2)}
+nav.tabs .menu .mh{padding:.5rem .8rem .2rem;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:.6875rem;letter-spacing:.06em;color:var(--muted)}
+nav.tabs .menu .mh:not(:first-child){margin-top:.3rem;border-top:1px solid var(--line)}
+
+/* 레이아웃 정리: 배너는 모눈 배경이 보이게, 탭 막대·본문은 패널로 구분 */
+header.top{background:transparent;border-bottom:0;padding:2.4rem 0 1.5rem}
+header.top .in{display:block}
+header.top h1{margin-top:.35rem}
+nav.tabs{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+nav.tabs .in{align-items:center}
+nav.tabs .home{align-self:stretch}
+main.wrap{padding-top:1.4rem;padding-bottom:3rem}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.6rem 1.8rem 1.4rem;margin:0 0 1.2rem}
+section.card>h2{border-bottom-color:var(--accent)}
+.pager{margin-top:0}
+@media(max-width:640px){header.top{padding:1.6rem 0 1rem}section.card{padding:1.1rem 1rem}}
+
+/* 탭 막대도 모눈 배경: 모눈을 화면에 고정해 배너·탭 막대·본문이 같은 격자로 이어지게 함 */
+body,nav.tabs{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+nav.tabs{box-shadow:none}
+nav.tabs .zone .gbtn{background:transparent}
+nav.tabs .zone .gbtn.on{background:var(--accent-soft)}
+
+/* 용어 정리·퀴즈·자격증 태그 (모든 테마 공통 규약: .glossary .quiz .opts .exp .qscore .tagfilter .chip) */
+.chip{display:inline-block;margin:0 .2rem .1rem 0;padding:.05rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.5;color:var(--accent);background:var(--accent-soft);vertical-align:middle;white-space:nowrap}
+.tagfilter{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}
+.tagfilter button{font:inherit;font-size:.82rem;font-weight:600;padding:.25rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.tagfilter button:hover{border-color:var(--accent);color:var(--accent)}
+.tagfilter button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.glossary td:first-child{white-space:nowrap}
+.card{counter-reset:q}
+.quiz{counter-increment:q;margin:.9rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--panel,var(--card))}
+.quiz .q{margin:0 0 .6rem;font-weight:700}
+.quiz .q::before{content:"Q" counter(q) ". ";color:var(--accent)}
+.quiz .opts{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.quiz .opts button{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.quiz:not(.done) .opts button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.quiz .opts button.ok{border-color:#2f7d3a;background:rgba(47,125,58,.14);font-weight:700}
+.quiz .opts button.bad{border-color:#b3372f;background:rgba(179,55,47,.14)}
+.quiz.done .opts button{cursor:default}
+.quiz .exp{display:none;margin-top:.7rem;padding:.6rem .8rem;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);font-size:.9rem}
+.quiz.done .exp{display:block}
+.qscore{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .6rem;font-weight:700;color:var(--accent)}
+.qscore .qreset{font:inherit;font-size:.8rem;font-weight:600;padding:.2rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--panel,var(--card));color:var(--muted);cursor:pointer}
+.qscore .qreset:hover{border-color:var(--accent);color:var(--accent)}
+
+/* SVG 도식 (인라인): 글자는 본문 색, 강조는 테마 변수 사용 */
+figure.diagram{margin:1.1rem 0;text-align:center}
+figure.diagram svg{max-width:100%;height:auto;color:var(--ink)}
+figure.diagram figcaption{margin-top:.4rem;font-size:.82rem;color:var(--muted)}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="cp-data-strip" style="background:var(--grid);border-bottom:1px solid var(--line);font-size:.82rem"><div style="max-width:1120px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><a href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:var(--ink)"><img src="../assets/compaz-icon.png" alt="" style="width:20px;height:20px;border-radius:999px;object-fit:cover;border:1px solid var(--line)"><span>compazplay</span></a><span style="opacity:.45">/</span><a href="../index.html" style="text-decoration:none;font-weight:600;color:var(--accent)">← 메트리카 평원 지도</a><span style="opacity:.45">/</span><span style="color:var(--muted)">STEP 01 · 데이터 분석 기초</span></div></div></div>
+
+<header class="top"><div class="in"><div class="eyebrow">STEP 01</div><h1>Step 1: 데이터 분석 기초</h1></div></header>
+<nav class="tabs" id="tabs"><div class="in"><a class="home" href="../index.html">← 데이터 분석</a><ol class="zones"><li class="zone grp z-pre"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">사전준비</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#c1">개요</a></li><li><a href="#c2">환경 설정</a></li></ul></li><li class="zone grp z-main"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">일반 스테이지</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#c3">1. NumPy — 수치 연산의 기반</a></li><li><a href="#c4">2. Pandas — 표 형태 데이터 분석</a></li><li><a href="#c5">3. Matplotlib / Seaborn — 데이터 시각화</a></li><li><a href="#c6">4. EDA 전체 워크플로우</a></li><li><a href="#c7">종합 실습</a></li></ul></li><li class="zone grp z-post"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false"><span class="zn">복습</span> <span class="car">▾</span><span class="cur"></span></button><ul class="menu"><li><a href="#c8">참고 자료</a></li><li><a href="#glossary">용어 정리</a></li><li><a href="#quiz">퀴즈</a></li></ul></li></ol></div></nav>
+<main class="wrap">
+<section class="card" id="c1"><h2>개요</h2><blockquote><p><b>학습 목표</b></p>
+<ol><li>NumPy로 행렬 연산과 브로드캐스팅을 이해한다</li><li>Pandas로 실제 데이터를 로드하고, 결측값·이상치를 탐지·처리한다</li><li>Matplotlib/Seaborn으로 분포, 상관관계, 이상치를 시각화한다</li><li>EDA(탐색적 데이터 분석) 전체 워크플로우를 하나의 스크립트로 완성한다</li></ol></blockquote></section><section class="card" id="c2"><h2>환경 설정</h2><div class="codebox"><span class="lang">bash</span><pre><code>source ~/mlops-venv/bin/activate
+pip install numpy pandas matplotlib seaborn scikit-learn</code></pre><button class="copybtn" type="button">복사</button></div></section><section class="card" id="c3"><h2>1. NumPy — 수치 연산의 기반</h2><h3>왜 NumPy인가</h3>
+<p>Python 리스트로도 숫자를 다룰 수 있지만, ML에서는 수만 개의 숫자를 동시에 연산해야 합니다.</p>
+<div class="codebox"><pre><code>Python list 방식:           NumPy 방식:
+for x in data:              result = data * 2      ← 한 줄, C 속도
+    result.append(x * 2)</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>NumPy는 내부적으로 C로 구현된 배열(ndarray)을 사용해 Python 반복문보다 수십~수백 배 빠릅니다.</p>
+<h3>핵심 개념</h3>
+<p><code>01_data_analysis/src/numpy_basics.py</code></p>
+<div class="codebox"><span class="lang">python</span><pre><code>import numpy as np
+
+# ── 1. ndarray 생성 ───────────────────────────────────────────
+a = np.array([1, 2, 3, 4, 5])          # 1D
+b = np.array([[1, 2, 3], [4, 5, 6]])   # 2D (2행 3열)
+c = np.zeros((3, 3))                   # 3×3 영행렬
+d = np.ones((2, 4))                    # 2×4 1행렬
+e = np.arange(0, 10, 2)               # [0, 2, 4, 6, 8]
+f = np.linspace(0, 1, 5)              # [0.0, 0.25, 0.5, 0.75, 1.0]
+g = np.random.seed(42); np.random.randn(3, 3)  # 정규분포 난수
+
+print(f&quot;shape: {b.shape}&quot;)   # (2, 3)
+print(f&quot;dtype: {b.dtype}&quot;)   # int64
+print(f&quot;ndim:  {b.ndim}&quot;)    # 2
+
+# ── 2. 인덱싱과 슬라이싱 ──────────────────────────────────────
+x = np.array([[10, 20, 30],
+              [40, 50, 60],
+              [70, 80, 90]])
+
+print(x[1, 2])       # 60  (1행 2열)
+print(x[:, 1])       # [20, 50, 80]  (모든 행의 1열)
+print(x[0:2, 1:3])   # [[20, 30], [50, 60]]
+
+# 불리언 인덱싱 (조건 필터)
+print(x[x &gt; 50])     # [60, 70, 80, 90]
+
+# ── 3. 브로드캐스팅 ───────────────────────────────────────────
+# 브로드캐스팅: 크기가 다른 배열 간 연산 시 작은 쪽을 자동 확장
+m = np.array([[1, 2, 3],   # (3, 3)
+              [4, 5, 6],
+              [7, 8, 9]])
+v = np.array([10, 20, 30]) # (3,) → (1, 3)로 확장 후 연산
+
+print(m + v)
+# [[11, 22, 33],
+#  [14, 25, 36],
+#  [17, 28, 39]]
+
+# ── 4. 통계 함수 ──────────────────────────────────────────────
+data = np.random.randn(1000)   # 정규분포 1000개
+
+print(f&quot;평균:   {data.mean():.4f}&quot;)
+print(f&quot;표준편차: {data.std():.4f}&quot;)
+print(f&quot;최솟값: {data.min():.4f}&quot;)
+print(f&quot;최댓값: {data.max():.4f}&quot;)
+print(f&quot;중앙값: {np.median(data):.4f}&quot;)
+print(f&quot;25/75 퍼센타일: {np.percentile(data, [25, 75])}&quot;)
+
+# ── 5. 행렬 연산 (ML의 핵심) ──────────────────────────────────
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+
+print(A @ B)          # 행렬 곱 (dot product)
+print(A.T)            # 전치 행렬
+print(np.linalg.inv(A))  # 역행렬
+
+# 선형회귀의 정규방정식: θ = (X^T X)^{-1} X^T y
+# 이 연산이 바로 numpy 행렬 곱으로 구현됨
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;NumPy 기초 완료&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<div class="codebox"><span class="lang">bash</span><pre><code>python 01_data_analysis/src/numpy_basics.py</code></pre><button class="copybtn" type="button">복사</button></div>
+<h3>실습</h3>
+<ul><li class="task"><label><input type="checkbox"> <span><b>기초</b> <code>python 01_data_analysis/src/numpy_basics.py</code> 실행 — 브로드캐스팅, 인덱싱 결과 직접 확인</span></label></li></ul></section><section class="card" id="c4"><h2>2. Pandas — 표 형태 데이터 분석</h2><h3>DataFrame 구조</h3>
+<div class="codebox"><pre><code>   age  salary  department  resigned
+0   28   50000          IT     False
+1   35   75000          HR     False
+2   45   90000          IT      True
+3   29   48000    Finance     False
+↑                                  ↑
+index                           column</code></pre><button class="copybtn" type="button">복사</button></div>
+<p>Pandas의 DataFrame은 Excel 시트와 비슷하지만, Python 코드로 복잡한 변환을 쉽게 할 수 있습니다.</p>
+<h3>데이터 로드 및 기본 탐색</h3>
+<p><code>01_data_analysis/src/pandas_basics.py</code></p>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd
+import numpy as np
+
+# ── 1. 샘플 데이터셋 생성 (MLOps 도메인) ─────────────────────
+np.random.seed(42)
+n = 200
+
+df = pd.DataFrame({
+    &quot;model_name&quot;:  np.random.choice([&quot;bert&quot;, &quot;gpt2&quot;, &quot;roberta&quot;, &quot;t5&quot;], n),
+    &quot;framework&quot;:   np.random.choice([&quot;pytorch&quot;, &quot;tensorflow&quot;, &quot;jax&quot;], n),
+    &quot;accuracy&quot;:    np.random.uniform(0.70, 0.99, n).round(4),
+    &quot;loss&quot;:        np.random.uniform(0.05, 0.40, n).round(4),
+    &quot;train_time&quot;:  np.random.exponential(scale=30, size=n).round(1),  # 분
+    &quot;gpu_memory&quot;:  np.random.randint(4, 32, n),   # GB
+    &quot;batch_size&quot;:  np.random.choice([16, 32, 64, 128], n),
+    &quot;learning_rate&quot;: np.random.choice([0.1, 0.01, 0.001, 0.0001], n),
+})
+
+# 결측값 인위적으로 추가 (실제 데이터는 결측값이 흔함)
+df.loc[np.random.choice(n, 15, replace=False), &quot;gpu_memory&quot;] = np.nan
+df.loc[np.random.choice(n, 8,  replace=False), &quot;train_time&quot;] = np.nan
+
+# ── 2. 기본 탐색 ──────────────────────────────────────────────
+print(&quot;=== 데이터 크기 ===&quot;)
+print(f&quot;행: {df.shape[0]}, 열: {df.shape[1]}&quot;)
+
+print(&quot;\n=== 처음 5행 ===&quot;)
+print(df.head())
+
+print(&quot;\n=== 데이터 타입 및 결측값 ===&quot;)
+print(df.info())
+
+print(&quot;\n=== 수치형 통계 ===&quot;)
+print(df.describe().round(3))
+
+print(&quot;\n=== 결측값 현황 ===&quot;)
+missing = df.isnull().sum()
+print(missing[missing &gt; 0])
+
+# ── 3. 데이터 선택 및 필터링 ──────────────────────────────────
+# 열 선택
+print(df[&quot;accuracy&quot;].head())          # Series
+print(df[[&quot;model_name&quot;, &quot;accuracy&quot;]].head())  # DataFrame
+
+# 조건 필터
+high_acc = df[df[&quot;accuracy&quot;] &gt; 0.95]
+print(f&quot;\n정확도 &gt; 0.95: {len(high_acc)}건&quot;)
+
+# 복합 조건 (&amp; = AND, | = OR)
+bert_high = df[(df[&quot;model_name&quot;] == &quot;bert&quot;) &amp; (df[&quot;accuracy&quot;] &gt; 0.90)]
+print(f&quot;bert &amp; accuracy&gt;0.90: {len(bert_high)}건&quot;)
+
+# ── 4. 그룹별 집계 ────────────────────────────────────────────
+print(&quot;\n=== 모델별 평균 정확도 ===&quot;)
+print(df.groupby(&quot;model_name&quot;)[&quot;accuracy&quot;].mean().round(4).sort_values(ascending=False))
+
+print(&quot;\n=== 프레임워크별 통계 ===&quot;)
+print(df.groupby(&quot;framework&quot;).agg({
+    &quot;accuracy&quot;:   [&quot;mean&quot;, &quot;max&quot;],
+    &quot;train_time&quot;: &quot;mean&quot;,
+    &quot;gpu_memory&quot;: &quot;mean&quot;
+}).round(3))
+
+# ── 5. 결측값 처리 ────────────────────────────────────────────
+print(f&quot;\n처리 전 결측값: {df.isnull().sum().sum()}&quot;)
+
+# 전략 1: 중앙값으로 채우기 (수치형에 안전)
+df[&quot;gpu_memory&quot;].fillna(df[&quot;gpu_memory&quot;].median(), inplace=True)
+# 전략 2: 평균으로 채우기
+df[&quot;train_time&quot;].fillna(df[&quot;train_time&quot;].mean(), inplace=True)
+# 전략 3: 삭제 (결측 비율이 낮을 때)
+# df.dropna(inplace=True)
+
+print(f&quot;처리 후 결측값: {df.isnull().sum().sum()}&quot;)
+
+# ── 6. 파생 변수 생성 ─────────────────────────────────────────
+# 효율 지표: 정확도 / 학습 시간 (높을수록 빠르게 좋은 성능)
+df[&quot;efficiency&quot;] = (df[&quot;accuracy&quot;] / df[&quot;train_time&quot;]).round(4)
+
+# 정확도 등급
+df[&quot;grade&quot;] = pd.cut(
+    df[&quot;accuracy&quot;],
+    bins=[0, 0.80, 0.90, 0.95, 1.0],
+    labels=[&quot;D&quot;, &quot;C&quot;, &quot;B&quot;, &quot;A&quot;]
+)
+
+print(&quot;\n=== 등급 분포 ===&quot;)
+print(df[&quot;grade&quot;].value_counts())
+
+# ── 7. 정렬 및 저장 ───────────────────────────────────────────
+best_models = df.sort_values(&quot;accuracy&quot;, ascending=False).head(10)
+print(&quot;\n=== Top 10 모델 ===&quot;)
+print(best_models[[&quot;model_name&quot;, &quot;framework&quot;, &quot;accuracy&quot;, &quot;loss&quot;, &quot;grade&quot;]])
+
+df.to_csv(&quot;01_data_analysis/src/experiments_clean.csv&quot;, index=False)
+print(&quot;\n데이터 저장: experiments_clean.csv&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h3>실습</h3>
+<ul><li class="task"><label><input type="checkbox"> <span><b>기초</b> <code>python 01_data_analysis/src/pandas_basics.py</code> 실행 — 결측값 처리 전후 건수 비교</span></label></li><li class="task"><label><input type="checkbox"> <span><b>중급</b> <code>pandas_basics.py</code>에서 이상치 탐지: IQR 방법으로 <code>train_time</code> 이상치 행 제거</span></label></li></ul></section><section class="card" id="c5"><h2>3. Matplotlib / Seaborn — 데이터 시각화</h2><h3>언제 어떤 차트를 쓰나</h3>
+<div class="codebox"><pre><code>데이터 유형                    추천 차트
+─────────────────────────────  ──────────────────
+수치형 분포 확인               히스토그램, KDE
+이상치 확인                    박스플롯
+두 수치형 관계                 산점도 (scatter)
+범주별 수치 비교               막대차트, 바이올린 플롯
+여러 변수 간 상관관계           히트맵
+시계열 추이                    라인 차트</code></pre><button class="copybtn" type="button">복사</button></div>
+<p><code>01_data_analysis/src/visualization.py</code></p>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# 한글 폰트 설정 (WSL/Ubuntu)
+plt.rcParams[&quot;axes.unicode_minus&quot;] = False
+
+df = pd.read_csv(&quot;01_data_analysis/src/experiments_clean.csv&quot;)
+
+fig = plt.figure(figsize=(16, 12))
+fig.suptitle(&quot;MLOps 실험 데이터 EDA&quot;, fontsize=16, fontweight=&quot;bold&quot;)
+
+# ── 1. 정확도 분포 (히스토그램 + KDE) ────────────────────────
+ax1 = fig.add_subplot(3, 3, 1)
+ax1.hist(df[&quot;accuracy&quot;], bins=30, edgecolor=&quot;black&quot;, alpha=0.7, color=&quot;steelblue&quot;)
+ax1.set_title(&quot;정확도 분포&quot;)
+ax1.set_xlabel(&quot;Accuracy&quot;)
+ax1.set_ylabel(&quot;빈도&quot;)
+ax1.axvline(df[&quot;accuracy&quot;].mean(), color=&quot;red&quot;, linestyle=&quot;--&quot;, label=f&quot;평균 {df[&#x27;accuracy&#x27;].mean():.3f}&quot;)
+ax1.legend()
+
+# ── 2. 박스플롯 — 이상치 확인 ────────────────────────────────
+ax2 = fig.add_subplot(3, 3, 2)
+df.boxplot(column=&quot;train_time&quot;, ax=ax2)
+ax2.set_title(&quot;학습 시간 박스플롯 (이상치 확인)&quot;)
+ax2.set_ylabel(&quot;분&quot;)
+
+# ── 3. 모델별 정확도 비교 ────────────────────────────────────
+ax3 = fig.add_subplot(3, 3, 3)
+model_acc = df.groupby(&quot;model_name&quot;)[&quot;accuracy&quot;].mean().sort_values(ascending=False)
+ax3.bar(model_acc.index, model_acc.values, color=[&quot;#2196F3&quot;, &quot;#4CAF50&quot;, &quot;#FF9800&quot;, &quot;#E91E63&quot;])
+ax3.set_title(&quot;모델별 평균 정확도&quot;)
+ax3.set_ylabel(&quot;Accuracy&quot;)
+ax3.set_ylim(0.8, 1.0)
+for i, v in enumerate(model_acc.values):
+    ax3.text(i, v + 0.002, f&quot;{v:.3f}&quot;, ha=&quot;center&quot;, fontsize=9)
+
+# ── 4. 정확도 vs 손실 산점도 ─────────────────────────────────
+ax4 = fig.add_subplot(3, 3, 4)
+colors = {&quot;pytorch&quot;: &quot;#EE4C2C&quot;, &quot;tensorflow&quot;: &quot;#FF6F00&quot;, &quot;jax&quot;: &quot;#A142F4&quot;}
+for fw, group in df.groupby(&quot;framework&quot;):
+    ax4.scatter(group[&quot;accuracy&quot;], group[&quot;loss&quot;],
+                label=fw, alpha=0.5, s=20, color=colors[fw])
+ax4.set_title(&quot;정확도 vs 손실&quot;)
+ax4.set_xlabel(&quot;Accuracy&quot;)
+ax4.set_ylabel(&quot;Loss&quot;)
+ax4.legend()
+
+# ── 5. 히트맵 — 수치형 변수 상관관계 ─────────────────────────
+ax5 = fig.add_subplot(3, 3, 5)
+num_cols = [&quot;accuracy&quot;, &quot;loss&quot;, &quot;train_time&quot;, &quot;gpu_memory&quot;, &quot;batch_size&quot;]
+corr = df[num_cols].corr()
+sns.heatmap(corr, annot=True, fmt=&quot;.2f&quot;, cmap=&quot;coolwarm&quot;,
+            center=0, ax=ax5, square=True)
+ax5.set_title(&quot;상관관계 히트맵&quot;)
+
+# ── 6. 바이올린 플롯 — 프레임워크별 정확도 분포 ──────────────
+ax6 = fig.add_subplot(3, 3, 6)
+sns.violinplot(data=df, x=&quot;framework&quot;, y=&quot;accuracy&quot;, ax=ax6,
+               palette=&quot;Set2&quot;, inner=&quot;box&quot;)
+ax6.set_title(&quot;프레임워크별 정확도 분포&quot;)
+ax6.set_ylabel(&quot;Accuracy&quot;)
+
+# ── 7. 등급 파이차트 ──────────────────────────────────────────
+ax7 = fig.add_subplot(3, 3, 7)
+grade_counts = df[&quot;grade&quot;].value_counts()
+ax7.pie(grade_counts, labels=grade_counts.index,
+        autopct=&quot;%1.1f%%&quot;, startangle=90,
+        colors=[&quot;#4CAF50&quot;, &quot;#2196F3&quot;, &quot;#FF9800&quot;, &quot;#F44336&quot;])
+ax7.set_title(&quot;정확도 등급 분포&quot;)
+
+# ── 8. GPU 메모리 vs 배치 크기 ────────────────────────────────
+ax8 = fig.add_subplot(3, 3, 8)
+sns.boxplot(data=df, x=&quot;batch_size&quot;, y=&quot;gpu_memory&quot;, ax=ax8, palette=&quot;Blues&quot;)
+ax8.set_title(&quot;배치 크기별 GPU 메모리 사용량&quot;)
+ax8.set_xlabel(&quot;Batch Size&quot;)
+ax8.set_ylabel(&quot;GPU Memory (GB)&quot;)
+
+# ── 9. 학습 시간 분포 (로그 스케일) ──────────────────────────
+ax9 = fig.add_subplot(3, 3, 9)
+ax9.hist(df[&quot;train_time&quot;], bins=30, edgecolor=&quot;black&quot;, alpha=0.7, color=&quot;purple&quot;)
+ax9.set_title(&quot;학습 시간 분포&quot;)
+ax9.set_xlabel(&quot;분&quot;)
+ax9.set_ylabel(&quot;빈도&quot;)
+
+plt.tight_layout()
+plt.savefig(&quot;01_data_analysis/src/eda_dashboard.png&quot;, dpi=150, bbox_inches=&quot;tight&quot;)
+print(&quot;시각화 저장: 01_data_analysis/src/eda_dashboard.png&quot;)
+plt.show()</code></pre><button class="copybtn" type="button">복사</button></div>
+<h3>실습</h3>
+<ul><li class="task"><label><input type="checkbox"> <span><b>기초</b> <code>python 01_data_analysis/src/visualization.py</code> 실행 — <code>eda_dashboard.png</code> 이미지 확인</span></label></li><li class="task"><label><input type="checkbox"> <span><b>중급</b> <code>visualization.py</code>에서 chart 추가: 배치 크기(16/32/64/128)별 평균 학습 시간 막대차트</span></label></li></ul></section><section class="card" id="c6"><h2>4. EDA 전체 워크플로우</h2><p>실제 ML 프로젝트에서는 데이터를 받으면 모델 학습 전에 반드시 EDA를 수행합니다.</p>
+<div class="codebox"><pre><code>데이터 수신
+    │
+    ▼
+① 크기/타입 확인    df.shape, df.info(), df.dtypes
+    │
+    ▼
+② 기술 통계         df.describe()
+    │
+    ▼
+③ 결측값 확인       df.isnull().sum()
+    │
+    ▼
+④ 이상치 탐지       박스플롯, IQR 방법
+    │
+    ▼
+⑤ 분포 확인         히스토그램, KDE
+    │
+    ▼
+⑥ 상관관계 분석     히트맵, 산점도
+    │
+    ▼
+⑦ 범주별 분석       groupby, 바이올린 플롯
+    │
+    ▼
+⑧ 전처리 결정       결측값 채움/삭제, 이상치 처리, 정규화 방식 결정
+    │
+    ▼
+Step 2 (모델 학습) 진입</code></pre><button class="copybtn" type="button">복사</button></div>
+<blockquote><p>코드를 읽기 전에 <a href="eda_pipeline_prereq.md">EDA Pipeline 선행 지식 가이드</a>를 먼저 보면 좋습니다.</p></blockquote>
+<p><code>01_data_analysis/src/eda_pipeline.py</code></p>
+<div class="codebox"><span class="lang">python</span><pre><code>import pandas as pd
+import numpy as np
+import json
+from datetime import datetime
+
+def run_eda(df: pd.DataFrame, target_col: str = None) -&gt; dict:
+    &quot;&quot;&quot;
+    EDA 전체 파이프라인 — 결과를 dict로 반환하여 JSON 저장 가능
+    &quot;&quot;&quot;
+    report = {
+        &quot;generated_at&quot;: datetime.now().isoformat(),
+        &quot;shape&quot;: list(df.shape),
+        &quot;columns&quot;: list(df.columns),
+    }
+
+    # ① 결측값
+    missing = df.isnull().sum()
+    report[&quot;missing&quot;] = {
+        col: {&quot;count&quot;: int(cnt), &quot;ratio&quot;: round(cnt / len(df), 4)}
+        for col, cnt in missing.items() if cnt &gt; 0
+    }
+
+    # ② 수치형 통계
+    num_df = df.select_dtypes(include=np.number)
+    report[&quot;numeric_stats&quot;] = {}
+    for col in num_df.columns:
+        q1, q3 = num_df[col].quantile([0.25, 0.75])
+        iqr = q3 - q1
+        outliers = ((num_df[col] &lt; q1 - 1.5 * iqr) |
+                    (num_df[col] &gt; q3 + 1.5 * iqr)).sum()
+        report[&quot;numeric_stats&quot;][col] = {
+            &quot;mean&quot;:     round(float(num_df[col].mean()), 4),
+            &quot;std&quot;:      round(float(num_df[col].std()),  4),
+            &quot;min&quot;:      round(float(num_df[col].min()),  4),
+            &quot;max&quot;:      round(float(num_df[col].max()),  4),
+            &quot;median&quot;:   round(float(num_df[col].median()), 4),
+            &quot;outliers&quot;: int(outliers),
+        }
+
+    # ③ 범주형 분포
+    cat_df = df.select_dtypes(include=&quot;object&quot;)
+    report[&quot;categorical_stats&quot;] = {}
+    for col in cat_df.columns:
+        vc = cat_df[col].value_counts()
+        report[&quot;categorical_stats&quot;][col] = {
+            &quot;unique&quot;: int(cat_df[col].nunique()),
+            &quot;top3&quot;:   {k: int(v) for k, v in vc.head(3).items()},
+        }
+
+    # ④ 타깃 변수 분석 (지도학습용)
+    if target_col and target_col in df.columns:
+        report[&quot;target&quot;] = {
+            &quot;column&quot;: target_col,
+            &quot;mean&quot;:   round(float(df[target_col].mean()), 4),
+            &quot;std&quot;:    round(float(df[target_col].std()),  4),
+        }
+
+    # 상관관계 (타깃 기준)
+    if target_col:
+        corr_with_target = num_df.corr()[target_col].drop(target_col)
+        report[&quot;correlation_with_target&quot;] = {
+            col: round(float(val), 4)
+            for col, val in corr_with_target.sort_values(key=abs, ascending=False).items()
+        }
+
+    return report
+
+if __name__ == &quot;__main__&quot;:
+    df = pd.read_csv(&quot;01_data_analysis/src/experiments_clean.csv&quot;)
+    report = run_eda(df, target_col=&quot;accuracy&quot;)
+
+    # JSON 저장
+    with open(&quot;01_data_analysis/src/eda_report.json&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+
+    print(&quot;EDA 완료 — 01_data_analysis/src/eda_report.json 저장&quot;)
+
+    # 주요 결과 출력
+    print(f&quot;\n데이터 크기: {report[&#x27;shape&#x27;]}&quot;)
+    print(f&quot;결측값 컬럼: {list(report[&#x27;missing&#x27;].keys())}&quot;)
+    print(f&quot;\n정확도(accuracy) 통계:&quot;)
+    for k, v in report[&#x27;numeric_stats&#x27;][&#x27;accuracy&#x27;].items():
+        print(f&quot;  {k}: {v}&quot;)
+    print(f&quot;\n정확도와 상관관계 Top3:&quot;)
+    for col, val in list(report[&#x27;correlation_with_target&#x27;].items())[:3]:
+        print(f&quot;  {col}: {val}&quot;)</code></pre><button class="copybtn" type="button">복사</button></div>
+<h3>실습</h3>
+<ul><li class="task"><label><input type="checkbox"> <span><b>중급</b> <code>eda_pipeline.py</code> 실행 — <code>eda_report.json</code>을 열어 상관관계 Top 3 확인</span></label></li><li class="task"><label><input type="checkbox"> <span><b>심화</b> <code>run_eda()</code> 함수 확장: 수치형 변수 정규화 추천 (왜도 기준 log vs standard)</span></label></li></ul></section><section class="card" id="c7"><h2>종합 실습</h2><ul><li class="task"><label><input type="checkbox"> <span><b>심화</b> <code>sklearn.datasets.load_breast_cancer()</code> 데이터를 DataFrame으로 변환 후 EDA 수행</span></label></li><li class="task"><label><input type="checkbox"> <span><b>심화</b> 인프라 PostgreSQL에 EDA 결과를 저장하는 코드 작성 (Step 4 미리보기)</span></label></li></ul></section><section class="card" id="c8"><h2>참고 자료</h2><ul><li><a href="https://numpy.org/doc/">NumPy 공식 문서</a></li><li><a href="https://pandas.pydata.org/docs/">Pandas 공식 문서</a></li><li><a href="https://seaborn.pydata.org/examples/">Seaborn 갤러리</a></li><li><a href="https://matplotlib.org/stable/tutorials/">Matplotlib 튜토리얼</a></li></ul></section><section class="card" id="glossary"><h2>용어 정리</h2><p class="key"><b>핵심</b> 용어는 정의 한 줄과 실무 예로 익힌다.</p>
+<blockquote><p>자격증 표시는 해당 시험의 출제 영역과 관련된 주제라는 뜻입니다. 실제 출제 범위와 기출 여부는 시행처 공고를 확인하세요.</p></blockquote>
+<div class="tbl glossary"><table><tr><th>용어</th><th>설명</th><th>자격증</th></tr><tr data-tags=""><td><b>브로드캐스팅(Broadcasting)</b></td><td>크기가 다른 배열끼리 연산할 때 작은 쪽을 자동으로 확장하는 NumPy 규칙</td><td></td></tr><tr data-tags=""><td><b>DataFrame</b></td><td>Pandas의 2차원 표 구조. 행과 열에 이름(인덱스, 컬럼)이 있음</td><td></td></tr><tr data-tags="ADsP 빅분기"><td><b>결측값(Missing Value)</b></td><td>값이 비어 있는 데이터. 삭제하거나 평균·중앙값 등으로 대체해 처리</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>이상치(Outlier)</b></td><td>다른 값들과 크게 벗어난 값. 입력 오류일 수도, 실제 극단값일 수도 있음</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>사분위수 범위(IQR)</b></td><td>제3사분위수(Q3)에서 제1사분위수(Q1)를 뺀 값. Q1−1.5×IQR 미만, Q3+1.5×IQR 초과를 이상치로 보는 기준에 사용</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>중앙값(Median)</b></td><td>값을 크기순으로 나열했을 때 가운데 값. 이상치의 영향이 작음</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>파생변수(Derived Variable)</b></td><td>기존 변수를 조합·가공해 새로 만든 변수. 예: 정확도÷학습 시간</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>상관계수(Correlation Coefficient)</b></td><td>두 변수의 선형 관계 방향과 세기를 −1~1로 나타낸 값</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>히스토그램(Histogram)</b></td><td>연속형 변수의 분포를 구간별 막대로 나타낸 그래프</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags="ADsP 빅분기"><td><b>탐색적 데이터 분석(EDA)</b></td><td>모델링 전에 통계와 시각화로 데이터의 구조·분포·이상을 파악하는 과정</td><td><span class="chip">ADsP</span><span class="chip">빅분기</span></td></tr><tr data-tags=""><td><b>그룹 집계(groupby)</b></td><td>특정 기준으로 데이터를 묶어 평균·합계 등을 계산하는 방법</td><td></td></tr></table></div></section><section class="card" id="quiz"><h2>퀴즈</h2><div class="qscore"><span class="qs"></span><button type="button" class="qreset">다시 풀기</button></div><p class="key"><b>핵심</b> 보기를 고르면 정답과 해설이 바로 표시됩니다.</p>
+<blockquote><p>자격증 표시는 해당 시험의 출제 영역과 관련된 주제라는 뜻입니다. 실제 출제 범위와 기출 여부는 시행처 공고를 확인하세요.</p></blockquote>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="0"><p class="q">결측값을 하나의 값으로 대체하려 한다. 이상치의 영향을 가장 덜 받는 대표값은? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">중앙값</button></li><li><button type="button">합계</button></li><li><button type="button">최댓값</button></li><li><button type="button">평균</button></li></ul><div class="exp"><b>해설</b> 중앙값은 극단값이 있어도 거의 변하지 않아 수치형 결측 대체에 안전합니다.</div></div>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="1"><p class="q">박스플롯에서 이상치로 판단하는 일반적인 기준은? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">중앙값과 같은 값</button></li><li><button type="button">Q1−1.5×IQR 미만 또는 Q3+1.5×IQR 초과</button></li><li><button type="button">최댓값과 최솟값</button></li><li><button type="button">평균 ± 1 표준편차를 벗어난 값</button></li></ul><div class="exp"><b>해설</b> IQR 기준은 Q1−1.5×IQR 아래, Q3+1.5×IQR 위의 값을 이상치로 봅니다.</div></div>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="2"><p class="q">상관계수의 값의 범위는? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">0 ~ 1</button></li><li><button type="button">0 ~ 100</button></li><li><button type="button">−1 ~ 1</button></li><li><button type="button">−∞ ~ ∞</button></li></ul><div class="exp"><b>해설</b> 상관계수는 −1(완전 음의 관계)에서 1(완전 양의 관계) 사이입니다.</div></div>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="3"><p class="q">두 변수의 상관계수가 0에 가깝다는 것이 의미하는 것은? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">데이터에 오류가 있다</button></li><li><button type="button">두 변수 사이에 인과관계가 있다</button></li><li><button type="button">두 변수가 완전히 같다</button></li><li><button type="button">선형 관계가 약하다</button></li></ul><div class="exp"><b>해설</b> 상관계수는 선형 관계의 세기만 보여 줍니다. 0에 가깝다고 해서 관계가 전혀 없다는 뜻은 아닙니다.</div></div>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="0"><p class="q">기존 변수를 조합해 새로 만든 변수(예: 정확도÷학습 시간)를 무엇이라 하는가? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">파생변수</button></li><li><button type="button">표본</button></li><li><button type="button">결측값</button></li><li><button type="button">더미 변수</button></li></ul><div class="exp"><b>해설</b> 기존 변수로 계산해 만든 변수를 파생변수라고 합니다.</div></div>
+<div class="quiz" data-tags="" data-ans="1"><p class="q">크기가 다른 NumPy 배열끼리 연산할 때 작은 배열이 자동으로 확장되는 규칙은? </p><ul class="opts"><li><button type="button">전치</button></li><li><button type="button">브로드캐스팅</button></li><li><button type="button">슬라이싱</button></li><li><button type="button">인덱싱</button></li></ul><div class="exp"><b>해설</b> 브로드캐스팅은 모양이 다른 배열의 연산을 자동으로 맞춰 줍니다.</div></div>
+<div class="quiz" data-tags="ADsP 빅분기" data-ans="2"><p class="q">EDA의 주된 목적은? <span class="chip">ADsP</span><span class="chip">빅분기</span></p><ul class="opts"><li><button type="button">모델의 하이퍼파라미터를 고정한다</button></li><li><button type="button">데이터를 삭제한다</button></li><li><button type="button">모델링 전에 데이터의 구조·분포·이상 여부를 파악한다</button></li><li><button type="button">모델을 서비스에 배포한다</button></li></ul><div class="exp"><b>해설</b> EDA는 모델링 전에 데이터를 이해하기 위한 단계입니다.</div></div></section>
+<div class="pager"><a class="prev" href="../00_intro/index.html"><small>← 이전</small>Step 0 사전 준비</a><a class="next" href="../02_stats_cleaning/index.html"><small>다음 →</small>Step 2 통계 기반의 데이터 정제</a></div>
+</main>
+<script>(function(){
+document.querySelectorAll('.copybtn').forEach(function(b){b.addEventListener('click',function(){
+var t=b.parentNode.querySelector('code').innerText;
+function ok(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1200)}
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){})}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()}})});
+var key='chk:'+location.pathname;var boxes=[].slice.call(document.querySelectorAll('li.task input'));
+try{var s=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach(function(b,i){if(s[i]!==undefined)b.checked=s[i]})}catch(_){}
+boxes.forEach(function(b){b.addEventListener('change',function(){try{localStorage.setItem(key,JSON.stringify(boxes.map(function(x){return x.checked})))}catch(_){}})});
+})();
+
+/* 퀴즈 · 자격증 태그 필터 */
+(function(){
+function score(card){var sc=card&&card.querySelector('.qs');if(!sc)return;var qs=card.querySelectorAll('.quiz'),done=0,ok=0;
+  qs.forEach(function(q){if(q.getAttribute('data-done')){done++;if(q.getAttribute('data-ok'))ok++}});
+  sc.textContent='풀이 '+done+' / '+qs.length+' · 정답 '+ok}
+document.querySelectorAll('.quiz').forEach(function(q){
+  var ans=q.getAttribute('data-ans'),bs=[].slice.call(q.querySelectorAll('.opts button'));
+  bs.forEach(function(b,i){b.addEventListener('click',function(){
+    if(q.getAttribute('data-done'))return;
+    q.setAttribute('data-done','1');var right=ans!==null&&String(i)===ans;
+    if(right)q.setAttribute('data-ok','1');
+    b.classList.add(right?'ok':'bad');
+    if(!right&&ans!==null&&bs[+ans])bs[+ans].classList.add('ok');
+    q.classList.add('done');score(q.closest('.card'))})})});
+document.querySelectorAll('.qreset').forEach(function(r){r.addEventListener('click',function(){
+  var card=r.closest('.card');
+  card.querySelectorAll('.quiz').forEach(function(q){q.removeAttribute('data-done');q.removeAttribute('data-ok');q.classList.remove('done');
+    q.querySelectorAll('.opts button').forEach(function(b){b.classList.remove('ok','bad')})});
+  score(card)})});
+document.querySelectorAll('.card').forEach(function(card){score(card);
+  var items=[].slice.call(card.querySelectorAll('[data-tags]')),set={};
+  items.forEach(function(it){(it.getAttribute('data-tags')||'').split(' ').forEach(function(t){if(t)set[t]=1})});
+  var tags=Object.keys(set);if(!tags.length)return;
+  var bar=document.createElement('div');bar.className='tagfilter';
+  function mk(label,tag){var b=document.createElement('button');b.type='button';b.textContent=label;
+    b.addEventListener('click',function(){[].slice.call(bar.children).forEach(function(x){x.classList.toggle('on',x===b)});
+      items.forEach(function(it){var has=!tag||(' '+it.getAttribute('data-tags')+' ').indexOf(' '+tag+' ')>=0;it.style.display=has?'':'none'})});return b}
+  var all=mk('전체 보기',null);all.classList.add('on');bar.appendChild(all);
+  tags.forEach(function(t){bar.appendChild(mk(t,t))});
+  var h=card.querySelector('h2');if(h)h.insertAdjacentElement('afterend',bar)});
+})();
+</script>
+<script>(function(){
+var nav=document.getElementById('tabs');
+var links=[].slice.call(document.querySelectorAll('nav.tabs a[href^="#"]'));
+var secs=[].slice.call(document.querySelectorAll('section.card'));
+if(!links.length||!secs.length)return;
+var byId={};links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a});
+var gbtns=[].slice.call(document.querySelectorAll('nav.tabs .gbtn'));
+var cur=-1;
+function idx(h){for(var i=0;i<secs.length;i++){if('#'+secs[i].id===h)return i}return 0}
+function closeMenus(){gbtns.forEach(function(b){b.setAttribute('aria-expanded','false');b.nextElementSibling.classList.remove('open')})}
+function show(i,push){
+  if(i<0||i>=secs.length)return;
+  cur=i;var id=secs[i].id;
+  secs.forEach(function(s,k){s.classList.toggle('on',k===i)});
+  links.forEach(function(a){a.classList.toggle('on',a===byId[id])});
+  gbtns.forEach(function(b){b.classList.toggle('on',!!(byId[id]&&b.nextElementSibling.contains(byId[id])))});
+  gbtns.forEach(function(b){var c=b.querySelector('.cur');if(c){var inside=b.nextElementSibling.contains(byId[id]);c.textContent=inside?byId[id].textContent:''}});
+  var el=byId[id].closest('.grp');el=el?el.querySelector('.gbtn'):byId[id];
+  var box=el.closest('.in');if(box){var er=el.getBoundingClientRect(),br=box.getBoundingClientRect();box.scrollLeft+=er.left-br.left-box.clientWidth/3}
+  if(push){try{history.replaceState(null,'','#'+id)}catch(_){location.hash=id}}
+  var top=nav.offsetTop;if(window.scrollY>top)window.scrollTo(0,top);
+}
+secs.forEach(function(s,k){
+  var bar=document.createElement('div');bar.className='tabnav';
+  var p=document.createElement('button');p.type='button';p.textContent='← 이전 탭';p.disabled=k===0;
+  var n=document.createElement('button');n.type='button';n.textContent='다음 탭 →';n.disabled=k===secs.length-1;
+  p.onclick=function(){show(k-1,true)};n.onclick=function(){show(k+1,true)};
+  bar.appendChild(p);bar.appendChild(n);s.appendChild(bar);
+});
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=idx(a.getAttribute('href'));closeMenus();show(k,true)})});
+gbtns.forEach(function(b){b.addEventListener('click',function(e){
+  e.stopPropagation();var m=b.nextElementSibling,open=m.classList.contains('open');closeMenus();
+  if(!open){var r=b.getBoundingClientRect();m.classList.add('open');
+    var w=m.offsetWidth;m.style.top=r.bottom+'px';m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+    b.setAttribute('aria-expanded','true')}})});
+document.addEventListener('click',closeMenus);
+window.addEventListener('resize',closeMenus);
+nav.querySelector('.in').addEventListener('scroll',closeMenus);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeMenus();return}
+  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight'){show(cur+1,true);e.preventDefault()}
+  if(e.key==='ArrowLeft'){show(cur-1,true);e.preventDefault()}
+});
+window.addEventListener('hashchange',function(){show(idx(location.hash),false)});
+show(location.hash?idx(location.hash):0,false);
+})();
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>
