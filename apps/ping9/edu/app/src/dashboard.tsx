@@ -15,6 +15,7 @@ import { NoticeSection } from "./notices";
 import { TopologyThumb } from "./topology-thumb";
 import { WithdrawButton } from "./withdraw";
 import { ThemePick } from "./theme-pick";
+import { AntarcticSlgDashboard } from "./slg-antarctic-dashboard";
 
 /** 마지막 활동일부터 거슬러 올라가는 연속 학습일 */
 function streak(passed: ReadonlyMap<string, string>): number {
@@ -80,6 +81,8 @@ export function Dashboard({ session, lessons, passed, onPick, section, onSignOut
   const [lessonClasses, setLessonClasses] = useState<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
   // 반 랭킹 — 반 id → 순위표. null은 RPC 실패(마이그레이션 미적용 등) (E6.36)
   const [boards, setBoards] = useState<Record<string, LeaderboardEntry[] | null>>({});
+  // 기본 홈은 남극 SLG 전술 지도 — 원하면 클래식 목록 보기로 토글 가능
+  const [classicView, setClassicView] = useState(false);
 
   // 표시 반 매핑 — 게스트도 읽을 수 있어야 제한 레슨을 걸러낸다
   useEffect(() => {
@@ -639,6 +642,29 @@ export function Dashboard({ session, lessons, passed, onPick, section, onSignOut
     );
   }
 
+  if (!classicView) {
+    return (
+      <AntarcticSlgDashboard
+        session={session}
+        visibleLessons={visibleLessons}
+        allLessons={lessons}
+        passed={passed}
+        resume={resume}
+        days={days}
+        weekActive={weekActive}
+        weeklyGoal={weeklyGoal}
+        assignments={assignments}
+        pendingAssignments={pendingAssignments}
+        doneAssignments={doneAssignments}
+        classes={classes}
+        notices={notices}
+        onPick={onPick}
+        onSignOut={onSignOut}
+        onSwitchClassic={() => setClassicView(true)}
+      />
+    );
+  }
+
   return (
     <EduShell session={session} nav="dashboard" items={studentNav(session.guest)} onSignOut={onSignOut}>
       <div className="edu-top">
@@ -659,6 +685,9 @@ export function Dashboard({ session, lessons, passed, onPick, section, onSignOut
           <p className="sub">{session.guest ? "로그인 없이 바로 실습 중" : session.email}</p>
           {session.guest && <p className="edu-note">진도는 이 브라우저에만 저장돼요 — <a href="#/signup">가입</a>하면 계정에 남습니다</p>}
         </div>
+        <button type="button" className="edu-btn-pop" onClick={() => setClassicView(false)}>
+          ← 남극 SLG 지도로 돌아가기
+        </button>
       </div>
 
       {/* 섹션은 사이드바로 통합됐다 (E6.44) — 바로가기 칩은 없앤다 */}
