@@ -284,7 +284,7 @@ function renderTacticalPanel() {
             <div class="tactical-item-sub">네트워크 패킷 시뮬레이터</div>
           </span>
         </span>
-        <span class="tactical-badge">SSO</span>
+        <span class="tactical-badge">이동</span>
       </a>
       <a class="tactical-item" href="https://linux.compazplay.com/" target="_blank" rel="noopener noreferrer">
         <span class="tactical-item-left">
@@ -294,7 +294,7 @@ function renderTacticalPanel() {
             <div class="tactical-item-sub">가상 터미널 실습 랩</div>
           </span>
         </span>
-        <span class="tactical-badge">SSO</span>
+        <span class="tactical-badge">이동</span>
       </a>
       <a class="tactical-item" href="https://data.compazplay.com/" target="_blank" rel="noopener noreferrer">
         <span class="tactical-item-left">
@@ -304,7 +304,7 @@ function renderTacticalPanel() {
             <div class="tactical-item-sub">EDA · 통계 · 회귀 · 대시보드</div>
           </span>
         </span>
-        <span class="tactical-badge">SSO</span>
+        <span class="tactical-badge">이동</span>
       </a>
       ${DEEP_GUIDES.map(
         (g) => `

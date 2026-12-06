@@ -43,7 +43,7 @@ export const VISIBILITY_LABELS: Record<SiteVisibility, string> = {
 };
 
 export const AUTH_MODE_LABELS: Record<SiteAuthMode, string> = {
-  supabase_sso: "SSO 통합 로그인",
+  supabase_sso: "통합 계정 연동",
   link: "외부 링크",
 };
 

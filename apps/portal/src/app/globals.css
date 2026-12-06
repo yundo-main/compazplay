@@ -343,3 +343,116 @@ body {
   transform: translateY(-3px);
   filter: brightness(1.06);
 }
+
+/* ==========================================================================
+   compazplay Main Portal — Strategy SLG 6-Zone Command Stage
+   (compazplay-strategy-slg-ui skill · Medieval × Modern Blend)
+   ========================================================================== */
+.portal-slg-stage {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #140f0b;
+  color: #f5efe3;
+}
+
+.portal-slg-grid {
+  background-image:
+    linear-gradient(30deg, rgba(245, 239, 227, 0.05) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(245, 239, 227, 0.05) 1px, transparent 1px);
+  background-size: 56px 32px;
+  mix-blend-mode: overlay;
+}
+
+.portal-slg-vignette {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(14, 10, 7, 0.64) 0%,
+      rgba(14, 10, 7, 0.06) 18%,
+      rgba(14, 10, 7, 0.08) 64%,
+      rgba(14, 10, 7, 0.8) 100%
+    ),
+    radial-gradient(ellipse at center, transparent 48%, rgba(12, 9, 6, 0.54) 100%);
+}
+
+.portal-slg-route {
+  fill: none;
+  stroke: rgba(240, 201, 122, 0.42);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.3s, stroke-width 0.3s;
+}
+
+.portal-slg-route-open {
+  stroke: rgba(126, 227, 202, 0.82);
+  stroke-width: 2.6;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 6px rgba(72, 168, 148, 0.65));
+}
+
+@keyframes portalTilePulse {
+  0%,
+  100% {
+    transform: perspective(120px) rotateX(48deg) rotateZ(45deg) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: perspective(120px) rotateX(48deg) rotateZ(45deg) scale(1.13);
+    opacity: 1;
+  }
+}
+
+.portal-slg-tile {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portal-slg-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  transform: perspective(120px) rotateX(48deg) rotateZ(45deg);
+  background: rgba(212, 166, 87, 0.2);
+  border: 2px solid rgba(240, 201, 122, 0.65);
+  box-shadow: 0 0 16px rgba(212, 166, 87, 0.3);
+  transition: all 0.25s ease;
+}
+
+.portal-slg-tile-open::before {
+  background: rgba(72, 168, 148, 0.34);
+  border-color: #7ee3ca;
+  box-shadow: 0 0 22px rgba(72, 168, 148, 0.6);
+}
+
+.portal-slg-tile-active::before {
+  background: rgba(240, 201, 122, 0.38);
+  border-color: #fff2c6;
+  box-shadow: 0 0 26px rgba(240, 201, 122, 0.85);
+  animation: portalTilePulse 1.9s ease-in-out infinite;
+}
+
+.portal-slg-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 166, 87, 0.45) rgba(14, 10, 7, 0.35);
+}
+
+.portal-slg-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.portal-slg-scroll::-webkit-scrollbar-track {
+  background: rgba(14, 10, 7, 0.35);
+}
+
+.portal-slg-scroll::-webkit-scrollbar-thumb {
+  background: rgba(212, 166, 87, 0.45);
+  border-radius: 999px;
+}

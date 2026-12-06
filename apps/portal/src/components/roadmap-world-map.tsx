@@ -1272,7 +1272,7 @@ export function RoadmapWorldMap({
                             {st.bundle
                               ? `${st.realm.subject.split(" ")[0]} · ${st.progressPercent}%`
                               : st.realm.directSiteUrl
-                                ? `${st.realm.subject.split(" ")[0]} · SSO 이동`
+                                ? `${st.realm.subject.split(" ")[0]} · 바로 이동`
                                 : isOpen
                                   ? `${st.realm.subject.split(" ")[0]} · ${st.progressPercent}%`
                                   : "관문 대기 · 자격 인증"}
@@ -1738,7 +1738,7 @@ export function RoadmapWorldMap({
                             {st.bundle
                               ? `${st.realm.subject.split(" ")[0]} · ${st.progressPercent}%`
                               : st.realm.directSiteUrl
-                                ? `${st.realm.subject.split(" ")[0]} · SSO 이동`
+                                ? `${st.realm.subject.split(" ")[0]} · 바로 이동`
                                 : isOpen
                                   ? `${st.realm.subject.split(" ")[0]} · ${st.progressPercent}%`
                                   : "관문 대기 · 자격 인증"}
@@ -1969,7 +1969,7 @@ export function RoadmapWorldMap({
                   </p>
                   <p className="text-xs text-[#695237] leading-relaxed">
                     {pendingVoyageState.realm.directSiteUrl
-                      ? `${pendingVoyageState.realm.directSiteUrl.replace(/^https?:\/\//, "")} · 현재 로그인 계정(Google SSO) 그대로 항해하여 접속합니다.`
+                      ? `${pendingVoyageState.realm.directSiteUrl.replace(/^https?:\/\//, "")} · 현재 계정 그대로 항해하여 접속합니다.`
                       : `${pendingVoyageState.realm.subject} 대륙 탐사 지도로 출항합니다.`}
                   </p>
                 </div>
@@ -2241,7 +2241,7 @@ export function RoadmapWorldMap({
             >
               <div className="font-semibold text-[var(--patina)] flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4" />
-                <span>SSO 실습 대륙 오픈</span>
+                <span>실습 대륙 오픈</span>
               </div>
               <p className="text-[var(--fg-muted)] leading-relaxed">
                 현재 로그인한 compazplay 계정 그대로 바로 이동해 실습할 수 있습니다.
@@ -2363,7 +2363,7 @@ export function RoadmapWorldMap({
                             : "var(--primary)",
                       }}
                     >
-                      {st.bundle ? `${st.progressPercent}%` : "SSO"}
+                      {st.bundle ? `${st.progressPercent}%` : "입장"}
                     </span>
                   </button>
                 );
@@ -2495,7 +2495,7 @@ export function RoadmapWorldMap({
                   {st.bundle
                     ? ` · ${st.progressPercent}%`
                     : st.realm.directSiteUrl
-                      ? " · SSO"
+                      ? " · 입장"
                       : ""}
                 </button>
               );
@@ -2556,7 +2556,7 @@ export function RoadmapWorldMap({
               </div>
             ) : selectedState.realm.directSiteUrl ? (
               <p className="text-xs text-[#e5be76] leading-relaxed">
-                SSO 실습 대륙이 열려 있습니다. 아래 버튼으로 바로 이동해 학습을 시작하세요.
+                실습 대륙이 열려 있습니다. 아래 버튼으로 바로 이동해 학습을 시작하세요.
               </p>
             ) : selectedState.visibility === "gated" ? (
               <div className="space-y-2 text-xs text-[#d9c7aa]">

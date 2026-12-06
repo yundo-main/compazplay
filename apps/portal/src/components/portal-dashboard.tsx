@@ -1,39 +1,37 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowUpRight,
   Award,
   BookOpen,
-  Calendar,
   CheckCircle2,
-  Circle,
   Clock,
   Compass,
   Globe2,
-  List,
   LogOut,
   Map as MapIcon,
-  MessageSquare,
-  PlayCircle,
+  Play,
   Search,
   Settings,
   ShieldCheck,
   Sparkles,
+  X,
 } from "lucide-react";
+import { updateMyStepProgress } from "@/app/roadmap/actions";
 import { CompassLogo } from "@/components/compass-logo";
 import { ExplorerStudyView } from "@/components/explorer-study-view";
+import { PortalIntroOverlay } from "@/components/portal-intro-overlay";
 import { RoadmapVoyageMap } from "@/components/roadmap-voyage-map";
 import { RoadmapWorldMap } from "@/components/roadmap-world-map";
-import { updateMyStepProgress } from "@/app/roadmap/actions";
 import {
-  EXPLORER_REALMS,
   buildExplorerPreviewData,
   computeStudySummary,
   computeWorldRealmStates,
+  EXPLORER_REALMS,
   matchBundleToRealmKey,
+  REALM_ORDER,
   type PortalCertification,
   type RealmKey,
 } from "@/lib/explorer-world";
@@ -45,8 +43,6 @@ import {
   type SiteCategory,
 } from "@/lib/portal-types";
 import {
-  LEVEL_LABELS,
-  ROADMAP_STATUS_LABELS,
   STEP_STATUS_LABELS,
   type MergedRoadmapStep,
   type StepStatus,
@@ -63,15 +59,67 @@ interface PortalDashboardProps {
   supabaseConfigured: boolean;
 }
 
-type ExplorerViewMode = "world" | "detail" | "study" | "list";
+type ModalKind = null | "globe" | "study" | "sites" | "roadmap";
+type RightPanelTab = "open" | "realms";
 
-const STATUS_OPTIONS: StepStatus[] = ["todo", "in_progress", "completed", "blocked"];
+const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v1";
 
-const CATEGORIES: Array<{ value: "all" | SiteCategory; label: string }> = [
-  { value: "all", label: "전체 영역" },
+const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
+  git: { x: 50, y: 16, shortLabel: "북극 Git" },
+  sweng: { x: 22, y: 23, shortLabel: "청사진 SW" },
+  linux: { x: 15, y: 48, shortLabel: "쉘리아 리눅스" },
+  python: { x: 35, y: 36, shortLabel: "피토니아" },
+  sql: { x: 63, y: 34, shortLabel: "타불라 SQL" },
+  data: { x: 71, y: 22, shortLabel: "메트리카 데이터" },
+  ml: { x: 81, y: 48, shortLabel: "그라디엔트 ML" },
+  agent: { x: 91, y: 58, shortLabel: "오케스트라 AI" },
+  network: { x: 88, y: 73, shortLabel: "남극 Ping9" },
+};
+
+const REALM_BRIEFINGS: Record<RealmKey, { headline: string; body: string }> = {
+  network: {
+    headline: "남극 Ping9 기지 · 네트워크 패킷 실전 연구소",
+    body: "가상 라우터·스위치·방화벽 토폴로지를 직접 연결하고 패킷 흐름을 눈으로 확인하는 네트워크 실습 대륙입니다. 지금 바로 출항해 실전 과제를 수행해 보세요.",
+  },
+  linux: {
+    headline: "쉘리아 대륙 · 리눅스 쉘 실습 랩",
+    body: "브라우저 속 가상 리눅스 터미널에서 파일시스템·권한·프로세스·네트워크 명령어를 10개 거점 항로로 단계별 실습할 수 있습니다.",
+  },
+  sweng: {
+    headline: "청사진 군도 · SW 공학 전략 아카데미",
+    body: "설계 길드 전략가 4인과 대화·의사결정을 거치며 요구사항(SRS), SDLC, UML 2.5, 디자인 패턴, QA 배포까지 정복하는 대화형 SW 공학 대륙입니다.",
+  },
+  data: {
+    headline: "메트리카 평원 · 데이터 분석 전략 아카데미",
+    body: "관측 길드 멘토 4인과 함께 EDA, 통계 정제, 가설검정·A/B 테스트, 회귀 모델링, 의사결정 대시보드 6단계 실습을 진행하는 데이터 분석 대륙입니다.",
+  },
+  git: {
+    headline: "북극 Git 보관소 · 버전 관리 기초 권역",
+    body: "저장소 초기화부터 브랜치 분기·병합, PR 협업, 충돌 해결까지 개발 협업의 핵심 항로를 익히는 북극 권역입니다.",
+  },
+  sql: {
+    headline: "타불라 반도 · SQL 데이터베이스 권역",
+    body: "SELECT 필터링, JOIN 결합, GROUP BY 집계, 인덱스 최적화까지 관계형 데이터베이스의 뼈대를 다지는 북동부 권역입니다.",
+  },
+  python: {
+    headline: "피토니아 제도 · 파이썬 기초 권역",
+    body: "자료구조, 함수, 모듈화와 자동화 스크립트 기초를 다져 데이터·AI 대륙으로 나아가는 서부 제도입니다.",
+  },
+  ml: {
+    headline: "그라디엔트 고원 · 머신러닝 심화 대륙",
+    body: "지도·비지도 학습, 피처 엔지니어링, 교차검증과 모델 평가 파이프라인을 탐험하는 동부 고원입니다. 곧 정식 출항이 열립니다.",
+  },
+  agent: {
+    headline: "오케스트라 군도 · AI 에이전트 심화 대륙",
+    body: "도구 호출, 워크플로우 설계, 멀티에이전트 협업을 구축하는 최종 항해 권역입니다. 곧 정식 출항이 열립니다.",
+  },
+};
+
+const CATEGORY_TABS: Array<{ value: "all" | SiteCategory; label: string }> = [
+  { value: "all", label: "전체" },
   { value: "course", label: "정규 과정" },
   { value: "lab", label: "실습 랩" },
-  { value: "docs", label: "문서·가이드" },
+  { value: "docs", label: "문서 · 가이드" },
   { value: "tool", label: "학습 도구" },
 ];
 
@@ -98,19 +146,41 @@ export function PortalDashboard({
   const [selectedId, setSelectedId] = useState<string>(
     (isEmptyAccount ? previewSeed.bundles : initialBundles)[0]?.assignment.id ?? ""
   );
-  const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>(() => {
-    const first = (isEmptyAccount ? previewSeed.bundles : initialBundles)[0];
-    return first ? matchBundleToRealmKey(first) : "network";
-  });
-  const [viewMode, setViewMode] = useState<ExplorerViewMode>("world");
-  const [worldFullscreen, setWorldFullscreen] = useState(false);
+  const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
+  const [rightTab, setRightTab] = useState<RightPanelTab>("open");
+  const [dialogueVisible, setDialogueVisible] = useState(true);
+  const [activeModal, setActiveModal] = useState<ModalKind>(null);
+  const [introOpen, setIntroOpen] = useState(false);
+
+  // Site Directory Filters (inside modal)
+  const [selectedCategory, setSelectedCategory] = useState<"all" | SiteCategory>("all");
+  const [query, setQuery] = useState("");
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  // SSO Site Directory Filters
-  const [selectedCategory, setSelectedCategory] = useState<"all" | SiteCategory>("all");
-  const [query, setQuery] = useState("");
+  // First-visit opening intro check
+  useEffect(() => {
+    try {
+      const seen = window.localStorage.getItem(INTRO_SEEN_KEY);
+      if (!seen) {
+        setIntroOpen(true);
+      }
+    } catch {
+      // ignore storage restrictions
+    }
+  }, []);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    function onKeyDown(ev: KeyboardEvent) {
+      if (ev.key === "Escape" && activeModal !== null) {
+        setActiveModal(null);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeModal]);
 
   const activeBundle =
     bundles.find((b) => b.assignment.id === selectedId) ?? bundles[0] ?? null;
@@ -128,23 +198,43 @@ export function PortalDashboard({
   const activeSites = useMemo(() => sites.filter((s) => s.is_active), [sites]);
 
   const filteredSites = useMemo(() => {
-    const keyword = query.trim().toLowerCase();
+    const q = query.trim().toLowerCase();
     return activeSites.filter((site) => {
-      if (selectedCategory !== "all" && site.category !== selectedCategory) return false;
-      if (!keyword) return true;
-      return (
-        site.title.toLowerCase().includes(keyword) ||
-        (site.description ?? "").toLowerCase().includes(keyword) ||
-        (site.badge ?? "").toLowerCase().includes(keyword) ||
-        site.slug.toLowerCase().includes(keyword)
-      );
+      const matchesCategory = selectedCategory === "all" || site.category === selectedCategory;
+      const matchesQuery =
+        q.length === 0 ||
+        site.title.toLowerCase().includes(q) ||
+        (site.description ?? "").toLowerCase().includes(q) ||
+        site.slug.toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
     });
   }, [activeSites, selectedCategory, query]);
 
-  const primarySite = activeSites[0];
+  const openRealmStates = useMemo(
+    () => realmStates.filter((r) => Boolean(r.realm.directSiteUrl)),
+    [realmStates]
+  );
 
-  function handleSelectRealm(realmKey: RealmKey) {
+  const selectedRealmState =
+    realmStates.find((r) => r.realm.key === selectedRealmKey) ?? realmStates[0];
+  const selectedBriefing = REALM_BRIEFINGS[selectedRealmKey];
+
+  const primarySite = activeSites[0] ?? null;
+  const openLaunchUrl =
+    selectedRealmState.realm.directSiteUrl ?? primarySite?.url ?? "https://ping9.compazplay.com";
+
+  function handleCompleteIntro() {
+    setIntroOpen(false);
+    try {
+      window.localStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch {
+      // ignore
+    }
+  }
+
+  function handleSelectRealm(realmKey: RealmKey, openDialogue = true) {
     setSelectedRealmKey(realmKey);
+    if (openDialogue) setDialogueVisible(true);
     const matching = bundles.find((b) => matchBundleToRealmKey(b) === realmKey);
     if (matching) {
       setSelectedId(matching.assignment.id);
@@ -152,14 +242,15 @@ export function PortalDashboard({
   }
 
   function handleEnterRealmDetail(realmKey: RealmKey) {
-    handleSelectRealm(realmKey);
+    handleSelectRealm(realmKey, false);
     const matching = bundles.find((b) => matchBundleToRealmKey(b) === realmKey);
     if (matching) {
-      setViewMode("detail");
+      setActiveModal("roadmap");
     } else {
-      setFeedbackBanner(
-        `${EXPLORER_REALMS[realmKey].name} 과정은 아직 배정되지 않았습니다. 강사 배정 후 대륙 탐사 지도를 이용할 수 있습니다.`
-      );
+      const directUrl = EXPLORER_REALMS[realmKey].directSiteUrl;
+      if (directUrl && typeof window !== "undefined") {
+        window.open(directUrl, "_blank", "noopener,noreferrer");
+      }
     }
   }
 
@@ -170,7 +261,7 @@ export function PortalDashboard({
       return next;
     });
     setFeedbackBanner(
-      `${EXPLORER_REALMS[realmKey].stageCertTitle} 인증이 반영되었습니다. 나의 서재 기록부에서도 확인할 수 있습니다.`
+      `${EXPLORER_REALMS[realmKey].stageCertTitle} 인증이 반영되었습니다. 나의 서재에서 확인해 보세요.`
     );
   }
 
@@ -183,7 +274,7 @@ export function PortalDashboard({
     setBundles((prev) =>
       prev.map((bundle) => {
         if (bundle.assignment.id !== assignmentId) return bundle;
-        const nextSteps = bundle.steps.map((step) => {
+        const nextSteps: MergedRoadmapStep[] = bundle.steps.map((step) => {
           if (step.key !== stepKey) return step;
           const effectiveStatus: StepStatus = step.ping9Passed ? "completed" : status;
           return {
@@ -229,9 +320,7 @@ export function PortalDashboard({
     applyLocalUpdate(activeBundle.assignment.id, step.key, nextStatus, note);
 
     if (isPreviewMode) {
-      setFeedbackBanner(
-        "미리보기 모드에 탐험 기록이 반영되었습니다. 과정이 배정되면 계정에 영구 저장됩니다."
-      );
+      setFeedbackBanner("미리보기 모드에 탐험 기록이 반영되었습니다.");
       return;
     }
 
@@ -247,726 +336,813 @@ export function PortalDashboard({
     });
   }
 
+  const totalSteps = studySummary.totalAssignedSteps || 1;
+  const stepPct = Math.min(100, Math.round((studySummary.totalCompletedSteps / totalSteps) * 100));
+  const openPct = Math.round((openRealmStates.length / REALM_ORDER.length) * 100);
+  const stagePct = Math.min(100, studySummary.stageCertCount * 20);
+  const offlinePct = Math.min(100, studySummary.offlineCertCount * 25);
+
   return (
-    <div className="min-h-screen">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/92 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <main className="portal-slg-stage" aria-label="compazplay 탐험 지도 본부">
+      {/* 1. Background Grand World Map */}
+      <section className="absolute inset-0 overflow-hidden bg-[#182928]" aria-label="compazplay 세계 지도">
+        <img
+          src="/images/portal-world-map.jpg"
+          alt="compazplay 대항해 세계 지도"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="portal-slg-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
+
+        {/* Nautical Routes from Central Compass Citadel (50, 46) */}
+        <svg
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {REALM_ORDER.map((key) => {
+            const pt = REALM_MAP_COORDS[key];
+            const isOpen = Boolean(EXPLORER_REALMS[key].directSiteUrl);
+            const mx = (50 + pt.x) / 2;
+            const my = (46 + pt.y) / 2 - 2.5;
+            return (
+              <path
+                key={`route-${key}`}
+                d={`M 50 46 Q ${mx} ${my} ${pt.x} ${pt.y}`}
+                className={isOpen ? "portal-slg-route portal-slg-route-open" : "portal-slg-route"}
+              />
+            );
+          })}
+        </svg>
+
+        {/* Central Compass Hub Marker */}
+        <button
+          type="button"
+          onClick={() => setActiveModal("study")}
+          style={{ left: "50%", top: "46%" }}
+          title="윤도 본부 · 나의 서재 열기"
+          className="absolute z-10 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 cursor-pointer group"
+        >
+          <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
+            <CompassLogo className="w-10 h-10" />
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/60 bg-[#140f0b]/92 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] shadow-lg whitespace-nowrap">
+            <span>윤도 본부</span>
+            <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">HQ</span>
+          </span>
+        </button>
+
+        {/* 9 Realm Territory Markers */}
+        {realmStates.map((st) => {
+          const pt = REALM_MAP_COORDS[st.realm.key];
+          const isOpen = Boolean(st.realm.directSiteUrl);
+          const isSelected = selectedRealmKey === st.realm.key;
+          return (
+            <button
+              key={st.realm.key}
+              type="button"
+              onClick={() => handleSelectRealm(st.realm.key, true)}
+              style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
+              aria-label={`${st.realm.name} (${st.realm.subject}) 선택`}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 cursor-pointer transition hover:scale-105 ${
+                isSelected ? "z-20" : "z-10"
+              }`}
+            >
+              <span
+                className={`portal-slg-tile ${
+                  isSelected
+                    ? "portal-slg-tile-active"
+                    : isOpen
+                      ? "portal-slg-tile-open"
+                      : ""
+                }`}
+              >
+                <span
+                  className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-[11px] font-mono font-extrabold shadow-lg ${
+                    isOpen
+                      ? "border-[#7ee3ca] bg-[#153932]/95 text-[#7ee3ca]"
+                      : "border-[#d4a657]/75 bg-[#18120d]/92 text-[#f0c97a]"
+                  }`}
+                >
+                  {isOpen ? (
+                    <Compass className="h-4 w-4" />
+                  ) : st.bundle ? (
+                    `${st.progressPercent}%`
+                  ) : (
+                    <MapIcon className="h-3.5 w-3.5 opacity-80" />
+                  )}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/45 bg-[#140f0b]/92 px-2 py-0.5 shadow-lg whitespace-nowrap">
+                <span className="text-[11.5px] font-bold text-[#f5efe3]">{pt.shortLabel}</span>
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[9.5px] font-extrabold ${
+                    isOpen
+                      ? "bg-[#48a894]/30 text-[#7ee3ca]"
+                      : st.bundle
+                        ? "bg-[#e29d47]/28 text-[#ffe3a8]"
+                        : "bg-[#d4a657]/18 text-[#d4a657]"
+                  }`}
+                >
+                  {isOpen ? "입장" : st.bundle ? `${st.progressPercent}%` : "예정"}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </section>
+
+      {/* 2. Top Commander & Explorer Metrics HUD Bar */}
+      <header className="absolute top-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#d4a657]/40 bg-gradient-to-b from-[#110c08]/95 to-[#18120d]/86 px-3.5 py-2 backdrop-blur-md">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Link
             href="/"
             onClick={() => {
-              setViewMode("world");
-              setWorldFullscreen(false);
-              setSelectedCategory("all");
-              setQuery("");
-              if (typeof window !== "undefined") {
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }
+              setActiveModal(null);
+              setDialogueVisible(true);
+              setSelectedRealmKey("network");
             }}
-            title="compazplay 메인 페이지로 돌아가기"
-            aria-label="compazplay 메인 페이지로 돌아가기"
-            className="flex items-center gap-3 min-w-0 rounded-xl transition hover:opacity-85"
+            title="compazplay 메인 지도실로 돌아가기"
+            aria-label="compazplay 메인 지도실로 돌아가기"
+            className="inline-flex items-center gap-2 rounded-full border border-[#d4a657]/45 bg-[#221a13]/90 py-0.5 pl-0.5 pr-3 transition hover:border-[#f0c97a]"
           >
-            <CompassLogo className="w-9 h-9" />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-bold tracking-wide truncate">
-                  compazplay
-                </span>
-                <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full border border-[var(--border)] text-[11px] font-medium bg-[var(--surface-subtle)] text-[var(--fg-muted)]">
-                  탐험가의 서재 · 나의 지평선
-                </span>
-              </div>
-            </div>
+            <CompassLogo className="w-8 h-8" />
+            <span className="flex flex-col leading-tight">
+              <span className="font-display text-[13px] font-bold text-[#f0c97a]">compazplay</span>
+              <span className="text-[10px] text-[#b8a58b]">윤도 본부 · 통합 지도실</span>
+            </span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <a
-              href="#education-sites"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--primary)] text-xs font-medium transition"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-[var(--patina)]" />
-              <span>교육 사이트 ({activeSites.length})</span>
-            </a>
-
-            {!supabaseConfigured && (
-              <Link
-                href="/login"
-                className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--primary)] text-xs font-medium transition"
-              >
-                로그인 화면
-              </Link>
-            )}
-
-            {(isAdmin || isTeacher) && (
-              <Link
-                href="/admin/roadmaps"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] hover:border-[var(--primary)] text-xs font-semibold transition"
-              >
-                <Settings className="w-3.5 h-3.5 text-[var(--primary)]" />
-                <span>로드맵·인증 관리</span>
-              </Link>
-            )}
-
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--primary)] text-xs font-medium transition"
-              >
-                <span>사이트 관리</span>
-              </Link>
-            )}
-
-            <div className="hidden lg:flex items-center gap-2 pl-2.5 ml-1 border-l border-[var(--border)] text-xs">
-              <span className="text-[var(--fg-muted)] max-w-[170px] truncate">{userEmail}</span>
+          <div className="hidden md:flex items-center gap-2.5 border-l border-[#d4a657]/25 pl-2.5">
+            <div className="flex flex-col leading-tight">
+              <strong className="text-xs text-[#f5efe3]">{studySummary.currentLevel.title}</strong>
+              <span className="font-mono text-[10px] text-[#d4a657] max-w-[150px] truncate">
+                {userEmail}
+              </span>
             </div>
-
-            {supabaseConfigured && (
-              <form action="/auth/signout" method="post">
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[var(--border)] hover:border-[var(--danger)] hover:text-[var(--danger)] text-xs font-medium transition cursor-pointer"
-                  title="로그아웃"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">로그아웃</span>
-                </button>
-              </form>
-            )}
           </div>
+        </div>
+
+        {/* 4 Explorer Metrics (matching SLG Resource Strip) */}
+        <div className="hidden lg:flex items-center gap-2" aria-label="탐험가 4대 지표">
+          <div className="min-w-[88px] rounded-lg border border-[#d4a657]/25 bg-[#0e0a07]/70 px-2.5 py-1">
+            <div className="flex items-center justify-between gap-2 text-[10px]">
+              <span className="text-[#b8a58b] font-semibold">열린 대륙</span>
+              <span className="font-mono font-bold text-[#f5efe3] tabular-nums">
+                {openRealmStates.length}/{REALM_ORDER.length}
+              </span>
+            </div>
+            <div className="mt-1 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full rounded-full bg-[#48a894]" style={{ width: `${openPct}%` }} />
+            </div>
+          </div>
+
+          <div className="min-w-[88px] rounded-lg border border-[#d4a657]/25 bg-[#0e0a07]/70 px-2.5 py-1">
+            <div className="flex items-center justify-between gap-2 text-[10px]">
+              <span className="text-[#b8a58b] font-semibold">완료 단계</span>
+              <span className="font-mono font-bold text-[#f5efe3] tabular-nums">
+                {studySummary.totalCompletedSteps}/{studySummary.totalAssignedSteps || 0}
+              </span>
+            </div>
+            <div className="mt-1 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full rounded-full bg-[#d4a657]" style={{ width: `${stepPct}%` }} />
+            </div>
+          </div>
+
+          <div className="min-w-[84px] rounded-lg border border-[#d4a657]/25 bg-[#0e0a07]/70 px-2.5 py-1">
+            <div className="flex items-center justify-between gap-2 text-[10px]">
+              <span className="text-[#b8a58b] font-semibold">단계 인증</span>
+              <span className="font-mono font-bold text-[#f5efe3] tabular-nums">
+                {studySummary.stageCertCount}건
+              </span>
+            </div>
+            <div className="mt-1 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full rounded-full bg-[#e29d47]" style={{ width: `${stagePct}%` }} />
+            </div>
+          </div>
+
+          <div className="min-w-[84px] rounded-lg border border-[#d4a657]/25 bg-[#0e0a07]/70 px-2.5 py-1">
+            <div className="flex items-center justify-between gap-2 text-[10px]">
+              <span className="text-[#b8a58b] font-semibold">공인 인증</span>
+              <span className="font-mono font-bold text-[#f5efe3] tabular-nums">
+                {studySummary.offlineCertCount}건
+              </span>
+            </div>
+            <div className="mt-1 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#6db8d4]"
+                style={{ width: `${offlinePct}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Right HUD Controls */}
+        <div className="flex items-center gap-1.5">
+          {(isAdmin || isTeacher) && (
+            <Link
+              href="/admin/roadmaps"
+              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/40 bg-[#221912]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              <span>로드맵 관리</span>
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="hidden md:inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a]"
+            >
+              <span>사이트 관리</span>
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => setIntroOpen(true)}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white cursor-pointer"
+            title="시작 인트로 다시 보기"
+          >
+            <Play className="h-3 w-3 text-[#f0c97a]" />
+            <span className="hidden sm:inline">인트로</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setDialogueVisible((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white cursor-pointer"
+          >
+            <span>{dialogueVisible ? "지도 크게 보기" : "브리핑 열기"}</span>
+          </button>
+          {supabaseConfigured ? (
+            <form action="/auth/signout" method="post">
+              <button
+                type="submit"
+                title="로그아웃"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/30 bg-[#1e1712]/85 px-2 py-1.5 text-[11px] font-semibold text-[#b8a58b] transition hover:border-[#d96b59] hover:text-[#ffb3a7] cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </form>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex items-center rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3]"
+            >
+              로그인
+            </Link>
+          )}
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {!supabaseConfigured && (
-          <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-4 py-3 text-xs text-[var(--fg-muted)] flex flex-wrap items-center justify-between gap-2">
-            <span>
-              <strong className="text-[var(--primary)]">초안 미리보기 모드</strong> —{" "}
-              <code>.env.local</code>에 Supabase 키를 연결하면 통합 로그인·권한·인증 DB가 즉시
-              활성화됩니다.
-            </span>
-          </div>
-        )}
-
-        {isEmptyAccount && supabaseConfigured && (
-          <div
-            className="rounded-2xl border border-[var(--border-strong)] px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
-            style={{ backgroundColor: "var(--brass-soft)" }}
+      {/* 3. Right Tactical Panel (열린 대륙 / 9대 권역) */}
+      <aside
+        className="hidden md:block absolute top-[62px] right-3.5 z-20 w-[248px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/90 shadow-2xl backdrop-blur-md"
+        aria-label="대륙 및 교육 사이트 바로가기"
+      >
+        <div className="grid grid-cols-2 border-b border-[#d4a657]/35 bg-[#0e0a07]/60">
+          <button
+            type="button"
+            onClick={() => setRightTab("open")}
+            className={`py-2 text-xs font-bold transition cursor-pointer ${
+              rightTab === "open"
+                ? "bg-[#d4a657]/18 text-[#f0c97a] shadow-[inset_0_-2px_0_#f0c97a]"
+                : "text-[#b8a58b] hover:text-[#f5efe3]"
+            }`}
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <Compass className="w-4 h-4 text-[var(--primary)] shrink-0" />
-              <span className="text-[var(--fg)] leading-relaxed">
-                <strong className="text-[var(--primary)]">탐험가의 서재 미리보기 모드</strong> —
-                배정된 개인 로드맵이 아직 없어 북극 Git · 남극 Ping9 · 오프라인 공인인증 예시로
-                보여드립니다. 강사가 과정을 배정하면 내 실제 진도로 자동 전환됩니다.
-              </span>
-            </div>
-            {(isAdmin || isTeacher) && (
-              <Link
-                href="/admin/roadmaps"
-                className="shrink-0 px-3 py-1.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)] text-xs font-semibold transition"
-              >
-                로드맵·인증 배정하기
-              </Link>
-            )}
-          </div>
-        )}
+            열린 대륙 ({activeSites.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setRightTab("realms")}
+            className={`py-2 text-xs font-bold transition cursor-pointer ${
+              rightTab === "realms"
+                ? "bg-[#d4a657]/18 text-[#f0c97a] shadow-[inset_0_-2px_0_#f0c97a]"
+                : "text-[#b8a58b] hover:text-[#f5efe3]"
+            }`}
+          >
+            전체 권역 (9)
+          </button>
+        </div>
 
-        {/* Compact Explorer Identity Hero + Live Growth & SSO Summary */}
-        <section className="rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 sm:p-6 cartographic-grid shadow-sm">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="space-y-2 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold border border-[var(--border-strong)]"
-                  style={{ backgroundColor: "var(--brass-soft)", color: "var(--primary)" }}
-                >
-                  <Compass className="w-3.5 h-3.5" />
-                  <span>COMPAZPLAY · 탐험가의 서재</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("study")}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--primary)] transition cursor-pointer"
-                >
-                  <BookOpen className="w-3 h-3 text-[var(--primary)]" />
-                  <span>{studySummary.currentLevel.title}</span>
-                </button>
-                {studySummary.offlineCertCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("study")}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold text-[#fdfaf3] cursor-pointer"
-                    style={{ backgroundColor: "#992a22" }}
-                  >
-                    <Award className="w-3 h-3" />
-                    <span>오프라인 공인인증 {studySummary.offlineCertCount}건</span>
-                  </button>
-                )}
-              </div>
-
-              <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight leading-snug">
-                나의 지평선을 넓히고, 서재에 성장과 공인인증을 기록해 보세요
-              </h1>
-              <p className="text-xs sm:text-sm text-[var(--fg-muted)] leading-relaxed">
-                북극 Git 보관소와 남극 Ping9 기지를 비롯한 탐험 지도, 개인 서재 캡스톤 유물,
-                그리고 연결된 교육 사이트까지 이 메인 화면에서 한 번에 이용할 수 있습니다.
-              </p>
-            </div>
-
-            {/* Right KPI Strip + Quick Primary SSO Launch */}
-            <div className="flex flex-wrap sm:flex-nowrap items-stretch gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setViewMode("study")}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--primary)] px-4 py-3 text-left transition cursor-pointer min-w-[120px]"
-              >
-                <div className="text-[11px] text-[var(--fg-muted)]">완료 마일스톤</div>
-                <div className="font-display text-2xl font-bold tabular-nums text-[var(--primary)] mt-0.5">
-                  {studySummary.totalCompletedSteps}
-                  <span className="text-xs font-normal text-[var(--fg-muted)]">
-                    /{studySummary.totalAssignedSteps || 0}
-                  </span>
-                </div>
-                <div className="text-[11px] text-[var(--patina)] font-medium mt-0.5">
-                  단계 인증 {studySummary.stageCertCount}건
-                </div>
-              </button>
-
-              {primarySite && (
-                <a
-                  href={primarySite.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-2xl border border-[var(--primary)] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)] px-4 py-3 flex flex-col justify-between min-w-[148px] transition shadow-xs"
-                >
-                  <div className="text-[11px] opacity-85">대표 실습</div>
-                  <div className="font-display text-base font-bold mt-0.5 flex items-center justify-between gap-2">
-                    <span className="truncate">{primarySite.title}</span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0" />
-                  </div>
-                  <div className="text-[11px] opacity-85 mt-0.5">바로 학습하기</div>
-                </a>
-              )}
-            </div>
-          </div>
-
-          {activeSites.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--fg-muted)] mr-1">
-                바로 이동
-              </span>
-              {activeSites.map((site) => {
-                let hostLabel = site.url;
+        <div className="portal-slg-scroll max-h-[268px] overflow-y-auto p-2 flex flex-col gap-1.5">
+          {rightTab === "open"
+            ? activeSites.map((site) => {
+                let host = site.url;
                 try {
-                  hostLabel = new URL(site.url).hostname;
+                  host = new URL(site.url).hostname;
                 } catch {
-                  hostLabel = site.url;
+                  host = site.url;
                 }
                 return (
                   <a
-                    key={`quick-${site.id}`}
+                    key={site.id}
                     href={site.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] hover:border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-fg)] text-xs font-semibold transition"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#48a894]/30 bg-white/[0.03] px-2.5 py-2 text-left transition hover:border-[#7ee3ca] hover:bg-[#245b50]/25"
                   >
-                    <span>{site.title}</span>
-                    <span className="hidden sm:inline font-mono text-[10px] opacity-75">
-                      {hostLabel}
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="h-2 w-2 rounded-full bg-[#7ee3ca] shadow-[0_0_8px_#48a894] shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-bold text-[#f5efe3]">
+                          {site.title}
+                        </span>
+                        <span className="block truncate font-mono text-[10px] text-[#b8a58b]">
+                          {host}
+                        </span>
+                      </span>
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                    <span className="shrink-0 rounded bg-[#48a894]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#7ee3ca]">
+                      입장 ↗
+                    </span>
                   </a>
                 );
-              })}
-            </div>
-          )}
-        </section>
-
-        {feedbackBanner && (
-          <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 text-xs font-medium">
-            {feedbackBanner}
-          </div>
-        )}
-
-        {/* Primary Explorer View Switcher + Continent Pills */}
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {bundles.length > 1 ? (
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {bundles.map((b) => {
-                  const selected = activeBundle && b.assignment.id === activeBundle.assignment.id;
-                  const rKey = matchBundleToRealmKey(b);
-                  return (
-                    <button
-                      key={b.assignment.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedId(b.assignment.id);
-                        setSelectedRealmKey(rKey);
-                      }}
-                      className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition whitespace-nowrap cursor-pointer ${
-                        selected
-                          ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)] shadow-xs"
-                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                      }`}
-                    >
-                      {EXPLORER_REALMS[rKey].name} · {b.stats.percent}%
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-xs text-[var(--fg-muted)]">
-                세계 탐험 지도 · 대륙 탐사 · 개인 서재 · 단계 리스트를 자유롭게 전환해 보세요.
-              </div>
-            )}
-
-            <div
-              className="inline-flex flex-wrap items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs"
-              role="tablist"
-              aria-label="메인 탐험 보기 전환"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === "world"}
-                onClick={() => {
-                  setViewMode("world");
-                  setWorldFullscreen(true);
-                }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
-                  viewMode === "world"
-                    ? "bg-[var(--primary)] text-[var(--primary-fg)]"
-                    : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                }`}
-              >
-                <Globe2 className="w-3.5 h-3.5" />
-                <span>세계 탐험 지도</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === "detail"}
-                onClick={() => setViewMode("detail")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
-                  viewMode === "detail"
-                    ? "bg-[var(--primary)] text-[var(--primary-fg)]"
-                    : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                }`}
-              >
-                <MapIcon className="w-3.5 h-3.5" />
-                <span>대륙 탐사 지도</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === "study"}
-                onClick={() => setViewMode("study")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
-                  viewMode === "study"
-                    ? "bg-[var(--primary)] text-[var(--primary-fg)]"
-                    : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>나의 서재</span>
-                {studySummary.offlineCertCount > 0 && (
-                  <span
-                    className="ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold text-[#fdfaf3]"
-                    style={{ backgroundColor: "#992a22" }}
-                  >
-                    {studySummary.offlineCertCount}
-                  </span>
-                )}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === "list"}
-                onClick={() => setViewMode("list")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
-                  viewMode === "list"
-                    ? "bg-[var(--primary)] text-[var(--primary-fg)]"
-                    : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                }`}
-              >
-                <List className="w-3.5 h-3.5" />
-                <span>단계 리스트</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Active Continent Header (detail & list views) */}
-          {activeBundle && (viewMode === "detail" || viewMode === "list") && (
-            <section className="rounded-3xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 sm:p-6 space-y-4 cartographic-grid shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1.5 max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border-strong)]"
-                      style={{ backgroundColor: "var(--brass-soft)", color: "var(--primary)" }}
-                    >
-                      {LEVEL_LABELS[activeBundle.roadmap.level]}
-                    </span>
-                    <span
-                      className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                      style={{ backgroundColor: "var(--patina-soft)", color: "var(--patina)" }}
-                    >
-                      {ROADMAP_STATUS_LABELS[activeBundle.assignment.status]}
-                    </span>
-                    {activeBundle.assignment.target_date && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]">
-                        <Calendar className="w-3 h-3" />
-                        목표 완료일: {activeBundle.assignment.target_date}
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
-                    {activeBundle.roadmap.title}
-                  </h2>
-                  {activeBundle.roadmap.description && (
-                    <p className="text-xs sm:text-sm text-[var(--fg-muted)] leading-relaxed">
-                      {activeBundle.roadmap.description}
-                    </p>
-                  )}
-                </div>
-
-                <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-right min-w-[138px]">
-                  <div className="text-xs text-[var(--fg-muted)]">대륙 탐사율</div>
-                  <div className="font-display text-2xl font-bold tabular-nums text-[var(--primary)]">
-                    {activeBundle.stats.percent}%
-                  </div>
-                  <div className="text-xs text-[var(--fg-muted)] tabular-nums">
-                    {activeBundle.stats.completed} / {activeBundle.stats.total} 거점
-                  </div>
-                </div>
-              </div>
-
-              {activeBundle.assignment.mentor_summary && (
-                <div
-                  className="rounded-2xl border border-[var(--border-strong)] p-3.5 text-xs leading-relaxed"
-                  style={{ backgroundColor: "var(--brass-soft)" }}
-                >
-                  <div className="font-semibold text-[var(--primary)] mb-1 flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    강사 / 멘토 총평
-                  </div>
-                  <p className="text-[var(--fg)] whitespace-pre-wrap">
-                    {activeBundle.assignment.mentor_summary}
-                  </p>
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* Explorer Main Stage */}
-          {viewMode === "world" ? (
-            <RoadmapWorldMap
-              realmStates={realmStates}
-              activeRealmKey={selectedRealmKey}
-              studyLevelTitle={studySummary.currentLevel.title}
-              offlineCertCount={studySummary.offlineCertCount}
-              isFullscreen={worldFullscreen}
-              onFullscreenChange={setWorldFullscreen}
-              onSelectRealm={handleSelectRealm}
-              onEnterRealmDetail={handleEnterRealmDetail}
-              onOpenStudy={() => setViewMode("study")}
-              onGrantLicense={handleGrantLicense}
-            />
-          ) : viewMode === "study" ? (
-            <ExplorerStudyView
-              summary={studySummary}
-              userEmail={userEmail}
-              isPreviewMode={isPreviewMode}
-              onEnterRealm={handleEnterRealmDetail}
-              onBackToWorld={() => setViewMode("world")}
-            />
-          ) : viewMode === "detail" && activeBundle ? (
-            <RoadmapVoyageMap
-              bundle={activeBundle}
-              noteDrafts={noteDrafts}
-              onNoteDraftChange={(stepKey, value) =>
-                setNoteDrafts((prev) => ({ ...prev, [stepKey]: value }))
-              }
-              onSaveStep={handleSaveStep}
-              onBackToWorld={() => setViewMode("world")}
-              isPending={isPending}
-            />
-          ) : activeBundle ? (
-            <div className="space-y-3.5">
-              {activeBundle.steps.map((step, index) => {
-                const isDone = step.effectiveStatus === "completed";
-                const isWorking = step.effectiveStatus === "in_progress";
-                const isBlocked = step.effectiveStatus === "blocked";
-                const draftNote = noteDrafts[step.key] ?? step.studentNote ?? "";
-
+              })
+            : realmStates.map((st) => {
+                const isOpen = Boolean(st.realm.directSiteUrl);
+                const isActive = selectedRealmKey === st.realm.key;
                 return (
-                  <article
-                    key={step.key}
-                    className={`rounded-3xl border bg-[var(--surface)] p-5 transition ${
-                      isDone
-                        ? "border-[var(--patina)]/45"
-                        : step.isOverdue || isBlocked
-                          ? "border-[var(--danger)]/45"
-                          : isWorking
-                            ? "border-[var(--primary)]"
-                            : "border-[var(--border)]"
+                  <button
+                    key={st.realm.key}
+                    type="button"
+                    onClick={() => handleSelectRealm(st.realm.key, true)}
+                    className={`w-full flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left transition cursor-pointer ${
+                      isActive
+                        ? "border-[#f0c97a] bg-[#d4a657]/18"
+                        : "border-[#d4a657]/18 bg-white/[0.03] hover:border-[#d4a657]/60"
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className="mt-0.5 shrink-0">
-                          {isDone ? (
-                            <CheckCircle2 className="w-5 h-5 text-[var(--patina)]" />
-                          ) : isWorking ? (
-                            <PlayCircle className="w-5 h-5 text-[var(--primary)]" />
-                          ) : isBlocked ? (
-                            <AlertTriangle className="w-5 h-5 text-[var(--danger)]" />
-                          ) : (
-                            <Circle className="w-5 h-5 text-[var(--border-strong)]" />
-                          )}
-                        </div>
-                        <div className="space-y-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                            <span className="font-mono text-[var(--fg-muted)]">
-                              STEP {String(index + 1).padStart(2, "0")}
-                            </span>
-                            {step.ping9Passed && (
-                              <span
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold"
-                                style={{
-                                  backgroundColor: "var(--patina-soft)",
-                                  color: "var(--patina)",
-                                }}
-                              >
-                                <Sparkles className="w-3 h-3" />
-                                Ping9 실습 자동 연동
-                              </span>
-                            )}
-                            {step.estimatedHours && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--fg-muted)]">
-                                <Clock className="w-3 h-3" />약 {step.estimatedHours}시간
-                              </span>
-                            )}
-                          </div>
-                          <h3 className="font-display text-base sm:text-lg font-bold">
-                            {step.title}
-                          </h3>
-                          {step.description && (
-                            <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                              {step.description}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {step.href && (
-                        <a
-                          href={step.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)] text-xs font-semibold shrink-0 transition"
-                        >
-                          <span>{step.hrefLabel ?? "탐사 이동"}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </div>
-
-                    <div className="mt-4 pt-3.5 border-t border-[var(--border)] space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs text-[var(--fg-muted)] mr-1">진도 상태:</span>
-                        {STATUS_OPTIONS.map((st) => {
-                          const active = step.effectiveStatus === st;
-                          return (
-                            <button
-                              key={st}
-                              type="button"
-                              disabled={isPending}
-                              onClick={() => handleSaveStep(step, st)}
-                              className={`px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer disabled:opacity-50 ${
-                                active
-                                  ? st === "completed"
-                                    ? "border-[var(--patina)] bg-[var(--patina)] text-[#fdfaf3]"
-                                    : st === "blocked"
-                                      ? "border-[var(--danger)] bg-[var(--danger)] text-[#fdfaf3]"
-                                      : "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)]"
-                                  : "border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
-                              }`}
-                            >
-                              {STEP_STATUS_LABELS[st]}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <input
-                          type="text"
-                          value={draftNote}
-                          onChange={(e) =>
-                            setNoteDrafts((prev) => ({ ...prev, [step.key]: e.target.value }))
-                          }
-                          placeholder="탐험 일지나 막힌 점을 기록해 두세요..."
-                          className="flex-1 px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-xs focus:outline-none focus:border-[var(--primary)]"
-                        />
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => handleSaveStep(step, step.status)}
-                          className="px-3.5 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] hover:border-[var(--primary)] text-xs font-semibold transition cursor-pointer disabled:opacity-50 shrink-0"
-                        >
-                          일지 저장
-                        </button>
-                      </div>
-
-                      {step.mentorFeedback && (
-                        <div
-                          className="rounded-xl border border-[var(--patina)]/35 px-3.5 py-2 text-xs"
-                          style={{ backgroundColor: "var(--patina-soft)" }}
-                        >
-                          <span className="font-semibold text-[var(--patina)] mr-2">
-                            강사 피드백:
-                          </span>
-                          <span className="text-[var(--fg)]">{step.mentorFeedback}</span>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : null}
-        </section>
-
-        {/* Education Sites Directory Section */}
-        <section
-          id="education-sites"
-          className="pt-4 border-t border-[var(--border)] space-y-4"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <div className="text-[11px] font-mono tracking-wider text-[var(--fg-muted)] uppercase">
-                CONNECTED LABS · {activeSites.length} SITES
-              </div>
-              <h2 className="font-display text-xl font-bold mt-0.5">교육 사이트 바로가기</h2>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-                {CATEGORIES.map((cat) => {
-                  const active = selectedCategory === cat.value;
-                  return (
-                    <button
-                      key={cat.value}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat.value)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition whitespace-nowrap cursor-pointer ${
-                        active
-                          ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)] shadow-xs"
-                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`h-2 w-2 rounded-full shrink-0 ${
+                          isOpen ? "bg-[#7ee3ca]" : "bg-[#d4a657]"
+                        }`}
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-bold text-[#f5efe3]">
+                          {st.realm.name}
+                        </span>
+                        <span className="block truncate text-[10px] text-[#b8a58b]">
+                          {st.realm.subject}
+                        </span>
+                      </span>
+                    </span>
+                    <span
+                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                        isOpen
+                          ? "bg-[#48a894]/25 text-[#7ee3ca]"
+                          : "bg-[#d4a657]/18 text-[#f0c97a]"
                       }`}
                     >
-                      {cat.label}
+                      {isOpen ? "열림" : st.bundle ? `${st.progressPercent}%` : "예정"}
+                    </span>
+                  </button>
+                );
+              })}
+        </div>
+      </aside>
+
+      {/* 4. Bottom-Left Transparent Navigator Portrait (오리온) + Dark Dialogue Box */}
+      <section
+        className={`absolute left-0 right-0 bottom-[70px] z-20 flex justify-center px-3 sm:px-5 pointer-events-none transition duration-200 ${
+          dialogueVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+        }`}
+        aria-label="총괄 항해관 브리핑"
+      >
+        <div className="relative w-full max-w-[1040px] flex items-end pointer-events-none">
+          {/* Cutout Mentor Portrait overlapping dialogue box */}
+          <div
+            className="relative z-20 hidden sm:flex w-[240px] lg:w-[276px] h-[320px] lg:h-[364px] -mr-10 -mb-3 shrink-0 items-end justify-center pointer-events-none"
+            aria-hidden="true"
+          >
+            <img
+              src="/images/guide-orion.png"
+              alt="오리온 윤도 본부 총괄 항해관"
+              className="h-full w-full object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.68)]"
+              style={{
+                WebkitMaskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
+                maskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
+              }}
+            />
+          </div>
+
+          {/* Dark Semi-Transparent Briefing & Launch Box */}
+          <div
+            className={`relative z-10 flex-1 min-w-0 rounded-xl border border-[#d4a657]/45 bg-gradient-to-r from-[#110c09]/95 via-[#18120d]/92 to-[#140f0b]/86 p-4 sm:py-4 sm:pr-5 sm:pl-14 shadow-[0_18px_44px_rgba(0,0,0,0.65)] backdrop-blur-md flex flex-col gap-2.5 ${
+              dialogueVisible ? "pointer-events-auto" : "pointer-events-none"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="rounded px-2.5 py-0.5 border-l-3 border-[#f0c97a] bg-[#9a6b2f]/30 font-display text-sm sm:text-base font-bold text-[#f0c97a]">
+                  오리온
+                </span>
+                <span className="text-[11.5px] text-[#b8a58b]">윤도 본부 총괄 항해관</span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <span className="rounded border border-[#d4a657]/25 bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#e6dac3]">
+                  {selectedRealmState.realm.name} · {selectedRealmState.realm.subject}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDialogueVisible(false)}
+                  title="브리핑 잠시 접기"
+                  aria-label="브리핑 잠시 접기"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#d4a657]/30 bg-white/[0.04] text-xs text-[#b8a58b] hover:border-[#f0c97a] hover:text-white cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h1 className="font-display text-base sm:text-lg font-bold text-[#fdf7ea]">
+                {selectedBriefing.headline}
+              </h1>
+              <p className="mt-1 text-xs sm:text-[14px] leading-relaxed text-[#e6dac3]">
+                {selectedBriefing.body}
+              </p>
+            </div>
+
+            {/* Quick open continent pills + Action CTAs */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-[#d4a657]/20">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {openRealmStates.map((st) => {
+                  const active = selectedRealmKey === st.realm.key;
+                  return (
+                    <button
+                      key={`pill-${st.realm.key}`}
+                      type="button"
+                      onClick={() => handleSelectRealm(st.realm.key, true)}
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition cursor-pointer ${
+                        active
+                          ? "border-[#7ee3ca] bg-[#245b50]/45 text-[#7ee3ca]"
+                          : "border-[#d4a657]/30 bg-white/[0.04] text-[#d6c6ae] hover:border-[#f0c97a]"
+                      }`}
+                    >
+                      {REALM_MAP_COORDS[st.realm.key].shortLabel}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="relative w-full sm:w-56">
-                <Search className="w-4 h-4 text-[var(--fg-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="교육 사이트 검색..."
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs focus:outline-none focus:border-[var(--primary)]"
-                />
+              <div className="flex items-center gap-2">
+                {selectedRealmState.bundle && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal("roadmap")}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#261c14] px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] cursor-pointer"
+                  >
+                    <MapIcon className="h-3.5 w-3.5" />
+                    <span>로드맵 ({selectedRealmState.progressPercent}%)</span>
+                  </button>
+                )}
+
+                {selectedRealmState.realm.directSiteUrl ? (
+                  <a
+                    href={selectedRealmState.realm.directSiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110"
+                  >
+                    <span>{selectedRealmState.realm.name} 출항하기</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal("globe")}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110 cursor-pointer"
+                  >
+                    <Globe2 className="h-3.5 w-3.5" />
+                    <span>3D 지구본으로 보기</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredSites.length === 0 ? (
-              <div className="col-span-full rounded-3xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] p-10 text-center text-xs text-[var(--fg-muted)]">
-                조건에 맞는 교육 사이트가 없습니다.
-              </div>
-            ) : (
-              filteredSites.map((site) => {
-                const isSSO = site.auth_mode === "supabase_sso";
-                return (
-                  <article
-                    key={site.id}
-                    className="group rounded-3xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] hover:shadow-md p-5 flex flex-col justify-between gap-5 transition"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--surface-subtle)] text-[var(--fg-muted)] border border-[var(--border)]">
-                            {CATEGORY_LABELS[site.category]}
-                          </span>
-                          {site.badge && site.badge.trim().toUpperCase() !== "SSO" && (
-                            <span
-                              className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                              style={{
-                                backgroundColor: "var(--brass-soft)",
-                                color: "var(--primary)",
-                              }}
-                            >
-                              {site.badge}
-                            </span>
-                          )}
-                        </div>
-                        <span className="px-2 py-0.5 rounded-md border border-[var(--border)] text-xs text-[var(--fg-muted)] shrink-0">
-                          {VISIBILITY_LABELS[site.visibility]}
-                        </span>
-                      </div>
+      {/* 5. Bottom Strategy Action Dock */}
+      <nav
+        className="absolute left-0 right-0 bottom-0 z-30 flex items-end justify-center px-3 pb-2.5 pointer-events-none"
+        aria-label="포털 전략 메뉴"
+      >
+        <div className="flex items-center gap-2 pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveModal(null);
+              setDialogueVisible(true);
+            }}
+            title="항해관 브리핑 열기"
+            className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] flex-col items-center justify-center rounded-full border-2 border-[#f0c97a] bg-gradient-to-b from-[#c99244] via-[#7c501d] to-[#3c240c] text-[#fff9eb] font-display text-xs sm:text-[13px] font-bold shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 hover:brightness-110 cursor-pointer shrink-0"
+          >
+            <Compass className="h-4 w-4 mb-0.5" />
+            <span>본부</span>
+          </button>
 
-                      <div>
-                        <h3 className="font-display text-lg font-bold tracking-tight group-hover:text-[var(--primary)] transition">
-                          {site.title}
-                        </h3>
-                        <p className="text-xs text-[var(--fg-muted)] mt-1.5 leading-relaxed">
-                          {site.description || site.url}
-                        </p>
-                        <div className="mt-2 font-mono text-[11px] text-[var(--fg-muted)] truncate">
-                          {site.url.replace(/^https?:\/\//, "")}
-                        </div>
-                      </div>
-                    </div>
+          <div className="flex items-center gap-1 rounded-xl border border-[#d4a657]/40 bg-[#120d0a]/94 p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => setActiveModal("globe")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+            >
+              <Globe2 className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <span>3D 지구본</span>
+            </button>
 
-                    <div className="pt-3.5 border-t border-[var(--border)] flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs ${
-                          isSSO ? "text-[var(--patina)] font-semibold" : "text-[var(--fg-muted)]"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            isSSO ? "bg-[var(--patina)]" : "bg-[var(--fg-muted)]"
-                          }`}
-                        />
-                        {AUTH_MODE_LABELS[site.auth_mode]}
-                      </span>
+            <button
+              type="button"
+              onClick={() => setActiveModal("study")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#7ee3ca]" />
+              <span>나의 서재</span>
+            </button>
 
-                      <a
-                        href={site.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] group-hover:bg-[var(--primary)] group-hover:text-[var(--primary-fg)] group-hover:border-[var(--primary)] text-xs font-semibold transition"
-                      >
-                        <span>바로 이동</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  </article>
-                );
-              })
-            )}
+            <button
+              type="button"
+              onClick={() => setActiveModal("sites")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-[#7ee3ca]" />
+              <span>교육 사이트</span>
+              <span className="hidden sm:inline rounded-full bg-[#48a894]/28 px-1.5 py-0.5 font-mono text-[10px] text-[#7ee3ca]">
+                {activeSites.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModal("roadmap")}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-3 py-2 text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+            >
+              <Award className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <span>로드맵</span>
+            </button>
           </div>
-        </section>
-      </main>
-    </div>
+
+          <a
+            href={openLaunchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="선택한 대륙으로 바로 출항"
+            className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] flex-col items-center justify-center rounded-full border-2 border-[#7ee3ca] bg-gradient-to-b from-[#429d8b] via-[#1e574c] to-[#10322b] text-[#fff9eb] font-display text-xs sm:text-[13px] font-bold shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 hover:brightness-110 shrink-0"
+          >
+            <Sparkles className="h-4 w-4 mb-0.5" />
+            <span>출항</span>
+          </a>
+        </div>
+      </nav>
+
+      {/* Opening Story Intro Overlay */}
+      <PortalIntroOverlay
+        open={introOpen}
+        userEmail={userEmail}
+        openRealmCount={openRealmStates.length}
+        onComplete={handleCompleteIntro}
+      />
+
+      {/* Modals: 3D Globe / Explorer Study / Education Sites / Roadmap Detail */}
+      {activeModal !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0705]/78 p-3 sm:p-5 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={(ev) => {
+            if (ev.target === ev.currentTarget) setActiveModal(null);
+          }}
+        >
+          <div className="flex max-h-[90dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#d4a657]/60 bg-[var(--bg)] text-[var(--fg)] shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-5 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <CompassLogo className="w-7 h-7" />
+                <h2 className="font-display text-base sm:text-lg font-bold">
+                  {activeModal === "globe" && "3D 지구본 · 탐험 세계 지도"}
+                  {activeModal === "study" && "나의 서재 · 성장 기록 및 공인인증"}
+                  {activeModal === "sites" && `연결된 교육 사이트 (${activeSites.length})`}
+                  {activeModal === "roadmap" && "대륙 탐사 로드맵 & 단계 기록"}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3 py-1 text-xs font-semibold hover:border-[var(--primary)] cursor-pointer"
+              >
+                <span>닫기</span>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="portal-slg-scroll flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+              {feedbackBanner && (
+                <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--patina)] shrink-0" />
+                  <span>{feedbackBanner}</span>
+                </div>
+              )}
+
+              {activeModal === "globe" && (
+                <RoadmapWorldMap
+                  realmStates={realmStates}
+                  activeRealmKey={selectedRealmKey}
+                  studyLevelTitle={studySummary.currentLevel.title}
+                  offlineCertCount={studySummary.offlineCertCount}
+                  onSelectRealm={(key) => handleSelectRealm(key, false)}
+                  onEnterRealmDetail={handleEnterRealmDetail}
+                  onOpenStudy={() => setActiveModal("study")}
+                  onGrantLicense={handleGrantLicense}
+                />
+              )}
+
+              {activeModal === "study" && (
+                <ExplorerStudyView
+                  summary={studySummary}
+                  userEmail={userEmail}
+                  isPreviewMode={isPreviewMode}
+                  onEnterRealm={handleEnterRealmDetail}
+                  onBackToWorld={() => setActiveModal("globe")}
+                />
+              )}
+
+              {activeModal === "sites" && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {CATEGORY_TABS.map((tab) => {
+                        const active = selectedCategory === tab.value;
+                        return (
+                          <button
+                            key={tab.value}
+                            type="button"
+                            onClick={() => setSelectedCategory(tab.value)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer ${
+                              active
+                                ? "bg-[var(--primary)] text-[var(--primary-fg)] font-semibold"
+                                : "border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:border-[var(--primary)]"
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="relative w-full sm:w-64">
+                      <Search className="w-4 h-4 text-[var(--fg-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="교육 사이트 검색..."
+                        className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs focus:outline-none focus:border-[var(--primary)]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredSites.map((site) => {
+                      const isIntegrated = site.auth_mode === "supabase_sso";
+                      return (
+                        <article
+                          key={site.id}
+                          className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)] p-5 flex flex-col justify-between gap-4 transition"
+                        >
+                          <div className="space-y-2.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--surface-subtle)] text-[var(--fg-muted)] border border-[var(--border)]">
+                                  {CATEGORY_LABELS[site.category]}
+                                </span>
+                                {site.badge && site.badge.trim().toUpperCase() !== "SSO" && (
+                                  <span
+                                    className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                                    style={{
+                                      backgroundColor: "var(--brass-soft)",
+                                      color: "var(--primary)",
+                                    }}
+                                  >
+                                    {site.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="px-2 py-0.5 rounded-md border border-[var(--border)] text-xs text-[var(--fg-muted)] shrink-0">
+                                {VISIBILITY_LABELS[site.visibility]}
+                              </span>
+                            </div>
+
+                            <div>
+                              <h3 className="font-display text-base font-bold group-hover:text-[var(--primary)] transition">
+                                {site.title}
+                              </h3>
+                              <p className="text-xs text-[var(--fg-muted)] mt-1 leading-relaxed">
+                                {site.description || site.url}
+                              </p>
+                              <div className="mt-2 font-mono text-[11px] text-[var(--fg-muted)] truncate">
+                                {site.url.replace(/^https?:\/\//, "")}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 text-xs ${
+                                isIntegrated
+                                  ? "text-[var(--patina)] font-semibold"
+                                  : "text-[var(--fg-muted)]"
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  isIntegrated ? "bg-[var(--patina)]" : "bg-[var(--fg-muted)]"
+                                }`}
+                              />
+                              {AUTH_MODE_LABELS[site.auth_mode]}
+                            </span>
+
+                            <a
+                              href={site.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] group-hover:bg-[var(--primary)] group-hover:text-[var(--primary-fg)] text-xs font-semibold transition"
+                            >
+                              <span>바로 이동</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </a>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {activeModal === "roadmap" && activeBundle && (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {bundles.map((b) => (
+                        <button
+                          key={b.assignment.id}
+                          type="button"
+                          onClick={() => setSelectedId(b.assignment.id)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                            b.assignment.id === activeBundle.assignment.id
+                              ? "bg-[var(--primary)] text-[var(--primary-fg)]"
+                              : "border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)]"
+                          }`}
+                        >
+                          {b.roadmap.title} ({b.stats.percent}%)
+                        </button>
+                      ))}
+                    </div>
+                    <Link
+                      href="/roadmap"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline"
+                    >
+                      <span>전체 로드맵 페이지 열기</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+
+                  <RoadmapVoyageMap
+                    bundle={activeBundle}
+                    noteDrafts={noteDrafts}
+                    onNoteDraftChange={(key, value) =>
+                      setNoteDrafts((prev) => ({ ...prev, [key]: value }))
+                    }
+                    onSaveStep={handleSaveStep}
+                    isPending={isPending}
+                  />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {activeBundle.steps.map((step) => (
+                      <div
+                        key={step.key}
+                        className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-bold">{step.title}</span>
+                          <span className="inline-flex items-center gap-1 text-[11px] text-[var(--fg-muted)]">
+                            <Clock className="w-3 h-3" />
+                            {STEP_STATUS_LABELS[step.effectiveStatus]}
+                          </span>
+                        </div>
+                        {step.description && (
+                          <p className="text-xs text-[var(--fg-muted)]">{step.description}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
   );
 }
