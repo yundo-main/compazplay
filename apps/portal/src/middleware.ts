@@ -141,15 +141,23 @@ export async function middleware(request: NextRequest) {
     error: userError,
   } = await supabase.auth.getUser();
 
-  const isPublicRoute = PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
-  const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
+  const isPublicRoute = PUBLIC_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+  const isAuthRoute = AUTH_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
   const forceReauth = request.nextUrl.searchParams.get("reauth") === "1";
   const hasAnySessionCookies = canonicalCookies.some((c) => isSessionCookieName(c.name));
 
   if (!user && !isPublicRoute) {
     const loginUrl = request.nextUrl.clone();
+    const originalTarget = `${pathname}${request.nextUrl.search}`;
     loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.search = "";
+    if (originalTarget && originalTarget !== "/") {
+      loginUrl.searchParams.set("next", originalTarget);
+    }
     const redirectResponse = NextResponse.redirect(loginUrl);
     if (hasAnySessionCookies || userError || refreshedCookies.length > 0) {
       clearBrokenSessionCookies(request, redirectResponse, refreshedCookies, hostname, true);

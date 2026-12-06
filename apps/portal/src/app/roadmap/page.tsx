@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { StudentRoadmapView } from "@/components/student-roadmap-view";
 import { buildExplorerPreviewData } from "@/lib/explorer-world";
 import { loadStudentExplorerData } from "@/lib/roadmap-server";
@@ -28,15 +29,7 @@ export default async function RoadmapPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return (
-      <StudentRoadmapView
-        initialBundles={[]}
-        initialCertifications={[]}
-        userEmail="guest"
-        canManage={false}
-        supabaseConfigured={true}
-      />
-    );
+    redirect("/login?next=%2Froadmap");
   }
 
   const [{ data: teacherFlag }, explorerData] = await Promise.all([

@@ -456,3 +456,126 @@ body {
   background: rgba(212, 166, 87, 0.45);
   border-radius: 999px;
 }
+
+/* ============================================================
+   compazplay Strategy SLG Portal Gate Styles (/login, /signup)
+   ============================================================ */
+.slg-gate-root {
+  --slg-ink-dark: #140f0b;
+  --slg-panel-bg: rgba(16, 12, 9, 0.91);
+  --slg-panel-soft: rgba(24, 18, 13, 0.84);
+  --slg-brass: #d4a657;
+  --slg-brass-bright: #f0c97a;
+  --slg-brass-line: rgba(212, 166, 87, 0.34);
+  --slg-patina: #48a894;
+  --slg-patina-bright: #7ee0cb;
+  --slg-parchment: #f5efe3;
+  --slg-parchment-muted: #c8b89f;
+  color: var(--slg-parchment);
+  background-color: var(--slg-ink-dark);
+}
+
+.slg-tactical-grid {
+  background-image:
+    linear-gradient(45deg, rgba(240, 201, 122, 0.045) 1px, transparent 1px),
+    linear-gradient(-45deg, rgba(240, 201, 122, 0.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+
+.slg-route-line {
+  fill: none;
+  stroke: rgba(240, 201, 122, 0.5);
+  stroke-width: 2.2;
+  stroke-dasharray: 6 6;
+  vector-effect: non-scaling-stroke;
+}
+
+.slg-route-line-active {
+  fill: none;
+  stroke: #7ee0cb;
+  stroke-width: 2.8;
+  stroke-dasharray: 7 5;
+  vector-effect: non-scaling-stroke;
+  animation: voyageDashFlow 2.2s linear infinite;
+}
+
+.slg-mentor-portrait {
+  object-fit: contain;
+  object-position: center bottom;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.58));
+}
+
+.slg-hl {
+  color: var(--slg-patina-bright);
+  font-weight: 700;
+}
+
+.slg-outcome-strip[hidden],
+.slg-dialogue-next-btn[hidden] {
+  display: none !important;
+}
+
+.slg-tactical-body,
+.slg-modal-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 166, 87, 0.45) rgba(16, 12, 9, 0.55);
+}
+
+.slg-tactical-body::-webkit-scrollbar,
+.slg-modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.slg-tactical-body::-webkit-scrollbar-track,
+.slg-modal-body::-webkit-scrollbar-track {
+  background: rgba(16, 12, 9, 0.55);
+  border-radius: 999px;
+}
+
+.slg-tactical-body::-webkit-scrollbar-thumb,
+.slg-modal-body::-webkit-scrollbar-thumb {
+  background: rgba(212, 166, 87, 0.48);
+  border-radius: 999px;
+}
+
+.slg-tactical-body::-webkit-scrollbar-thumb:hover,
+.slg-modal-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(240, 201, 122, 0.72);
+}
+
+@keyframes slgDiamondPulse {
+  0%,
+  100% {
+    transform: rotate(45deg) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: rotate(45deg) scale(1.16);
+    opacity: 0.34;
+  }
+}
+
+.slg-diamond-aura {
+  animation: slgDiamondPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes slgMetricFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.slg-metric-delta {
+  animation: slgMetricFloat 1.4s ease-out forwards;
+}

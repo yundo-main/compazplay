@@ -30,6 +30,12 @@ export async function GET(request: Request, context: RouteContext) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  if (!user) {
+    const loginUrl = new URL("/login", origin);
+    loginUrl.searchParams.set("next", `/go/${slug}`);
+    return NextResponse.redirect(loginUrl);
+  }
+
   // RLS가 활성화된 portal_sites 조회 (권한 없는 사이트는 조회되지 않음)
   const { data: site, error } = await supabase
     .from("portal_sites")

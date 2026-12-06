@@ -68,7 +68,13 @@ export async function GET(request: NextRequest) {
   }
 
   // 콜백 실패 시 손상/충돌된 잔여 sb-* 쿠키를 정리해 재시도 시 바로 성공하도록 복구합니다.
-  const failureResponse = NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);
+  const rawNext = searchParams.get("next");
+  const fallbackUrl = new URL("/login", origin);
+  fallbackUrl.searchParams.set("error", "auth_callback_failed");
+  if (rawNext && rawNext !== "/") {
+    fallbackUrl.searchParams.set("next", rawNext);
+  }
+  const failureResponse = NextResponse.redirect(fallbackUrl);
   for (const name of collectSupabaseCookieNames(request.cookies.getAll(), rawCookieHeader)) {
     appendClearSupabaseCookie(failureResponse.headers, name, hostname);
   }

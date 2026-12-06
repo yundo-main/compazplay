@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { PortalDashboard } from "@/components/portal-dashboard";
 import {
   buildExplorerPreviewData,
@@ -38,6 +39,10 @@ export default async function HomePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  if (!user) {
+    redirect("/login");
+  }
+
   const [{ data: sitesData }, { data: adminFlag }, { data: teacherFlag }] = await Promise.all([
     supabase
       .from("portal_sites")
@@ -51,14 +56,9 @@ export default async function HomePage() {
     supabase.rpc("is_teacher"),
   ]);
 
-  let bundles: StudentRoadmapBundle[] = [];
-  let certifications: PortalCertification[] = [];
-
-  if (user) {
-    const explorerData = await loadStudentExplorerData(supabase, user.id);
-    bundles = explorerData.bundles;
-    certifications = explorerData.certifications;
-  }
+  const explorerData = await loadStudentExplorerData(supabase, user.id);
+  const bundles: StudentRoadmapBundle[] = explorerData.bundles;
+  const certifications: PortalCertification[] = explorerData.certifications;
 
   const sites = mergePortalSites((sitesData ?? []) as PortalSite[]);
 
@@ -67,7 +67,7 @@ export default async function HomePage() {
       sites={sites}
       initialBundles={bundles}
       initialCertifications={certifications}
-      userEmail={user?.email ?? "guest"}
+      userEmail={user.email ?? "explorer"}
       isAdmin={Boolean(adminFlag)}
       isTeacher={Boolean(teacherFlag)}
       supabaseConfigured={true}
