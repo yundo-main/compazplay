@@ -1,0 +1,10 @@
+{
+  "name": "@compazplay/sw",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node --check assets/compazplay-sso.js",
+    "typecheck": "node --check assets/compazplay-sso.js",
+    "test": "node --check assets/compazplay-sso.js"
+  }
+}

@@ -1,0 +1,1341 @@
+import type {
+  PortalRoadmap,
+  PortalRoadmapStep,
+  StudentRoadmapBundle,
+} from "./roadmap-types.ts";
+import { calculateRoadmapStats, mergeRoadmapSteps } from "./roadmap-utils.ts";
+
+export type RealmKey =
+  | "git"
+  | "network"
+  | "linux"
+  | "sql"
+  | "python"
+  | "sweng"
+  | "data"
+  | "ml"
+  | "agent";
+export type RealmRing = "inner" | "outer";
+export type RealmVisibilityState = "assigned" | "completed" | "gated" | "shrouded";
+
+export type CertificationTier = "milestone_stamp" | "stage_verified" | "offline_official";
+
+export interface PortalCertification {
+  id: string;
+  user_id: string;
+  roadmap_id: string | null;
+  realm_key: RealmKey;
+  cert_tier: Exclude<CertificationTier, "milestone_stamp">;
+  title: string;
+  serial_code: string | null;
+  capstone_title: string | null;
+  capstone_url: string | null;
+  evaluator_name: string | null;
+  evaluation_venue: string | null;
+  mentor_comment: string | null;
+  issued_at: string;
+}
+
+export interface ExplorerRealmConfig {
+  key: RealmKey;
+  ring: RealmRing;
+  ringLabel: string;
+  isIce?: boolean;
+  name: string;
+  subject: string;
+  englishName: string;
+  direction: string;
+  needleDeg: number;
+  prereqs: RealmKey[];
+  prereqText: string;
+  cx: number;
+  cy: number;
+  portX: number;
+  portY: number;
+  hubRouteD: string;
+  anchorPts: Array<[number, number]>;
+  islets: Array<Array<[number, number]>>;
+  seed: number;
+  capstoneName: string;
+  capstoneRelicTitle: string;
+  capstoneRelicSummary: string;
+  stageCertTitle: string;
+  offlineCertTitle: string;
+  bookSpineColor: string;
+  directSiteUrl?: string;
+  directSiteLabel?: string;
+}
+
+export const REALM_ORDER: RealmKey[] = [
+  "git",
+  "network",
+  "linux",
+  "sql",
+  "python",
+  "sweng",
+  "data",
+  "ml",
+  "agent",
+];
+
+export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
+  git: {
+    key: "git",
+    ring: "inner",
+    ringLabel: "북극 · 기초 권역 (Git)",
+    isIce: true,
+    name: "북극 Git 보관소",
+    subject: "Git 사용법 · 버전 관리",
+    englishName: "ARCTIC GIT VAULT",
+    direction: "북극 대륙",
+    needleDeg: 0,
+    prereqs: [],
+    prereqText: "윤도 본부에서 즉시 탐험 가능",
+    cx: 500,
+    cy: 92,
+    portX: 500,
+    portY: 120,
+    hubRouteD: "M 500 304 Q 478 214, 500 120",
+    anchorPts: [
+      [406, 76],
+      [442, 56],
+      [500, 50],
+      [558, 56],
+      [594, 76],
+      [586, 104],
+      [546, 118],
+      [498, 112],
+      [454, 118],
+      [414, 104],
+    ],
+    islets: [
+      [
+        [378, 86],
+        [394, 82],
+        [396, 94],
+        [380, 96],
+      ],
+      [
+        [604, 84],
+        [620, 82],
+        [622, 94],
+        [606, 96],
+      ],
+    ],
+    seed: 909,
+    capstoneName: "팀 브랜치 전략 & PR 협업 릴리즈 실습",
+    capstoneRelicTitle: "북극 코드 금고 열쇠",
+    capstoneRelicSummary: "커밋·브랜치·PR·충돌 해결까지 실전 협업을 증명한 Git 캡스톤 유물",
+    stageCertTitle: "Git 버전 관리 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 Git 협업 실전 공인인증",
+    bookSpineColor: "#466375",
+  },
+  network: {
+    key: "network",
+    ring: "inner",
+    ringLabel: "남극 · 기초 권역 (Ping9)",
+    isIce: true,
+    name: "남극 Ping9 기지",
+    subject: "네트워크 기초 (Ping9)",
+    englishName: "ANTARCTIC PING9 STATION",
+    direction: "남극 대륙",
+    needleDeg: 180,
+    prereqs: [],
+    prereqText: "윤도 본부에서 즉시 탐험 가능",
+    cx: 500,
+    cy: 508,
+    portX: 500,
+    portY: 474,
+    hubRouteD: "M 500 304 Q 474 390, 500 474",
+    anchorPts: [
+      [384, 522],
+      [416, 488],
+      [464, 474],
+      [536, 474],
+      [584, 488],
+      [616, 522],
+      [576, 548],
+      [500, 556],
+      [424, 548],
+    ],
+    islets: [
+      [
+        [356, 498],
+        [374, 492],
+        [376, 506],
+        [358, 508],
+      ],
+      [
+        [426, 462],
+        [444, 458],
+        [446, 468],
+        [428, 470],
+      ],
+      [
+        [554, 460],
+        [572, 458],
+        [574, 468],
+        [556, 470],
+      ],
+      [
+        [624, 494],
+        [642, 490],
+        [644, 504],
+        [626, 506],
+      ],
+    ],
+    seed: 999,
+    capstoneName: "남극 기지 멀티 VLAN 통신망 설계",
+    capstoneRelicTitle: "빙하 통신 비컨",
+    capstoneRelicSummary: "서브넷·ARP·VLAN 격리 설계를 통과한 네트워크 캡스톤 유물",
+    stageCertTitle: "네트워크 기초 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 네트워크 실전 공인인증",
+    bookSpineColor: "#3a6e7c",
+    directSiteUrl: "https://ping9.compazplay.com",
+    directSiteLabel: "ping9.compazplay.com 바로 이동",
+  },
+  linux: {
+    key: "linux",
+    ring: "inner",
+    ringLabel: "기초 권역 · 남서부 (Linux)",
+    name: "쉘리아 대륙",
+    subject: "리눅스 · 쉘 실습",
+    englishName: "SHELLIA CONTINENT",
+    direction: "남서 권역",
+    needleDeg: -135,
+    prereqs: [],
+    prereqText: "윤도 본부에서 즉시 탐험 가능",
+    cx: 392,
+    cy: 406,
+    portX: 438,
+    portY: 382,
+    hubRouteD: "M 500 304 Q 470 352, 438 382",
+    anchorPts: [
+      [340, 388],
+      [372, 370],
+      [412, 372],
+      [442, 392],
+      [436, 422],
+      [402, 440],
+      [360, 438],
+      [336, 414],
+    ],
+    islets: [
+      [
+        [314, 410],
+        [326, 406],
+        [328, 418],
+        [316, 420],
+      ],
+    ],
+    seed: 107,
+    capstoneName: "리눅스 파일시스템·권한·프로세스·네트워크 종합 실습",
+    capstoneRelicTitle: "흑요석 터미널 인장",
+    capstoneRelicSummary: "쉘 명령어·권한 제어·프로세스 관리를 완수한 리눅스 캡스톤 유물",
+    stageCertTitle: "리눅스 쉘 실전 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 리눅스 시스템 공인인증",
+    bookSpineColor: "#2f5d50",
+    directSiteUrl: "https://linux.compazplay.com",
+    directSiteLabel: "linux.compazplay.com 바로 이동",
+  },
+  sql: {
+    key: "sql",
+    ring: "inner",
+    ringLabel: "기초 권역 · 북동부",
+    name: "타불라 반도",
+    subject: "SQL · 데이터베이스",
+    englishName: "TABULA PENINSULA",
+    direction: "북동 권역",
+    needleDeg: 28,
+    prereqs: [],
+    prereqText: "윤도 본부에서 즉시 탐험 가능",
+    cx: 562,
+    cy: 204,
+    portX: 544,
+    portY: 232,
+    hubRouteD: "M 500 304 Q 512 262, 544 232",
+    anchorPts: [
+      [518, 188],
+      [546, 174],
+      [584, 176],
+      [608, 194],
+      [606, 220],
+      [576, 232],
+      [538, 230],
+      [516, 210],
+    ],
+    islets: [
+      [
+        [498, 196],
+        [510, 192],
+        [512, 204],
+        [500, 206],
+      ],
+    ],
+    seed: 101,
+    capstoneName: "실전 비즈니스 데이터 모델링 & 쿼리 최적화",
+    capstoneRelicTitle: "관계형 고대 석판",
+    capstoneRelicSummary: "정규화·JOIN·인덱스 최적화를 증명한 SQL 캡스톤 유물",
+    stageCertTitle: "SQL 데이터베이스 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 SQL 데이터 공인인증",
+    bookSpineColor: "#2d6a5e",
+  },
+  python: {
+    key: "python",
+    ring: "inner",
+    ringLabel: "기초 권역 · 서부",
+    name: "피토니아 제도",
+    subject: "파이썬 기초",
+    englishName: "PYTHONIA ARCHIPELAGO",
+    direction: "서부 권역",
+    needleDeg: -90,
+    prereqs: [],
+    prereqText: "윤도 본부에서 즉시 탐험 가능",
+    cx: 382,
+    cy: 310,
+    portX: 428,
+    portY: 308,
+    hubRouteD: "M 500 304 Q 464 292, 428 308",
+    anchorPts: [
+      [332, 292],
+      [364, 274],
+      [404, 278],
+      [430, 298],
+      [426, 326],
+      [394, 342],
+      [354, 340],
+      [328, 318],
+    ],
+    islets: [
+      [
+        [308, 310],
+        [320, 306],
+        [322, 318],
+        [310, 320],
+      ],
+    ],
+    seed: 103,
+    capstoneName: "업무 자동화 CLI 파이썬 도구 제작",
+    capstoneRelicTitle: "황동 태엽 오토마톤",
+    capstoneRelicSummary: "모듈화와 파일 입출력 자동화를 구현한 파이썬 캡스톤 유물",
+    stageCertTitle: "파이썬 기초 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 파이썬 실전 공인인증",
+    bookSpineColor: "#8c5c28",
+  },
+  sweng: {
+    key: "sweng",
+    ring: "outer",
+    ringLabel: "심화 대륙 · 북서",
+    name: "아키텍토 대륙",
+    subject: "소프트웨어 공학",
+    englishName: "CONTINENT OF ARCHITECTO",
+    direction: "북서 대륙",
+    needleDeg: -45,
+    prereqs: ["git", "python", "network"],
+    prereqText: "기초 권역(Git · 파이썬 · 남극 Ping9 중 1개) 핵심 2단계 완료 또는 탐험 자격 인증",
+    cx: 356,
+    cy: 194,
+    portX: 408,
+    portY: 220,
+    hubRouteD: "M 500 304 Q 446 248, 408 220",
+    anchorPts: [
+      [296, 176],
+      [334, 148],
+      [384, 144],
+      [422, 164],
+      [424, 202],
+      [396, 226],
+      [354, 234],
+      [312, 224],
+      [288, 200],
+    ],
+    islets: [
+      [
+        [274, 218],
+        [288, 214],
+        [290, 226],
+        [276, 228],
+      ],
+    ],
+    seed: 201,
+    capstoneName: "도메인 주도 설계 & CI/CD 서비스 아키텍처",
+    capstoneRelicTitle: "설계 청사진 콤파스",
+    capstoneRelicSummary: "테스트 자동화와 계층형 아키텍처를 증명한 SW공학 캡스톤 유물",
+    stageCertTitle: "소프트웨어 공학 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 SW 아키텍처 공인인증",
+    bookSpineColor: "#5c4a38",
+    directSiteUrl: "https://sw.compazplay.com",
+    directSiteLabel: "sw.compazplay.com 바로 이동",
+  },
+  data: {
+    key: "data",
+    ring: "outer",
+    ringLabel: "심화 대륙 · 북동",
+    name: "메트리카 평원",
+    subject: "데이터 분석",
+    englishName: "METRICA PLAINS",
+    direction: "북동 대륙",
+    needleDeg: 45,
+    prereqs: ["sql", "python"],
+    prereqText: "기초 권역(SQL 또는 파이썬 기초) 핵심 2단계 완료 또는 탐험 자격 인증",
+    cx: 662,
+    cy: 194,
+    portX: 616,
+    portY: 222,
+    hubRouteD: "M 500 304 Q 564 252, 616 222",
+    anchorPts: [
+      [620, 174],
+      [654, 148],
+      [696, 154],
+      [720, 182],
+      [716, 218],
+      [686, 236],
+      [644, 234],
+      [618, 212],
+    ],
+    islets: [
+      [
+        [722, 208],
+        [734, 204],
+        [736, 216],
+        [724, 218],
+      ],
+    ],
+    seed: 202,
+    capstoneName: "의사결정 지표 대시보드 & A/B 검정 리포트",
+    capstoneRelicTitle: "황동 관측 렌즈",
+    capstoneRelicSummary: "탐색적 분석과 통계 검정을 완수한 데이터 분석 캡스톤 유물",
+    stageCertTitle: "데이터 분석 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 데이터 분석 공인인증",
+    bookSpineColor: "#38665a",
+  },
+  ml: {
+    key: "ml",
+    ring: "outer",
+    ringLabel: "심화 대륙 · 동부",
+    name: "그라디엔트 고원",
+    subject: "머신러닝",
+    englishName: "GRADIENTIA HIGHLANDS",
+    direction: "동부 대륙",
+    needleDeg: 90,
+    prereqs: ["data"],
+    prereqText: "기초 권역(파이썬·SQL) 및 데이터 분석 연계 또는 탐험 자격 인증",
+    cx: 682,
+    cy: 314,
+    portX: 626,
+    portY: 312,
+    hubRouteD: "M 500 304 Q 564 294, 626 312",
+    anchorPts: [
+      [630, 286],
+      [668, 270],
+      [714, 276],
+      [740, 302],
+      [738, 334],
+      [708, 354],
+      [664, 356],
+      [630, 338],
+      [622, 310],
+    ],
+    islets: [
+      [
+        [606, 314],
+        [616, 310],
+        [618, 322],
+        [608, 324],
+      ],
+    ],
+    seed: 203,
+    capstoneName: "실전 예측 모델링 & 하이퍼파라미터 실험 파이프라인",
+    capstoneRelicTitle: "최적화 황동 천평",
+    capstoneRelicSummary: "교차 검증과 앙상블 튜닝을 마친 머신러닝 캡스톤 유물",
+    stageCertTitle: "머신러닝 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 머신러닝 공인인증",
+    bookSpineColor: "#784932",
+  },
+  agent: {
+    key: "agent",
+    ring: "outer",
+    ringLabel: "심화 대륙 · 남동",
+    name: "오라클 신대륙",
+    subject: "AI 에이전트 엔지니어링",
+    englishName: "ORACULUM CONTINENT",
+    direction: "남동 신대륙",
+    needleDeg: 135,
+    prereqs: ["python", "ml"],
+    prereqText: "기초 권역(파이썬 기초) 핵심 2단계 통과 또는 탐험 자격 인증",
+    cx: 632,
+    cy: 416,
+    portX: 586,
+    portY: 398,
+    hubRouteD: "M 500 304 Q 550 356, 586 398",
+    anchorPts: [
+      [582, 398],
+      [616, 378],
+      [662, 380],
+      [692, 402],
+      [688, 434],
+      [656, 450],
+      [612, 448],
+      [580, 428],
+    ],
+    islets: [
+      [
+        [696, 422],
+        [708, 418],
+        [710, 430],
+        [698, 432],
+      ],
+    ],
+    seed: 204,
+    capstoneName: "멀티 툴 자율 AI 에이전트 & 평가 하네스 구축",
+    capstoneRelicTitle: "황동 천구의 (Astrolabe)",
+    capstoneRelicSummary: "도구 호출·메모리·평가를 통합한 AI 에이전트 캡스톤 유물",
+    stageCertTitle: "AI 에이전트 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 AI 에이전트 공인인증",
+    bookSpineColor: "#8b2d24",
+  },
+};
+
+function seededRand(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296 - 0.5;
+  };
+}
+
+/** Deterministic fractal coastline generator (safe for SSR + Client hydration). */
+export function buildFractalCoastPath(
+  anchorPts: Array<[number, number]>,
+  seed = 42,
+  iterations = 3,
+  roughness = 0.22
+): string {
+  const rand = seededRand(seed);
+  let pts = anchorPts.map(([x, y]) => ({ x, y }));
+
+  for (let iter = 0; iter < iterations; iter++) {
+    const next: Array<{ x: number; y: number }> = [];
+    const scale = roughness / Math.pow(1.72, iter);
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      next.push(a);
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 7) {
+        const nx = -dy / dist;
+        const ny = dx / dist;
+        const offset = rand() * dist * scale;
+        next.push({
+          x: (a.x + b.x) * 0.5 + nx * offset,
+          y: (a.y + b.y) * 0.5 + ny * offset,
+        });
+      }
+    }
+    pts = next;
+  }
+
+  return "M " + pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" L ") + " Z";
+}
+
+export function insetPoints(
+  anchorPts: Array<[number, number]>,
+  factor = 0.72
+): Array<[number, number]> {
+  const cx = anchorPts.reduce((acc, p) => acc + p[0], 0) / anchorPts.length;
+  const cy = anchorPts.reduce((acc, p) => acc + p[1], 0) / anchorPts.length;
+  return anchorPts.map(([x, y]) => [cx + (x - cx) * factor, cy + (y - cy) * factor]);
+}
+
+/** Maps a portal roadmap slug/title to one of the 7 curriculum continents. */
+export function matchBundleToRealmKey(bundle: Pick<StudentRoadmapBundle, "roadmap" | "steps">): RealmKey {
+  const haystack = `${bundle.roadmap.slug} ${bundle.roadmap.title} ${bundle.roadmap.description ?? ""}`.toLowerCase();
+
+  if (
+    haystack.includes("git") ||
+    haystack.includes("github") ||
+    haystack.includes("버전 관리") ||
+    haystack.includes("브랜치") ||
+    haystack.includes("커밋") ||
+    haystack.includes("북극")
+  ) {
+    return "git";
+  }
+  if (
+    haystack.includes("ping9") ||
+    haystack.includes("network") ||
+    haystack.includes("네트워크") ||
+    haystack.includes("남극") ||
+    bundle.steps.some((s) => Boolean(s.linkedLessonId?.startsWith("n")))
+  ) {
+    return "network";
+  }
+  if (
+    haystack.includes("linux") ||
+    haystack.includes("shell") ||
+    haystack.includes("bash") ||
+    haystack.includes("리눅스") ||
+    haystack.includes("쉘리아") ||
+    haystack.includes("터미널")
+  ) {
+    return "linux";
+  }
+  if (
+    haystack.includes("agent") ||
+    haystack.includes("에이전트") ||
+    haystack.includes("llm") ||
+    haystack.includes("oracle")
+  ) {
+    return "agent";
+  }
+  if (
+    haystack.includes("machine") ||
+    haystack.includes("머신러닝") ||
+    haystack.includes("ml-") ||
+    haystack.includes("-ml") ||
+    haystack.includes("gradient")
+  ) {
+    return "ml";
+  }
+  if (
+    haystack.includes("data") ||
+    haystack.includes("데이터 분석") ||
+    haystack.includes("analytics") ||
+    haystack.includes("metric")
+  ) {
+    return "data";
+  }
+  if (
+    haystack.includes("sql") ||
+    haystack.includes("database") ||
+    haystack.includes("데이터베이스") ||
+    haystack.includes("쿼리")
+  ) {
+    return "sql";
+  }
+  if (haystack.includes("python") || haystack.includes("파이썬")) {
+    return "python";
+  }
+  if (
+    haystack.includes("sweng") ||
+    haystack.includes("software") ||
+    haystack.includes("소프트웨어") ||
+    haystack.includes("아키텍")
+  ) {
+    return "sweng";
+  }
+
+  return bundle.roadmap.level === "beginner" ? "network" : "sweng";
+}
+
+export interface WorldRealmState {
+  realm: ExplorerRealmConfig;
+  bundle: StudentRoadmapBundle | null;
+  visibility: RealmVisibilityState;
+  progressPercent: number;
+  completedSteps: number;
+  totalSteps: number;
+  hasStageCert: boolean;
+  hasOfflineCert: boolean;
+  offlineCert: PortalCertification | null;
+}
+
+export function computeWorldRealmStates(
+  bundles: StudentRoadmapBundle[],
+  certifications: PortalCertification[] = [],
+  licensedRealms: ReadonlySet<RealmKey> = new Set()
+): WorldRealmState[] {
+  const bundleByRealm = new Map<RealmKey, StudentRoadmapBundle>();
+  for (const bundle of bundles) {
+    const key = matchBundleToRealmKey(bundle);
+    if (!bundleByRealm.has(key)) {
+      bundleByRealm.set(key, bundle);
+    }
+  }
+
+  const certByRealm = new Map<RealmKey, PortalCertification[]>();
+  for (const cert of certifications) {
+    const list = certByRealm.get(cert.realm_key) ?? [];
+    list.push(cert);
+    certByRealm.set(cert.realm_key, list);
+  }
+
+  // Determine which inner foundation realms are active/unlocked for gating hints
+  const activeInnerKeys = new Set<RealmKey>();
+  for (const key of REALM_ORDER) {
+    const realm = EXPLORER_REALMS[key];
+    if (realm.ring === "inner" && bundleByRealm.has(key)) {
+      activeInnerKeys.add(key);
+    }
+  }
+
+  return REALM_ORDER.map((key) => {
+    const realm = EXPLORER_REALMS[key];
+    const bundle = bundleByRealm.get(key) ?? null;
+    const realmCerts = certByRealm.get(key) ?? [];
+    const offlineCert = realmCerts.find((c) => c.cert_tier === "offline_official") ?? null;
+
+    const completedSteps = bundle?.stats.completed ?? 0;
+    const totalSteps = bundle?.stats.total ?? 0;
+    const progressPercent = bundle?.stats.percent ?? 0;
+
+    const hasStageCert =
+      Boolean(offlineCert) ||
+      licensedRealms.has(key) ||
+      realmCerts.some((c) => c.cert_tier === "stage_verified") ||
+      (bundle !== null && (bundle.stats.percent === 100 || completedSteps >= 2));
+
+    let visibility: RealmVisibilityState;
+    if (bundle) {
+      visibility = bundle.stats.percent === 100 ? "completed" : "assigned";
+    } else if (licensedRealms.has(key) || Boolean(offlineCert)) {
+      visibility = "assigned";
+    } else if (
+      realm.ring === "outer" &&
+      realm.prereqs.some((prereq) => activeInnerKeys.has(prereq))
+    ) {
+      visibility = "gated";
+    } else {
+      visibility = "shrouded";
+    }
+
+    return {
+      realm,
+      bundle,
+      visibility,
+      progressPercent,
+      completedSteps,
+      totalSteps,
+      hasStageCert,
+      hasOfflineCert: Boolean(offlineCert),
+      offlineCert,
+    };
+  });
+}
+
+export interface StudyLevelInfo {
+  level: 1 | 2 | 3 | 4 | 5;
+  title: string;
+  subtitle: string;
+  unlockRequirement: string;
+}
+
+export const STUDY_LEVELS: StudyLevelInfo[] = [
+  {
+    level: 1,
+    title: "Lv.1 입문가의 책상",
+    subtitle: "원목 책상과 첫 황동 윤도가 놓인 시작의 공간",
+    unlockRequirement: "탐험 시작",
+  },
+  {
+    level: 2,
+    title: "Lv.2 기록가의 서가",
+    subtitle: "완수한 단계가 가죽 탐험 일지로 책장에 꽂히기 시작함",
+    unlockRequirement: "마일스톤 1단계 이상 완료",
+  },
+  {
+    level: 3,
+    title: "Lv.3 측량사의 작업실",
+    subtitle: "황동 램프가 점등되고 벽면에 나의 지평선 지도가 펼쳐짐",
+    unlockRequirement: "단계별 탐험 자격 인증 1건 이상 획득",
+  },
+  {
+    level: 4,
+    title: "Lv.4 아카이브의 주인",
+    subtitle: "완성한 대륙의 캡스톤 유물이 작업대 진열석에 올라감",
+    unlockRequirement: "대륙 완주 또는 캡스톤 통과 1건 이상",
+  },
+  {
+    level: 5,
+    title: "Lv.5 공인 탐험가의 서재",
+    subtitle: "서재 벽면 중앙에 컴파즈플레이 오프라인 공인 왁스 봉인 헌액",
+    unlockRequirement: "컴파즈플레이 오프라인 공인인증 1건 이상 취득",
+  },
+];
+
+export interface StudyBookRecord {
+  id: string;
+  realmKey: RealmKey;
+  realmName: string;
+  stepTitle: string;
+  spineColor: string;
+  completedAt: string | null;
+  ping9Auto: boolean;
+}
+
+export interface StudyCapstoneItem {
+  realmKey: RealmKey;
+  realmName: string;
+  subject: string;
+  capstoneName: string;
+  relicTitle: string;
+  relicSummary: string;
+  status: "locked" | "in_progress" | "completed" | "offline_certified";
+  progressPercent: number;
+  capstoneUrl: string | null;
+  serialCode: string | null;
+  offlineCert: PortalCertification | null;
+}
+
+export interface StudyCertificationItem {
+  id: string;
+  tier: CertificationTier;
+  realmKey: RealmKey;
+  realmName: string;
+  title: string;
+  subtitle: string;
+  issuedAt: string;
+  serialCode: string | null;
+  evaluatorName: string | null;
+  evaluationVenue: string | null;
+  mentorComment: string | null;
+  capstoneTitle: string | null;
+  capstoneUrl: string | null;
+}
+
+export interface ExplorerStudySummary {
+  currentLevel: StudyLevelInfo;
+  nextLevel: StudyLevelInfo | null;
+  totalCompletedSteps: number;
+  totalAssignedSteps: number;
+  completedRealmsCount: number;
+  stageCertCount: number;
+  offlineCertCount: number;
+  books: StudyBookRecord[];
+  capstones: StudyCapstoneItem[];
+  certifications: StudyCertificationItem[];
+  offlineCertifications: StudyCertificationItem[];
+}
+
+export function computeStudySummary(
+  bundles: StudentRoadmapBundle[],
+  dbCertifications: PortalCertification[] = [],
+  licensedRealms: ReadonlySet<RealmKey> = new Set()
+): ExplorerStudySummary {
+  const realmStates = computeWorldRealmStates(bundles, dbCertifications, licensedRealms);
+
+  const books: StudyBookRecord[] = [];
+  const certifications: StudyCertificationItem[] = [];
+
+  let totalCompletedSteps = 0;
+  let totalAssignedSteps = 0;
+
+  for (const state of realmStates) {
+    if (state.bundle) {
+      totalCompletedSteps += state.bundle.stats.completed;
+      totalAssignedSteps += state.bundle.stats.total;
+
+      for (const step of state.bundle.steps) {
+        if (step.effectiveStatus === "completed") {
+          books.push({
+            id: `${state.bundle.assignment.id}-${step.key}`,
+            realmKey: state.realm.key,
+            realmName: state.realm.name,
+            stepTitle: step.title,
+            spineColor: state.realm.bookSpineColor,
+            completedAt: step.completedAt,
+            ping9Auto: step.ping9Passed,
+          });
+
+          certifications.push({
+            id: `stamp-${state.bundle.assignment.id}-${step.key}`,
+            tier: "milestone_stamp",
+            realmKey: state.realm.key,
+            realmName: state.realm.name,
+            title: step.title,
+            subtitle: step.ping9Passed
+              ? "Ping9 실습 자동 통과 · 온라인 탐사 소인"
+              : "온라인 마일스톤 완료 소인",
+            issuedAt: step.completedAt ? step.completedAt.slice(0, 10) : "진행 기록 연동",
+            serialCode: null,
+            evaluatorName: null,
+            evaluationVenue: null,
+            mentorComment: step.mentorFeedback,
+            capstoneTitle: null,
+            capstoneUrl: step.href,
+          });
+        }
+      }
+    }
+  }
+
+  // Add DB certifications (stage_verified & offline_official)
+  const seenStageRealms = new Set<RealmKey>();
+  for (const cert of dbCertifications) {
+    const realm = EXPLORER_REALMS[cert.realm_key];
+    if (!realm) continue;
+    if (cert.cert_tier === "stage_verified") {
+      seenStageRealms.add(cert.realm_key);
+    }
+    certifications.push({
+      id: cert.id,
+      tier: cert.cert_tier,
+      realmKey: cert.realm_key,
+      realmName: realm.name,
+      title: cert.title,
+      subtitle:
+        cert.cert_tier === "offline_official"
+          ? "컴파즈플레이 오프라인 공인인증 · 공식 밀랍 봉인"
+          : "단계별 온라인 자격 인증 · 황동 판각",
+      issuedAt: cert.issued_at.slice(0, 10),
+      serialCode: cert.serial_code,
+      evaluatorName: cert.evaluator_name,
+      evaluationVenue: cert.evaluation_venue,
+      mentorComment: cert.mentor_comment,
+      capstoneTitle: cert.capstone_title,
+      capstoneUrl: cert.capstone_url,
+    });
+  }
+
+  // Auto-derive stage_verified certificates from progress or interactive license if not already in DB
+  for (const state of realmStates) {
+    if (state.hasStageCert && !seenStageRealms.has(state.realm.key) && !state.hasOfflineCert) {
+      certifications.push({
+        id: `auto-stage-${state.realm.key}`,
+        tier: "stage_verified",
+        realmKey: state.realm.key,
+        realmName: state.realm.name,
+        title: state.realm.stageCertTitle,
+        subtitle:
+          state.progressPercent === 100
+            ? "대륙 전 단계 완주 · 황동 자격 판각"
+            : licensedRealms.has(state.realm.key)
+              ? "경력·사전 역량 자격 인증 통과"
+              : "핵심 2단계 이상 완수 · 심화 진입 자격",
+        issuedAt: "자동 검증됨",
+        serialCode: `CP-STG-${state.realm.key.toUpperCase()}`,
+        evaluatorName: "compazplay 자동 검증",
+        evaluationVenue: "온라인 탐험가 포털",
+        mentorComment: state.bundle?.assignment.mentor_summary ?? null,
+        capstoneTitle: state.realm.capstoneName,
+        capstoneUrl: null,
+      });
+    }
+  }
+
+  const capstones: StudyCapstoneItem[] = realmStates
+    .filter((s) => s.bundle !== null || s.hasOfflineCert || licensedRealms.has(s.realm.key))
+    .map((s) => {
+      let status: StudyCapstoneItem["status"] = "locked";
+      if (s.hasOfflineCert) {
+        status = "offline_certified";
+      } else if (s.progressPercent === 100) {
+        status = "completed";
+      } else if (s.bundle) {
+        status = "in_progress";
+      }
+
+      return {
+        realmKey: s.realm.key,
+        realmName: s.realm.name,
+        subject: s.realm.subject,
+        capstoneName: s.offlineCert?.capstone_title ?? s.realm.capstoneName,
+        relicTitle: s.realm.capstoneRelicTitle,
+        relicSummary: s.realm.capstoneRelicSummary,
+        status,
+        progressPercent: s.hasOfflineCert ? 100 : s.progressPercent,
+        capstoneUrl: s.offlineCert?.capstone_url ?? null,
+        serialCode: s.offlineCert?.serial_code ?? null,
+        offlineCert: s.offlineCert,
+      };
+    });
+
+  const offlineCertifications = certifications.filter((c) => c.tier === "offline_official");
+  const stageCertCount = certifications.filter((c) => c.tier === "stage_verified").length;
+  const completedRealmsCount = capstones.filter(
+    (c) => c.status === "completed" || c.status === "offline_certified"
+  ).length;
+
+  let levelNum: 1 | 2 | 3 | 4 | 5 = 1;
+  if (offlineCertifications.length > 0) {
+    levelNum = 5;
+  } else if (completedRealmsCount > 0) {
+    levelNum = 4;
+  } else if (stageCertCount > 0 || totalCompletedSteps >= 3) {
+    levelNum = 3;
+  } else if (totalCompletedSteps >= 1) {
+    levelNum = 2;
+  }
+
+  const currentLevel = STUDY_LEVELS[levelNum - 1];
+  const nextLevel = levelNum < 5 ? STUDY_LEVELS[levelNum] : null;
+
+  return {
+    currentLevel,
+    nextLevel,
+    totalCompletedSteps,
+    totalAssignedSteps,
+    completedRealmsCount,
+    stageCertCount,
+    offlineCertCount: offlineCertifications.length,
+    books,
+    capstones,
+    certifications,
+    offlineCertifications,
+  };
+}
+
+/** Rich realistic preview dataset for empty accounts or unconfigured preview mode. */
+export function buildExplorerPreviewData(): {
+  bundles: StudentRoadmapBundle[];
+  certifications: PortalCertification[];
+} {
+  const ping9Roadmap: PortalRoadmap = {
+    id: "preview-roadmap-ping9",
+    slug: "ping9-network-basics",
+    title: "남극 Ping9 네트워크 기초 탐험",
+    description:
+      "남극 빙하 관측 기지에서 ICMP Ping, IPv4 서브넷 마스크, ARP, VLAN 분리 설계까지 실습으로 정복하는 기초 권역입니다.",
+    level: "beginner",
+    is_active: true,
+  };
+
+  const ping9Steps: PortalRoadmapStep[] = [
+    {
+      id: "prev-n1",
+      roadmap_id: ping9Roadmap.id,
+      step_order: 10,
+      title: "1단계: 첫 번째 Ping 극지 교신",
+      description: "남극 기지에서 첫 ICMP Echo 요청과 응답 흐름을 확인합니다.",
+      site_id: "ping9",
+      site_slug: "ping9-edu",
+      site_title: "Ping9 Edu",
+      external_url: null,
+      linked_lesson_id: "n1-first-ping",
+      estimated_hours: 1.5,
+    },
+    {
+      id: "prev-n2",
+      roadmap_id: ping9Roadmap.id,
+      step_order: 20,
+      title: "2단계: IP 클래스와 서브넷 빙하 경계",
+      description: "IPv4 주소 체계와 서브넷 마스크 계산 및 디버깅을 수행합니다.",
+      site_id: "ping9",
+      site_slug: "ping9-edu",
+      site_title: "Ping9 Edu",
+      external_url: null,
+      linked_lesson_id: "n1-classful-masks",
+      estimated_hours: 2,
+    },
+    {
+      id: "prev-n3",
+      roadmap_id: ping9Roadmap.id,
+      step_order: 30,
+      title: "3단계: ARP 관측소 이웃 탐색",
+      description: "MAC 주소 해석 과정과 ARP 테이블 동작 원리를 실습합니다.",
+      site_id: "ping9",
+      site_slug: "ping9-edu",
+      site_title: "Ping9 Edu",
+      external_url: null,
+      linked_lesson_id: "n2-arp-neighbor",
+      estimated_hours: 2,
+    },
+    {
+      id: "prev-n4",
+      roadmap_id: ping9Roadmap.id,
+      step_order: 40,
+      title: "4단계: VLAN 빙산 군도 분리 설계",
+      description: "브로드캐스트 도메인 분리와 팀별 VLAN 구성 캡스톤을 완수합니다.",
+      site_id: "ping9",
+      site_slug: "ping9-edu",
+      site_title: "Ping9 Edu",
+      external_url: null,
+      linked_lesson_id: "n3-vlan-split",
+      estimated_hours: 2.5,
+    },
+  ];
+
+  const mergedPing9 = mergeRoadmapSteps(
+    ping9Steps,
+    [
+      {
+        id: "prev-prog-n1",
+        student_roadmap_id: "preview-sr-ping9",
+        user_id: "preview-user",
+        step_id: "prev-n1",
+        custom_title: null,
+        custom_description: null,
+        custom_url: null,
+        custom_order: null,
+        status: "completed",
+        due_date: null,
+        student_note: "ICMP Echo 왕복 지연과 TTL 개념을 정리했습니다.",
+        mentor_feedback: "남극 기지 1차 교신 통과 확인했습니다.",
+        completed_at: "2026-11-18T10:00:00Z",
+      },
+      {
+        id: "prev-prog-n2",
+        student_roadmap_id: "preview-sr-ping9",
+        user_id: "preview-user",
+        step_id: "prev-n2",
+        custom_title: null,
+        custom_description: null,
+        custom_url: null,
+        custom_order: null,
+        status: "in_progress",
+        due_date: null,
+        student_note: "CIDR /26 서브넷 분할 연습 중입니다.",
+        mentor_feedback: "네트워크 ID와 브로드캐스트 주소를 함께 검증해 보세요.",
+        completed_at: null,
+      },
+    ],
+    new Set(["n1-first-ping"])
+  );
+
+  const sqlRoadmap: PortalRoadmap = {
+    id: "preview-roadmap-sql",
+    slug: "sql-database-foundation",
+    title: "타불라 반도 SQL 데이터베이스 탐험",
+    description:
+      "관계형 데이터 조회(SELECT), 테이블 결합(JOIN), 집계(GROUP BY), 인덱스 최적화까지 완주하는 북부 기초 권역입니다.",
+    level: "beginner",
+    is_active: true,
+  };
+
+  const sqlSteps: PortalRoadmapStep[] = [
+    {
+      id: "prev-q1",
+      roadmap_id: sqlRoadmap.id,
+      step_order: 10,
+      title: "1단계: SELECT 필터링과 정렬",
+      description: "핵심 조건절과 정렬로 원하는 행을 정확히 조회합니다.",
+      site_id: null,
+      external_url: null,
+      linked_lesson_id: null,
+      estimated_hours: 1.5,
+    },
+    {
+      id: "prev-q2",
+      roadmap_id: sqlRoadmap.id,
+      step_order: 20,
+      title: "2단계: JOIN 아치교 테이블 결합",
+      description: "PK·FK 관계를 이해하고 INNER/LEFT JOIN을 설계합니다.",
+      site_id: null,
+      external_url: null,
+      linked_lesson_id: null,
+      estimated_hours: 2,
+    },
+    {
+      id: "prev-q3",
+      roadmap_id: sqlRoadmap.id,
+      step_order: 30,
+      title: "3단계: GROUP BY 집계와 HAVING",
+      description: "대량 트랜잭션 데이터를 지표 단위로 요약합니다.",
+      site_id: null,
+      external_url: null,
+      linked_lesson_id: null,
+      estimated_hours: 2,
+    },
+    {
+      id: "prev-q4",
+      roadmap_id: sqlRoadmap.id,
+      step_order: 40,
+      title: "4단계: 인덱스 성소와 실행 계획 최적화",
+      description: "복합 인덱스와 윈도우 함수로 실전 쿼리 캡스톤을 완료합니다.",
+      site_id: null,
+      external_url: null,
+      linked_lesson_id: null,
+      estimated_hours: 2.5,
+    },
+  ];
+
+  const mergedSql = mergeRoadmapSteps(
+    sqlSteps,
+    sqlSteps.map((st, idx) => ({
+      id: `prev-prog-q${idx + 1}`,
+      student_roadmap_id: "preview-sr-sql",
+      user_id: "preview-user",
+      step_id: st.id,
+      custom_title: null,
+      custom_description: null,
+      custom_url: null,
+      custom_order: null,
+      status: "completed",
+      due_date: null,
+      student_note: "실습 쿼리 검증 완료",
+      mentor_feedback: idx === 3 ? "실행 계획 분석과 인덱스 설계가 매우 깔끔합니다." : null,
+      completed_at: `2026-11-${String(10 + idx * 2).padStart(2, "0")}T12:00:00Z`,
+    })),
+    new Set()
+  );
+
+  const gitRoadmap: PortalRoadmap = {
+    id: "preview-roadmap-git",
+    slug: "git-version-control",
+    title: "북극 Git 보관소 · Git 사용법 마일스톤",
+    description:
+      "북극 코드 보관소에서 로컬 커밋(init·add·commit), 브랜치 분기·병합, GitHub PR 협업, 충돌 해결과 릴리즈 태그까지 실전 Git 사용법을 익히는 기초 권역입니다.",
+    level: "beginner",
+    is_active: true,
+  };
+
+  const gitSteps: PortalRoadmapStep[] = [
+    {
+      id: "prev-g1",
+      roadmap_id: gitRoadmap.id,
+      step_order: 10,
+      title: "1단계: Git 저장소 초기화와 첫 커밋 (init · add · commit)",
+      description: "작업 디렉토리, 스테이징 영역, 커밋 히스토리의 3단계 흐름과 좋은 커밋 메시지를 익힙니다.",
+      site_id: null,
+      external_url: null,
+      linked_lesson_id: null,
+      estimated_hours: 1.5,
+    },
+    {
+      id: "prev-g2",
+      roadmap_id: gitRoadmap.id,
+      step_order: 20,
+      title: "2단계: 브랜치 분기와 안전한 병합 (branch · switch · merge)",
+      description: "기능별 작업 브랜치를 생성하고 Fast-Forward 및 3-Way 병합 흐름을 실습합니다.",
+      site_id: null,
+      external_url: null,
+      linked_lesson_id: null,
+      estimated_hours: 2,
+    },
+    {
+      id: "prev-g3",
+      roadmap_id: gitRoadmap.id,
+      step_order: 30,
+      title: "3단계: 원격 저장소 연동과 Pull Request 협업 (push · pull · PR)",
+      description: "GitHub 원격 저장소에 브랜치를 올리고 코드 리뷰와 PR 머지 절차를 수행합니다.",
+      site_id: null,
+      external_url: null,
+      linked_lesson_id: null,
+      estimated_hours: 2,
+    },
+    {
+      id: "prev-g4",
+      roadmap_id: gitRoadmap.id,
+      step_order: 40,
+      title: "4단계: 병합 충돌 해결과 되돌리기·릴리즈 (conflict · revert · tag)",
+      description: "충돌 구간을 직접 해결하고 안전한 이력 복구(restore/revert) 및 버전 태그 캡스톤을 완수합니다.",
+      site_id: null,
+      external_url: null,
+      linked_lesson_id: null,
+      estimated_hours: 2.5,
+    },
+  ];
+
+  const mergedGit = mergeRoadmapSteps(
+    gitSteps,
+    [
+      {
+        id: "prev-prog-g1",
+        student_roadmap_id: "preview-sr-git",
+        user_id: "preview-user",
+        step_id: "prev-g1",
+        custom_title: null,
+        custom_description: null,
+        custom_url: null,
+        custom_order: null,
+        status: "completed",
+        due_date: null,
+        student_note: "git status와 git log --oneline으로 커밋 이력을 확인했습니다.",
+        mentor_feedback: "원자적 커밋 단위 구분이 깔끔합니다.",
+        completed_at: "2026-11-20T09:30:00Z",
+      },
+      {
+        id: "prev-prog-g2",
+        student_roadmap_id: "preview-sr-git",
+        user_id: "preview-user",
+        step_id: "prev-g2",
+        custom_title: null,
+        custom_description: null,
+        custom_url: null,
+        custom_order: null,
+        status: "completed",
+        due_date: null,
+        student_note: "feature 브랜치 생성 후 main에 merge 완료했습니다.",
+        mentor_feedback: "핵심 2단계 완료! Git 버전 관리 탐험 자격이 자동 활성화되었습니다.",
+        completed_at: "2026-11-23T14:00:00Z",
+      },
+      {
+        id: "prev-prog-g3",
+        student_roadmap_id: "preview-sr-git",
+        user_id: "preview-user",
+        step_id: "prev-g3",
+        custom_title: null,
+        custom_description: null,
+        custom_url: null,
+        custom_order: null,
+        status: "in_progress",
+        due_date: null,
+        student_note: "팀 저장소 PR 리뷰 코멘트 반영 연습 중입니다.",
+        mentor_feedback: null,
+        completed_at: null,
+      },
+    ],
+    new Set()
+  );
+
+  const bundles: StudentRoadmapBundle[] = [
+    {
+      assignment: {
+        id: "preview-sr-ping9",
+        user_id: "preview-user",
+        roadmap_id: ping9Roadmap.id,
+        class_id: null,
+        status: "active",
+        target_date: null,
+        mentor_summary:
+          "남극 Ping9 1단계 실습 통과를 확인했습니다. 2단계 서브넷 경계까지 마치고 다음 심화 대륙을 열어 보세요.",
+      },
+      roadmap: ping9Roadmap,
+      steps: mergedPing9,
+      stats: calculateRoadmapStats(mergedPing9),
+    },
+    {
+      assignment: {
+        id: "preview-sr-git",
+        user_id: "preview-user",
+        roadmap_id: gitRoadmap.id,
+        class_id: null,
+        status: "active",
+        target_date: null,
+        mentor_summary:
+          "북극 Git 보관소 1·2단계(커밋·브랜치)를 완수했습니다. PR 협업과 충돌 해결 캡스톤까지 이어가 보세요.",
+      },
+      roadmap: gitRoadmap,
+      steps: mergedGit,
+      stats: calculateRoadmapStats(mergedGit),
+    },
+    {
+      assignment: {
+        id: "preview-sr-sql",
+        user_id: "preview-user",
+        roadmap_id: sqlRoadmap.id,
+        class_id: null,
+        status: "completed",
+        target_date: null,
+        mentor_summary:
+          "타불라 반도 SQL 전 단계 완주 및 오프라인 실전 평가를 우수한 성적으로 통과했습니다.",
+      },
+      roadmap: sqlRoadmap,
+      steps: mergedSql,
+      stats: calculateRoadmapStats(mergedSql),
+    },
+  ];
+
+  const certifications: PortalCertification[] = [
+    {
+      id: "preview-cert-sql-offline",
+      user_id: "preview-user",
+      roadmap_id: sqlRoadmap.id,
+      realm_key: "sql",
+      cert_tier: "offline_official",
+      title: "컴파즈플레이 SQL 데이터 실전 공인인증",
+      serial_code: "CP-OFF-2026-0104",
+      capstone_title: "실전 비즈니스 데이터 모델링 & 쿼리 최적화",
+      capstone_url: null,
+      evaluator_name: "컴파즈플레이 수석 평가관",
+      evaluation_venue: "컴파즈플레이 서울 오프라인 평가장",
+      mentor_comment:
+        "현장 실기 쿼리 설계 및 인덱스 튜닝 구술 검증을 모두 통과하여 공식 밀랍 봉인을 수여합니다.",
+      issued_at: "2026-11-28T09:00:00Z",
+    },
+  ];
+
+  return { bundles, certifications };
+}

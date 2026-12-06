@@ -1,0 +1,120 @@
+{
+  "archipelago": {
+    "slug": "blueprint",
+    "alternativeSlugs": ["sw"],
+    "portalGoPath": "/go/blueprint",
+    "nameKo": "청사진 군도",
+    "nameEn": "Blueprint Isles",
+    "category": "software-engineering",
+    "tagline": "요구에서 설계까지, 소프트웨어 공학의 핵심 항로를 탐험합니다.",
+    "url": "https://blueprint.compazplay.com",
+    "repository": "https://github.com/yundo-main/compazplay-sw",
+    "authMode": "link",
+    "visibility": "public",
+    "status": "active",
+    "icon": "Compass",
+    "theme": {
+      "primary": "#9a6b2f",
+      "primaryDark": "#d19f54",
+      "patina": "#2d6a5e",
+      "patinaDark": "#57a998"
+    },
+    "mapMarker": {
+      "sector": "SE-01",
+      "coordinates": "36°08'N 127°22'E",
+      "suggestedPlacement": "east-architect-sea",
+      "badgeLabel": "SW 공학 · 3개 섬"
+    },
+    "neighborSites": [
+      {
+        "slug": "ping9",
+        "name": "Ping9 Edu",
+        "url": "https://ping9.compazplay.com/",
+        "category": "network"
+      }
+    ]
+  },
+  "islands": [
+    {
+      "id": "req",
+      "order": 1,
+      "status": "active",
+      "nameKo": "요구사항 항구",
+      "nameEn": "Port of Requirements",
+      "guideTitle": "요구사항 가이드",
+      "stepQuestion": "무엇을 만들까",
+      "path": "requirements/req-guide.html",
+      "coordinates": "35°12'N 126°04'E",
+      "accentColor": "#9a6b2f",
+      "topics": ["기능·비기능 요구", "도출 기법 7", "ISO 25010", "INVEST · 수락 기준"],
+      "examSupport": true
+    },
+    {
+      "id": "sdlc",
+      "order": 2,
+      "status": "active",
+      "nameKo": "공정의 섬",
+      "nameEn": "Isle of Process",
+      "guideTitle": "개발 방법론 가이드",
+      "stepQuestion": "어떻게 진행할까",
+      "path": "dev-methodology/sdlc-guide.html",
+      "coordinates": "36°08'N 127°22'E",
+      "accentColor": "#4e5388",
+      "topics": ["생명주기 모델 5", "개발 방법론 6", "GoF 디자인 패턴 23", "SOLID 원칙"],
+      "examSupport": true
+    },
+    {
+      "id": "uml",
+      "order": 3,
+      "status": "active",
+      "nameKo": "제도의 섬",
+      "nameEn": "Isle of Drafting",
+      "guideTitle": "UML 가이드",
+      "stepQuestion": "어떻게 그릴까",
+      "path": "uml/uml-guide.html",
+      "coordinates": "36°45'N 128°50'E",
+      "accentColor": "#2d6a5e",
+      "topics": ["다이어그램 14종", "관계 기호 6", "가시성 표기", "구조·행위 분류"],
+      "examSupport": true
+    },
+    {
+      "id": "data",
+      "order": 4,
+      "status": "planned",
+      "nameKo": "데이터의 만",
+      "nameEn": "Bay of Data",
+      "guideTitle": "데이터베이스 가이드",
+      "stepQuestion": "데이터를 어떻게 담을까",
+      "path": "database/db-guide.html",
+      "coordinates": "36°52'N 126°34'E",
+      "topics": ["ERD 모델링", "정규화 · BCNF", "ACID 트랜잭션", "인덱스"],
+      "examSupport": true
+    },
+    {
+      "id": "arch",
+      "order": 5,
+      "status": "planned",
+      "nameKo": "구조의 곶",
+      "nameEn": "Cape of Architecture",
+      "guideTitle": "소프트웨어 아키텍처 가이드",
+      "stepQuestion": "시스템을 어떻게 나눌까",
+      "path": "architecture/arch-guide.html",
+      "coordinates": "36°58'N 127°48'E",
+      "topics": ["결합도·응집도", "레이어드·클린", "MSA", "트레이드오프"],
+      "examSupport": true
+    },
+    {
+      "id": "test",
+      "order": 6,
+      "status": "planned",
+      "nameKo": "검증의 등대",
+      "nameEn": "Beacon of Testing",
+      "guideTitle": "테스트·품질 가이드",
+      "stepQuestion": "품질을 어떻게 검증할까",
+      "path": "testing/test-guide.html",
+      "coordinates": "35°24'N 127°52'E",
+      "topics": ["테스트 레벨", "블랙·화이트박스", "형상 관리", "CI/CD 검증"],
+      "examSupport": true
+    }
+  ]
+}

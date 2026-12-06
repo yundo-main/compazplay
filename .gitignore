@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & Cache
+.next/
+dist/
+out/
+build/
+.turbo/
+.vercel/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Local-only folders
+docs/
+supabase/.temp/
+.agents/
+
+# OS & Editor
+.DS_Store
+*.log

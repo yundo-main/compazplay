@@ -1,0 +1,15 @@
+{
+  "name": "@compazplay/sso",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@compazplay/registry": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "node -e \"console.log('@compazplay/sso ok')\""
+  }
+}

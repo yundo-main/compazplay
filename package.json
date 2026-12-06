@@ -1,0 +1,17 @@
+{
+  "name": "compazplay-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev:portal": "pnpm --filter @compazplay/portal dev",
+    "dev:linux": "pnpm --filter @compazplay/linux dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.4"
+  }
+}

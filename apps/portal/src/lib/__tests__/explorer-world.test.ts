@@ -1,0 +1,193 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildExplorerPreviewData,
+  buildFractalCoastPath,
+  computeStudySummary,
+  computeWorldRealmStates,
+  matchBundleToRealmKey,
+  type PortalCertification,
+} from "../explorer-world.ts";
+import { DRAFT_ROADMAP, DRAFT_ROADMAP_STEPS, type StudentRoadmapBundle } from "../roadmap-types.ts";
+import { calculateRoadmapStats, mergeRoadmapSteps } from "../roadmap-utils.ts";
+
+function makePing9Bundle(completedCount: number): StudentRoadmapBundle {
+  const progress = DRAFT_ROADMAP_STEPS.slice(0, completedCount).map((s, idx) => ({
+    id: `p-${idx}`,
+    student_roadmap_id: "sr-ping9",
+    user_id: "u1",
+    step_id: s.id,
+    custom_title: null,
+    custom_description: null,
+    custom_url: null,
+    custom_order: null,
+    status: "completed" as const,
+    due_date: null,
+    student_note: null,
+    mentor_feedback: null,
+    completed_at: "2026-12-01T00:00:00Z",
+  }));
+  const steps = mergeRoadmapSteps(DRAFT_ROADMAP_STEPS, progress, new Set());
+  return {
+    assignment: {
+      id: "sr-ping9",
+      user_id: "u1",
+      roadmap_id: DRAFT_ROADMAP.id,
+      class_id: null,
+      status: completedCount === steps.length ? "completed" : "active",
+      target_date: null,
+      mentor_summary: null,
+    },
+    roadmap: DRAFT_ROADMAP,
+    steps,
+    stats: calculateRoadmapStats(steps),
+  };
+}
+
+test("buildFractalCoastPath produces deterministic closed SVG path", () => {
+  const pts: Array<[number, number]> = [
+    [100, 100],
+    [200, 100],
+    [200, 200],
+    [100, 200],
+  ];
+  const a = buildFractalCoastPath(pts, 999, 2, 0.2);
+  const b = buildFractalCoastPath(pts, 999, 2, 0.2);
+  assert.equal(a, b);
+  assert.ok(a.startsWith("M "));
+  assert.ok(a.endsWith(" Z"));
+});
+
+test("matchBundleToRealmKey assigns Ping9 roadmaps to Antarctica network realm", () => {
+  const ping9 = makePing9Bundle(1);
+  assert.equal(matchBundleToRealmKey(ping9), "network");
+
+  assert.equal(
+    matchBundleToRealmKey({
+      roadmap: {
+        id: "r-sql",
+        slug: "sql-core",
+        title: "SQL 쿼리 기초",
+        description: null,
+        level: "beginner",
+        is_active: true,
+      },
+      steps: [],
+    }),
+    "sql"
+  );
+
+  assert.equal(
+    matchBundleToRealmKey({
+      roadmap: {
+        id: "r-git",
+        slug: "git-basics",
+        title: "Git 사용법과 브랜치 협업",
+        description: null,
+        level: "beginner",
+        is_active: true,
+      },
+      steps: [],
+    }),
+    "git"
+  );
+
+  assert.equal(
+    matchBundleToRealmKey({
+      roadmap: {
+        id: "r-linux",
+        slug: "linux-shellia-lab",
+        title: "쉘리아 대륙 리눅스 쉘 실습",
+        description: null,
+        level: "beginner",
+        is_active: true,
+      },
+      steps: [],
+    }),
+    "linux"
+  );
+
+  assert.equal(
+    matchBundleToRealmKey({
+      roadmap: {
+        id: "r-agent",
+        slug: "ai-agent-engineering",
+        title: "AI 에이전트 엔지니어링",
+        description: null,
+        level: "advanced",
+        is_active: true,
+      },
+      steps: [],
+    }),
+    "agent"
+  );
+});
+
+test("computeWorldRealmStates illuminates assigned Ping9 Antarctica and shrouds unrelated continents", () => {
+  const ping9 = makePing9Bundle(1);
+  const states = computeWorldRealmStates([ping9]);
+  const byKey = new Map(states.map((s) => [s.realm.key, s]));
+
+  assert.equal(byKey.get("network")?.visibility, "assigned");
+  assert.equal(byKey.get("network")?.realm.isIce, true);
+  // sweng has network as prereq -> gated
+  assert.equal(byKey.get("sweng")?.visibility, "gated");
+  // unrelated realms stay shrouded under Fog-of-War
+  assert.equal(byKey.get("sql")?.visibility, "shrouded");
+  assert.equal(byKey.get("ml")?.visibility, "shrouded");
+  assert.equal(byKey.get("agent")?.visibility, "shrouded");
+});
+
+test("computeStudySummary progresses through study levels Lv.1 -> Lv.5 with offline certification", () => {
+  // Lv.1 (0 completed)
+  const lv1 = computeStudySummary([makePing9Bundle(0)]);
+  assert.equal(lv1.currentLevel.level, 1);
+  assert.equal(lv1.books.length, 0);
+
+  // Lv.2 (1 completed step)
+  const lv2 = computeStudySummary([makePing9Bundle(1)]);
+  assert.equal(lv2.currentLevel.level, 2);
+  assert.equal(lv2.books.length, 1);
+
+  // Lv.3 (2 completed steps -> stage_verified earned)
+  const lv3 = computeStudySummary([makePing9Bundle(2)]);
+  assert.equal(lv3.currentLevel.level, 3);
+  assert.equal(lv3.stageCertCount, 1);
+
+  // Lv.4 (all 4 steps completed -> capstone completed)
+  const lv4 = computeStudySummary([makePing9Bundle(4)]);
+  assert.equal(lv4.currentLevel.level, 4);
+  assert.equal(lv4.completedRealmsCount, 1);
+
+  // Lv.5 (official Compazplay offline certification earned)
+  const offlineCert: PortalCertification = {
+    id: "cert-1",
+    user_id: "u1",
+    roadmap_id: DRAFT_ROADMAP.id,
+    realm_key: "network",
+    cert_tier: "offline_official",
+    title: "컴파즈플레이 네트워크 실전 공인인증",
+    serial_code: "CP-OFF-2026-0001",
+    capstone_title: "남극 기지 VLAN 설계",
+    capstone_url: null,
+    evaluator_name: "수석 평가관",
+    evaluation_venue: "서울 오프라인 평가장",
+    mentor_comment: "우수 통과",
+    issued_at: "2026-12-05T00:00:00Z",
+  };
+  const lv5 = computeStudySummary([makePing9Bundle(2)], [offlineCert]);
+  assert.equal(lv5.currentLevel.level, 5);
+  assert.equal(lv5.offlineCertCount, 1);
+});
+
+test("buildExplorerPreviewData includes Antarctica Ping9, Arctic Git milestones, and an offline official seal", () => {
+  const preview = buildExplorerPreviewData();
+  assert.equal(preview.bundles.length, 3);
+  const gitBundle = preview.bundles.find((b) => matchBundleToRealmKey(b) === "git");
+  assert.ok(gitBundle);
+  assert.equal(gitBundle.steps.length, 4);
+  const summary = computeStudySummary(preview.bundles, preview.certifications);
+  assert.equal(summary.currentLevel.level, 5);
+  assert.equal(summary.offlineCertCount, 1);
+  assert.ok(summary.capstones.some((c) => c.realmKey === "git"));
+});

@@ -1,0 +1,73 @@
+# ==========================================
+# 1. Environment & Credentials
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# 2. System & Editor Files
+# ==========================================
+.DS_Store
+.obsidian/
+.idea/
+.vscode/
+
+# ==========================================
+# 3. Python & Virtual Environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+venv/
+.venv/
+**/venv/
+**/.venv/
+
+# ==========================================
+# 4. Reference Projects, Local Docs & Skills
+# ==========================================
+ref/
+docs/
+.agents/
+.agyrules
+
+# ==========================================
+# 5. Logs & Runtime Diagnostics (logs/)
+# ==========================================
+# Exclude raw log files, keep README.md and RCA markdown reports
+logs/runtime/*.log
+logs/**/*.log
+!logs/README.md
+!logs/rca/*.md
+
+# ==========================================
+# 6. Skills & Export Temp Artifacts (skills/)
+# ==========================================
+_drafts/notion_exports/
+skills/**/.cache/
+skills/**/tmp/
+skills/**/*.tmp
+
+# ==========================================
+# 7. Web Build & Static Site Artifacts
+# ==========================================
+site/
+dist/
+build/
+hosting/github/**/site/
+
+# ==========================================
+# 8. Next.js & Vercel Portal App
+# ==========================================
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
