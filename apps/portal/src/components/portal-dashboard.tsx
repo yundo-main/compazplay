@@ -23,6 +23,7 @@ import { updateMyStepProgress } from "@/app/roadmap/actions";
 import { CompassLogo } from "@/components/compass-logo";
 import { ExplorerStudyView } from "@/components/explorer-study-view";
 import { PortalIntroOverlay } from "@/components/portal-intro-overlay";
+import { PortalLeftGlobe } from "@/components/portal-left-globe";
 import { RoadmapVoyageMap } from "@/components/roadmap-voyage-map";
 import { RoadmapWorldMap } from "@/components/roadmap-world-map";
 import {
@@ -65,10 +66,10 @@ type RightPanelTab = "open" | "realms";
 const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v1";
 
 const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
-  git: { x: 50, y: 16, shortLabel: "북극 Git" },
-  sweng: { x: 22, y: 23, shortLabel: "청사진 SW" },
-  linux: { x: 15, y: 48, shortLabel: "쉘리아 리눅스" },
-  python: { x: 35, y: 36, shortLabel: "피토니아" },
+  git: { x: 50, y: 15, shortLabel: "북극 Git" },
+  sweng: { x: 28, y: 22, shortLabel: "청사진 SW" },
+  linux: { x: 25, y: 49, shortLabel: "쉘리아 리눅스" },
+  python: { x: 38, y: 36, shortLabel: "피토니아" },
   sql: { x: 63, y: 34, shortLabel: "타불라 SQL" },
   data: { x: 71, y: 22, shortLabel: "메트리카 데이터" },
   ml: { x: 81, y: 48, shortLabel: "그라디엔트 ML" },
@@ -593,6 +594,14 @@ export function PortalDashboard({
           )}
         </div>
       </header>
+
+      {/* 2.5 Left Interactive 3D Globe Widget */}
+      <PortalLeftGlobe
+        realmStates={realmStates}
+        selectedRealmKey={selectedRealmKey}
+        onSelectRealm={(key) => handleSelectRealm(key, true)}
+        onOpenFullGlobe={() => setActiveModal("globe")}
+      />
 
       {/* 3. Right Tactical Panel (열린 대륙 / 9대 권역) */}
       <aside
