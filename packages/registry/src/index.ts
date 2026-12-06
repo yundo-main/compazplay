@@ -33,16 +33,25 @@ export interface StoryboardAct {
   readonly characterIds: readonly string[];
 }
 
+export const COMPAZ_WORLD = {
+  id: "compaz",
+  name: "컴파즈",
+  englishName: "CompaZ",
+  fullTitle: "컴파즈 세계",
+  tagline: "중세의 나침반과 현대의 기술 대륙이 하나의 바다로 이어진 탐험 세계",
+} as const;
+
 export const COMPAZ_HUB = {
   id: "compaz-shelter",
+  worldName: "컴파즈",
   name: "컴파즈 쉘터",
   englishName: "CompaZ Shelter",
   outerRingName: "아스트롤라베 환성",
   outerRingEnglishName: "Astrolabe Ring",
   shortLabel: "쉘터",
   badge: "SHELTER",
-  subtitle: "컴파즈 쉘터 · 아스트롤라베 환성",
-  tagline: "아스트롤라베 환성 중앙에서 초보 탐험가가 나침반과 장비를 챙겨 첫 항해를 준비하는 베이스캠프",
+  subtitle: "컴파즈 세계 · 아스트롤라베 환성",
+  tagline: "컴파즈 세계 정중앙 아스트롤라베 환성 안에서 초보 탐험가가 첫 항해를 준비하는 베이스캠프",
 } as const;
 
 export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
@@ -194,10 +203,10 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
 export const STORYBOARD_ACTS: readonly StoryboardAct[] = [
   {
     actCode: "PROLOGUE",
-    title: "컴파즈 쉘터 입항",
+    title: "컴파즈 세계로의 입항",
     realmKey: "shelter",
-    realmName: "컴파즈 쉘터",
-    summary: "초보 탐험가가 베이스캠프에 도착해 오리온에게 나침반을 받고 첫 항해를 준비합니다.",
+    realmName: "컴파즈 세계 · 아스트롤라베 환성",
+    summary: "초보 탐험가가 컴파즈 세계 정중앙의 아스트롤라베 환성·컴파즈 쉘터에 도착해 오리온에게 나침반을 받고 첫 항해를 준비합니다.",
     characterIds: ["orion"],
   },
   {

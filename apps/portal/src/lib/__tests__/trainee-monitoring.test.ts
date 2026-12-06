@@ -10,6 +10,7 @@ import {
 import {
   COMPAZ_CHARACTERS,
   COMPAZ_HUB,
+  COMPAZ_WORLD,
   getCharacterById,
 } from "@compazplay/registry";
 
@@ -103,8 +104,11 @@ test("buildTraineeMonitoringRows marks stuck when >=3 failures on unpassed lesso
   assert.equal(rows[0]?.stuckLessons[0]?.topFailedChecks[0], "기본 게이트웨이 누락");
 });
 
-test("CompaZ Shelter hub & character registry export all core characters", () => {
+test("CompaZ World, Astrolabe Ring, Shelter hub & character registry export all core lore", () => {
+  assert.equal(COMPAZ_WORLD.name, "컴파즈");
+  assert.equal(COMPAZ_WORLD.englishName, "CompaZ");
   assert.equal(COMPAZ_HUB.name, "컴파즈 쉘터");
+  assert.equal(COMPAZ_HUB.outerRingName, "아스트롤라베 환성");
   assert.equal(COMPAZ_CHARACTERS.length >= 11, true);
   assert.equal(getCharacterById("orion")?.role, "컴파즈 쉘터 수석 안내관");
   assert.equal(getCharacterById("hangyeol")?.realmKey, "network");

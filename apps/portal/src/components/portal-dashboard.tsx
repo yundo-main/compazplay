@@ -66,7 +66,7 @@ interface PortalDashboardProps {
 type ModalKind = null | "globe" | "study" | "sites" | "roadmap";
 type RightPanelTab = "open" | "realms";
 
-const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v1";
+const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
 
 const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
   git: { x: 50, y: 15, shortLabel: "북극 Git" },
@@ -475,7 +475,7 @@ export function PortalDashboard({
   const offlinePct = Math.min(100, studySummary.offlineCertCount * 25);
 
   return (
-    <main className="portal-slg-stage" aria-label="compazplay 탐험 지도 본부">
+    <main className="portal-slg-stage" aria-label="컴파즈 세계 지도 · 아스트롤라베 환성">
       {/* 1. Background Grand World Map (Zoomable & Pannable) */}
       <section
         ref={mapViewportRef}
@@ -689,8 +689,8 @@ export function PortalDashboard({
           >
             <CompassLogo className="w-8 h-8" />
             <span className="flex flex-col leading-tight">
-              <span className="font-display text-[13px] font-bold text-[#f0c97a]">compazplay</span>
-              <span className="text-[10px] text-[#b8a58b]">컴파즈 쉘터 · 아스트롤라베 환성</span>
+              <span className="font-display text-[13px] font-bold text-[#f0c97a]">컴파즈 (CompaZ)</span>
+              <span className="text-[10px] text-[#b8a58b]">아스트롤라베 환성 · 컴파즈 쉘터</span>
             </span>
           </Link>
 
