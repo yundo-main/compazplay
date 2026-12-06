@@ -132,7 +132,10 @@ export function EduShell({ session, nav, items, onSignOut, children }: {
           >
             <span className="edu-portal-back-arrow" aria-hidden="true">←</span>
             <img src={compazUrl} alt="" className="edu-portal-back-icon" />
-            <span className="edu-portal-back-label">compazplay</span>
+            <span className="edu-portal-back-text">
+              <span className="edu-portal-back-label">compazplay</span>
+              <span className="edu-portal-realm">남극 Ping9 기지</span>
+            </span>
           </a>
           <a className="edu-topbar-brand" href="#/dashboard">
             {/* 아이콘은 PING9에 관하여를 열고, 글자는 대시보드로 간다 (E6.137) */}
@@ -163,7 +166,10 @@ export function EduShell({ session, nav, items, onSignOut, children }: {
         >
           <span className="edu-portal-back-arrow" aria-hidden="true">←</span>
           <img src={compazUrl} alt="" className="edu-portal-back-icon" />
-          <span className="edu-portal-back-label">compazplay</span>
+          <span className="edu-portal-back-text">
+            <span className="edu-portal-back-label">compazplay</span>
+            <span className="edu-portal-realm">남극 Ping9 기지</span>
+          </span>
         </a>
         <a className="edu-side-brand" href="#/dashboard">
           <button type="button" className="edu-brand-icon has-tip" aria-label="PING9에 관하여"

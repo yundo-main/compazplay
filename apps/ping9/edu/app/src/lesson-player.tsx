@@ -272,13 +272,14 @@ function SimPlayer({ lesson, nextLesson, session, onExit, onPassed, onNext }: Pl
               topbarStart={
                 <div className="edu-tb">
                   <a
-                    className="edu-portal-icon-btn has-tip"
+                    className="edu-portal-pill has-tip"
                     href={PORTAL_URL}
                     aria-label="compazplay 포털로 돌아가기"
                     title="compazplay 포털로 돌아가기"
                   >
                     <img src={compazUrl} alt="" />
-                    <i className="tb-tip tb-tip-l" role="tooltip">compazplay로 돌아가기</i>
+                    <span className="edu-portal-realm">남극 Ping9 기지</span>
+                    <i className="tb-tip tb-tip-l" role="tooltip">compazplay 메인 포털로 돌아가기</i>
                   </a>
                   <button type="button" className="edu-tb-back" onClick={onExit}>← 목록</button>
                   <span className="edu-tb-unit">{UNIT_TITLES[lesson.unit] ?? lesson.unit}</span>
@@ -346,13 +347,14 @@ function QuizPlayer({ lesson, nextLesson, session, onExit, onPassed, onNext }: P
     <div className="edu-player edu-quiz">
       <div className="edu-topbar">
         <a
-          className="edu-portal-icon-btn has-tip"
+          className="edu-portal-pill has-tip"
           href={PORTAL_URL}
           aria-label="compazplay 포털로 돌아가기"
           title="compazplay 포털로 돌아가기"
         >
           <img src={compazUrl} alt="" />
-          <i className="tb-tip tb-tip-l" role="tooltip">compazplay로 돌아가기</i>
+          <span className="edu-portal-realm">남극 Ping9 기지</span>
+          <i className="tb-tip tb-tip-l" role="tooltip">compazplay 메인 포털로 돌아가기</i>
         </a>
         <button type="button" className="edu-tb-back" onClick={onExit}>← 목록</button>
         <span className="edu-tb-unit">{UNIT_TITLES[lesson.unit] ?? lesson.unit}</span>

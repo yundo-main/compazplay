@@ -329,7 +329,7 @@ export const HUB_GEO: GeoPoint = { lon: 0, lat: 2 };
 export const REALM_GEO_SPECS: Record<RealmKey, RealmGeoSpec> = {
   git: {
     key: "git",
-    center: { lon: 0, lat: 73 },
+    center: { lon: 0, lat: 69 },
     port: { lon: 0, lat: 60 },
     focus: { rotLon: 0, rotLat: 52 },
     ring: buildGeoFractalRing(
@@ -376,20 +376,20 @@ export const REALM_GEO_SPECS: Record<RealmKey, RealmGeoSpec> = {
   },
   network: {
     key: "network",
-    center: { lon: 0, lat: -67 },
-    port: { lon: 0, lat: -58 },
+    center: { lon: 0, lat: -62 },
+    port: { lon: 0, lat: -52 },
     focus: { rotLon: 0, rotLat: -52 },
     ring: buildGeoFractalRing(
       [
-        [-64, -75],
-        [-48, -62],
-        [-18, -59],
-        [18, -59],
-        [48, -62],
-        [66, -75],
-        [44, -84],
+        [-72, -73],
+        [-54, -58],
+        [-22, -53],
+        [22, -53],
+        [54, -58],
+        [72, -73],
+        [46, -84],
         [0, -86],
-        [-44, -84],
+        [-46, -84],
       ],
       999,
       2,
@@ -398,10 +398,10 @@ export const REALM_GEO_SPECS: Record<RealmKey, RealmGeoSpec> = {
     islets: [
       buildGeoFractalRing(
         [
-          [-84, -69],
-          [-72, -66],
-          [-70, -72],
-          [-82, -74],
+          [-88, -64],
+          [-74, -60],
+          [-72, -68],
+          [-86, -70],
         ],
         991,
         1,
@@ -409,10 +409,10 @@ export const REALM_GEO_SPECS: Record<RealmKey, RealmGeoSpec> = {
       ),
       buildGeoFractalRing(
         [
-          [72, -66],
-          [84, -69],
-          [82, -74],
-          [70, -72],
+          [74, -60],
+          [88, -64],
+          [86, -70],
+          [72, -68],
         ],
         992,
         1,

@@ -53,17 +53,22 @@ body { margin: 0; font-family: var(--sans); color: var(--ink); min-width: 0; ove
 .edu-wordmark { font-size: 18px; font-weight: 900; letter-spacing: .3px; }
 .edu-wordmark i { font-style: normal; color: var(--cyan); }
 .edu-side-nav { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; }
-/* compazplay 메인 포털 복귀 버튼·아이콘 */
-.edu-portal-back { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.26); color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .01em; transition: background .15s, border-color .15s; }
-.edu-portal-back:hover { background: rgba(255,255,255,.26); border-color: rgba(255,232,174,.78); }
-.edu-portal-back-icon { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; border: 1.5px solid rgba(246,214,142,.85); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
-.edu-portal-back-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* compazplay 메인 포털 복귀 버튼·아이콘 + 남극 Ping9 기지 배지 */
+.edu-portal-back { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 11px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .01em; transition: background .15s, border-color .15s; }
+.edu-portal-back:hover { background: rgba(255,255,255,.26); border-color: rgba(255,232,174,.82); }
+.edu-portal-back-icon { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; border: 1.5px solid rgba(246,214,142,.88); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.edu-portal-back-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }
+.edu-portal-back-label { font-size: 12px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.edu-portal-realm { display: inline-flex; align-items: center; padding: 1.5px 7px; border-radius: 999px; background: rgba(143,220,255,.22); border: 1px solid rgba(173,234,255,.52); color: #dff7ff; font-size: 10px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .edu-portal-back-arrow { font-size: 12px; opacity: .85; flex: none; }
 .edu-topbar .edu-portal-back { padding: 4px 10px; font-size: 11.5px; }
 .edu-topbar .edu-portal-back-icon { width: 20px; height: 20px; }
-.edu-portal-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.14); border: 1.5px solid rgba(246,214,142,.78); padding: 0; flex: none; text-decoration: none; transition: background .15s, transform .15s, border-color .15s; }
-.edu-portal-icon-btn:hover { background: rgba(255,255,255,.28); border-color: #f8de9d; transform: scale(1.05); }
-.edu-portal-icon-btn img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block; }
+.edu-topbar .edu-portal-back-text { flex-direction: row; align-items: center; gap: 6px; }
+.edu-portal-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(246,214,142,.72); color: #fff; text-decoration: none; flex: none; transition: background .15s, border-color .15s, transform .15s; }
+.edu-portal-pill:hover { background: rgba(255,255,255,.26); border-color: #f8de9d; }
+.edu-portal-pill img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: block; border: 1px solid rgba(246,214,142,.8); }
+.edu-auth-head-badges { margin-bottom: 6px; }
+.edu-auth-realm { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--ice-200); border: 1px solid var(--line-strong); color: var(--sky-900); font-size: 11px; font-weight: 800; letter-spacing: .01em; }
 .edu-auth-portal { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; margin-top: 14px; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); font-size: 12px; font-weight: 700; text-decoration: none; transition: border-color .15s; }
 .edu-auth-portal:hover { border-color: var(--ink); }
 .edu-auth-portal img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }

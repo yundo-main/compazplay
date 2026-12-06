@@ -240,7 +240,7 @@ export function RoadmapWorldMap({
 
   // Live 3D spherical rotation angles (degrees)
   const [rotLon, setRotLon] = useState<number>(6);
-  const [rotLat, setRotLat] = useState<number>(0);
+  const [rotLat, setRotLat] = useState<number>(-6);
   const [autoSpin, setAutoSpin] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
@@ -254,7 +254,7 @@ export function RoadmapWorldMap({
   }>({ active: false, startX: 0, startY: 0, startLon: 0, startLat: 0, moved: false });
 
   const animTargetRef = useRef<{ lon: number; lat: number } | null>(null);
-  const rotRef = useRef<{ lon: number; lat: number }>({ lon: 6, lat: 0 });
+  const rotRef = useRef<{ lon: number; lat: number }>({ lon: 6, lat: -6 });
   rotRef.current = { lon: rotLon, lat: rotLat };
 
   const isFullscreen = controlledFullscreen ?? internalFullscreen;
@@ -739,7 +739,7 @@ export function RoadmapWorldMap({
               </button>
               <button
                 type="button"
-                onClick={() => animateGlobeTo(6, 0)}
+                onClick={() => animateGlobeTo(6, -6)}
                 className="px-2 py-1 rounded-lg hover:bg-[#2f2014] transition cursor-pointer font-medium"
                 title="적도 윤도 본부로 복귀"
               >
@@ -749,9 +749,9 @@ export function RoadmapWorldMap({
                 type="button"
                 onClick={() => animateGlobeTo(0, -56)}
                 className="px-2 py-1 rounded-lg hover:bg-[#2f2014] transition cursor-pointer font-medium"
-                title="남극 Ping9 Edu로 회전"
+                title="남극 Ping9 기지로 회전"
               >
-                남극 Ping9 Edu
+                남극 Ping9 기지
               </button>
               <span className="w-px h-3.5 bg-[#d8a759]/35 mx-0.5" />
               <button
@@ -1099,8 +1099,8 @@ export function RoadmapWorldMap({
                             d={mainD}
                             fill="none"
                             style={{ stroke: rippleCol }}
-                            strokeWidth={isOpen ? 10 : 5}
-                            opacity={isOpen ? 0.34 : 0.16}
+                            strokeWidth={st.realm.key === "network" ? (isOpen ? 14 : 6) : isOpen ? 10 : 5}
+                            opacity={st.realm.key === "network" ? (isOpen ? 0.52 : 0.22) : isOpen ? 0.34 : 0.16}
                           />
                           {isletDs.map((d, idx) => (
                             <path
@@ -1170,8 +1170,10 @@ export function RoadmapWorldMap({
                       const isOpen = isRealmMapOpen(st);
                       const isGated = !isOpen && st.visibility === "gated";
                       const isSelected = st.realm.key === selectedState.realm.key;
+                      const isAntarctica = st.realm.key === "network";
                       const fade = Math.min(1, (centerProj.z - 0.1) * 3.5);
-                      const badgeW = st.realm.isIce ? 122 : 108;
+                      const badgeW = isAntarctica ? 136 : st.realm.isIce ? 122 : 108;
+                      const badgeH = isAntarctica ? 34 : 30;
 
                       if (!isOpen && st.visibility === "shrouded") {
                         return (
@@ -1224,10 +1226,10 @@ export function RoadmapWorldMap({
                         >
                           <rect
                             x={-badgeW / 2}
-                            y="-15"
+                            y={-badgeH / 2}
                             width={badgeW}
-                            height="30"
-                            rx="7"
+                            height={badgeH}
+                            rx={isAntarctica ? "8.5" : "7"}
                             style={{
                               fill: "var(--badge-bg)",
                               stroke: isSelected
@@ -1238,14 +1240,14 @@ export function RoadmapWorldMap({
                                     ? "var(--ice-stroke)"
                                     : "var(--frame-border)",
                             }}
-                            strokeWidth={isSelected ? 1.9 : 1.2}
-                            fillOpacity="0.96"
+                            strokeWidth={isSelected ? 2.1 : isAntarctica ? 1.8 : 1.2}
+                            fillOpacity="0.98"
                           />
                           <text
                             x="0"
-                            y="-2"
+                            y={isAntarctica ? "-2.5" : "-2"}
                             textAnchor="middle"
-                            fontSize="10.2"
+                            fontSize={isAntarctica ? "11.2" : "10.2"}
                             fontWeight="700"
                             className="font-display"
                             style={{ fill: "var(--ink-main)" }}
@@ -1254,9 +1256,9 @@ export function RoadmapWorldMap({
                           </text>
                           <text
                             x="0"
-                            y="10.5"
+                            y={isAntarctica ? "11.5" : "10.5"}
                             textAnchor="middle"
-                            fontSize="9.2"
+                            fontSize={isAntarctica ? "9.5" : "9.2"}
                             fontWeight="600"
                             style={{
                               fill:
@@ -2320,7 +2322,7 @@ export function RoadmapWorldMap({
               {projectionMode === "globe" && (
                 <button
                   type="button"
-                  onClick={() => animateGlobeTo(6, 0)}
+                  onClick={() => animateGlobeTo(6, -6)}
                   className="inline-flex items-center gap-1 text-[11px] font-normal text-[var(--primary)] hover:underline cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />

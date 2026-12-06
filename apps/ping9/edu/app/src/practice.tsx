@@ -27,13 +27,14 @@ export function FreePractice() {
                   <button type="button" className="edu-tb-btn has-tip" onClick={() => fileInput.current?.click()}><IconImport /> 가져오기<i className="tb-tip" role="tooltip">저장한 토폴로지 JSON을 불러옵니다</i></button>
                   <a className="edu-tb-btn" href="#/dashboard">← 대시보드</a>
                   <a
-                    className="edu-portal-icon-btn has-tip"
+                    className="edu-portal-pill has-tip"
                     href={PORTAL_URL}
                     aria-label="compazplay 포털로 돌아가기"
                     title="compazplay 포털로 돌아가기"
                   >
                     <img src={compazUrl} alt="" />
-                    <i className="tb-tip" role="tooltip">compazplay로 돌아가기</i>
+                    <span className="edu-portal-realm">남극 Ping9 기지</span>
+                    <i className="tb-tip" role="tooltip">compazplay 메인 포털로 돌아가기</i>
                   </a>
                   <input ref={fileInput} type="file" accept=".json,application/json" hidden aria-label="가져올 파일"
                     onChange={(event) => {

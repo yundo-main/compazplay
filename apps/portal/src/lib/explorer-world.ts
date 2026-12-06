@@ -135,7 +135,7 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     ring: "inner",
     ringLabel: "남극 · 기초 권역 (Ping9 Edu)",
     isIce: true,
-    name: "남극 Ping9 Edu",
+    name: "남극 Ping9 기지",
     subject: "네트워크 기초 (Ping9 Edu)",
     englishName: "ANTARCTIC PING9 STATION",
     direction: "남극 대륙",
@@ -192,7 +192,7 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     offlineCertTitle: "컴파즈플레이 네트워크 실전 공인인증",
     bookSpineColor: "#3a6e7c",
     directSiteUrl: "https://ping9.compazplay.com",
-    directSiteLabel: "남극 Ping9 Edu (ping9.compazplay.com) 바로 이동",
+    directSiteLabel: "남극 Ping9 기지 (ping9.compazplay.com) 바로 이동",
   },
   linux: {
     key: "linux",

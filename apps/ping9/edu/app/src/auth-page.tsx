@@ -61,6 +61,9 @@ export function AuthPage({ mode, onDone }: {
       <div className="edu-auth-card">
         <img src={heroUrl} className="edu-auth-hero" alt="네트워크 탐험을 시작해 볼까요?" />
         <div className="edu-auth-body">
+        <div className="edu-auth-head-badges">
+          <span className="edu-auth-realm">남극 Ping9 기지</span>
+        </div>
         <h1>{signup ? "회원가입" : "PING9 Edu"}</h1>
         <p className="edu-auth-sub">
           {signup ? "진도와 제출을 계정에 저장하려면 가입이 필요해요" : "PING9 Edu 계정으로 로그인해요"}
