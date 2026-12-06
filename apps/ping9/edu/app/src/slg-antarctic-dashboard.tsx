@@ -521,7 +521,7 @@ export function AntarcticSlgDashboard({
 
               <a href={PORTAL_URL} className="p9-slg-list-btn">
                 <span className="p9-slg-list-main">
-                  <span className="p9-slg-list-title">compazplay 윤도 본부</span>
+                  <span className="p9-slg-list-title">컴파즈 쉘터</span>
                   <span className="p9-slg-list-sub">www.compazplay.com</span>
                 </span>
                 <span className="p9-slg-pill">복귀 ↗</span>
@@ -869,7 +869,7 @@ export function AntarcticSlgDashboard({
                   </button>
                   <a href={PORTAL_URL} className="p9-slg-link-card">
                     <strong>compazplay 메인 포털 ↗</strong>
-                    <span>윤도 본부 대륙 지도로 돌아가 다른 아카데미로 이동합니다.</span>
+                    <span>컴파즈 쉘터 대륙 지도로 돌아가 다른 아카데미로 이동합니다.</span>
                   </a>
                 </div>
               )}

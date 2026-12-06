@@ -741,9 +741,9 @@ export function RoadmapWorldMap({
                 type="button"
                 onClick={() => animateGlobeTo(6, -6)}
                 className="px-2 py-1 rounded-lg hover:bg-[#2f2014] transition cursor-pointer font-medium"
-                title="적도 윤도 본부로 복귀"
+                title="적도 컴파즈 쉘터로 복귀"
               >
-                윤도 본부
+                컴파즈 쉘터
               </button>
               <button
                 type="button"

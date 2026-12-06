@@ -1,3 +1,245 @@
+export type StoryRealmKey =
+  | "shelter"
+  | "network"
+  | "linux"
+  | "sweng"
+  | "data"
+  | "git"
+  | "python"
+  | "sql"
+  | "ml"
+  | "agent";
+
+export interface CompazCharacter {
+  readonly id: string;
+  readonly name: string;
+  readonly englishName: string;
+  readonly realmKey: StoryRealmKey;
+  readonly realmName: string;
+  readonly role: string;
+  readonly specialty: string;
+  readonly quote: string;
+  readonly bio: string;
+  readonly portraitPath: string;
+  readonly accentColor: string;
+}
+
+export interface StoryboardAct {
+  readonly actCode: string;
+  readonly title: string;
+  readonly realmKey: StoryRealmKey;
+  readonly realmName: string;
+  readonly summary: string;
+  readonly characterIds: readonly string[];
+}
+
+export const COMPAZ_HUB = {
+  id: "compaz-shelter",
+  name: "컴파즈 쉘터",
+  englishName: "CompaZ Shelter",
+  shortLabel: "쉘터",
+  badge: "SHELTER",
+  subtitle: "컴파즈 쉘터 · 탐험가 베이스캠프",
+  tagline: "초보 탐험가가 나침반과 장비를 챙겨 첫 항해를 준비하는 안전 거점",
+} as const;
+
+export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
+  {
+    id: "orion",
+    name: "오리온",
+    englishName: "Orion",
+    realmKey: "shelter",
+    realmName: "컴파즈 쉘터",
+    role: "컴파즈 쉘터 수석 안내관",
+    specialty: "초보 탐험가 온보딩 · 전 대륙 항로 안내 · 서재 기록 관리",
+    quote: "첫 항해가 막막해도 괜찮습니다. 컴파즈 쉘터에서 나침반을 맞추고 한 걸음씩 출항해 봅시다.",
+    bio: "컴파즈 쉘터를 지키는 따뜻한 선배 탐험가이자 수석 안내관. 초보 탐험가가 안전하게 기초를 다지고 원하는 기술 대륙으로 나아가도록 안내합니다.",
+    portraitPath: "/images/guide-orion.png",
+    accentColor: "#d4a657",
+  },
+  {
+    id: "hangyeol",
+    name: "한결",
+    englishName: "Hangyeol",
+    realmKey: "network",
+    realmName: "남극 Ping9 기지",
+    role: "남극 기지 통신 지휘관",
+    specialty: "네트워크 토폴로지 · 라우팅/스위칭 · 방화벽/VPN · Cisco CLI",
+    quote: "패킷은 거짓말하지 않습니다. 한 홉씩 신호를 따라가면 반드시 길이 열립니다.",
+    bio: "남극 Ping9 기지의 6대 극지 통신 거점을 책임지는 현장 네트워크 교관. 기초 Ping부터 보안 요새와 Cisco CLI까지 단계별 실습을 이끕니다.",
+    portraitPath: "/images/ping9-commander.png",
+    accentColor: "#7bd3f6",
+  },
+  {
+    id: "pingu",
+    name: "핑구",
+    englishName: "Pingu",
+    realmKey: "network",
+    realmName: "남극 Ping9 기지",
+    role: "기지 마스코트 · 패킷 정찰 파트너",
+    specialty: "실습 응원 · 패킷 통과 신호 전달",
+    quote: "삐약! ICMP 응답이 무사히 돌아왔어요!",
+    bio: "한결 통신 대장의 어깨 위에서 작은 황동 나침반 배지를 달고 탐험가의 네트워크 실습을 함께 응원하는 꼬마 황제펭귄 파트너입니다.",
+    portraitPath: "/images/ping9-commander.png",
+    accentColor: "#f0b84b",
+  },
+  {
+    id: "archim",
+    name: "아르킴",
+    englishName: "Archim",
+    realmKey: "sweng",
+    realmName: "청사진 군도 · 본성",
+    role: "수석 아키텍트 · 총괄 전략가",
+    specialty: "SW 공학 총괄 · 아키텍처 · 디자인 패턴",
+    quote: "견고한 성채는 벽돌을 쌓기 전, 제도판 위의 청사진에서 이미 결정됩니다.",
+    bio: "청사진 군도 설계 길드의 수장. 수많은 대규모 시스템 구축을 지휘하며 일정·예산·품질의 균형을 설계하는 베테랑 아키텍트입니다.",
+    portraitPath: "/assets/mentor-archim.png",
+    accentColor: "#d4a657",
+  },
+  {
+    id: "sera",
+    name: "세라",
+    englishName: "Sera",
+    realmKey: "sweng",
+    realmName: "청사진 군도 · 요구사항 항구",
+    role: "수석 요구사항 기록관 · BA",
+    specialty: "요구사항 공학 · BRD/SRS · 변경 통제",
+    quote: "모호한 문장 한 줄이 개발 후반에는 열 배의 재작업 비용으로 돌아옵니다.",
+    bio: "의뢰인의 추상적인 바람을 측정 가능한 기능(FR)·비기능(NFR) 명세로 번역해내는 날카로운 분석가입니다.",
+    portraitPath: "/assets/mentor-sera.png",
+    accentColor: "#57a998",
+  },
+  {
+    id: "marcus",
+    name: "마르쿠스",
+    englishName: "Marcus",
+    realmKey: "sweng",
+    realmName: "청사진 군도 · 공정의 조선소",
+    role: "공정 항해사 · 애자일 함장",
+    specialty: "SDLC · 애자일 스크럼 · 리스크·배포 전략",
+    quote: "바다의 풍랑을 통제할 순 없지만, 짧은 항해와 빠른 회고로 돛의 각도는 바꿀 수 있습니다.",
+    bio: "변화하는 시장의 파도 속에서 폭포수·나선형·애자일 중 최적의 개발 항로를 선택하는 현장 지휘관입니다.",
+    portraitPath: "/assets/mentor-marcus.png",
+    accentColor: "#c96f4b",
+  },
+  {
+    id: "lin",
+    name: "린",
+    englishName: "Lin",
+    realmKey: "sweng",
+    realmName: "청사진 군도 · 제도의 천문대",
+    role: "설계 제도사 · UML/QA 감찰관",
+    specialty: "UML 2.5 · 객체지향 설계 · 테스트 자동화",
+    quote: "좋은 다이어그램은 백 페이지의 구두 설명보다 정확하게 팀의 합의를 이끌어냅니다.",
+    bio: "UML 2.5 정밀 도면과 테스트 피라미드 검증으로 시스템의 결함을 사전에 차단하는 설계·품질 전문가입니다.",
+    portraitPath: "/assets/mentor-lin.png",
+    accentColor: "#6fb3c9",
+  },
+  {
+    id: "kepler",
+    name: "케플러",
+    englishName: "Kepler",
+    realmKey: "data",
+    realmName: "메트리카 평원 · 측량 본부",
+    role: "수석 데이터 전략가 · 관측대장",
+    specialty: "분석 설계 · 통계 직관 · 데이터 거버넌스",
+    quote: "좋은 질문 없이 수집한 수백만 건의 로그는 통찰이 아니라 소음일 뿐입니다.",
+    bio: "메트리카 평원 관측 길드의 총사령관. 비즈니스 질문을 통계적 지표와 재현 가능한 분석 파이프라인으로 번역하는 수석 전략가입니다.",
+    portraitPath: "/assets/mentor-kepler.png",
+    accentColor: "#d4a657",
+  },
+  {
+    id: "yuna",
+    name: "유나",
+    englishName: "Yuna",
+    realmKey: "data",
+    realmName: "메트리카 평원 · EDA 분지",
+    role: "수석 탐색 분석관 · EDA 정찰대장",
+    specialty: "NumPy · Pandas · EDA · 데이터 정제",
+    quote: "평균 하나만 보고 결론 내리지 마세요. 분포와 결측치 속에 진짜 이야기가 숨어 있습니다.",
+    bio: "원천 데이터의 결측치·이상치·왜도를 예리하게 포착해 신뢰할 수 있는 분석 데이터셋으로 다듬어내는 현장 분석가입니다.",
+    portraitPath: "/assets/mentor-yuna.png",
+    accentColor: "#57a998",
+  },
+  {
+    id: "theo",
+    name: "테오",
+    englishName: "Theo",
+    realmKey: "data",
+    realmName: "메트리카 평원 · 가설 심판소",
+    role: "수리 통계관 · 가설 심판관",
+    specialty: "가설검정 · A/B 테스트 · 회귀분석 · 정규화",
+    quote: "우연과 유의미한 차이를 가르는 것은 직감이 아니라 p-value와 검정력입니다.",
+    bio: "t-검정, 카이제곱, 다중회귀와 다중공선성 진단으로 가설의 진위를 냉철하게 판정하는 수리 통계 전문가입니다.",
+    portraitPath: "/assets/mentor-theo.png",
+    accentColor: "#c96f4b",
+  },
+  {
+    id: "clara",
+    name: "클라라",
+    englishName: "Clara",
+    realmKey: "data",
+    realmName: "메트리카 평원 · 대시보드 총사령부",
+    role: "시각화 총괄 · 대시보드 제도사",
+    specialty: "KPI 설계 · 데이터 시각화 · 의사결정 대시보드",
+    quote: "최고의 대시보드는 차트를 많이 채운 화면이 아니라, 의사결정자가 5초 안에 행동을 정할 수 있는 화면입니다.",
+    bio: "복잡한 통계 결과와 지표를 경영진과 실무자가 즉시 이해하고 행동할 수 있는 차트·대시보드로 설계하는 시각화 디렉터입니다.",
+    portraitPath: "/assets/mentor-clara.png",
+    accentColor: "#6fb3c9",
+  },
+] as const;
+
+export const STORYBOARD_ACTS: readonly StoryboardAct[] = [
+  {
+    actCode: "PROLOGUE",
+    title: "컴파즈 쉘터 입항",
+    realmKey: "shelter",
+    realmName: "컴파즈 쉘터",
+    summary: "초보 탐험가가 베이스캠프에 도착해 오리온에게 나침반을 받고 첫 항해를 준비합니다.",
+    characterIds: ["orion"],
+  },
+  {
+    actCode: "ACT I",
+    title: "극지 통신선 복구",
+    realmKey: "network",
+    realmName: "남극 Ping9 기지",
+    summary: "6대 남극 통신 거점에서 실제 네트워크 시뮬레이터로 라우팅·VLAN·방화벽을 구축합니다.",
+    characterIds: ["hangyeol", "pingu"],
+  },
+  {
+    actCode: "ACT II",
+    title: "쉘 터미널 개척",
+    realmKey: "linux",
+    realmName: "쉘리아 대륙",
+    summary: "가상 리눅스 터미널에서 파일·권한·프로세스·네트워크 실전 명령을 익힙니다.",
+    characterIds: [],
+  },
+  {
+    actCode: "ACT III",
+    title: "설계 길드의 시련",
+    realmKey: "sweng",
+    realmName: "청사진 군도",
+    summary: "요구사항·SDLC·UML·디자인 패턴 의사결정을 통해 SW 공학 균형을 완성합니다.",
+    characterIds: ["archim", "sera", "marcus", "lin"],
+  },
+  {
+    actCode: "ACT IV",
+    title: "관측 길드의 데이터 분석",
+    realmKey: "data",
+    realmName: "메트리카 평원",
+    summary: "EDA·정제·가설검정·회귀·대시보드로 근거 중심 의사결정 역량을 쌓습니다.",
+    characterIds: ["kepler", "yuna", "theo", "clara"],
+  },
+] as const;
+
+export function getCharacterById(id: string): CompazCharacter | undefined {
+  return COMPAZ_CHARACTERS.find((c) => c.id === id);
+}
+
+export function getCharactersByRealm(realmKey: StoryRealmKey): CompazCharacter[] {
+  return COMPAZ_CHARACTERS.filter((c) => c.realmKey === realmKey);
+}
+
 export const DEFAULT_SUPABASE_URL = "https://sqyamqlvrhignebhtazb.supabase.co";
 export const DEFAULT_SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_50UNM65oui_kMlOopjMjew_2zgVxRu-";

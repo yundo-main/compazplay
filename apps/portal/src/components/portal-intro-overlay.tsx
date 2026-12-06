@@ -34,29 +34,29 @@ export function PortalIntroOverlay({
   const slides: IntroSlide[] = [
     {
       act: "PROLOGUE · I",
-      title: "중세 지도실과 현대 기술이 만나는 항해 본부",
+      title: "초보 탐험가의 베이스캠프, 컴파즈 쉘터",
       speaker: null,
       role: null,
-      body: "오래된 석조 지도실의 나침반과 현대의 코드·네트워크·데이터가 한 권의 대항해 지도로 이어집니다. 당신만의 기술 영토를 넓힐 준비가 되셨나요?",
-      highlight: "COMPAZPLAY · 탐험가의 대항해 아카데미",
+      body: "오래된 석조 지도실의 나침반과 현대의 코드·네트워크·데이터가 한 권의 대항해 지도로 이어집니다. 처음이라 막막해도 괜찮습니다. 이곳 컴파즈 쉘터에서 장비를 챙기고 첫 항해를 준비해 보세요.",
+      highlight: "COMPAZ SHELTER · 초보 탐험가의 출발 베이스캠프",
       showPortrait: false,
     },
     {
       act: "PROLOGUE · II",
-      title: `반갑습니다, ${displayName} 탐험가님`,
+      title: `어서 오세요, ${displayName} 탐험가님`,
       speaker: "오리온",
-      role: "윤도 본부 총괄 항해관",
-      body: "저는 윤도 본부를 안내하는 총괄 항해관 오리온입니다. 이곳 중앙 지도실에서 네트워크(Ping9), 리눅스 쉘, SW 공학, 데이터 분석까지 연결된 대륙을 자유롭게 오가며 실전 감각을 익히실 수 있습니다.",
+      role: "컴파즈 쉘터 수석 안내관",
+      body: "저는 컴파즈 쉘터를 지키는 수석 안내관 오리온입니다. 이곳 쉘터에서 네트워크(남극 Ping9 기지), 리눅스 쉘, SW 공학, 데이터 분석 대륙까지 차근차근 항로를 익히고 실전 감각을 쌓으실 수 있습니다.",
       highlight: `현재 ${openRealmCount}개 실전 대륙 출항 가능`,
       showPortrait: true,
     },
     {
       act: "PROLOGUE · III",
-      title: "지도의 대륙을 클릭해 출항하세요",
+      title: "나침반을 들고 첫 대륙으로 출항하세요",
       speaker: "오리온",
-      role: "윤도 본부 총괄 항해관",
-      body: "각 대륙 거점을 누르면 브리핑을 확인하고 즉시 학습 사이트로 이동할 수 있습니다. 완료한 단계와 인증서는 하단 [나의 서재]와 [3D 지구본]에 모두 기록됩니다.",
-      highlight: "나침반을 들고 첫 항해를 시작합니다",
+      role: "컴파즈 쉘터 수석 안내관",
+      body: "지도의 대륙이나 좌측 3D 지구본을 누르면 브리핑을 확인하고 바로 학습 사이트로 출항할 수 있습니다. 쌓아 올린 단계와 인증서는 언제든 컴파즈 쉘터의 [나의 서재]에 안전하게 기록됩니다.",
+      highlight: "컴파즈 쉘터에서 첫 항해를 시작합니다",
       showPortrait: true,
     },
   ];
@@ -155,7 +155,7 @@ export function PortalIntroOverlay({
             <div className="relative z-20 w-52 h-64 sm:w-72 sm:h-96 sm:-mr-10 sm:-mb-3 shrink-0 pointer-events-none flex items-end justify-center">
               <img
                 src="/images/guide-orion.png"
-                alt="오리온 윤도 본부 총괄 항해관"
+                alt="오리온 컴파즈 쉘터 수석 안내관"
                 className="w-full h-full object-contain object-bottom drop-shadow-[0_14px_26px_rgba(0,0,0,0.7)]"
                 style={{
                   WebkitMaskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",

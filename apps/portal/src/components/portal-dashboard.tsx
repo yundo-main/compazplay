@@ -377,20 +377,20 @@ export function PortalDashboard({
           })}
         </svg>
 
-        {/* Central Compass Hub Marker */}
+        {/* Central CompaZ Shelter Marker */}
         <button
           type="button"
           onClick={() => setActiveModal("study")}
           style={{ left: "50%", top: "46%" }}
-          title="윤도 본부 · 나의 서재 열기"
+          title="컴파즈 쉘터 · 나의 서재 열기"
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 cursor-pointer group"
         >
           <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
             <CompassLogo className="w-10 h-10" />
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/60 bg-[#140f0b]/92 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] shadow-lg whitespace-nowrap">
-            <span>윤도 본부</span>
-            <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">HQ</span>
+            <span>컴파즈 쉘터</span>
+            <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">SHELTER</span>
           </span>
         </button>
 
@@ -471,7 +471,7 @@ export function PortalDashboard({
             <CompassLogo className="w-8 h-8" />
             <span className="flex flex-col leading-tight">
               <span className="font-display text-[13px] font-bold text-[#f0c97a]">compazplay</span>
-              <span className="text-[10px] text-[#b8a58b]">윤도 본부 · 통합 지도실</span>
+              <span className="text-[10px] text-[#b8a58b]">컴파즈 쉘터 · 탐험가 베이스캠프</span>
             </span>
           </Link>
 
@@ -542,13 +542,22 @@ export function PortalDashboard({
         {/* Right HUD Controls */}
         <div className="flex items-center gap-1.5">
           {(isAdmin || isTeacher) && (
-            <Link
-              href="/admin/roadmaps"
-              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/40 bg-[#221912]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
-            >
-              <Settings className="h-3.5 w-3.5" />
-              <span>로드맵 관리</span>
-            </Link>
+            <>
+              <Link
+                href="/admin/trainees"
+                className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-[#48a894]/55 bg-[#15312c]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#7ee3ca] transition hover:border-[#7ee3ca]"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>교육생 관제</span>
+              </Link>
+              <Link
+                href="/admin/roadmaps"
+                className="hidden lg:inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/40 bg-[#221912]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+              >
+                <Settings className="h-3.5 w-3.5" />
+                <span>로드맵 관리</span>
+              </Link>
+            </>
           )}
           {isAdmin && (
             <Link
@@ -726,7 +735,7 @@ export function PortalDashboard({
           >
             <img
               src="/images/guide-orion.png"
-              alt="오리온 윤도 본부 총괄 항해관"
+              alt="오리온 컴파즈 쉘터 수석 안내관"
               className="h-full w-full object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.68)]"
               style={{
                 WebkitMaskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
@@ -746,7 +755,7 @@ export function PortalDashboard({
                 <span className="rounded px-2.5 py-0.5 border-l-3 border-[#f0c97a] bg-[#9a6b2f]/30 font-display text-sm sm:text-base font-bold text-[#f0c97a]">
                   오리온
                 </span>
-                <span className="text-[11.5px] text-[#b8a58b]">윤도 본부 총괄 항해관</span>
+                <span className="text-[11.5px] text-[#b8a58b]">컴파즈 쉘터 수석 안내관</span>
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -846,11 +855,11 @@ export function PortalDashboard({
               setActiveModal(null);
               setDialogueVisible(true);
             }}
-            title="항해관 브리핑 열기"
+            title="컴파즈 쉘터 안내관 브리핑 열기"
             className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] flex-col items-center justify-center rounded-full border-2 border-[#f0c97a] bg-gradient-to-b from-[#c99244] via-[#7c501d] to-[#3c240c] text-[#fff9eb] font-display text-xs sm:text-[13px] font-bold shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 hover:brightness-110 cursor-pointer shrink-0"
           >
             <Compass className="h-4 w-4 mb-0.5" />
-            <span>본부</span>
+            <span>쉘터</span>
           </button>
 
           <div className="flex items-center gap-1 rounded-xl border border-[#d4a657]/40 bg-[#120d0a]/94 p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md">

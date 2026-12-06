@@ -170,15 +170,21 @@ export function AdminConsole({
             aria-label="관리자 섹션 전환"
             className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs"
           >
-            <span className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">
-              교육 사이트 관리
-            </span>
+            <Link
+              href="/admin/trainees"
+              className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+            >
+              교육생 관제
+            </Link>
             <Link
               href="/admin/roadmaps"
               className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
             >
               교육생 로드맵 관리
             </Link>
+            <span className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">
+              교육 사이트 관리
+            </span>
           </nav>
 
           <button
