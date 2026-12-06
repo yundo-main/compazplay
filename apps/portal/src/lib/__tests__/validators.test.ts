@@ -159,6 +159,10 @@ test("mergePortalSites includes linux and sw direct SSO sites without duplicates
     ["ping9-edu", "linux", "sw"]
   );
   assert.equal(merged.find((s) => s.slug === "ping9-edu")?.url, "https://ping9.compazplay.com");
+  assert.equal(
+    merged.find((s) => s.slug === "ping9-edu")?.title,
+    "Ping9 Edu · 남극 기지"
+  );
   assert.equal(merged.find((s) => s.slug === "linux")?.url, "https://linux.compazplay.com");
   assert.equal(merged.find((s) => s.slug === "sw")?.url, "https://sw.compazplay.com");
 

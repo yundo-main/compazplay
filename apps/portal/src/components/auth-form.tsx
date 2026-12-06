@@ -148,7 +148,9 @@ export function AuthForm({
             </div>
             <div className="rounded-2xl border border-[#d19f54]/35 bg-[#1b130d]/80 backdrop-blur-md p-4 flex items-center justify-between gap-3">
               <div>
-                <div className="font-display text-sm font-bold text-[#fdf8ee]">Ping9 Edu</div>
+                <div className="font-display text-sm font-bold text-[#fdf8ee]">
+                  Ping9 Edu · 남극 기지
+                </div>
                 <div className="text-xs text-[#d6c6ae]/85 mt-0.5">
                   ping9.compazplay.com · 통합 인증 연동
                 </div>

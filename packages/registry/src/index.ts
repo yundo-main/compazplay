@@ -28,9 +28,9 @@ export const BUILTIN_SSO_SITES: PortalSite[] = [
   {
     id: "builtin-ping9-edu",
     slug: "ping9-edu",
-    title: "Ping9 Edu",
+    title: "Ping9 Edu · 남극 기지",
     description:
-      "통합 회원 계정으로 연결되는 네트워크 실습 교육 사이트입니다. 실습, 클래스 참여, 리더보드와 학습 콘텐츠를 이용하세요.",
+      "통합 회원 계정으로 연결되는 남극 기지 네트워크 실습 교육 사이트입니다. 실습, 클래스 참여, 리더보드와 학습 콘텐츠를 이용하세요.",
     url: "https://ping9.compazplay.com",
     category: "course",
     badge: "MAIN",
@@ -100,6 +100,16 @@ function extractHostKey(rawUrl: string): string {
   }
 }
 
+function normalizePortalSiteTitle(slug: string, normalizedUrl: string, rawTitle: string): string {
+  const title = rawTitle.trim();
+  const isPing9 =
+    slug.toLowerCase() === "ping9-edu" || extractHostKey(normalizedUrl) === "ping9.compazplay.com";
+  if (isPing9 && title.length > 0 && !title.includes("남극")) {
+    return `${title} · 남극 기지`;
+  }
+  return title;
+}
+
 /**
  * DB에 등록된 사이트와 코드 내장 SSO 사이트(ping9, linux, sw)를 합쳐 중복 없이 반환합니다.
  * DB에 같은 slug나 호스트가 이미 있으면 DB 설정을 우선하되, 이전 임시 도메인은 자동 정규화합니다.
@@ -110,9 +120,11 @@ export function mergePortalSites(dbSites: PortalSite[]): PortalSite[] {
   const merged: PortalSite[] = [];
 
   for (const site of dbSites) {
+    const normalizedUrl = normalizePortalSiteUrl(site.url);
     const normalizedSite: PortalSite = {
       ...site,
-      url: normalizePortalSiteUrl(site.url),
+      title: normalizePortalSiteTitle(site.slug, normalizedUrl, site.title),
+      url: normalizedUrl,
     };
     seenSlugs.add(normalizedSite.slug.toLowerCase());
     seenHosts.add(extractHostKey(normalizedSite.url));

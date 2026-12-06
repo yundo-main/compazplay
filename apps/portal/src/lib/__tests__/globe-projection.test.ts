@@ -60,6 +60,18 @@ test("buildGreatCirclePoints interpolates cleanly from hub to Antarctica Ping9",
   assert.equal(pts.length, 17);
   assert.ok(Math.abs(pts[0].lat - HUB_GEO.lat) < 0.01);
   assert.ok(Math.abs(pts[16].lat - REALM_GEO_SPECS.network.port.lat) < 0.01);
+
+  const antProj = projectOrthographic(
+    REALM_GEO_SPECS.network.center.lon,
+    REALM_GEO_SPECS.network.center.lat,
+    6,
+    0,
+    500,
+    256,
+    216
+  );
+  assert.equal(antProj.visible, true);
+  assert.ok(antProj.z >= 0.35);
 });
 
 test("normalizeLon wraps longitudes cleanly into (-180, 180]", () => {
