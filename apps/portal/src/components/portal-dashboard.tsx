@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -13,11 +13,14 @@ import {
   LogOut,
   Map as MapIcon,
   Play,
+  RotateCcw,
   Search,
   Settings,
   ShieldCheck,
   Sparkles,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { updateMyStepProgress } from "@/app/roadmap/actions";
 import { CompassLogo } from "@/components/compass-logo";
@@ -153,6 +156,123 @@ export function PortalDashboard({
   const [activeModal, setActiveModal] = useState<ModalKind>(null);
   const [introOpen, setIntroOpen] = useState(false);
 
+  // Interactive Map Zoom & Pan (1.0x ~ 2.5x)
+  const [mapZoom, setMapZoom] = useState(1);
+  const [mapPan, setMapPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isPanning, setIsPanning] = useState(false);
+  const mapViewportRef = useRef<HTMLElement | null>(null);
+  const panDragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+    moved: boolean;
+  }>({ active: false, startX: 0, startY: 0, origX: 0, origY: 0, moved: false });
+
+  const clampPan = useCallback((x: number, y: number, zoom: number) => {
+    if (zoom <= 1) return { x: 0, y: 0 };
+    const rect = mapViewportRef.current?.getBoundingClientRect();
+    const w = rect?.width ?? 1280;
+    const h = rect?.height ?? 800;
+    const maxX = (w * (zoom - 1)) / 2;
+    const maxY = (h * (zoom - 1)) / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+  }, []);
+
+  const applyZoom = useCallback(
+    (nextRawZoom: number, focalClientX?: number, focalClientY?: number) => {
+      const nextZoom = Math.round(Math.max(1, Math.min(2.5, nextRawZoom)) * 100) / 100;
+      setMapZoom((prevZoom) => {
+        if (nextZoom <= 1) {
+          setMapPan({ x: 0, y: 0 });
+          return 1;
+        }
+        const rect = mapViewportRef.current?.getBoundingClientRect();
+        if (rect && focalClientX !== undefined && focalClientY !== undefined) {
+          const cx = focalClientX - rect.left - rect.width / 2;
+          const cy = focalClientY - rect.top - rect.height / 2;
+          setMapPan((prevPan) => {
+            const nx = cx - ((cx - prevPan.x) / prevZoom) * nextZoom;
+            const ny = cy - ((cy - prevPan.y) / prevZoom) * nextZoom;
+            return clampPan(nx, ny, nextZoom);
+          });
+        } else {
+          setMapPan((prevPan) => {
+            const ratio = nextZoom / prevZoom;
+            return clampPan(prevPan.x * ratio, prevPan.y * ratio, nextZoom);
+          });
+        }
+        return nextZoom;
+      });
+    },
+    [clampPan]
+  );
+
+  const resetMapView = useCallback(() => {
+    setMapZoom(1);
+    setMapPan({ x: 0, y: 0 });
+  }, []);
+
+  const handleMapWheel = useCallback(
+    (e: React.WheelEvent<HTMLElement>) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      applyZoom(mapZoom * factor, e.clientX, e.clientY);
+    },
+    [applyZoom, mapZoom]
+  );
+
+  const handleMapPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (e.button !== 0 || mapZoom <= 1) return;
+      panDragRef.current = {
+        active: true,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: mapPan.x,
+        origY: mapPan.y,
+        moved: false,
+      };
+    },
+    [mapPan.x, mapPan.y, mapZoom]
+  );
+
+  const handleMapPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (!panDragRef.current.active) return;
+      const dx = e.clientX - panDragRef.current.startX;
+      const dy = e.clientY - panDragRef.current.startY;
+      if (!panDragRef.current.moved) {
+        if (Math.hypot(dx, dy) <= 5) return;
+        panDragRef.current.moved = true;
+        setIsPanning(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+      }
+      setMapPan(clampPan(panDragRef.current.origX + dx, panDragRef.current.origY + dy, mapZoom));
+    },
+    [clampPan, mapZoom]
+  );
+
+  const handleMapPointerUp = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    if (!panDragRef.current.active) return;
+    panDragRef.current.active = false;
+    setIsPanning(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    window.setTimeout(() => {
+      panDragRef.current.moved = false;
+    }, 0);
+  }, []);
+
   // Site Directory Filters (inside modal)
   const [selectedCategory, setSelectedCategory] = useState<"all" | SiteCategory>("all");
   const [query, setQuery] = useState("");
@@ -177,11 +297,22 @@ export function PortalDashboard({
     function onKeyDown(ev: KeyboardEvent) {
       if (ev.key === "Escape" && activeModal !== null) {
         setActiveModal(null);
+        return;
+      }
+      if (activeModal !== null || introOpen) return;
+      const target = ev.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (ev.key === "+" || ev.key === "=") {
+        applyZoom(mapZoom + 0.25);
+      } else if (ev.key === "-") {
+        applyZoom(mapZoom - 0.25);
+      } else if (ev.key === "0") {
+        resetMapView();
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeModal]);
+  }, [activeModal, introOpen, applyZoom, mapZoom, resetMapView]);
 
   const activeBundle =
     bundles.find((b) => b.assignment.id === selectedId) ?? bundles[0] ?? null;
@@ -345,114 +476,202 @@ export function PortalDashboard({
 
   return (
     <main className="portal-slg-stage" aria-label="compazplay 탐험 지도 본부">
-      {/* 1. Background Grand World Map */}
-      <section className="absolute inset-0 overflow-hidden bg-[#182928]" aria-label="compazplay 세계 지도">
-        <img
-          src="/images/portal-world-map.jpg"
-          alt="compazplay 대항해 세계 지도"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-        <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="portal-slg-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
-
-        {/* Nautical Routes from Central Compass Citadel (50, 46) */}
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
+      {/* 1. Background Grand World Map (Zoomable & Pannable) */}
+      <section
+        ref={mapViewportRef}
+        onWheel={handleMapWheel}
+        onPointerDown={handleMapPointerDown}
+        onPointerMove={handleMapPointerMove}
+        onPointerUp={handleMapPointerUp}
+        onPointerCancel={handleMapPointerUp}
+        onDoubleClick={(e) => {
+          if ((e.target as HTMLElement).closest("button")) return;
+          if (mapZoom > 1.15) resetMapView();
+          else applyZoom(1.75, e.clientX, e.clientY);
+        }}
+        className={`absolute inset-0 overflow-hidden bg-[#182928] touch-none select-none ${
+          mapZoom > 1 ? (isPanning ? "cursor-grabbing" : "cursor-grab") : ""
+        }`}
+        aria-label="compazplay 세계 지도"
+      >
+        <div
+          className={`absolute inset-0 ${isPanning ? "" : "transition-transform duration-150 ease-out"}`}
+          style={{
+            transform: `translate3d(${mapPan.x}px, ${mapPan.y}px, 0) scale(${mapZoom})`,
+            transformOrigin: "center center",
+          }}
         >
-          {REALM_ORDER.map((key) => {
-            const pt = REALM_MAP_COORDS[key];
-            const isOpen = Boolean(EXPLORER_REALMS[key].directSiteUrl);
-            const mx = (50 + pt.x) / 2;
-            const my = (46 + pt.y) / 2 - 2.5;
+          <img
+            src="/images/portal-world-map.jpg"
+            alt="compazplay 대항해 세계 지도"
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
+          />
+          <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+
+          {/* Nautical Routes from Central CompaZ Shelter / Astrolabe Ring (50, 46) */}
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {REALM_ORDER.map((key) => {
+              const pt = REALM_MAP_COORDS[key];
+              const isOpen = Boolean(EXPLORER_REALMS[key].directSiteUrl);
+              const mx = (50 + pt.x) / 2;
+              const my = (46 + pt.y) / 2 - 2.5;
+              return (
+                <path
+                  key={`route-${key}`}
+                  d={`M 50 46 Q ${mx} ${my} ${pt.x} ${pt.y}`}
+                  className={isOpen ? "portal-slg-route portal-slg-route-open" : "portal-slg-route"}
+                />
+              );
+            })}
+          </svg>
+
+          {/* Central CompaZ Shelter & Astrolabe Ring Marker */}
+          <button
+            type="button"
+            onClick={() => {
+              if (panDragRef.current.moved) return;
+              setActiveModal("study");
+            }}
+            style={{
+              left: "50%",
+              top: "46%",
+              transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
+            }}
+            title="컴파즈 쉘터 · 아스트롤라베 환성 (나의 서재 열기)"
+            className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
+          >
+            <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
+              <CompassLogo className="w-10 h-10" />
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/60 bg-[#140f0b]/92 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] shadow-lg whitespace-nowrap">
+              <span>컴파즈 쉘터</span>
+              <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">아스트롤라베 환성</span>
+            </span>
+          </button>
+
+          {/* 9 Realm Territory Markers */}
+          {realmStates.map((st) => {
+            const pt = REALM_MAP_COORDS[st.realm.key];
+            const isOpen = Boolean(st.realm.directSiteUrl);
+            const isSelected = selectedRealmKey === st.realm.key;
+            const markerScale = (1 / Math.pow(mapZoom, 0.55)).toFixed(3);
             return (
-              <path
-                key={`route-${key}`}
-                d={`M 50 46 Q ${mx} ${my} ${pt.x} ${pt.y}`}
-                className={isOpen ? "portal-slg-route portal-slg-route-open" : "portal-slg-route"}
-              />
-            );
-          })}
-        </svg>
-
-        {/* Central CompaZ Shelter Marker */}
-        <button
-          type="button"
-          onClick={() => setActiveModal("study")}
-          style={{ left: "50%", top: "46%" }}
-          title="컴파즈 쉘터 · 나의 서재 열기"
-          className="absolute z-10 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 cursor-pointer group"
-        >
-          <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
-            <CompassLogo className="w-10 h-10" />
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/60 bg-[#140f0b]/92 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] shadow-lg whitespace-nowrap">
-            <span>컴파즈 쉘터</span>
-            <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">SHELTER</span>
-          </span>
-        </button>
-
-        {/* 9 Realm Territory Markers */}
-        {realmStates.map((st) => {
-          const pt = REALM_MAP_COORDS[st.realm.key];
-          const isOpen = Boolean(st.realm.directSiteUrl);
-          const isSelected = selectedRealmKey === st.realm.key;
-          return (
-            <button
-              key={st.realm.key}
-              type="button"
-              onClick={() => handleSelectRealm(st.realm.key, true)}
-              style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
-              aria-label={`${st.realm.name} (${st.realm.subject}) 선택`}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 cursor-pointer transition hover:scale-105 ${
-                isSelected ? "z-20" : "z-10"
-              }`}
-            >
-              <span
-                className={`portal-slg-tile ${
-                  isSelected
-                    ? "portal-slg-tile-active"
-                    : isOpen
-                      ? "portal-slg-tile-open"
-                      : ""
+              <button
+                key={st.realm.key}
+                type="button"
+                onClick={() => {
+                  if (panDragRef.current.moved) return;
+                  handleSelectRealm(st.realm.key, true);
+                }}
+                style={{
+                  left: `${pt.x}%`,
+                  top: `${pt.y}%`,
+                  transform: `translate(-50%, -50%) scale(${markerScale})`,
+                }}
+                aria-label={`${st.realm.name} (${st.realm.subject}) 선택`}
+                className={`absolute flex flex-col items-center gap-1 cursor-pointer transition-opacity hover:brightness-110 ${
+                  isSelected ? "z-20" : "z-10"
                 }`}
               >
                 <span
-                  className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-[11px] font-mono font-extrabold shadow-lg ${
-                    isOpen
-                      ? "border-[#7ee3ca] bg-[#153932]/95 text-[#7ee3ca]"
-                      : "border-[#d4a657]/75 bg-[#18120d]/92 text-[#f0c97a]"
+                  className={`portal-slg-tile ${
+                    isSelected
+                      ? "portal-slg-tile-active"
+                      : isOpen
+                        ? "portal-slg-tile-open"
+                        : ""
                   }`}
                 >
-                  {isOpen ? (
-                    <Compass className="h-4 w-4" />
-                  ) : st.bundle ? (
-                    `${st.progressPercent}%`
-                  ) : (
-                    <MapIcon className="h-3.5 w-3.5 opacity-80" />
-                  )}
+                  <span
+                    className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-[11px] font-mono font-extrabold shadow-lg ${
+                      isOpen
+                        ? "border-[#7ee3ca] bg-[#153932]/95 text-[#7ee3ca]"
+                        : "border-[#d4a657]/75 bg-[#18120d]/92 text-[#f0c97a]"
+                    }`}
+                  >
+                    {isOpen ? (
+                      <Compass className="h-4 w-4" />
+                    ) : st.bundle ? (
+                      `${st.progressPercent}%`
+                    ) : (
+                      <MapIcon className="h-3.5 w-3.5 opacity-80" />
+                    )}
+                  </span>
                 </span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/45 bg-[#140f0b]/92 px-2 py-0.5 shadow-lg whitespace-nowrap">
-                <span className="text-[11.5px] font-bold text-[#f5efe3]">{pt.shortLabel}</span>
-                <span
-                  className={`rounded px-1.5 py-0.5 text-[9.5px] font-extrabold ${
-                    isOpen
-                      ? "bg-[#48a894]/30 text-[#7ee3ca]"
-                      : st.bundle
-                        ? "bg-[#e29d47]/28 text-[#ffe3a8]"
-                        : "bg-[#d4a657]/18 text-[#d4a657]"
-                  }`}
-                >
-                  {isOpen ? "입장" : st.bundle ? `${st.progressPercent}%` : "예정"}
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/45 bg-[#140f0b]/92 px-2 py-0.5 shadow-lg whitespace-nowrap">
+                  <span className="text-[11.5px] font-bold text-[#f5efe3]">{pt.shortLabel}</span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[9.5px] font-extrabold ${
+                      isOpen
+                        ? "bg-[#48a894]/30 text-[#7ee3ca]"
+                        : st.bundle
+                          ? "bg-[#e29d47]/28 text-[#ffe3a8]"
+                          : "bg-[#d4a657]/18 text-[#d4a657]"
+                    }`}
+                  >
+                    {isOpen ? "입장" : st.bundle ? `${st.progressPercent}%` : "예정"}
+                  </span>
                 </span>
-              </span>
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
+        <div className="portal-slg-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
       </section>
+
+      {/* Map Zoom Controls (Bottom-Right above dock) */}
+      <div
+        className="absolute right-3.5 bottom-[78px] z-30 flex flex-col items-center gap-1 rounded-xl border border-[#d4a657]/45 bg-[#140f0b]/92 p-1.5 shadow-[0_10px_24px_rgba(0,0,0,0.6)] backdrop-blur-md"
+        role="group"
+        aria-label="지도 확대 축소"
+      >
+        <button
+          type="button"
+          onClick={() => applyZoom(mapZoom + 0.25)}
+          disabled={mapZoom >= 2.5}
+          title="지도 확대 (+)"
+          aria-label="지도 확대"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#d4a657]/25 bg-white/[0.05] text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/20 disabled:opacity-40 cursor-pointer"
+        >
+          <ZoomIn className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={resetMapView}
+          title="지도 배율 100% 초기화 (0)"
+          aria-label="지도 배율 초기화"
+          className="w-10 rounded-md py-0.5 text-center font-mono text-[10px] font-bold text-[#f0c97a] hover:bg-white/[0.08] cursor-pointer"
+        >
+          {Math.round(mapZoom * 100)}%
+        </button>
+        <button
+          type="button"
+          onClick={() => applyZoom(mapZoom - 0.25)}
+          disabled={mapZoom <= 1}
+          title="지도 축소 (-)"
+          aria-label="지도 축소"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#d4a657]/25 bg-white/[0.05] text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/20 disabled:opacity-40 cursor-pointer"
+        >
+          <ZoomOut className="h-4 w-4" />
+        </button>
+        {mapZoom > 1 && (
+          <button
+            type="button"
+            onClick={resetMapView}
+            title="원래 화면으로 복귀"
+            aria-label="원래 화면으로 복귀"
+            className="inline-flex h-7 w-8 items-center justify-center rounded-lg border border-[#48a894]/40 bg-[#245b50]/35 text-[#7ee3ca] transition hover:border-[#7ee3ca] cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
 
       {/* 2. Top Commander & Explorer Metrics HUD Bar */}
       <header className="absolute top-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#d4a657]/40 bg-gradient-to-b from-[#110c08]/95 to-[#18120d]/86 px-3.5 py-2 backdrop-blur-md">
@@ -471,7 +690,7 @@ export function PortalDashboard({
             <CompassLogo className="w-8 h-8" />
             <span className="flex flex-col leading-tight">
               <span className="font-display text-[13px] font-bold text-[#f0c97a]">compazplay</span>
-              <span className="text-[10px] text-[#b8a58b]">컴파즈 쉘터 · 탐험가 베이스캠프</span>
+              <span className="text-[10px] text-[#b8a58b]">컴파즈 쉘터 · 아스트롤라베 환성</span>
             </span>
           </Link>
 

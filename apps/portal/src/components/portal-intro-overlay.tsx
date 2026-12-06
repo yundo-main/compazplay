@@ -34,11 +34,11 @@ export function PortalIntroOverlay({
   const slides: IntroSlide[] = [
     {
       act: "PROLOGUE · I",
-      title: "초보 탐험가의 베이스캠프, 컴파즈 쉘터",
+      title: "아스트롤라베 환성과 컴파즈 쉘터",
       speaker: null,
       role: null,
-      body: "오래된 석조 지도실의 나침반과 현대의 코드·네트워크·데이터가 한 권의 대항해 지도로 이어집니다. 처음이라 막막해도 괜찮습니다. 이곳 컴파즈 쉘터에서 장비를 챙기고 첫 항해를 준비해 보세요.",
-      highlight: "COMPAZ SHELTER · 초보 탐험가의 출발 베이스캠프",
+      body: "8갈래 석조 아치교가 바다를 감싸는 아스트롤라베 환성, 그 한가운데 초보 탐험가의 베이스캠프 컴파즈 쉘터가 자리합니다. 처음이라 막막해도 괜찮습니다. 여기서 나침반과 장비를 챙겨 첫 항해를 준비해 보세요.",
+      highlight: "ASTROLABE RING · COMPAZ SHELTER",
       showPortrait: false,
     },
     {

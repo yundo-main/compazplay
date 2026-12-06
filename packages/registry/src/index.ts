@@ -37,10 +37,12 @@ export const COMPAZ_HUB = {
   id: "compaz-shelter",
   name: "컴파즈 쉘터",
   englishName: "CompaZ Shelter",
+  outerRingName: "아스트롤라베 환성",
+  outerRingEnglishName: "Astrolabe Ring",
   shortLabel: "쉘터",
   badge: "SHELTER",
-  subtitle: "컴파즈 쉘터 · 탐험가 베이스캠프",
-  tagline: "초보 탐험가가 나침반과 장비를 챙겨 첫 항해를 준비하는 안전 거점",
+  subtitle: "컴파즈 쉘터 · 아스트롤라베 환성",
+  tagline: "아스트롤라베 환성 중앙에서 초보 탐험가가 나침반과 장비를 챙겨 첫 항해를 준비하는 베이스캠프",
 } as const;
 
 export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
