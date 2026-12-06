@@ -346,7 +346,8 @@ export function App() {
           )}
           <a
             href={auth.portalUrl}
-            title="compazplay 메인 포털로 이동"
+            title="compazplay 메인 포털로 돌아가기"
+            aria-label="compazplay 메인 포털로 돌아가기"
             className="flex items-center gap-2.5 rounded-xl transition hover:opacity-85"
           >
             <CompassLogo className="h-9 w-9 shrink-0" />

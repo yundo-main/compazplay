@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node --check assets/compazplay-sso.js",
-    "typecheck": "node --check assets/compazplay-sso.js",
-    "test": "node --check assets/compazplay-sso.js"
+    "build": "node --check assets/compazplay-sso.js && node --check assets/sw-campaign-data.js && node --check assets/sw-strategy.js",
+    "typecheck": "node --check assets/compazplay-sso.js && node --check assets/sw-campaign-data.js && node --check assets/sw-strategy.js",
+    "test": "node --check assets/compazplay-sso.js && node --check assets/sw-campaign-data.js && node --check assets/sw-strategy.js"
   }
 }

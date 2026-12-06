@@ -167,7 +167,14 @@ export function AuthForm({
         <section className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center cartographic-grid">
           <div className="w-full max-w-sm mx-auto space-y-6">
             <div className="flex items-center gap-3">
-              <CompassLogo className="w-10 h-10" />
+              <Link
+                href="/"
+                title="compazplay 메인 페이지로 돌아가기"
+                aria-label="compazplay 메인 페이지로 돌아가기"
+                className="shrink-0 rounded-full transition hover:opacity-85"
+              >
+                <CompassLogo className="w-10 h-10" />
+              </Link>
               <div>
                 <h2 className="font-display text-xl font-bold tracking-tight">
                   {isLogin ? "통합 계정 로그인" : "통합 계정 회원가입"}

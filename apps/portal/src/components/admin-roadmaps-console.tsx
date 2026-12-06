@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CompassLogo } from "@/components/compass-logo";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -402,21 +403,31 @@ export function AdminRoadmapsConsole({
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       {/* Header & Section Switcher */}
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="flex items-center gap-3.5">
           <Link
             href="/"
-            className="inline-flex items-center gap-1 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+            title="compazplay 메인 페이지로 돌아가기"
+            aria-label="compazplay 메인 페이지로 돌아가기"
+            className="shrink-0 rounded-full transition hover:opacity-85"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>포털로 돌아가기</span>
+            <CompassLogo className="w-10 h-10" />
           </Link>
-          <h1 className="font-display text-2xl font-bold tracking-tight mt-1 flex items-center gap-2">
-            <Compass className="w-5 h-5 text-[var(--primary)]" />
-            <span>교육생 학습 로드맵 관리</span>
-          </h1>
-          <p className="text-xs text-[var(--fg-muted)] mt-0.5">
-            트랙 템플릿 구성, 클래스·개별 배정, 교육생별 진도 점검 및 강사 피드백을 관리합니다.
-          </p>
+          <div>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>포털로 돌아가기</span>
+            </Link>
+            <h1 className="font-display text-2xl font-bold tracking-tight mt-0.5 flex items-center gap-2">
+              <Compass className="w-5 h-5 text-[var(--primary)]" />
+              <span>교육생 학습 로드맵 관리</span>
+            </h1>
+            <p className="text-xs text-[var(--fg-muted)] mt-0.5">
+              트랙 템플릿 구성, 클래스·개별 배정, 교육생별 진도 점검 및 강사 피드백을 관리합니다.
+            </p>
+          </div>
         </div>
 
         <nav

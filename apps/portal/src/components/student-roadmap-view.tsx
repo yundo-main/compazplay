@@ -210,7 +210,12 @@ export function StudentRoadmapView({
       {/* Sticky Header */}
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/92 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-3 min-w-0">
+          <Link
+            href="/"
+            title="compazplay 메인 페이지로 돌아가기"
+            aria-label="compazplay 메인 페이지로 돌아가기"
+            className="flex items-center gap-3 min-w-0 rounded-xl transition hover:opacity-85"
+          >
             <CompassLogo className="w-9 h-9" />
             <div className="min-w-0">
               <div className="flex items-center gap-2">

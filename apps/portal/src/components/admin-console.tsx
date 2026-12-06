@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CompassLogo } from "@/components/compass-logo";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import {
   AUTH_MODE_LABELS,
@@ -138,20 +139,30 @@ export function AdminConsole({
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="flex items-center gap-3.5">
           <Link
             href="/"
-            className="inline-flex items-center gap-1 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+            title="compazplay 메인 페이지로 돌아가기"
+            aria-label="compazplay 메인 페이지로 돌아가기"
+            className="shrink-0 rounded-full transition hover:opacity-85"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>포털로 돌아가기</span>
+            <CompassLogo className="w-10 h-10" />
           </Link>
-          <h1 className="font-display text-2xl font-bold tracking-tight mt-1">
-            compazplay 관리자 콘솔
-          </h1>
-          <p className="text-xs text-[var(--fg-muted)] mt-0.5">
-            연결할 교육 사이트 등록, 노출/숨김 전환, 접속 로그를 관리합니다.
-          </p>
+          <div>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>포털로 돌아가기</span>
+            </Link>
+            <h1 className="font-display text-2xl font-bold tracking-tight mt-0.5">
+              compazplay 관리자 콘솔
+            </h1>
+            <p className="text-xs text-[var(--fg-muted)] mt-0.5">
+              연결할 교육 사이트 등록, 노출/숨김 전환, 접속 로그를 관리합니다.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -274,7 +285,7 @@ export function AdminConsole({
               defaultValue="supabase_sso"
               className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-xs"
             >
-              <option value="supabase_sso">SSO 통합 로그인</option>
+              <option value="supabase_sso">통합 계정 연동</option>
               <option value="link">외부 링크</option>
             </select>
           </div>

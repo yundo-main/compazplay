@@ -141,11 +141,6 @@ export function PortalDashboard({
     });
   }, [activeSites, selectedCategory, query]);
 
-  const ssoCount = useMemo(
-    () => activeSites.filter((site) => site.auth_mode === "supabase_sso").length,
-    [activeSites]
-  );
-
   const primarySite = activeSites[0];
 
   function handleSelectRealm(realmKey: RealmKey) {
@@ -257,7 +252,21 @@ export function PortalDashboard({
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/92 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-3 min-w-0">
+          <Link
+            href="/"
+            onClick={() => {
+              setViewMode("world");
+              setWorldFullscreen(false);
+              setSelectedCategory("all");
+              setQuery("");
+              if (typeof window !== "undefined") {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
+            title="compazplay 메인 페이지로 돌아가기"
+            aria-label="compazplay 메인 페이지로 돌아가기"
+            className="flex items-center gap-3 min-w-0 rounded-xl transition hover:opacity-85"
+          >
             <CompassLogo className="w-9 h-9" />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -273,11 +282,11 @@ export function PortalDashboard({
 
           <div className="flex items-center gap-2">
             <a
-              href="#sso-sites"
+              href="#education-sites"
               className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--primary)] text-xs font-medium transition"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[var(--patina)]" />
-              <span>SSO 교육 사이트 ({activeSites.length})</span>
+              <span>교육 사이트 ({activeSites.length})</span>
             </a>
 
             {!supabaseConfigured && (
@@ -401,7 +410,7 @@ export function PortalDashboard({
               </h1>
               <p className="text-xs sm:text-sm text-[var(--fg-muted)] leading-relaxed">
                 북극 Git 보관소와 남극 Ping9 기지를 비롯한 탐험 지도, 개인 서재 캡스톤 유물,
-                그리고 SSO 교육 사이트까지 이 메인 화면에서 한 번에 관리할 수 있습니다.
+                그리고 연결된 교육 사이트까지 이 메인 화면에서 한 번에 이용할 수 있습니다.
               </p>
             </div>
 
@@ -431,12 +440,12 @@ export function PortalDashboard({
                   rel="noopener noreferrer"
                   className="rounded-2xl border border-[var(--primary)] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)] px-4 py-3 flex flex-col justify-between min-w-[148px] transition shadow-xs"
                 >
-                  <div className="text-[11px] opacity-85">SSO 대표 실습</div>
+                  <div className="text-[11px] opacity-85">대표 실습</div>
                   <div className="font-display text-base font-bold mt-0.5 flex items-center justify-between gap-2">
                     <span className="truncate">{primarySite.title}</span>
                     <ArrowUpRight className="w-4 h-4 shrink-0" />
                   </div>
-                  <div className="text-[11px] opacity-85 mt-0.5">단일 계정 바로 접속</div>
+                  <div className="text-[11px] opacity-85 mt-0.5">바로 학습하기</div>
                 </a>
               )}
             </div>
@@ -445,7 +454,7 @@ export function PortalDashboard({
           {activeSites.length > 0 && (
             <div className="mt-4 pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--fg-muted)] mr-1">
-                SSO 바로 이동
+                바로 이동
               </span>
               {activeSites.map((site) => {
                 let hostLabel = site.url;
@@ -831,17 +840,17 @@ export function PortalDashboard({
           ) : null}
         </section>
 
-        {/* Integrated SSO Education Sites Directory Section */}
+        {/* Education Sites Directory Section */}
         <section
-          id="sso-sites"
+          id="education-sites"
           className="pt-4 border-t border-[var(--border)] space-y-4"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <div className="text-[11px] font-mono tracking-wider text-[var(--fg-muted)] uppercase">
-                SSO CONNECTED LABS · {ssoCount} SITES
+                CONNECTED LABS · {activeSites.length} SITES
               </div>
-              <h2 className="font-display text-xl font-bold mt-0.5">연동 교육 사이트 바로가기</h2>
+              <h2 className="font-display text-xl font-bold mt-0.5">교육 사이트 바로가기</h2>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
@@ -897,7 +906,7 @@ export function PortalDashboard({
                           <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--surface-subtle)] text-[var(--fg-muted)] border border-[var(--border)]">
                             {CATEGORY_LABELS[site.category]}
                           </span>
-                          {site.badge && (
+                          {site.badge && site.badge.trim().toUpperCase() !== "SSO" && (
                             <span
                               className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
                               style={{

@@ -5,7 +5,8 @@
 
 import type { Lesson } from "@ping9/edu-core";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { onSession, signOut, type EduSession } from "./auth";
+import compazUrl from "./assets/compaz-icon.png";
+import { onSession, PORTAL_URL, signOut, type EduSession } from "./auth";
 import { cancelWithdrawal, myStudentApproved, myWithdrawal, requestStudent } from "./classes";
 import { AuthPage } from "./auth-page";
 import { Dashboard } from "./dashboard";
@@ -116,6 +117,10 @@ export function App() {
                 계정 복구
               </button>
               <button type="button" className="edu-guest" onClick={logout}>로그아웃</button>
+              <a className="edu-auth-portal" href={PORTAL_URL} title="compazplay 메인 포털로 돌아가기">
+                <img src={compazUrl} alt="" />
+                <span>← compazplay 포털로 돌아가기</span>
+              </a>
             </div>
           </div>
         </div>
@@ -138,6 +143,10 @@ export function App() {
               <button type="button" className="edu-auth-submit"
                 onClick={() => void myStudentApproved().then(setStudentApproved)}>승인 확인</button>
               <button type="button" className="edu-guest" onClick={logout}>로그아웃</button>
+              <a className="edu-auth-portal" href={PORTAL_URL} title="compazplay 메인 포털로 돌아가기">
+                <img src={compazUrl} alt="" />
+                <span>← compazplay 포털로 돌아가기</span>
+              </a>
             </div>
           </div>
         </div>

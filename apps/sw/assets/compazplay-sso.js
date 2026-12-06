@@ -167,6 +167,41 @@ function ensureStyles() {
       border-color: var(--primary, var(--accent, #9a6b2f));
       color: var(--fg, var(--ink, #231911));
     }
+    .cp-sso-emblem-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border, var(--line, #d9cbb3));
+      overflow: hidden;
+      transition: transform .15s, border-color .15s;
+    }
+    .cp-sso-emblem-link:hover {
+      border-color: var(--primary, var(--accent, #9a6b2f));
+      transform: scale(1.04);
+    }
+    .cp-sso-emblem-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #cp-sso-userbar a.cp-sso-portal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px 2px 3px;
+    }
+    #cp-sso-userbar a.cp-sso-portal-link img {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      object-fit: cover;
+      display: block;
+    }
   `;
   document.head.appendChild(style);
 }
@@ -182,6 +217,9 @@ function renderGate(mode, loginUrl) {
   if (mode === "loading") {
     gate.innerHTML = `
       <div class="cp-sso-card">
+        <a class="cp-sso-emblem-link" href="${PORTAL_URL}" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기">
+          <img src="/assets/compaz-icon.png" alt="compazplay" />
+        </a>
         <div class="cp-sso-pill">compazplay 통합 인증 연동</div>
         <h1>청사진 군도 입항을 확인하고 있습니다</h1>
         <p>메인 포털(compazplay.com)의 Google 통합 인증 세션을 불러오는 중입니다...</p>
@@ -190,6 +228,9 @@ function renderGate(mode, loginUrl) {
   } else {
     gate.innerHTML = `
       <div class="cp-sso-card">
+        <a class="cp-sso-emblem-link" href="${PORTAL_URL}" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기">
+          <img src="/assets/compaz-icon.png" alt="compazplay" />
+        </a>
         <div class="cp-sso-pill">compazplay 통합 인증 연동</div>
         <h1>메인 포털 로그인이 필요합니다</h1>
         <p>청사진 군도는 별도 가입 없이 <strong>compazplay.com</strong>의 Google 통합 계정으로 이용합니다. 잠시 후 포털 로그인 화면으로 이동합니다.</p>
@@ -220,7 +261,7 @@ function renderUserBar(user, supabase) {
   bar.innerHTML = `
     <span class="cp-dot" aria-hidden="true"></span>
     <span class="cp-name" title="${user.email || name}">${name}</span>
-    <a href="${PORTAL_URL}" title="compazplay 메인 포털">포털</a>
+    <a class="cp-sso-portal-link" href="${PORTAL_URL}" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기"><img src="/assets/compaz-icon.png" alt="" /><span>포털</span></a>
     <button type="button" id="cp-sso-signout">로그아웃</button>
   `;
 

@@ -46,9 +46,14 @@ export const PortalSsoGate: React.FC<PortalSsoGateProps> = ({
   return (
     <div className="cartographic-grid flex min-h-screen items-center justify-center bg-[var(--bg)] p-6 text-[var(--fg)]">
       <section className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
-          <CompassLogo className="h-10 w-10" />
-        </div>
+        <a
+          href={portalUrl}
+          title="compazplay 메인 포털로 돌아가기"
+          aria-label="compazplay 메인 포털로 돌아가기"
+          className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] transition hover:border-[var(--primary)] hover:opacity-90"
+        >
+          <CompassLogo className="h-11 w-11" />
+        </a>
 
         <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--patina)]/14 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--patina)]">
           <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} />
