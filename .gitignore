@@ -16,10 +16,10 @@ build/
 .env.*
 !.env.example
 
-# Local-only folders
-docs/
-supabase/.temp/
-.agents/
+# Local-only root folders
+/docs/
+/supabase/.temp/
+/.agents/
 
 # OS & Editor
 .DS_Store

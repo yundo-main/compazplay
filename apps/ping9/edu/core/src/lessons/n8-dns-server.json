@@ -1,0 +1,126 @@
+{
+  "id": "n8-dns-server",
+  "unit": "n8-services",
+  "order": 1,
+  "title": "이름을 주소로 바꾸는 곳 — DNS 서버",
+  "summary": "서버에서 DNS 서비스를 켜고 PC에서 nslookup으로 이름을 주소로 풀어 봅니다",
+  "level": "intermediate",
+  "minutes": 10,
+  "goals": [
+    {
+      "text": "DNS가 이름↔주소 변환기임을 안다",
+      "step": 1
+    },
+    {
+      "text": "서버에서 DNS 서비스를 켠다",
+      "step": 2
+    },
+    {
+      "text": "nslookup으로 이름 풀이를 확인한다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "이름표와 주소",
+      "chapter": "개념",
+      "text": "사람은 `www.ping9.test` 같은 **이름**을 쓰지만, 패킷은 `10.0.2.10` 같은 **주소**로 움직입니다. 둘을 이어 주는 전화번호부가 **DNS**입니다.\n\n서버 SRV1에는 이미 `www.ping9.test → 10.0.2.10` 레코드가 등록돼 있습니다 — 하지만 서비스 자체가 꺼져 있어서 지금은 아무도 대답해 주지 않습니다."
+    },
+    {
+      "short": "DNS 서비스 켜기",
+      "chapter": "설정",
+      "text": "SRV1 콘솔에서 서비스를 켭니다:\n\n```\nsystemctl start dns\n```\n\n`systemctl status dns`로 켜졌는지 확인할 수 있습니다. 인스펙터의 서비스 목록에서 켜도 됩니다."
+    },
+    {
+      "short": "이름 풀어 보기",
+      "chapter": "확인",
+      "text": "PC1 콘솔에서 DNS 서버에게 물어봅니다:\n\n```\nnslookup www.ping9.test 10.0.2.10\n```\n\n`10.0.2.10`이라는 대답이 돌아오면 성공입니다. 이어서 `ping www.ping9.test`가 아니라 얻은 주소 `10.0.2.10`으로 `ping`·`curl http://10.0.2.10`도 해 보세요 — 이름이 길 안내를 해 준 겁니다.",
+      "callout": {
+        "kind": "tip",
+        "text": "nslookup 뒤의 두 번째 인자는 '어느 DNS 서버에게 물을지'입니다"
+      }
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "81111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 160,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.2.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "82222222-2222-4222-8222-222222222222",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "http",
+            "https",
+            "ntp",
+            "ftp",
+            "ssh"
+          ],
+          "dnsRecords": [
+            {
+              "name": "www.ping9.test",
+              "address": "10.0.2.10"
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "81111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "82222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_RECEIVED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.2.10"
+    }
+  ],
+  "tags": [
+    "DNS"
+  ]
+}

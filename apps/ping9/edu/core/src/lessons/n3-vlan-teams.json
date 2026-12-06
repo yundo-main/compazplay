@@ -1,0 +1,183 @@
+{
+  "id": "n3-vlan-teams",
+  "unit": "n3-vlan",
+  "order": 2,
+  "title": "부서망 나누기 — VLAN 문제",
+  "summary": "스위치 하나에 VLAN 10(영업)과 VLAN 20(개발)을 만들어 같은 부서끼리만 통신하게 합니다",
+  "level": "intermediate",
+  "minutes": 15,
+  "goals": [
+    {
+      "text": "VLAN을 만들고 포트를 올바른 VLAN에 배정한다",
+      "step": 1
+    },
+    {
+      "text": "같은 VLAN끼리는 통신하고 다른 VLAN은 막히는 것을 확인한다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "VLAN 배정",
+      "chapter": "문제",
+      "text": "스위치 하나에 네 PC가 붙어 있지만 회사는 **영업부**(PC1, PC2)와 **개발부**(PC3, PC4)의 트래픽을 분리하고 싶어 합니다.\n\n- VLAN `10` `sales` — PC1(Fa0/1), PC2(Fa0/2)\n- VLAN `20` `dev` — PC3(Fa0/3), PC4(Fa0/4)\n\nSW1에서 VLAN을 만들고 각 포트를 access로 배정하세요.",
+      "hint": "vlan 10 → name sales · interface fastethernet0/1 → switchport mode access → switchport access vlan 10"
+    },
+    {
+      "short": "분리 확인",
+      "chapter": "확인",
+      "text": "PC1에서 `ping 192.168.1.12`(PC2)는 성공해야 하고, `ping 192.168.1.21`(PC3)은 **실패해야** 합니다 — 같은 네트워크 대역이어도 VLAN이 다르면 스위치가 건네주지 않습니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "3e111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 100,
+          "y": 90
+        },
+        "config": {
+          "ip": "192.168.1.11",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "3e222222-2222-4222-8222-222222222222",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 100,
+          "y": 350
+        },
+        "config": {
+          "ip": "192.168.1.12",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "3e333333-3333-4333-8333-333333333333",
+        "kind": "switch",
+        "name": "SW1",
+        "position": {
+          "x": 340,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            }
+          ],
+          "ports": {}
+        }
+      },
+      {
+        "id": "3e444444-4444-4444-8444-444444444444",
+        "kind": "pc",
+        "name": "PC3",
+        "position": {
+          "x": 580,
+          "y": 90
+        },
+        "config": {
+          "ip": "192.168.1.21",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "3e555555-5555-4555-8555-555555555555",
+        "kind": "pc",
+        "name": "PC4",
+        "position": {
+          "x": 580,
+          "y": 350
+        },
+        "config": {
+          "ip": "192.168.1.22",
+          "mask": "255.255.255.0"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "3eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "3e111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "3e333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "3eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "ends": [
+          {
+            "deviceId": "3e222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "3e333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/2"
+          }
+        ]
+      },
+      {
+        "id": "3eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+        "ends": [
+          {
+            "deviceId": "3e444444-4444-4444-8444-444444444444",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "3e333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/3"
+          }
+        ]
+      },
+      {
+        "id": "3eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+        "ends": [
+          {
+            "deviceId": "3e555555-5555-4555-8555-555555555555",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "3e333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/4"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "192.168.1.12"
+    },
+    {
+      "kind": "ping",
+      "from": "PC3",
+      "to": "192.168.1.22"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "192.168.1.21",
+      "expect": "fail"
+    }
+  ],
+  "tags": [
+    "VLAN",
+    "Cisco"
+  ]
+}

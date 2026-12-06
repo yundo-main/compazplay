@@ -1,0 +1,166 @@
+{
+  "id": "n10-debug-nat-pool",
+  "unit": "n10-nat",
+  "order": 5,
+  "title": "오류 찾기 — 풀 이름이 어긋난 NAT",
+  "summary": "변환 규칙은 있는데 풀을 못 찾습니다. 규칙이 가리키는 이름과 실제 만든 이름을 맞추세요",
+  "level": "expert",
+  "minutes": 8,
+  "mode": "debug",
+  "goals": [
+    {
+      "text": "규칙이 있는데도 변환이 안 되는 증상을 본다",
+      "step": 1
+    },
+    {
+      "text": "규칙이 가리키는 풀 이름과 실제 풀 이름이 다름을 찾는다",
+      "step": 2
+    },
+    {
+      "text": "이름을 맞춰 변환을 되살린다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "조용히 실패하는 NAT",
+      "chapter": "진단",
+      "text": "PC1에서 WEB(`203.0.113.10`)으로 ping이 안 닿습니다. 설정은 다 들어가 있다고 합니다 — ACL, 변환 규칙, 풀까지.\n\n추적에는 `NAT_TRANSLATED`가 없습니다. 규칙이 존재하는데도 발동하지 않는 이유는 뭘까요?",
+      "hint": "`show running-config`에서 `ip nat inside source list 1 pool NET`가 가리키는 풀 이름과, 실제 `ip nat pool`로 만든 이름을 나란히 비교해 보세요."
+    },
+    {
+      "short": "이름 어긋남",
+      "chapter": "진단",
+      "text": "규칙은 풀 `NET`을 빌리라 하지만, 만들어진 풀의 이름은 `NETPOOL`입니다. 라우터는 `NET`이라는 풀이 없다고(`NAT_POOL_NOT_FOUND`) 규칙을 적용하지 못합니다.\n\n이름이 한 글자만 달라도 규칙 전체가 조용히 죽습니다 — 오류 메시지를 놓치기 쉬운 지점입니다."
+    },
+    {
+      "short": "맞춰 주기",
+      "chapter": "수정",
+      "text": "둘 중 한쪽을 맞춥니다:\n\n- 풀을 규칙이 기대하는 이름으로 새로 만들기 — `ip nat pool NET 203.0.113.20 203.0.113.25 netmask 255.255.255.0`\n- 또는 규칙을 실제 풀 이름으로 다시 걸기 — `no ip nat inside source list 1 pool NET overload` 후 `ip nat inside source list 1 pool NETPOOL overload`\n\n고치고 나면 PC1의 ping이 통하고 `NAT_TRANSLATED`가 찍힙니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "d1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 120,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.1.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.1.1"
+        }
+      },
+      {
+        "id": "d2222222-2222-4222-8222-222222222222",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 360,
+          "y": 220
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "192.168.1.1",
+              "mask": "255.255.255.0",
+              "nat": "inside"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "203.0.113.1",
+              "mask": "255.255.255.0",
+              "nat": "outside"
+            }
+          },
+          "staticRoutes": [],
+          "accessLists": [
+            {
+              "listId": 1,
+              "action": "permit",
+              "network": "192.168.1.0",
+              "wildcard": "0.0.0.255"
+            }
+          ],
+          "natPools": [
+            {
+              "name": "NETPOOL",
+              "startIp": "203.0.113.20",
+              "endIp": "203.0.113.25",
+              "netmask": "255.255.255.0"
+            }
+          ],
+          "natSources": [
+            {
+              "listId": 1,
+              "pool": "NET",
+              "overload": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "d3333333-3333-4333-8333-333333333333",
+        "kind": "server",
+        "name": "WEB",
+        "position": {
+          "x": 600,
+          "y": 220
+        },
+        "config": {
+          "ip": "203.0.113.10",
+          "mask": "255.255.255.0"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "d0000000-0000-4000-8000-000000000001",
+        "ends": [
+          {
+            "deviceId": "d1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "d0000000-0000-4000-8000-000000000002",
+        "ends": [
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "d3333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "203.0.113.10"
+    },
+    {
+      "kind": "trace",
+      "code": "NAT_TRANSLATED"
+    }
+  ],
+  "tags": [
+    "NAT",
+    "Cisco"
+  ]
+}

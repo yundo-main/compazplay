@@ -1,0 +1,167 @@
+{
+  "id": "n8-dns-records",
+  "unit": "n8-services",
+  "order": 2,
+  "title": "이름표 등록 — DNS 문제",
+  "summary": "DNS 서버에 두 개의 A 레코드를 등록하고 서비스를 켜서 이름으로 서버를 찾습니다",
+  "level": "intermediate",
+  "minutes": 15,
+  "goals": [
+    {
+      "text": "이름→주소 A 레코드를 DNS 서버에 등록한다",
+      "step": 1
+    },
+    {
+      "text": "nslookup으로 이름 풀이를 확인한다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "레코드 등록",
+      "chapter": "문제",
+      "text": "SRV1은 이 사이트의 DNS 서버(`10.0.2.10`)입니다. 웹 서버 SRV2(`10.0.2.20`)를 가리키는 이름 둘을 등록하세요:\n\n- `www.ping9.test` → `10.0.2.20`\n- `files.ping9.test` → `10.0.2.20`\n\nSRV1 인스펙터의 DNS 레코드에서 이름과 주소를 추가하면 됩니다. 하나의 주소를 여러 이름이 가리켜도 됩니다.",
+      "hint": "레코드는 대소문자를 가리지 않습니다"
+    },
+    {
+      "short": "서비스 켜고 풀이",
+      "chapter": "확인",
+      "text": "SRV1에서 `systemctl start dns`로 DNS 서비스를 켜고, PC1에서 확인합니다:\n\n```\nnslookup www.ping9.test 10.0.2.10\nnslookup files.ping9.test 10.0.2.10\n```\n\n둘 다 `10.0.2.20`을 돌려주면 성공 — 이어서 `ping 10.0.2.20`으로 실제 통신까지 확인하세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "8e111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 90,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.2.100",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "8e222222-2222-4222-8222-222222222222",
+        "kind": "switch",
+        "name": "SW1",
+        "position": {
+          "x": 300,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            }
+          ],
+          "ports": {}
+        }
+      },
+      {
+        "id": "8e333333-3333-4333-8333-333333333333",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 540,
+          "y": 110
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "http",
+            "https",
+            "ntp",
+            "ftp",
+            "ssh"
+          ],
+          "dnsRecords": []
+        }
+      },
+      {
+        "id": "8e444444-4444-4444-8444-444444444444",
+        "kind": "server",
+        "name": "SRV2",
+        "position": {
+          "x": 540,
+          "y": 340
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.20",
+          "mask": "255.255.255.0"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "8eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "8e111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "8e222222-2222-4222-8222-222222222222",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "8eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "ends": [
+          {
+            "deviceId": "8e333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "8e222222-2222-4222-8222-222222222222",
+            "port": "FastEthernet0/2"
+          }
+        ]
+      },
+      {
+        "id": "8eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+        "ends": [
+          {
+            "deviceId": "8e444444-4444-4444-8444-444444444444",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "8e222222-2222-4222-8222-222222222222",
+            "port": "FastEthernet0/3"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_RECEIVED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.2.20"
+    }
+  ],
+  "tags": [
+    "DNS"
+  ]
+}

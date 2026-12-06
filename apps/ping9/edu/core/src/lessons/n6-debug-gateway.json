@@ -1,0 +1,155 @@
+{
+  "id": "n6-debug-gateway",
+  "unit": "n6-routing",
+  "order": 2,
+  "title": "오류 찾기 — 다른 네트워크로 못 갑니다",
+  "summary": "라우터는 멀쩡한데 PC끼리 안 됩니다. 어느 설정이 틀렸는지 찾아 고치세요",
+  "level": "intermediate",
+  "minutes": 8,
+  "mode": "debug",
+  "goals": [
+    {
+      "text": "어느 구간에서 막히는지 좁힌다",
+      "step": 1
+    },
+    {
+      "text": "PC의 게이트웨이 설정을 의심한다",
+      "step": 2
+    },
+    {
+      "text": "고치고 양방향으로 확인한다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "막히는 곳 좁히기",
+      "chapter": "진단",
+      "text": "PC1에서 PC2(`10.0.0.10`)로 ping이 안 됩니다. 먼저 **어느 구간까지는 되는지** 좁혀 보세요:\n\n- `ping 192.168.1.1` (같은 네트워크의 라우터) — 이건 됩니다\n- `ping 10.0.0.10` (PC2) — 이건 안 됩니다\n\n같은 네트워크는 되는데 다른 네트워크가 안 되면, 패킷이 **게이트웨이로 나가지 못하는** 겁니다.",
+      "hint": "PC가 다른 네트워크로 보낼 때 첫 손을 잡는 건 게이트웨이 주소입니다."
+    },
+    {
+      "short": "게이트웨이 확인",
+      "chapter": "진단",
+      "text": "PC1의 인스펙터에서 **게이트웨이** 칸을 보세요.\n\n라우터의 진짜 주소는 `192.168.1.1`입니다 — 인스펙터에 적힌 값과 비교해 보세요.",
+      "callout": {
+        "kind": "note",
+        "text": "라우터 R1 설정은 정상입니다 — 이번엔 장비가 아니라 PC의 설정이 문제입니다."
+      }
+    },
+    {
+      "short": "수정 후 확인",
+      "chapter": "수정",
+      "text": "PC1의 게이트웨이를 `192.168.1.1`로 고치세요.\n\n이후 `ping 10.0.0.10`과 반대 방향(PC2 → `ping 192.168.1.10`)으로 확인합니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "61111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 130,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.1.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.1.254"
+        }
+      },
+      {
+        "id": "62222222-2222-4222-8222-222222222222",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 320,
+          "y": 220
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "192.168.1.1",
+              "mask": "255.255.255.0"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "10.0.0.1",
+              "mask": "255.255.255.0"
+            }
+          },
+          "staticRoutes": []
+        }
+      },
+      {
+        "id": "63333333-3333-4333-8333-333333333333",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 510,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.0.10",
+          "mask": "255.255.255.0",
+          "gateway": "10.0.0.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "6aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "61111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "62222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "6bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+        "ends": [
+          {
+            "deviceId": "63333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "62222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/1"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "route",
+      "device": "R1",
+      "network": "10.0.0.0"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.0.10"
+    },
+    {
+      "kind": "ping",
+      "from": "PC2",
+      "to": "192.168.1.10"
+    },
+    {
+      "kind": "trace",
+      "code": "IPV4_FORWARDED"
+    }
+  ],
+  "tags": [
+    "라우팅"
+  ]
+}

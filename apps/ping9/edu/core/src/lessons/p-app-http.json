@@ -1,0 +1,114 @@
+{
+  "id": "p-app-http",
+  "unit": "p1-app",
+  "order": 1,
+  "title": "웹의 언어 — HTTP",
+  "summary": "HTTP 요청과 응답이 어떻게 오가는지 curl로 직접 보냅니다",
+  "level": "beginner",
+  "minutes": 7,
+  "tags": [
+    "HTTP"
+  ],
+  "goals": [
+    {
+      "text": "HTTP와 포트 80의 역할을 이해한다",
+      "step": 1
+    },
+    {
+      "text": "웹 서비스를 켜고 curl로 페이지를 받는다",
+      "step": 2
+    }
+  ],
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "TCP_SEGMENT_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.4.10"
+    }
+  ],
+  "steps": [
+    {
+      "short": "HTTP란",
+      "chapter": "이론",
+      "text": "**HTTP**(HyperText Transfer Protocol)는 웹 서버와 웹 클라이언트(브라우저·curl)가 **문서를 주고받는 언어**입니다.\n\n- 클라이언트가 `GET /index.html`처럼 **요청**을 보내고\n- 서버가 `200 OK` + 문서, 또는 `404 Not Found`로 **응답**합니다\n- 7계층(응용) 프로토콜이고, 아래로는 **TCP 80번 포트**를 씁니다"
+    },
+    {
+      "short": "웹 서비스 켜기",
+      "chapter": "실습",
+      "text": "SRV1에 웹 서버 프로그램이 있지만 꺼져 있습니다. SRV1 콘솔에서 켜세요:\n\n```\nsystemctl start http\n```\n\n`systemctl status http`로 80번 포트가 열렸는지 확인할 수 있습니다."
+    },
+    {
+      "short": "페이지 받기",
+      "chapter": "확인",
+      "text": "PC1 콘솔에서:\n\n```\ncurl http://10.0.4.10\n```\n\n문서가 돌아오면 HTTP 대화가 끝난 겁니다. 추적 패널에서 `TCP_SEGMENT_*`(4계층)와 `SERVICE_REQUEST`/`SERVICE_RESPONSE`(7계층)를 같이 찾아 보세요. `ping 10.0.4.10`도 쳐 보세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.4.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.4.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "http"
+          ],
+          "files": [
+            {
+              "name": "index.html",
+              "content": "<h1>PING9 Web</h1><p>HTTP로 배달된 문서입니다.</p>"
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "8ccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "77777777-7777-4777-8777-777777777777",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  }
+}

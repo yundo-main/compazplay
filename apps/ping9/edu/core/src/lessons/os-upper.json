@@ -1,0 +1,115 @@
+{
+  "id": "os-upper",
+  "unit": "os-upper",
+  "order": 1,
+  "title": "상위 계층 — 세션·표현·응용",
+  "summary": "5~7계층은 대화의 유지·표현 방식·프로그램 언어를 담당합니다 — DNS를 써 봅니다",
+  "level": "intermediate",
+  "minutes": 8,
+  "goals": [
+    {
+      "text": "5~7계층의 역할을 구분해 말할 수 있다",
+      "step": 1
+    },
+    {
+      "text": "DNS 질의로 이름을 주소로 바꿔 본다",
+      "step": 3
+    }
+  ],
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_RECEIVED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.2.10"
+    }
+  ],
+  "steps": [
+    {
+      "short": "5·6·7계층",
+      "chapter": "이론",
+      "text": "TCP/IP에서는 위층을 **응용** 하나로 묶지만 OSI는 셋으로 나눕니다:\n\n| 계층 | 역할 | 예 |\n|---|---|---|\n| 7 응용 | 프로그램이 쓰는 규약 | HTTP, DNS, FTP, SSH |\n| 6 표현 | 데이터의 **형식** 변환 | 인코딩, 압축, 암호화(TLS) |\n| 5 세션 | 대화의 **연결·유지·끝** | 대화 시작/재개 관리 |\n\n우리가 쓰는 대부분의 '서비스'는 7계층 — 그 안에 6·5계층의 일이 녹아 있습니다."
+    },
+    {
+      "short": "DNS 켜기",
+      "chapter": "실습",
+      "text": "사람은 `www.ping9.test` 같은 **이름**을 쓰지만 패킷은 `10.0.2.10` 같은 **주소**로 움직입니다. 이름을 주소로 바꾸는 게 **DNS**(7계층 응용 프로토콜)입니다.\n\nSRV1 콘솔에서 DNS 서비스를 켜세요:\n\n```\nsystemctl start dns\n```"
+    },
+    {
+      "short": "이름 풀어 보기",
+      "chapter": "확인",
+      "text": "PC1 콘솔에서:\n\n```\nnslookup www.ping9.test 10.0.2.10\n```\n\n`10.0.2.10`이 돌아오면 DNS가 일한 겁니다. 얻은 주소로 `ping 10.0.2.10`, `curl http://10.0.2.10`까지 해 보세요 — 추적에서 `SERVICE_REQUEST`/`SERVICE_RESPONSE`가 7계층 대화의 흔적입니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.2.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "http",
+            "dns"
+          ],
+          "dnsRecords": [
+            {
+              "name": "www.ping9.test",
+              "address": "10.0.2.10"
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "8bbbbb01-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "77777777-7777-4777-8777-777777777777",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "tags": [
+    "네트워크 모델"
+  ]
+}

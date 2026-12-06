@@ -1,0 +1,187 @@
+{
+  "id": "n6-debug-return-route",
+  "unit": "n6-routing",
+  "order": 4,
+  "title": "오류 찾기 — 갔는데 못 돌아오는 ping",
+  "summary": "경로를 넣어 둔 토폴로지인데 ping이 안 됩니다 — 라우터마다 경로표를 살펴 보세요",
+  "level": "intermediate",
+  "minutes": 8,
+  "goals": [
+    {
+      "text": "ping 실패가 '오는 길' 없음임을 안다",
+      "step": 1
+    },
+    {
+      "text": "빠진 정적 경로를 보완해 양방향을 성공시킨다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "어디까지 갔나",
+      "chapter": "관찰",
+      "text": "PC1(`10.0.1.10`)에서 PC2(`10.0.2.10`)로 ping을 쳐 보세요 — 실패합니다.\n\n추적을 보면 패킷이 R1→R2→PC2까지는 **갑니다**. 그런데 응답이 안 돌아옵니다 — R2가 PC1의 네트워크(`10.0.1.0/24`)로 가는 길을 모르기 때문입니다.",
+      "hint": "경로표를 보려면 라우터에서 `show ip route`"
+    },
+    {
+      "short": "경로 비교",
+      "chapter": "관찰",
+      "text": "R1의 경로표에는 `10.0.2.0/24`가 있고, R2의 경로표에는 `10.0.1.0/24`가 **없습니다**.\n\n정적 경로는 한 줄이 한 방향입니다 — 양쪽 다 필요합니다."
+    },
+    {
+      "short": "돌아오는 길",
+      "chapter": "수정",
+      "text": "R2에 돌아오는 경로를 넣습니다:\n\n```\nip route 10.0.1.0 255.255.255.0 10.0.12.1\n```\n\nPC1→PC2, PC2→PC1 양방향 ping으로 확인하세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "f1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 90,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.1.10",
+          "mask": "255.255.255.0",
+          "gateway": "10.0.1.1"
+        }
+      },
+      {
+        "id": "f2222222-2222-4222-8222-222222222222",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "10.0.1.1",
+              "mask": "255.255.255.0"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "10.0.12.1",
+              "mask": "255.255.255.252"
+            }
+          },
+          "staticRoutes": [
+            {
+              "network": "10.0.2.0",
+              "mask": "255.255.255.0",
+              "nextHop": "10.0.12.2"
+            }
+          ]
+        }
+      },
+      {
+        "id": "f3333333-3333-4333-8333-333333333333",
+        "kind": "router",
+        "name": "R2",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "10.0.12.2",
+              "mask": "255.255.255.252"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "10.0.2.1",
+              "mask": "255.255.255.0"
+            }
+          },
+          "staticRoutes": []
+        }
+      },
+      {
+        "id": "f4444444-4444-4444-8444-444444444444",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 700,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0",
+          "gateway": "10.0.2.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "f0000000-0000-4000-8000-000000000001",
+        "ends": [
+          {
+            "deviceId": "f1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "f2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "f0000000-0000-4000-8000-000000000002",
+        "ends": [
+          {
+            "deviceId": "f2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "f3333333-3333-4333-8333-333333333333",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "f0000000-0000-4000-8000-000000000003",
+        "ends": [
+          {
+            "deviceId": "f3333333-3333-4333-8333-333333333333",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "f4444444-4444-4444-8444-444444444444",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "route",
+      "device": "R2",
+      "network": "10.0.1.0"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.2.10"
+    },
+    {
+      "kind": "ping",
+      "from": "PC2",
+      "to": "10.0.1.10"
+    }
+  ],
+  "tags": [
+    "라우팅",
+    "Cisco"
+  ],
+  "mode": "debug"
+}

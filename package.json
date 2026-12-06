@@ -6,6 +6,7 @@
   "scripts": {
     "dev:portal": "pnpm --filter @compazplay/portal dev",
     "dev:linux": "pnpm --filter @compazplay/linux dev",
+    "dev:ping9": "pnpm --filter @ping9/edu dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

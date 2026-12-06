@@ -1,0 +1,261 @@
+{
+  "id": "n3-debug-trunk-access",
+  "unit": "n3-vlan",
+  "order": 4,
+  "title": "오류 찾기 — 넘어가지 않는 VLAN",
+  "summary": "설정이 끝난 토폴로지인데 PC1→PC3이 안 됩니다 — 스위치 사이 선의 모드를 확인해 보세요",
+  "level": "advanced",
+  "minutes": 8,
+  "goals": [
+    {
+      "text": "증상이 VLAN을 넘어갈 때만 생김을 확인한다",
+      "step": 1
+    },
+    {
+      "text": "스위치 사이 포트의 모드를 고쳐 통신을 되살린다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "증상 보기",
+      "chapter": "관찰",
+      "text": "VLAN 10·20 설정이 다 돼 있습니다. 그런데 PC1(`10.0.10.11`)에서 PC3(`10.0.10.12`)로 ping이 **안 됩니다**.\n\n같은 스위치 안(PC1→PC2는 VLAN이 달라 원래 안 됨)이 아니라 **스위치를 넘어갈 때**만 죽습니다 — 의심할 곳은 SW1↔SW2 사이 선뿐입니다."
+    },
+    {
+      "short": "원인 찾기",
+      "chapter": "관찰",
+      "text": "두 스위치의 연결 포트(Fa0/8) 모드를 비교해 보세요 — 한쪽은 `trunk`, 다른 쪽은…?\n\n`show interfaces`(또는 인스펙터)로 확인해 보세요.",
+      "hint": "access 포트는 프레임에 VLAN 표시를 달지 않습니다 — 넘어온 프레임이 어느 VLAN 것인지 몰라 버립니다"
+    },
+    {
+      "short": "고치기",
+      "chapter": "수정",
+      "text": "SW2의 Fa0/8을 트렁크로 바꿉니다:\n\n```\ninterface FastEthernet0/8\n switchport mode trunk\n```\n\nPC1→PC3(`10.0.10.12`), PC2→PC4(`10.0.20.12`) ping으로 확인하세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "e1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 90,
+          "y": 120
+        },
+        "config": {
+          "ip": "10.0.10.11",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "e2222222-2222-4222-8222-222222222222",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 90,
+          "y": 330
+        },
+        "config": {
+          "ip": "10.0.20.11",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "e3333333-3333-4333-8333-333333333333",
+        "kind": "switch",
+        "name": "SW1",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            },
+            {
+              "id": 10,
+              "name": "team-a"
+            },
+            {
+              "id": 20,
+              "name": "team-b"
+            }
+          ],
+          "ports": {
+            "FastEthernet0/1": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 10
+            },
+            "FastEthernet0/2": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 20
+            },
+            "FastEthernet0/8": {
+              "adminUp": true,
+              "mode": "trunk"
+            }
+          }
+        }
+      },
+      {
+        "id": "e4444444-4444-4444-8444-444444444444",
+        "kind": "switch",
+        "name": "SW2",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            },
+            {
+              "id": 10,
+              "name": "team-a"
+            },
+            {
+              "id": 20,
+              "name": "team-b"
+            }
+          ],
+          "ports": {
+            "FastEthernet0/1": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 10
+            },
+            "FastEthernet0/2": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 20
+            },
+            "FastEthernet0/8": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "e5555555-5555-4555-8555-555555555555",
+        "kind": "pc",
+        "name": "PC3",
+        "position": {
+          "x": 690,
+          "y": 120
+        },
+        "config": {
+          "ip": "10.0.10.12",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "e6666666-6666-4666-8666-666666666666",
+        "kind": "pc",
+        "name": "PC4",
+        "position": {
+          "x": 690,
+          "y": 330
+        },
+        "config": {
+          "ip": "10.0.20.12",
+          "mask": "255.255.255.0"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "e0000000-0000-4000-8000-000000000001",
+        "ends": [
+          {
+            "deviceId": "e1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "e3333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "e0000000-0000-4000-8000-000000000002",
+        "ends": [
+          {
+            "deviceId": "e2222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "e3333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/2"
+          }
+        ]
+      },
+      {
+        "id": "e0000000-0000-4000-8000-000000000003",
+        "ends": [
+          {
+            "deviceId": "e3333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/8"
+          },
+          {
+            "deviceId": "e4444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/8"
+          }
+        ]
+      },
+      {
+        "id": "e0000000-0000-4000-8000-000000000004",
+        "ends": [
+          {
+            "deviceId": "e5555555-5555-4555-8555-555555555555",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "e4444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "e0000000-0000-4000-8000-000000000005",
+        "ends": [
+          {
+            "deviceId": "e6666666-6666-4666-8666-666666666666",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "e4444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/2"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.10.12"
+    },
+    {
+      "kind": "ping",
+      "from": "PC2",
+      "to": "10.0.20.12"
+    }
+  ],
+  "tags": [
+    "VLAN",
+    "Cisco"
+  ],
+  "mode": "debug"
+}

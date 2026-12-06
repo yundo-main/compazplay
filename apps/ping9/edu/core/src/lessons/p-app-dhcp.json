@@ -1,0 +1,108 @@
+{
+  "id": "p-app-dhcp",
+  "unit": "p1-app",
+  "order": 5,
+  "title": "주소를 자동으로 받는 — DHCP",
+  "summary": "DHCP가 자동으로 해 주는 일을 손으로 따라 해 보며 원리를 익힙니다",
+  "level": "beginner",
+  "minutes": 7,
+  "tags": [
+    "DHCP"
+  ],
+  "goals": [
+    {
+      "text": "DHCP의 역할과 DORA 절차를 이해한다",
+      "step": 1
+    },
+    {
+      "text": "주소·마스크·게이트웨이를 손으로 설정해 DHCP의 일을 체험한다",
+      "step": 2
+    }
+  ],
+  "checks": [
+    {
+      "kind": "ip",
+      "device": "PC1",
+      "port": "Ethernet0",
+      "ip": "192.168.50.10",
+      "mask": "255.255.255.0"
+    },
+    {
+      "kind": "ip",
+      "device": "PC2",
+      "port": "Ethernet0",
+      "ip": "192.168.50.20",
+      "mask": "255.255.255.0"
+    },
+    {
+      "kind": "trace",
+      "code": "ICMP_ECHO_REQUEST_SENT"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "192.168.50.20"
+    }
+  ],
+  "steps": [
+    {
+      "short": "DHCP란",
+      "chapter": "이론",
+      "text": "집 와이파이에 폰을 연결하면 주소 설정 없이 바로 인터넷이 됩니다 — **DHCP**(Dynamic Host Configuration Protocol)가 **IP 주소·마스크·게이트웨이·DNS를 자동으로 배정**하기 때문입니다.\n\n절차(**DORA**)는 네 단계:\n\n1. **D**iscover — '주소 줄 사람 있어?'라고 전체에게 외침\n2. **O**ffer — DHCP 서버가 '이 주소 어때?' 제안\n3. **R**equest — '그 주소로 주세요' 수락\n4. **A**ck — '확인, 쓰세요' 승인\n\n이 시뮬레이터는 주소를 수동으로만 설정합니다 — 그래서 DHCP가 자동으로 하는 일을 **손으로 직접** 해 보며 그 편리함을 느껴 봅니다.",
+      "callout": {
+        "kind": "note",
+        "text": "실제 네트워크에선 이 네 줄짜리 설정을 DHCP가 기기마다 알아서 해 줍니다."
+      }
+    },
+    {
+      "short": "수동으로 주소 주기",
+      "chapter": "실습",
+      "text": "DHCP가 자동으로 해 줄 일을 손으로 합니다:\n\n- PC1: `192.168.50.10` / `255.255.255.0`\n- PC2: `192.168.50.20` / `255.255.255.0`\n\n진짜 DHCP라면 게이트웨이·DNS 주소도 같이 내려옵니다."
+    },
+    {
+      "short": "통신 확인",
+      "chapter": "확인",
+      "text": "PC1에서 `ping 192.168.50.20`을 치세요.\n\n두 줄 설정으로 통신이 됐습니다 — DHCP는 이 일을 **눈에 안 보이게, 모든 기기에, 끊임없이** 해 주는 서비스입니다. 추적에서 `ICMP_ECHO_REQUEST_SENT`를 확인하세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {}
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {}
+      }
+    ],
+    "links": [
+      {
+        "id": "8ccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "22222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  }
+}

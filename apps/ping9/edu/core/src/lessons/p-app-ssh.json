@@ -1,0 +1,110 @@
+{
+  "id": "p-app-ssh",
+  "unit": "p1-app",
+  "order": 4,
+  "title": "멀리 있는 장비를 잡는 — SSH",
+  "summary": "SSH로 서버에 원격 접속해 계정과 암호화를 체험합니다",
+  "level": "intermediate",
+  "minutes": 8,
+  "tags": [
+    "SSH"
+  ],
+  "goals": [
+    {
+      "text": "SSH와 22번 포트·계정 인증을 이해한다",
+      "step": 1
+    },
+    {
+      "text": "ssh로 서버에 접속해 원격 콘솔을 연다",
+      "step": 3
+    }
+  ],
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "TCP_SEGMENT_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.4.10"
+    }
+  ],
+  "steps": [
+    {
+      "short": "SSH란",
+      "chapter": "이론",
+      "text": "**SSH**(Secure Shell)는 **멀리 있는 장비의 콘솔을 내 것처럼 여는** 프로토콜입니다 — 화면에 보이는 건 내 PC지만, 명령이 실행되는 건 저쪽 서버입니다.\n\n- **TCP 22번** 포트\n- 사용자 이름 + 비밀번호(또는 키)로 **인증**\n- 대화 전체가 **암호화**됩니다 — 암호도 내용도 중간에서 못 읽습니다\n\n관리자가 서버·라우터를 원격으로 다룰 때 쓰는 표준입니다."
+    },
+    {
+      "short": "SSH 켜기",
+      "chapter": "실습",
+      "text": "SRV1에 `admin` / `ping9` 계정이 만들어져 있습니다. SSH 서비스를 켜세요:\n\n```\nsystemctl start ssh\n```"
+    },
+    {
+      "short": "원격 접속",
+      "chapter": "확인",
+      "text": "PC1 콘솔에서:\n\n```\nssh admin@10.0.4.10\n```\n\n비밀번호를 물으면 `ping9`를 입력하세요 — 접속되면 **프롬프트가 SRV1의 것**으로 바뀝니다. 이 상태에서 치는 명령은 서버에서 실행됩니다. `exit`로 나오고 `ping 10.0.4.10`도 쳐 보세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.4.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.4.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "ssh"
+          ],
+          "sshAccounts": [
+            {
+              "user": "admin",
+              "password": "ping9"
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "8ccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "77777777-7777-4777-8777-777777777777",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  }
+}

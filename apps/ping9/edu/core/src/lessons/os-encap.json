@@ -1,0 +1,147 @@
+{
+  "id": "os-encap",
+  "unit": "os-encap",
+  "order": 1,
+  "title": "캡슐화의 여행 — 봉투 안의 봉투",
+  "summary": "데이터가 세그먼트·패킷·프레임으로 포장돼 지나가는 전 과정을 추적합니다",
+  "level": "intermediate",
+  "minutes": 9,
+  "goals": [
+    {
+      "text": "캡슐화·역캡슐화 과정을 순서대로 말한다",
+      "step": 1
+    },
+    {
+      "text": "ping 한 번의 이벤트를 계층별로 따라간다",
+      "step": 3
+    }
+  ],
+  "checks": [
+    {
+      "kind": "ip",
+      "device": "PC1",
+      "port": "Ethernet0",
+      "ip": "192.168.70.10",
+      "mask": "255.255.255.0"
+    },
+    {
+      "kind": "ip",
+      "device": "PC2",
+      "port": "Ethernet0",
+      "ip": "192.168.70.20",
+      "mask": "255.255.255.0"
+    },
+    {
+      "kind": "trace",
+      "code": "ICMP_ECHO_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "ARP_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "FRAME_FORWARDED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "192.168.70.20"
+    }
+  ],
+  "steps": [
+    {
+      "short": "봉투 안의 봉투",
+      "chapter": "이론",
+      "text": "보내는 쪽에서 데이터는 **내려가며** 포장됩니다:\n\n```\n데이터 → [TCP 세그먼트] → [IP 패킷] → [MAC 프레임] → 비트\n        (4계층)           (3계층)         (2계층)          (1계층)\n```\n\n이걸 **캡슐화**라고 합니다. 받는 쪽에선 거꾸로 **역캡슐화** — 각 계층이 자기 봉투만 벗겨 위로 올립니다. 그래서 중간 장비(스위치)는 프레임까지만, 라우터는 패킷까지 열어 봅니다."
+    },
+    {
+      "short": "주소 주기",
+      "chapter": "실습",
+      "text": "PC1·PC2가 스위치로 연결돼 있습니다. 주소를 주세요:\n\n- PC1: `192.168.70.10` / `255.255.255.0`\n- PC2: `192.168.70.20` / `255.255.255.0`"
+    },
+    {
+      "short": "여행 따라가기",
+      "chapter": "확인",
+      "text": "PC1에서 `ping 192.168.70.20`을 치고 추적을 **위에서 아래로** 읽어 보세요:\n\n1. `ARP_REQUEST_SENT` — 3계층이 '저 IP의 MAC이 뭐지?' 물어 2계층에 부탁\n2. `FRAME_FORWARDED` — 스위치가 프레임을 올바른 포트로 전달\n3. `ICMP_ECHO_REQUEST_SENT` — ping 요청이 패킷·프레임·신호로 내려간 결과\n\n한 번의 ping이 계층별 일의 **연쇄**였다는 게 보입니다 — 이것이 계층 모델의 힘입니다.",
+      "callout": {
+        "kind": "tip",
+        "text": "문제가 생기면 계층을 아래부터 올라가며 의심하세요 — 선 물리 → 프레임 → IP → 포트 → 서비스 순입니다."
+      }
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {}
+      },
+      {
+        "id": "44444444-4444-4444-8444-444444444444",
+        "kind": "switch",
+        "name": "SW1",
+        "position": {
+          "x": 300,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            }
+          ],
+          "ports": {}
+        }
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 460,
+          "y": 220
+        },
+        "config": {}
+      }
+    ],
+    "links": [
+      {
+        "id": "8bbbbb07-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "44444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "8bbbbb08-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "ends": [
+          {
+            "deviceId": "22222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "44444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/2"
+          }
+        ]
+      }
+    ]
+  },
+  "tags": [
+    "네트워크 모델"
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "id": "n9-lb-balance",
+  "unit": "n9-lb",
+  "order": 1,
+  "title": "한 대처럼 보이는 여러 대 — 로드밸런서",
+  "summary": "로드밸런서에 백엔드 서버 두 대를 등록하고, PC에서 보낸 요청이 서버로 나뉘어 가는 것을 확인합니다",
+  "level": "expert",
+  "minutes": 15,
+  "goals": [
+    {
+      "text": "로드밸런서가 요청을 백엔드로 나눠 주는 장비임을 안다",
+      "step": 1
+    },
+    {
+      "text": "프런트엔드(받는 포트)와 백엔드(보낼 서버)를 등록한다",
+      "step": 2
+    },
+    {
+      "text": "curl 요청이 백엔드로 전달되는 것을 추적으로 확인한다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "가운데 선 LB",
+      "chapter": "개념",
+      "text": "SRV1과 SRV2는 같은 웹 서비스를 하는 서버 두 대입니다. PC1은 둘 중 어디로 보낼지 고민할 필요가 없습니다 — **로드밸런서 LB1**이 한 주소(`10.0.1.1`)로 받아서 뒤의 서버들에게 나눠 주기 때문입니다.\n\nLB1의 주소(`eth0` 10.0.1.1, `eth1` 10.0.2.1)는 이미 잡혀 있지만, 어떤 포트로 받아서 어떤 서버로 보낼지(**프런트엔드·백엔드**)는 비어 있습니다."
+    },
+    {
+      "short": "백엔드 등록",
+      "chapter": "설정",
+      "text": "LB1을 선택해 인스펙터를 열고 **프런트엔드**를 하나 만듭니다:\n\n- 받는 포트(listenPort): `80`, 모드: `http`\n- 백엔드 1: `10.0.2.10` 포트 `80` 가중치 `1`\n- 백엔드 2: `10.0.2.20` 포트 `80` 가중치 `1`\n\nLB1 콘솔에서 `haproxy -c`(또는 `cat /etc/haproxy/haproxy.cfg`)로 등록된 프런트엔드·백엔드를 확인할 수 있습니다.",
+      "callout": {
+        "kind": "tip",
+        "text": "가중치가 같으면 요청이 번갈아 배분됩니다 (라운드로빈)"
+      }
+    },
+    {
+      "short": "요청 나눠 보기",
+      "chapter": "확인",
+      "text": "PC1에서 `curl http://10.0.1.1`을 몇 번 쳐 보세요. 요청은 LB1에 도착한 뒤 백엔드 서버 중 하나로 전달됩니다 — 추적에서 `L7_REQUEST_ROUTED`를 찾아 어느 서버로 보냈는지 확인해 보세요.\n\n여러 번 치면 SRV1과 SRV2가 번갈아 골라지는 걸 볼 수 있습니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "91111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 80,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.1.10",
+          "mask": "255.255.255.0",
+          "gateway": "10.0.1.1"
+        }
+      },
+      {
+        "id": "92222222-2222-4222-8222-222222222222",
+        "kind": "lb",
+        "name": "LB1",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "config": {
+          "interfaces": {
+            "eth0": {
+              "adminUp": true,
+              "ip": "10.0.1.1",
+              "mask": "255.255.255.0"
+            },
+            "eth1": {
+              "adminUp": true,
+              "ip": "10.0.2.1",
+              "mask": "255.255.255.0"
+            }
+          },
+          "staticRoutes": [],
+          "frontends": []
+        }
+      },
+      {
+        "id": "94444444-4444-4444-8444-444444444444",
+        "kind": "switch",
+        "name": "SW1",
+        "position": {
+          "x": 480,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            }
+          ],
+          "ports": {}
+        }
+      },
+      {
+        "id": "93333333-3333-4333-8333-333333333331",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 680,
+          "y": 140
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0",
+          "gateway": "10.0.2.1"
+        }
+      },
+      {
+        "id": "93333333-3333-4333-8333-333333333332",
+        "kind": "server",
+        "name": "SRV2",
+        "position": {
+          "x": 680,
+          "y": 300
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.20",
+          "mask": "255.255.255.0",
+          "gateway": "10.0.2.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "91111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "92222222-2222-4222-8222-222222222222",
+            "port": "eth0"
+          }
+        ]
+      },
+      {
+        "id": "9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "ends": [
+          {
+            "deviceId": "92222222-2222-4222-8222-222222222222",
+            "port": "eth1"
+          },
+          {
+            "deviceId": "94444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+        "ends": [
+          {
+            "deviceId": "94444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/2"
+          },
+          {
+            "deviceId": "93333333-3333-4333-8333-333333333331",
+            "port": "Ethernet0"
+          }
+        ]
+      },
+      {
+        "id": "9aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+        "ends": [
+          {
+            "deviceId": "94444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/3"
+          },
+          {
+            "deviceId": "93333333-3333-4333-8333-333333333332",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "L7_REQUEST_ROUTED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_SENT"
+    }
+  ],
+  "tags": [
+    "로드밸런싱"
+  ]
+}

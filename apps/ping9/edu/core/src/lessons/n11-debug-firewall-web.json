@@ -1,0 +1,136 @@
+{
+  "id": "n11-debug-firewall-web",
+  "unit": "n11-firewall",
+  "order": 2,
+  "title": "오류 찾기 — 웹이 안 열립니다",
+  "summary": "방화벽 규칙이 뒤집혀 웹은 막히고 ping은 열려 있습니다 — 규칙을 고쳐 웹만 열고 ping을 막으세요",
+  "mode": "debug",
+  "level": "expert",
+  "minutes": 15,
+  "goals": [
+    {
+      "text": "iptables 규칙과 기본 정책의 관계를 읽는다",
+      "step": 1
+    },
+    {
+      "text": "잘못된 규칙을 고쳐 의도한 차단·허용을 만든다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "증상 확인",
+      "chapter": "오류 찾기",
+      "text": "요구사항은 **웹(80)은 열고, ping은 막는 것**입니다. 그런데 지금 PC1에서 `ping 10.0.2.10`은 되고 `curl http://10.0.2.10`은 안 됩니다 — 정반대입니다.\n\nSRV1에서 `iptables -L INPUT -n`으로 규칙을 확인해 보세요: `-p tcp --dport 80 -j DROP`이 웹을 막고 있고, 기본 정책이 ACCEPT라 ping은 그냥 통과합니다.",
+      "callout": {
+        "kind": "warn",
+        "text": "규칙은 위에서부터 순서대로 맞는지 봅니다 — 맞는 규칙이 하나도 없으면 체인의 기본 정책(POLICY)이 적용됩니다"
+      }
+    },
+    {
+      "short": "규칙 고치기",
+      "chapter": "수정",
+      "text": "원하는 모양은 이것입니다:\n\n```\niptables -P INPUT DROP\niptables -A INPUT -p tcp --dport 80 -j ACCEPT\n```\n\n먼저 잘못된 규칙을 지우고(`iptables -F INPUT` 또는 `-D`로 한 줄씩), 정책을 DROP으로 바꾼 뒤 웹만 여는 규칙을 넣으세요.",
+      "hint": "iptables -F INPUT은 규칙만 지우고 정책은 그대로입니다 — -P로 정책도 바꿔야 합니다"
+    },
+    {
+      "short": "확인",
+      "chapter": "확인",
+      "text": "PC1에서 `ping 10.0.2.10`은 실패하고 `curl http://10.0.2.10`은 성공해야 합니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "be111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 160,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.2.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "be222222-2222-4222-8222-222222222222",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0",
+          "filter": {
+            "INPUT": {
+              "policy": "ACCEPT",
+              "rules": [
+                {
+                  "protocol": "tcp",
+                  "destinationPort": "80",
+                  "target": "DROP"
+                },
+                {
+                  "protocol": "icmp",
+                  "target": "ACCEPT"
+                }
+              ]
+            },
+            "FORWARD": {
+              "policy": "ACCEPT",
+              "rules": []
+            },
+            "OUTPUT": {
+              "policy": "ACCEPT",
+              "rules": []
+            }
+          }
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "beaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "be111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "be222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.2.10",
+      "expect": "fail"
+    },
+    {
+      "kind": "trace",
+      "code": "FIREWALL_BLOCKED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    }
+  ],
+  "tags": [
+    "방화벽"
+  ]
+}

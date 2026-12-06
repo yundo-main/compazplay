@@ -1,0 +1,238 @@
+{
+  "id": "n12-vpn-gre",
+  "unit": "n12-vpn",
+  "order": 3,
+  "title": "봉투만 씌우는 터널 — GRE",
+  "summary": "암호화 없이 패킷을 그대로 감싸 나르는 GRE 터널을 놓고, IPsec과 무엇이 다른지 비교합니다",
+  "level": "expert",
+  "minutes": 14,
+  "goals": [
+    {
+      "text": "GRE가 IPsec과 다른 점을 안다",
+      "step": 1
+    },
+    {
+      "text": "터널 인터페이스를 만들고 양 끝을 연결한다",
+      "step": 2
+    },
+    {
+      "text": "터널 너머로 ping을 성공시킨다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "감싸기만 하는 터널",
+      "chapter": "개념",
+      "text": "**GRE**는 패킷을 새 겉봉투에 넣어 상대 라우터까지 나릅니다 — 암호화는 없습니다. 내용이 지나는 길(ISP)에 그대로 보이지만, 라우팅 때문에 직접 못 가는 사설망끼리 **가상 링크**를 만드는 데는 충분합니다.\n\nIPsec = 봉투 + 자물쇠(암호화), GRE = 봉투만. 둘을 비교해 보는 게 이 문제의 포인트입니다.\n\n토폴로지는 IPsec 문제와 같습니다 — PC_A(192.168.1.0/24) — R1 — ISP — R2 — PC_B(192.168.2.0/24)."
+    },
+    {
+      "short": "터널 만들기",
+      "chapter": "설정",
+      "text": "라우터가 상대편 공인 주소(`10.0.23.2`/`10.0.13.1`)로 가는 길은 이미 잡혀 있습니다 — 이 길 위에 터널을 놓습니다. 각 라우터에 터널 인터페이스를 만들고, 터널끼리 쓸 별도 주소 `10.0.99.0/30`을 줍니다:\n\n**R1**\n```\ninterface tunnel 0\n ip address 10.0.99.1 255.255.255.252\n tunnel source GigabitEthernet0/1\n tunnel destination 10.0.23.2\n no shutdown\n```\n\n**R2**\n```\ninterface tunnel 0\n ip address 10.0.99.2 255.255.255.252\n tunnel source GigabitEthernet0/0\n tunnel destination 10.0.13.1\n no shutdown\n```\n\n마지막으로 상대 LAN을 **터널 너머**로 보냅니다 — ISP 다음 홉이 아니라 터널 주소를 가리켜야 봉투를 씁니다:\n\n- **R1**: `ip route 192.168.2.0 255.255.255.0 10.0.99.2`\n- **R2**: `ip route 192.168.1.0 255.255.255.0 10.0.99.1`"
+    },
+    {
+      "short": "봉투 확인",
+      "chapter": "확인",
+      "text": "PC_A에서 `ping 192.168.2.10`을 치세요 — 추적의 `GRE_ENCAPSULATED`·`GRE_DECAPSULATED`로 패킷이 봉투를 쓰고 벗는 걸 볼 수 있습니다.\n\nIPsec 문제의 `IPSEC_PROTECTED`와 비교해 보세요 — 같은 결과(사설망 통신)를 암호화 없이 얻는 차이입니다.",
+      "callout": {
+        "kind": "warn",
+        "text": "GRE만으로는 내용이 노출됩니다 — 실무에선 GRE over IPsec 같이 겹쳐 씁니다"
+      }
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "c1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC_A",
+        "position": {
+          "x": 80,
+          "y": 240
+        },
+        "config": {
+          "ip": "192.168.1.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.1.1"
+        }
+      },
+      {
+        "id": "c2222222-2222-4222-8222-222222222221",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 270,
+          "y": 240
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "192.168.1.1",
+              "mask": "255.255.255.0"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "10.0.13.1",
+              "mask": "255.255.255.252"
+            }
+          },
+          "staticRoutes": [
+            {
+              "network": "10.0.23.0",
+              "mask": "255.255.255.252",
+              "nextHop": "10.0.13.2"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c2222222-2222-4222-8222-222222222222",
+        "kind": "router",
+        "name": "ISP",
+        "position": {
+          "x": 470,
+          "y": 240
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "10.0.13.2",
+              "mask": "255.255.255.252"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "10.0.23.1",
+              "mask": "255.255.255.252"
+            }
+          },
+          "staticRoutes": []
+        }
+      },
+      {
+        "id": "c2222222-2222-4222-8222-222222222223",
+        "kind": "router",
+        "name": "R2",
+        "position": {
+          "x": 670,
+          "y": 240
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "10.0.23.2",
+              "mask": "255.255.255.252"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "192.168.2.1",
+              "mask": "255.255.255.0"
+            }
+          },
+          "staticRoutes": [
+            {
+              "network": "10.0.13.0",
+              "mask": "255.255.255.252",
+              "nextHop": "10.0.23.1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c3333333-3333-4333-8333-333333333333",
+        "kind": "pc",
+        "name": "PC_B",
+        "position": {
+          "x": 860,
+          "y": 240
+        },
+        "config": {
+          "ip": "192.168.2.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.2.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "caaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "c1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "c2222222-2222-4222-8222-222222222221",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "caaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "ends": [
+          {
+            "deviceId": "c2222222-2222-4222-8222-222222222221",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "c2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "caaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+        "ends": [
+          {
+            "deviceId": "c2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "c2222222-2222-4222-8222-222222222223",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "caaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+        "ends": [
+          {
+            "deviceId": "c2222222-2222-4222-8222-222222222223",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "c3333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC_A",
+      "to": "192.168.2.10"
+    },
+    {
+      "kind": "trace",
+      "code": "GRE_ENCAPSULATED"
+    },
+    {
+      "kind": "trace",
+      "code": "GRE_DECAPSULATED"
+    },
+    {
+      "kind": "trace",
+      "code": "IPV4_FORWARDED"
+    }
+  ],
+  "tags": [
+    "VPN·IPsec",
+    "Cisco"
+  ]
+}

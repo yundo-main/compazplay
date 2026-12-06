@@ -1,0 +1,122 @@
+{
+  "id": "p-app-ports",
+  "unit": "p1-app",
+  "order": 6,
+  "title": "한 건물 여러 문 — 포트와 TCP/UDP",
+  "summary": "서버 한 대에서 포트 번호로 웹(80)과 DNS(53)를 따로 찾아갑니다",
+  "level": "beginner",
+  "minutes": 8,
+  "goals": [
+    {
+      "text": "같은 주소라도 포트 번호가 서비스를 가리킨다",
+      "step": 1
+    },
+    {
+      "text": "TCP(웹)와 UDP(DNS)의 차이를 추적으로 본다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "문의 번호",
+      "chapter": "이론",
+      "text": "서버 `10.0.4.10`은 한 대인데 웹과 DNS 둘을 합니다 — 어느 쪽과 이야기할지는 **포트 번호**가 정합니다. IP가 건물 주소라면 포트는 방 번호입니다.\n\n- **웹(HTTP)** — TCP `80`번. TCP는 먼저 손을 잡고(연결) 나서 이야기하는, 신중한 배달부\n- **DNS** — UDP `53`번. UDP는 묻자마자 바로 던지는, 빠른 쪽지"
+    },
+    {
+      "short": "웹 문 두드리기",
+      "chapter": "실습",
+      "text": "PC1에서 `curl http://10.0.4.10`을 치고 추적을 보세요.\n\n`TCP_SEGMENT_SENT` — 먼저 TCP가 연결을 맺고(80번 포트로), 그 위로 HTTP 요청이 갑니다."
+    },
+    {
+      "short": "DNS 쪽지",
+      "chapter": "실습",
+      "text": "이어서 `nslookup www.ping9.test 10.0.4.10`을 치세요.\n\n같은 서버지만 이번엔 **53번 포트** — 연결 없이 질문 하나, 답 하나로 끝나는 UDP입니다. 이름이 `10.0.4.10`으로 풀리면 성공입니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 120,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.4.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.4.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "http",
+            "dns"
+          ],
+          "dnsRecords": [
+            {
+              "name": "www.ping9.test",
+              "address": "10.0.4.10"
+            }
+          ],
+          "files": [
+            {
+              "name": "index.html",
+              "content": "<h1>PING9 Web</h1><p>포트 80으로 배달된 문서입니다.</p>"
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "77777777-7777-4777-8777-777777777777",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "TCP_SEGMENT_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.4.10"
+    }
+  ],
+  "tags": [
+    "HTTP",
+    "DNS"
+  ]
+}

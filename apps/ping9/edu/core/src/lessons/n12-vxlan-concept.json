@@ -1,0 +1,227 @@
+{
+  "id": "n12-vxlan-concept",
+  "unit": "n12-vpn",
+  "order": 8,
+  "title": "구름 너머의 같은 방 — VXLAN은 L2를 나른다",
+  "summary": "인터넷 구름을 사이에 둔 두 PC가 같은 네트워크인 척합니다 — 프레임을 통째로 싸는 터널을 봅니다",
+  "level": "advanced",
+  "minutes": 8,
+  "goals": [
+    {
+      "text": "VXLAN이 이더넷 프레임 전체를 UDP/4789 봉투에 싣는다는 것을 안다",
+      "step": 1
+    },
+    {
+      "text": "ARP 요청조차 봉투를 타고 구름을 건넘을 추적으로 확인한다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "이상한 그림",
+      "chapter": "이론",
+      "text": "PC_A와 PC_B는 둘 다 `192.168.50.0/24` — **같은 네트워크**입니다. 그런데 사이엔 라우터 둘과 **인터넷 구름**이 있습니다. 원래라면 절대 불가능한 그림입니다.\n\n비결은 R1·R2의 **VXLAN 브리지**: 물리 포트로 들어온 이더넷 프레임을 통째로 UDP 4789번 봉투에 싸서 상대에게 보냅니다. 터널이 '긴 케이블'이 되는 셈 — **L2를 L3 위에 얹는 오버레이**입니다."
+    },
+    {
+      "short": "ARP도 봉투를 탄다",
+      "chapter": "관찰",
+      "text": "PC_A에서 `ping 192.168.50.20`을 치고 추적을 보세요:\n\n1. PC_A는 같은 서브넷이라 **PC_B의 MAC을 직접 ARP**로 묻습니다 — 게이트웨이가 아닙니다\n2. R1의 브리지 포트로 들어온 ARP 프레임이 `VXLAN_ENCAPSULATED` — `1.0.0.2 → 1.0.0.6` UDP/4789 봉투, 안에 VNI 100\n3. 구름은 겉 주소만 보고 넘기고, R2가 `VXLAN_DECAPSULATED`로 풀어 PC_B에게 전달\n\n봉투를 뜯으면 안은 **진짜 이더넷 프레임**입니다 — GRE가 IP만 나르는 것과 다른 점입니다."
+    },
+    {
+      "short": "누가 VTEP인가",
+      "chapter": "확인",
+      "text": "R1에서 `show interfaces vxlan vxlan0`을 보세요 — vni, local 포트, remote(상대 VTEP), 상태가 나옵니다.\n\n- **localPort**(eth0): 이 포트로 들어온 프레임은 전부 터널로 — 이 포트엔 IP가 없습니다\n- **source-interface**(eth1): 봉투의 출발 주소 `1.0.0.2`\n- **remote** `1.0.0.6`: 맞은편 VTEP의 언더레이 주소\n\n이 셋이 맞아야 다리가 놓입니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "d1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC_A",
+        "position": {
+          "x": 80,
+          "y": 240
+        },
+        "config": {
+          "ip": "192.168.50.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.50.1"
+        }
+      },
+      {
+        "id": "d2222222-2222-4222-8222-222222222221",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 270,
+          "y": 240
+        },
+        "config": {
+          "cliStyle": "vyos",
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "1.0.0.2",
+              "mask": "255.255.255.252"
+            }
+          },
+          "staticRoutes": [
+            {
+              "network": "1.0.0.4",
+              "mask": "255.255.255.252",
+              "nextHop": "1.0.0.1"
+            }
+          ],
+          "vxlans": {
+            "Vxlan0": {
+              "adminUp": true,
+              "vni": 100,
+              "localPort": "GigabitEthernet0/0",
+              "source": "GigabitEthernet0/1",
+              "destination": "1.0.0.6"
+            }
+          }
+        }
+      },
+      {
+        "id": "d4444444-4444-4444-8444-444444444444",
+        "kind": "cloud",
+        "name": "INTERNET",
+        "position": {
+          "x": 470,
+          "y": 240
+        },
+        "config": {}
+      },
+      {
+        "id": "d2222222-2222-4222-8222-222222222222",
+        "kind": "router",
+        "name": "R2",
+        "position": {
+          "x": 670,
+          "y": 240
+        },
+        "config": {
+          "cliStyle": "vyos",
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "1.0.0.6",
+              "mask": "255.255.255.252"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true
+            }
+          },
+          "staticRoutes": [
+            {
+              "network": "1.0.0.0",
+              "mask": "255.255.255.252",
+              "nextHop": "1.0.0.5"
+            }
+          ],
+          "vxlans": {
+            "Vxlan0": {
+              "adminUp": true,
+              "vni": 100,
+              "localPort": "GigabitEthernet0/1",
+              "source": "GigabitEthernet0/0",
+              "destination": "1.0.0.2"
+            }
+          }
+        }
+      },
+      {
+        "id": "d3333333-3333-4333-8333-333333333333",
+        "kind": "pc",
+        "name": "PC_B",
+        "position": {
+          "x": 860,
+          "y": 240
+        },
+        "config": {
+          "ip": "192.168.50.20",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.50.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "d1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222221",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "ends": [
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222221",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "d4444444-4444-4444-8444-444444444444",
+            "port": "Port0"
+          }
+        ]
+      },
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+        "ends": [
+          {
+            "deviceId": "d4444444-4444-4444-8444-444444444444",
+            "port": "Port1"
+          },
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+        "ends": [
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "d3333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC_A",
+      "to": "192.168.50.20"
+    },
+    {
+      "kind": "trace",
+      "code": "VXLAN_ENCAPSULATED"
+    },
+    {
+      "kind": "trace",
+      "code": "VXLAN_DECAPSULATED"
+    }
+  ],
+  "tags": [
+    "VPN·IPsec"
+  ]
+}

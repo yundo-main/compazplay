@@ -1,0 +1,224 @@
+{
+  "id": "n12-debug-vxlan-vni",
+  "unit": "n12-vpn",
+  "order": 10,
+  "title": "오류 찾기 — 다른 번호표를 단 두 다리",
+  "summary": "봉투는 날아가는데 상대가 받질 않습니다 — 양쪽 브리지의 VNI가 다릅니다",
+  "level": "expert",
+  "minutes": 8,
+  "mode": "debug",
+  "goals": [
+    {
+      "text": "VXLAN_ENCAPSULATED는 있고 DECAPSULATED가 없으면 도착 측 거절임을 안다",
+      "step": 1
+    },
+    {
+      "text": "VNI 불일치를 찾아 고친다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "가는데 안 온다",
+      "chapter": "관찰",
+      "text": "PC_A→PC_B ping이 안 됩니다. 추적을 보면 R1에서 `VXLAN_ENCAPSULATED`는 뜨는데 R2에 `VXLAN_DECAPSULATED`가 **없습니다** — 봉투가 도착했는데 거절(`VXLAN_REJECTED`)당했습니다.\n\n받는 쪽이 봉투를 여는 조건은: **내 브리지와 VNI·상대 주소가 일치**할 것."
+    },
+    {
+      "short": "번호표 비교",
+      "chapter": "관찰",
+      "text": "양쪽의 브리지 설정을 비교해 보세요:\n\n- **R1**: `show interfaces vxlan vxlan0` — vni **100**\n- **R2**: `show interfaces vxlan vxlan0` — vni **200**\n\nR1은 VNI 100 봉투를 보내는데, R2는 VNI 200 브리지만 있어서 '내 봉투가 아니다' 하고 버립니다. VNI는 양쪽이 반드시 같아야 하는 번호표입니다."
+    },
+    {
+      "short": "번호표 맞추기",
+      "chapter": "수정",
+      "text": "R2의 VNI를 100으로 고칩니다:\n\n```\nconfigure\nset interfaces vxlan vxlan0 vni 100\ncommit\n```\n\n다시 PC_A→PC_B ping — 이번엔 봉투가 열립니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "d1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC_A",
+        "position": {
+          "x": 80,
+          "y": 240
+        },
+        "config": {
+          "ip": "192.168.50.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.50.1"
+        }
+      },
+      {
+        "id": "d2222222-2222-4222-8222-222222222221",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 270,
+          "y": 240
+        },
+        "config": {
+          "cliStyle": "vyos",
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "1.0.0.2",
+              "mask": "255.255.255.252"
+            }
+          },
+          "staticRoutes": [
+            {
+              "network": "1.0.0.4",
+              "mask": "255.255.255.252",
+              "nextHop": "1.0.0.1"
+            }
+          ],
+          "vxlans": {
+            "Vxlan0": {
+              "adminUp": true,
+              "vni": 100,
+              "localPort": "GigabitEthernet0/0",
+              "source": "GigabitEthernet0/1",
+              "destination": "1.0.0.6"
+            }
+          }
+        }
+      },
+      {
+        "id": "d4444444-4444-4444-8444-444444444444",
+        "kind": "cloud",
+        "name": "INTERNET",
+        "position": {
+          "x": 470,
+          "y": 240
+        },
+        "config": {}
+      },
+      {
+        "id": "d2222222-2222-4222-8222-222222222222",
+        "kind": "router",
+        "name": "R2",
+        "position": {
+          "x": 670,
+          "y": 240
+        },
+        "config": {
+          "cliStyle": "vyos",
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "1.0.0.6",
+              "mask": "255.255.255.252"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true
+            }
+          },
+          "staticRoutes": [
+            {
+              "network": "1.0.0.0",
+              "mask": "255.255.255.252",
+              "nextHop": "1.0.0.5"
+            }
+          ],
+          "vxlans": {
+            "Vxlan0": {
+              "adminUp": true,
+              "vni": 200,
+              "localPort": "GigabitEthernet0/1",
+              "source": "GigabitEthernet0/0",
+              "destination": "1.0.0.2"
+            }
+          }
+        }
+      },
+      {
+        "id": "d3333333-3333-4333-8333-333333333333",
+        "kind": "pc",
+        "name": "PC_B",
+        "position": {
+          "x": 860,
+          "y": 240
+        },
+        "config": {
+          "ip": "192.168.50.20",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.50.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "d1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222221",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "ends": [
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222221",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "d4444444-4444-4444-8444-444444444444",
+            "port": "Port0"
+          }
+        ]
+      },
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+        "ends": [
+          {
+            "deviceId": "d4444444-4444-4444-8444-444444444444",
+            "port": "Port1"
+          },
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+        "ends": [
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "d3333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC_A",
+      "to": "192.168.50.20"
+    },
+    {
+      "kind": "trace",
+      "code": "VXLAN_DECAPSULATED"
+    }
+  ],
+  "tags": [
+    "VPN·IPsec"
+  ]
+}

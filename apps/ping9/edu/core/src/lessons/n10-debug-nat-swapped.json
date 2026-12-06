@@ -1,0 +1,171 @@
+{
+  "id": "n10-debug-nat-swapped",
+  "unit": "n10-nat",
+  "order": 2,
+  "title": "오류 찾기 — 변환이 일어나지 않는 NAT",
+  "summary": "설정은 다 있는데 사설 주소가 그대로 새어 나갑니다. 뒤집힌 것을 찾아 고치세요",
+  "level": "expert",
+  "minutes": 9,
+  "mode": "debug",
+  "goals": [
+    {
+      "text": "변환 없이 나가는 증상을 본다",
+      "step": 1
+    },
+    {
+      "text": "inside/outside 역할이 뒤집혔음을 알아낸다",
+      "step": 2
+    },
+    {
+      "text": "방향을 바로잡고 확인한다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "새어 나가는 주소",
+      "chapter": "진단",
+      "text": "NAT 설정이 **이미 다 들어가 있다**고 합니다 — access-list, 변환 규칙, 인터페이스 주소까지. 그런데 PC1에서 WEB(`203.0.113.10`)으로 ping이 안 됩니다.\n\n추적을 보면 사설 주소 `192.168.1.10`이 변환되지 않고 그대로 나갑니다 — `NAT_TRANSLATED`가 없습니다. 규칙은 있는데 왜 적용이 안 될까요?",
+      "hint": "변환 규칙은 inside 인터페이스로 들어온 패킷에만 걸립니다."
+    },
+    {
+      "short": "뒤집힌 방향",
+      "chapter": "진단",
+      "text": "각 인터페이스의 NAT 역할을 확인하세요 — 인스펙터 또는 `show running-config`의 `ip nat inside`/`ip nat outside` 표시.\n\nPC1 쪽(`GigabitEthernet0/0`)은 **inside**, WEB 쪽(`GigabitEthernet0/1`)은 **outside**여야 합니다. 지금은 반대로 붙어 있습니다 — 안쪽에 outside가 붙어 있으니 변환 대상이 아예 없는 겁니다.",
+      "callout": {
+        "kind": "warn",
+        "text": "inside/outside는 망의 이름이 아니라 라우터가 보는 방향입니다 — 안쪽망 쪽 포트가 inside입니다."
+      }
+    },
+    {
+      "short": "수정 후 확인",
+      "chapter": "수정",
+      "text": "두 인터페이스의 역할을 바로잡으세요 — 인터페이스 모드에서 `no ip nat outside` → `ip nat inside`(Gi0/0), `no ip nat inside` → `ip nat outside`(Gi0/1).\n\n다시 `ping 203.0.113.10`을 치면 추적에 `NAT_TRANSLATED`가 남습니다. 라우터 바깥 주소(`203.0.113.1`)로도 ping해 보세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "a1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 120,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.1.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.1.1"
+        }
+      },
+      {
+        "id": "a2222222-2222-4222-8222-222222222222",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 360,
+          "y": 220
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "192.168.1.1",
+              "mask": "255.255.255.0",
+              "nat": "outside"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "203.0.113.1",
+              "mask": "255.255.255.0",
+              "nat": "inside"
+            }
+          },
+          "staticRoutes": [],
+          "accessLists": [
+            {
+              "listId": 1,
+              "action": "permit",
+              "network": "192.168.1.0",
+              "wildcard": "0.0.0.255"
+            }
+          ],
+          "natSources": [
+            {
+              "listId": 1,
+              "interface": "GigabitEthernet0/1",
+              "overload": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "a3333333-3333-4333-8333-333333333333",
+        "kind": "server",
+        "name": "WEB",
+        "position": {
+          "x": 600,
+          "y": 220
+        },
+        "config": {
+          "ip": "203.0.113.10",
+          "mask": "255.255.255.0"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "a1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "a2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "abbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+        "ends": [
+          {
+            "deviceId": "a2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "a3333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "NAT_TRANSLATED"
+    },
+    {
+      "kind": "trace",
+      "code": "IPV4_FORWARDED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "203.0.113.1"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "203.0.113.10"
+    }
+  ],
+  "tags": [
+    "NAT",
+    "Cisco"
+  ]
+}

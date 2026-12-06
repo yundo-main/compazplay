@@ -1,0 +1,170 @@
+{
+  "id": "n4-debug-port-vlan",
+  "unit": "n4-l3switch",
+  "order": 4,
+  "title": "오류 찾기 — 이상한 VLAN에 붙은 포트",
+  "summary": "SVI는 다 켜져 있는데 PC1→PC2가 안 됩니다 — PC가 실제로 어느 VLAN에 붙었는지 보세요",
+  "level": "advanced",
+  "minutes": 8,
+  "mode": "debug",
+  "goals": [
+    {
+      "text": "SVI가 정상임을 확인해 의심 범위를 좁힌다",
+      "step": 1
+    },
+    {
+      "text": "틀린 access VLAN을 고쳐 통신을 되살린다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "SVI는 살아 있다",
+      "chapter": "관찰",
+      "text": "PC1(`192.168.30.10`)에서 PC2(`192.168.40.10`)로 ping이 안 됩니다.\n\n그런데 PC1에서 자기 게이트웨이 `192.168.30.1`과 **반대편 게이트웨이 `192.168.40.1`로는 ping이 됩니다** — SVI·라우팅은 정상입니다. 남은 건 PC2가 붙은 포트입니다."
+    },
+    {
+      "short": "포트의 VLAN",
+      "chapter": "관찰",
+      "text": "SW1의 Fa0/2(PC2 포트) 설정을 보세요 — access VLAN이 `40`이어야 하는데 `30`으로 돼 있습니다.\n\nPC2는 VLAN 40 주소(`192.168.40.x`)를 갖고 VLAN 30에 물려 있으니 프레임이 엉뚱한 네트워크로 갑니다."
+    },
+    {
+      "short": "VLAN 배정 고치기",
+      "chapter": "수정",
+      "text": "Fa0/2를 VLAN 40으로 옮깁니다:\n\n```\ninterface FastEthernet0/2\n switchport access vlan 40\n```\n\nPC1→PC2 ping으로 확인하세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "4e111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.30.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.30.1"
+        }
+      },
+      {
+        "id": "4e222222-2222-4222-8222-222222222222",
+        "kind": "l3switch",
+        "name": "SW1",
+        "position": {
+          "x": 380,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            },
+            {
+              "id": 30,
+              "name": "office"
+            },
+            {
+              "id": 40,
+              "name": "rnd"
+            }
+          ],
+          "ports": {
+            "FastEthernet0/1": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 30
+            },
+            "FastEthernet0/2": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 30
+            }
+          },
+          "interfaces": {
+            "Vlan30": {
+              "adminUp": true,
+              "ip": "192.168.30.1",
+              "mask": "255.255.255.0"
+            },
+            "Vlan40": {
+              "adminUp": true,
+              "ip": "192.168.40.1",
+              "mask": "255.255.255.0"
+            }
+          },
+          "staticRoutes": [],
+          "ipRouting": true
+        }
+      },
+      {
+        "id": "4e333333-3333-4333-8333-333333333333",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 620,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.40.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.40.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "4eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "4e111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "4e222222-2222-4222-8222-222222222222",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "4eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "ends": [
+          {
+            "deviceId": "4e333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "4e222222-2222-4222-8222-222222222222",
+            "port": "FastEthernet0/2"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "192.168.40.10"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "192.168.40.1"
+    },
+    {
+      "kind": "trace",
+      "code": "IPV4_FORWARDED"
+    }
+  ],
+  "tags": [
+    "VLAN",
+    "라우팅",
+    "Cisco"
+  ]
+}

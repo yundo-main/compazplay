@@ -1,0 +1,77 @@
+/* 테마 오버라이드 — 새 테마는 [:root[data-theme="이름"]] 블록 하나를 추가하고
+   같은 변수들을 덮어쓴다 (기본값은 index.css :root). theme.ts의 applyTheme(이름)이
+   <html data-theme="이름">을 박으면 자동 적용된다.
+   주의: 반드시 :root[data-theme=...] 로 쓴다 — [data-theme]만 쓰면 :root와
+   우선순위가 같아 뒤의 기본값이 이긴다 (E6.143).
+
+   예시 — 다만 실제 테마는 값이 들어오면 추가한다:
+   :root[data-theme="night"] { --paper: #101a33; ... }
+*/
+
+/* ── CompaZ — 앤티크 나침반: 황동 + 녹청(patina) + 빛바랜 양피지 + 옥스블러드 (E6.144) ── */
+:root[data-theme="compaz"] {
+  --paper: #efe4cb; --card: #f8f0dc; --sheet: #efe4cb;
+  --line: #d6c49c; --line-strong: #b89b62;
+  --ink: #3a2c18; --muted: #7d6a4c;
+  --cyan: #58a08c; --green: #58a08c; --green-2: #46806e; --green-3: #4f7a45;
+  --sky-900: #4a3a1e; --sky-700: #7a5c2e; --sky-500: #a8843e; --ice-200: #efe0bd;
+  --violet: #b89b62; --orange: #ecd9b4; --red: #a04334; --amber: #c9922e;
+  --sky: #7a5c2e; --term: #241a10;
+  --beak: #b8862e;
+  --navy: #3d2f1c; --navy-60: #6b5636;
+  --edu-dim: #7d6a4c; --edu-line: #d6c49c; --edu-panel2: #efe4cb;
+  --pop-shadow: 0 3px 0 #5c4a26;
+  --card-shadow: 0 1px 0 #5c4a260f, 0 10px 22px -16px #5c4a2659;
+  --tab-strip: #3a2c18; --tab-ink: #f5ead49e; --tab-ink-dim: #f5ead459;
+  --tab-hover-ink: #f5ead4; --tab-on-bg: #f8f0dc; --tab-on-ink: #7a5c2e;
+  --tab-done: #58a08c;
+  --btn-bg: #f8f0dc; --btn-line: #d6c49c; --btn-ink: #3a2c18;
+  --btn-hover-line: #a8843e; --btn-hover-ink: #5c4a26;
+  --btn-pop-bg: #d9b56a; --btn-pop-hover: #c9a959; --btn-pop-ink: #3a2c18;
+  --btn-ghost-bg: #f8f0dc24; --btn-ghost-line: #f8f0dc52;
+}
+/* 종이 질감 — feTurbulence 노이즈로 섬유결을 입힌다. 도트 그리드는 기술 느낌이라 제거 (E6.149) */
+[data-theme="compaz"] body { background-color: var(--paper);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.24 0 0 0 0 0.12 0 0 0 0.055 0'/></filter><rect width='240' height='240' filter='url(%23p)'/></svg>"); background-size: 240px 240px; }
+/* 카드도 얇은 종이 — 본문보다 옅은 결 + 가장자리 그림자는 따뜻하게 */
+[data-theme="compaz"] .edu-card { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.24 0 0 0 0 0.12 0 0 0 0.035 0'/></filter><rect width='240' height='240' filter='url(%23p)'/></svg>"); background-size: 240px 240px;
+  border-color: #d9c8a0; }
+[data-theme="compaz"] .edu-level.lvl-expert { background: #e8c9b8; color: #7a3a28; }
+[data-theme="compaz"] .edu-level.lvl-tag { background: #e4dcc4; color: #6b5636; }
+/* 빈티지 서체 — 제목만 세리프로 */
+[data-theme="compaz"] .edu h1 { font-family: Georgia, "Times New Roman", serif; }
+
+/* CompaZ 테마의 브랜드 아이콘 — 핑구 대신 나침반 (E6.145) */
+:root:not([data-theme="compaz"]) .edu-logo-compaz { display: none; }
+:root[data-theme="compaz"] .edu-logo-default { display: none; }
+:root[data-theme="compaz"] .edu-logo-compaz { display: inline; border-radius: 50%; object-fit: cover; }
+
+/* ── CompaZ가 에디터(자유 연습·레슨 플레이어)까지 덮는다 (E6.150) ──
+   sky 램프·cyan·term·line·navy는 위의 edu compaz 블록이 이미 덮는다 —
+   여기는 에디터만 쓰는 변수와 배경·패널 */
+:root[data-theme="compaz"] {
+  --ice-50: #f8f0dc; --ice-100: #efe4cb;
+  --beak-dark: #8a6420;
+  --danger: #a04334; --danger-bg: #f2ddd2; --ok: #4f7a45;
+}
+/* 캔버스 — 양피지 + 갈색 도트. 시뮬레이션의 눈 마스크 도트도 같은 톤 */
+[data-theme="compaz"] .canvas { background-color: var(--ice-50);
+  background-image: radial-gradient(circle, #cdbb92 1.4px, transparent 1.6px); }
+[data-theme="compaz"] .app.mode-simulation::before {
+  background-image: radial-gradient(circle, #e8dcc0 1.4px, transparent 1.6px); }
+/* 시뮬레이션 오로라 배경은 파란 설원이라 compaz에선 세피아 그라디언트로 */
+[data-theme="compaz"] .app.mode-simulation { background: linear-gradient(180deg, #8a6d3b 0%, #a8843e 55%, #c9b287 100%); }
+[data-theme="compaz"] .app.mode-simulation .topbar { background: linear-gradient(180deg, #4a3a1e59, #4a3a1e14); }
+/* 유리 패널(도구 팔레트·속성)을 양피지 톤으로 */
+[data-theme="compaz"] .palette, [data-theme="compaz"] .inspector { background: #f8f0dceb; border-color: #f8f0dcb3; box-shadow: 0 8px 26px #3d2f1c1f; }
+[data-theme="compaz"] .inspector-idle .idle-art { background: #efe4cb; }
+
+/* idle 패널 일러스트도 compaz로 — 나침반을 크게 (E6.150) */
+[data-theme="compaz"] .idle-art .idle-compaz { width: 100%; height: auto; border-radius: 0; object-fit: cover; }
+
+/* About 창도 compaz — 흰 배경·파란 그림자가 하드코드라 별도 오버라이드 (E6.151) */
+[data-theme="compaz"] .about-dialog { background: var(--card); color: var(--navy); border: 1px solid #d9c8a0; box-shadow: 0 12px 32px #3d2f1c40;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32 0 0 0 0 0.24 0 0 0 0 0.12 0 0 0 0.035 0'/></filter><rect width='240' height='240' filter='url(%23p)'/></svg>"); background-size: 240px 240px; }
+[data-theme="compaz"] .about-dialog .help-head strong,
+[data-theme="compaz"] .about-dialog .about-app { font-family: Georgia, "Times New Roman", serif; }
+[data-theme="compaz"] .about-dialog .about-logo.edu-logo-compaz { border-radius: 50%; }

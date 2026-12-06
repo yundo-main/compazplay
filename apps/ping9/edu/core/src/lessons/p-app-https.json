@@ -1,0 +1,119 @@
+{
+  "id": "p-app-https",
+  "unit": "p1-app",
+  "order": 2,
+  "title": "자물쇠가 걸린 웹 — SSL/TLS",
+  "summary": "HTTPS가 HTTP에 암호화를 얹는 원리와 443번 포트를 체험합니다",
+  "level": "intermediate",
+  "minutes": 7,
+  "tags": [
+    "SSL/TLS"
+  ],
+  "goals": [
+    {
+      "text": "HTTPS와 SSL/TLS·포트 443의 역할을 이해한다",
+      "step": 1
+    },
+    {
+      "text": "https 서비스를 켜고 https://로 문서를 받는다",
+      "step": 2
+    }
+  ],
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "TCP_SEGMENT_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.4.10"
+    }
+  ],
+  "steps": [
+    {
+      "short": "SSL/TLS란",
+      "chapter": "이론",
+      "text": "**HTTPS**는 HTTP 위에 **SSL/TLS**(암호화 층)를 얹은 것입니다 — 내용을 중간에서 훔쳐봐도 읽을 수 없게 됩니다.\n\n- HTTP는 **80번**, HTTPS는 **443번** 포트\n- 주소는 `https://`로 시작 — 브라우저의 자물쇠 표시\n- 암호화·인증서 교환은 6계층(표현)의 대표적인 일입니다\n\n같은 서버라도 포트가 다르면 **다른 문**입니다 — `curl http://…`와 `curl https://…`는 다른 서비스로 간다는 걸 봅니다."
+    },
+    {
+      "short": "https 켜기",
+      "chapter": "실습",
+      "text": "SRV1 콘솔에서 https 서비스를 켜세요:\n\n```\nsystemctl start https\n```\n\n이제 443번 포트가 열립니다."
+    },
+    {
+      "short": "https로 받기",
+      "chapter": "확인",
+      "text": "PC1 콘솔에서:\n\n```\ncurl https://10.0.4.10\n```\n\n문서가 오면 443번 문이 일한 겁니다. `ping 10.0.4.10`도 치고 추적에서 TCP 세그먼트와 서비스 응답을 확인하세요.",
+      "callout": {
+        "kind": "note",
+        "text": "시뮬레이터는 암호 내용까지 흉내 내지 않고 '443번 포트의 https 서비스'까지만 재현합니다."
+      }
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.4.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.4.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "http",
+            "https"
+          ],
+          "files": [
+            {
+              "name": "index.html",
+              "content": "<h1>PING9 Secure Web</h1><p>https로 배달된 문서입니다.</p>"
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "8ccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "77777777-7777-4777-8777-777777777777",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  }
+}

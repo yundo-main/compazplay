@@ -1,0 +1,114 @@
+{
+  "id": "n8-debug-http-off",
+  "unit": "n8-services",
+  "order": 4,
+  "title": "오류 찾기 — 핑은 되는데 웹이 안 되는",
+  "summary": "ping은 되는데 웹 페이지가 안 열립니다 — 네트워크 문제인지 서비스 문제인지 가려 보세요",
+  "level": "intermediate",
+  "minutes": 7,
+  "goals": [
+    {
+      "text": "네트워크(핑 성공)와 서비스(웹 실패)를 구분한다",
+      "step": 1
+    },
+    {
+      "text": "꺼진 서비스를 켜 웹 응답을 되살린다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "핑은 된다",
+      "chapter": "관찰",
+      "text": "PC1에서 `ping 10.0.2.10`은 **됩니다** — 네트워크·주소·경로는 모두 정상입니다.\n\n그런데 `curl http://10.0.2.10`은 실패합니다. 네트워크는 살아 있고 웹만 죽었습니다."
+    },
+    {
+      "short": "서비스 목록",
+      "chapter": "관찰",
+      "text": "SRV1 인스펙터의 서비스 목록을 보세요 — `http`가 목록에 없습니다 (켜져 있지 않습니다).\n\n서버가 있어도 **서비스가 안 켜져 있으면** 포트를 열어 듣는 프로그램이 없어 응답이 없습니다."
+    },
+    {
+      "short": "서비스 켜기",
+      "chapter": "수정",
+      "text": "SRV1에서 웹 서비스를 켭니다:\n\n```\nsystemctl start http\n```\n\n다시 `curl http://10.0.2.10`으로 확인하세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "81111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 160,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.2.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "82222222-2222-4222-8222-222222222222",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "https",
+            "ntp",
+            "ftp",
+            "ssh"
+          ],
+          "dnsRecords": [
+            {
+              "name": "www.ping9.test",
+              "address": "10.0.2.10"
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "8aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "81111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "82222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.2.10"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    }
+  ],
+  "tags": [
+    "DNS"
+  ],
+  "mode": "debug"
+}

@@ -1,0 +1,115 @@
+{
+  "id": "os-transport",
+  "unit": "os-transport",
+  "order": 1,
+  "title": "전송 계층 — 문을 두드리는 번호, 포트",
+  "summary": "4계층은 도착지의 어느 프로그램까지 책임집니다 — TCP 세그먼트를 관찰합니다",
+  "level": "intermediate",
+  "minutes": 8,
+  "goals": [
+    {
+      "text": "TCP/UDP와 포트 번호의 역할을 이해한다",
+      "step": 1
+    },
+    {
+      "text": "웹 요청으로 TCP 세그먼트가 오가는 걸 관찰한다",
+      "step": 3
+    }
+  ],
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "TCP_SEGMENT_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.2.10"
+    }
+  ],
+  "steps": [
+    {
+      "short": "포트와 TCP/UDP",
+      "chapter": "이론",
+      "text": "패킷이 건물(장비)까지 왔으면, **4계층(전송, Transport)** 이 그 안의 **몇 호실(프로그램)** 인지 배달합니다 — 그 호실 번호가 **포트**입니다. HTTP는 80번, DNS는 53번.\n\n두 가지 배달 방식:\n\n- **TCP** — 접수 확인·재전송·순서 보장. 느리지만 확실 (편지 등기)\n- **UDP** — 확인 없이 빠르게. 가끔 분실해도 OK (소포)\n\n4계층이 나르는 조각을 **세그먼트**라고 부릅니다."
+    },
+    {
+      "short": "웹 서비스 켜기",
+      "chapter": "실습",
+      "text": "SRV1에는 웹 서버 프로그램이 있지만 꺼져 있습니다. SRV1 콘솔에서 켜세요:\n\n```\nsystemctl start http\n```\n\n`systemctl status http`로 확인할 수 있습니다. 이제 80번 포트가 문을 열었습니다."
+    },
+    {
+      "short": "세그먼트 관찰",
+      "chapter": "확인",
+      "text": "PC1 콘솔에서:\n\n```\ncurl http://10.0.2.10\n```\n\n추적 패널을 보세요 — `TCP_SEGMENT_SENT`/`TCP_SEGMENT_RECEIVED`가 4계층이 일한 흔적이고, `SERVICE_REQUEST_*`/`SERVICE_RESPONSE_*`가 그 위 응용 계층의 대화입니다. `ping 10.0.2.10`도 한 번 치세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.2.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "http",
+            "dns"
+          ],
+          "dnsRecords": [
+            {
+              "name": "www.ping9.test",
+              "address": "10.0.2.10"
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "8bbbbb09-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "77777777-7777-4777-8777-777777777777",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "tags": [
+    "네트워크 모델"
+  ]
+}

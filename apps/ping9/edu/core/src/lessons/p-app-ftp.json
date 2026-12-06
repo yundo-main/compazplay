@@ -1,0 +1,118 @@
+{
+  "id": "p-app-ftp",
+  "unit": "p1-app",
+  "order": 3,
+  "title": "파일을 나르는 — FTP",
+  "summary": "FTP로 파일 목록을 보고 파일을 받아 옵니다",
+  "level": "beginner",
+  "minutes": 7,
+  "tags": [
+    "FTP"
+  ],
+  "goals": [
+    {
+      "text": "FTP와 21번 포트의 역할을 이해한다",
+      "step": 1
+    },
+    {
+      "text": "ftp:// 주소로 목록과 파일을 받는다",
+      "step": 3
+    }
+  ],
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "trace",
+      "code": "TCP_SEGMENT_SENT"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.4.10"
+    }
+  ],
+  "steps": [
+    {
+      "short": "FTP란",
+      "chapter": "이론",
+      "text": "**FTP**(File Transfer Protocol)는 이름 그대로 **파일을 주고받는 프로토콜**입니다 — 웹이 문서를 보여 준다면 FTP는 파일 자체를 옮깁니다.\n\n- **TCP 21번** 포트를 씁니다\n- 목록 보기(`LIST`)와 파일 받기(`RETR`)가 기본 동작\n- 웹보다 오래된 프로토콜 — 지금도 파일 서버로 자주 쓰입니다"
+    },
+    {
+      "short": "FTP 켜기",
+      "chapter": "실습",
+      "text": "SRV1에는 `hello.txt`와 `readme.md` 파일이 있습니다. FTP 서비스를 켜세요:\n\n```\nsystemctl start ftp\n```"
+    },
+    {
+      "short": "파일 받기",
+      "chapter": "확인",
+      "text": "PC1 콘솔에서 — 먼저 목록:\n\n```\ncurl ftp://10.0.4.10/\n```\n\n파일 이름들이 보이면 하나를 받아 보세요:\n\n```\ncurl ftp://10.0.4.10/hello.txt\n```\n\n`ping 10.0.4.10`도 치고 추적을 확인하세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.4.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.4.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "ftp"
+          ],
+          "files": [
+            {
+              "name": "hello.txt",
+              "content": "FTP로 받은 첫 번째 파일입니다."
+            },
+            {
+              "name": "readme.md",
+              "content": "# FTP 서버\n파일을 올리고 내리는 곳입니다."
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "8ccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "77777777-7777-4777-8777-777777777777",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  }
+}

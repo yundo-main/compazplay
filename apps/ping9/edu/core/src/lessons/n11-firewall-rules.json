@@ -1,0 +1,117 @@
+{
+  "id": "n11-firewall-rules",
+  "unit": "n11-firewall",
+  "order": 1,
+  "title": "문을 지키는 규칙 — 방화벽(iptables)",
+  "summary": "서버의 iptables로 ping은 막고 웹 서비스만 허용하는 규칙을 만들어 봅니다",
+  "level": "expert",
+  "minutes": 15,
+  "goals": [
+    {
+      "text": "방화벽이 패킷을 규칙으로 걸러 내는 장치임을 안다",
+      "step": 1
+    },
+    {
+      "text": "icmp(ping)만 골라 막는 규칙을 만든다",
+      "step": 2
+    },
+    {
+      "text": "기본 차단 + 필요한 것만 허용하는 정책을 구성한다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "지금은 다 열려 있다",
+      "chapter": "개념",
+      "text": "서버 SRV1은 지금 모든 패킷을 받습니다. PC1에서 `ping 10.0.2.10`과 `curl http://10.0.2.10`이 둘 다 되는지 먼저 확인해 보세요.\n\n**방화벽**은 문지방에 서는 규칙 목록입니다 — `iptables`로 서버에 들어오는 패킷을 종류별로 허용하거나 막을 수 있습니다."
+    },
+    {
+      "short": "ping만 막기",
+      "chapter": "설정",
+      "text": "SRV1 콘솔에서 ping(ICMP)만 골라 막아 봅니다:\n\n```\niptables -A INPUT -p icmp -j DROP\n```\n\nPC1에서 다시 `ping 10.0.2.10`을 치면 이번엔 닿지 않습니다 — 추적에서 `FIREWALL_BLOCKED`를 찾아 보세요. 반면 `curl http://10.0.2.10`은 여전히 됩니다 (TCP라서요).",
+      "hint": "`-A INPUT`은 'INPUT 체인(서버로 들어오는 패킷)에 규칙을 추가'라는 뜻입니다"
+    },
+    {
+      "short": "웹만 열기",
+      "chapter": "설정",
+      "text": "이번엔 반대로 생각합니다 — **기본은 전부 차단, 필요한 것만 허용**:\n\n```\niptables -F INPUT\niptables -P INPUT DROP\niptables -A INPUT -p tcp --dport 80 -j ACCEPT\n```\n\n`-P INPUT DROP`이 '맞는 규칙이 없으면 버린다'는 기본 정책입니다. 이 상태에서 `ping`은 막히지만 `curl http://10.0.2.10`은 웹 포트(80)만 열었으니 성공합니다. `iptables -L`로 규칙을 확인해 보세요.",
+      "callout": {
+        "kind": "tip",
+        "text": "실제 운영에서는 '전부 열고 몇 개만 막기'보다 '전부 막고 필요한 것만 열기'가 안전합니다"
+      }
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "b1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 160,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.2.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "b2222222-2222-4222-8222-222222222222",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "baaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "b1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "b2222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "FIREWALL_BLOCKED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_RECEIVED"
+    },
+    {
+      "kind": "trace",
+      "code": "ICMP_ECHO_REQUEST_SENT"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    }
+  ],
+  "tags": [
+    "방화벽"
+  ]
+}

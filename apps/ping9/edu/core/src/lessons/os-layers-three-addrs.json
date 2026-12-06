@@ -1,0 +1,156 @@
+{
+  "id": "os-layers-three-addrs",
+  "unit": "os-layers",
+  "order": 2,
+  "title": "주소가 세 겹 — MAC·IP·포트",
+  "summary": "한 번의 웹 접속에 쓰이는 세 계층의 주소를 추적으로 나눠 봅니다",
+  "level": "beginner",
+  "minutes": 7,
+  "goals": [
+    {
+      "text": "MAC(2계층)·IP(3계층)·포트(4계층)의 역할이 다름을 안다",
+      "step": 1
+    },
+    {
+      "text": "한 번의 접속에서 세 주소를 추적으로 찾는다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "세 개의 주소",
+      "chapter": "이론",
+      "text": "`curl http://192.168.60.10` 한 번엔 주소가 **세 겹**입니다:\n\n- **MAC 주소**(2계층) — 이 선 안에서 받을 장비. 스위치가 보는 주소\n- **IP 주소**(3계층) — 최종 목적지. 라우터가 보는 주소\n- **포트 번호**(4계층) — 목적지의 어느 서비스인지. 웹은 `80`번\n\n구분하는 법: 선 안 = MAC, 마을 사이 = IP, 방 번호 = 포트."
+    },
+    {
+      "short": "겹겹이 찾기",
+      "chapter": "실습",
+      "text": "PC1에서 `curl http://192.168.60.10`을 치고 추적을 위에서부터 읽어 보세요.\n\n- `FRAME_FORWARDED` — 스위치가 **MAC**을 보고 옳은 포트로 보냄 (2계층)\n- `TCP_SEGMENT_SENT` — **80번 포트**로 연결 (4계층)\n- `SERVICE_REQUEST_SENT` — HTTP 요청이 서비스에 도착 (7계층)\n\n세 계층이 각자 자기 주소만 보고 일합니다."
+    },
+    {
+      "short": "역할 정리",
+      "chapter": "정리",
+      "text": "| 계층 | 주소 | 보는 장비 | 비유 |\n|---|---|---|---|\n| 2계층 | MAC | 스위치 | 같은 층의 배달 |\n| 3계층 | IP | 라우터 | 도시 사이의 주소 |\n| 4계층 | 포트 | 서버 | 건물의 방 번호 |",
+      "callout": {
+        "kind": "tip",
+        "text": "인스펙터에서 각 장비의 MAC·IP를 비교해 보세요 — 스위치에는 IP가 없습니다."
+      }
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 120,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.60.10",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "44444444-4444-4444-8444-444444444444",
+        "kind": "switch",
+        "name": "SW1",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            }
+          ],
+          "ports": {
+            "FastEthernet0/1": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 1
+            },
+            "FastEthernet0/2": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 460,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "192.168.60.10",
+          "mask": "255.255.255.0",
+          "services": [
+            "http"
+          ],
+          "files": [
+            {
+              "name": "index.html",
+              "content": "<h1>PING9 Web</h1>"
+            }
+          ]
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "44444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "ends": [
+          {
+            "deviceId": "77777777-7777-4777-8777-777777777777",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "44444444-4444-4444-8444-444444444444",
+            "port": "FastEthernet0/2"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "FRAME_FORWARDED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_SENT"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "192.168.60.10"
+    }
+  ],
+  "tags": [
+    "네트워크 모델"
+  ]
+}

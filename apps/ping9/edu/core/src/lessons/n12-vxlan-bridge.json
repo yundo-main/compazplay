@@ -1,0 +1,209 @@
+{
+  "id": "n12-vxlan-bridge",
+  "unit": "n12-vpn",
+  "order": 9,
+  "title": "구름 위에 다리 놓기 — VXLAN 브리지 설정",
+  "summary": "빈 언더레이에 VyOS set 명령으로 VXLAN 브리지를 세워 두 PC를 같은 L2로 잇습니다",
+  "level": "expert",
+  "minutes": 12,
+  "goals": [
+    {
+      "text": "interfaces vxlan + interfaces bridge member로 브리지를 설정한다",
+      "step": 1
+    },
+    {
+      "text": "양쪽을 맞춰 같은 서브넷 통신을 완성한다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "설계 확인",
+      "chapter": "이론",
+      "text": "언더레이는 준비됐습니다: R1의 바깥쪽은 `1.0.0.2/30`, R2는 `1.0.0.6/30`, 서로를 가리키는 정적 경로도 있습니다. 두 PC는 `192.168.50.0/24`지만 지금은 닿지 않습니다.\n\n만들 것은 R1·R2의 **VXLAN 브리지(VTEP)**. 부품 세 개:\n\n- **vni** — 다리의 번호표. 양쪽이 같아야 합니다(100)\n- **remote + source-interface** — 봉투의 도착·출발 언더레이 주소\n- **bridge member** — 브리지 br0이 vxlan0과 물리 LAN 포트를 묶습니다. 이 묶음이 '터널로 보낼 LAN 포트'를 정합니다"
+    },
+    {
+      "short": "R1에 세우기",
+      "chapter": "실습",
+      "text": "R1 콘솔에서:\n\n```\nconfigure\nset interfaces vxlan vxlan0 vni 100\nset interfaces vxlan vxlan0 remote 1.0.0.6\nset interfaces vxlan vxlan0 source-interface eth1\nset interfaces bridge br0 member interface vxlan0\nset interfaces bridge br0 member interface eth0\ncommit\n```\n\n`vxlan0`은 터널 쪽, `eth0`은 PC_A 쪽 포트입니다 — 둘을 br0이 묶어 '들어온 프레임은 봉투로' 규칙을 만듭니다."
+    },
+    {
+      "short": "R2도 맞추기",
+      "chapter": "실습",
+      "text": "R2는 거울입니다 — remote가 R1(`1.0.0.2`), LAN 포트가 `eth1`입니다:\n\n```\nconfigure\nset interfaces vxlan vxlan0 vni 100\nset interfaces vxlan vxlan0 remote 1.0.0.2\nset interfaces vxlan vxlan0 source-interface eth0\nset interfaces bridge br0 member interface vxlan0\nset interfaces bridge br0 member interface eth1\ncommit\n```\n\n`exit`로 나온 뒤 `show interfaces vxlan vxlan0`으로 상태를 보고, PC_A→PC_B ping을 확인하세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "d1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC_A",
+        "position": {
+          "x": 80,
+          "y": 240
+        },
+        "config": {
+          "ip": "192.168.50.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.50.1"
+        }
+      },
+      {
+        "id": "d2222222-2222-4222-8222-222222222221",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 270,
+          "y": 240
+        },
+        "config": {
+          "cliStyle": "vyos",
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "1.0.0.2",
+              "mask": "255.255.255.252"
+            }
+          },
+          "staticRoutes": [
+            {
+              "network": "1.0.0.4",
+              "mask": "255.255.255.252",
+              "nextHop": "1.0.0.1"
+            }
+          ]
+        }
+      },
+      {
+        "id": "d4444444-4444-4444-8444-444444444444",
+        "kind": "cloud",
+        "name": "INTERNET",
+        "position": {
+          "x": 470,
+          "y": 240
+        },
+        "config": {}
+      },
+      {
+        "id": "d2222222-2222-4222-8222-222222222222",
+        "kind": "router",
+        "name": "R2",
+        "position": {
+          "x": 670,
+          "y": 240
+        },
+        "config": {
+          "cliStyle": "vyos",
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "1.0.0.6",
+              "mask": "255.255.255.252"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true
+            }
+          },
+          "staticRoutes": [
+            {
+              "network": "1.0.0.0",
+              "mask": "255.255.255.252",
+              "nextHop": "1.0.0.5"
+            }
+          ]
+        }
+      },
+      {
+        "id": "d3333333-3333-4333-8333-333333333333",
+        "kind": "pc",
+        "name": "PC_B",
+        "position": {
+          "x": 860,
+          "y": 240
+        },
+        "config": {
+          "ip": "192.168.50.20",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.50.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "d1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222221",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "ends": [
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222221",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "d4444444-4444-4444-8444-444444444444",
+            "port": "Port0"
+          }
+        ]
+      },
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+        "ends": [
+          {
+            "deviceId": "d4444444-4444-4444-8444-444444444444",
+            "port": "Port1"
+          },
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "daaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+        "ends": [
+          {
+            "deviceId": "d2222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "d3333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC_A",
+      "to": "192.168.50.20"
+    },
+    {
+      "kind": "trace",
+      "code": "VXLAN_ENCAPSULATED"
+    },
+    {
+      "kind": "trace",
+      "code": "VXLAN_DECAPSULATED"
+    }
+  ],
+  "tags": [
+    "VPN·IPsec"
+  ]
+}

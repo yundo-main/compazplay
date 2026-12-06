@@ -1,0 +1,167 @@
+{
+  "id": "n4-svi-office",
+  "unit": "n4-l3switch",
+  "order": 2,
+  "title": "SVI로 VLAN 잇기 — 문제",
+  "summary": "L3 스위치에 VLAN 30(사무실)·VLAN 40(연구실)의 게이트웨이 SVI를 만들어 VLAN 간 통신을 엽니다",
+  "level": "intermediate",
+  "minutes": 15,
+  "goals": [
+    {
+      "text": "각 VLAN의 게이트웨이가 SVI 인터페이스임을 안다",
+      "step": 1
+    },
+    {
+      "text": "ip routing을 켜 L3 스위치가 라우팅하게 한다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "SVI 만들기",
+      "chapter": "문제",
+      "text": "SW1에는 VLAN `30`(office)과 `40`(rnd)이 이미 만들어져 있고 각 포트도 배정돼 있습니다. 하지만 두 PC가 서로 ping이 안 됩니다 — 각 VLAN의 **게이트웨이(SVI)**가 없기 때문입니다.\n\nSW1에서 VLAN 인터페이스를 만듭니다:\n\n- `interface vlan 30` → `ip address 192.168.30.1 255.255.255.0`\n- `interface vlan 40` → `ip address 192.168.40.1 255.255.255.0`",
+      "hint": "SVI는 VLAN에 붙는 가상 인터페이스 — 그 VLAN 전체의 게이트웨이 주소를 가집니다"
+    },
+    {
+      "short": "라우팅 켜기",
+      "chapter": "설정",
+      "text": "SVI만으로는 스위치가 패킷을 다른 VLAN으로 넘기지 않습니다. `ip routing`을 켜서 L3 스위치를 라우터로 만드세요.\n\n라우팅 표에 `192.168.30.0`과 `192.168.40.0` 두 connected 경로가 보이면 성공입니다.",
+      "callout": {
+        "kind": "warn",
+        "text": "`ip routing`을 빼먹으면 SVI가 있어도 VLAN 간 통신은 안 됩니다"
+      }
+    },
+    {
+      "short": "통신 확인",
+      "chapter": "확인",
+      "text": "PC1(office)에서 `ping 192.168.40.10`(PC2)를 쳐 보세요 — VLAN 30 → SW1 라우팅 → VLAN 40으로 전달됩니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "4e111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.30.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.30.1"
+        }
+      },
+      {
+        "id": "4e222222-2222-4222-8222-222222222222",
+        "kind": "l3switch",
+        "name": "SW1",
+        "position": {
+          "x": 380,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            },
+            {
+              "id": 30,
+              "name": "office"
+            },
+            {
+              "id": 40,
+              "name": "rnd"
+            }
+          ],
+          "ports": {
+            "FastEthernet0/1": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 30
+            },
+            "FastEthernet0/2": {
+              "adminUp": true,
+              "mode": "access",
+              "accessVlan": 40
+            }
+          },
+          "interfaces": {},
+          "staticRoutes": []
+        }
+      },
+      {
+        "id": "4e333333-3333-4333-8333-333333333333",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 620,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.40.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.40.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "4eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "4e111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "4e222222-2222-4222-8222-222222222222",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "4eaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "ends": [
+          {
+            "deviceId": "4e333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "4e222222-2222-4222-8222-222222222222",
+            "port": "FastEthernet0/2"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "route",
+      "device": "SW1",
+      "network": "192.168.30.0"
+    },
+    {
+      "kind": "route",
+      "device": "SW1",
+      "network": "192.168.40.0"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "192.168.40.10"
+    },
+    {
+      "kind": "ping",
+      "from": "PC2",
+      "to": "192.168.30.10"
+    }
+  ],
+  "tags": [
+    "VLAN",
+    "Cisco"
+  ]
+}

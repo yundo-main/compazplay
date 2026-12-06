@@ -1,0 +1,125 @@
+{
+  "id": "n11-debug-firewall-policy",
+  "unit": "n11-firewall",
+  "order": 3,
+  "title": "오류 찾기 — 모든 게 막힌 서버",
+  "summary": "규칙은 하나도 없는데 아무것도 안 통합니다 — INPUT의 기본 정책이 DROP입니다",
+  "level": "expert",
+  "minutes": 9,
+  "mode": "debug",
+  "goals": [
+    {
+      "text": "규칙이 없는데도 막히는 증상을 본다",
+      "step": 1
+    },
+    {
+      "text": "빈 규칙 목록 + DROP 정책 조합을 찾는다",
+      "step": 2
+    },
+    {
+      "text": "필요한 서비스만 허용하도록 규칙을 넣는다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "다 닫힌 문",
+      "chapter": "진단",
+      "text": "PC1에서 SRV1(`10.0.2.10`)으로 `ping`도 `curl`도 안 됩니다 — 추적엔 `FIREWALL_BLOCKED`만 쌓입니다.\n\n`iptables -L`을 보면 규칙 목록이 **비어 있습니다**. 규칙이 없는데 왜 막힐까요?",
+      "hint": "iptables -L 출력의 맨 윗줄 — `policy DROP`을 보세요."
+    },
+    {
+      "short": "정책이 DROP",
+      "chapter": "진단",
+      "text": "INPUT 체인의 **기본 정책이 DROP**입니다 — 규칙에 허용이 없으면 기본값이 적용되어 전부 버립니다. '규칙이 없으니 다 통과'가 아니라 '규칙이 없으니 정책대로 전부 차단'입니다."
+    },
+    {
+      "short": "필요한 것만 열기",
+      "chapter": "수정",
+      "text": "웹 서버니까 ping과 HTTP만 엽니다 — SRV1에서:\n\n```\niptables -A INPUT -p icmp -j ACCEPT\niptables -A INPUT -p tcp --dport 80 -j ACCEPT\n```\n\nPC1에서 `ping`과 `curl http://10.0.2.10`이 둘 다 되면 완성 — '기본 차단 + 필요한 것만 허용'이 안전한 방화벽의 기본 형태입니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "b1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 160,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.2.20",
+          "mask": "255.255.255.0"
+        }
+      },
+      {
+        "id": "b2222222-2222-4222-8222-222222222222",
+        "kind": "server",
+        "name": "SRV1",
+        "position": {
+          "x": 440,
+          "y": 220
+        },
+        "config": {
+          "os": "server",
+          "ip": "10.0.2.10",
+          "mask": "255.255.255.0",
+          "filter": {
+            "INPUT": {
+              "policy": "DROP",
+              "rules": []
+            },
+            "FORWARD": {
+              "policy": "ACCEPT",
+              "rules": []
+            },
+            "OUTPUT": {
+              "policy": "ACCEPT",
+              "rules": []
+            }
+          }
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "baaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "b1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "b2222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "trace",
+      "code": "FIREWALL_BLOCKED"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.2.10"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_RESPONSE_RECEIVED"
+    },
+    {
+      "kind": "trace",
+      "code": "SERVICE_REQUEST_RECEIVED"
+    }
+  ],
+  "tags": [
+    "방화벽"
+  ]
+}

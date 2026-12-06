@@ -1,0 +1,149 @@
+{
+  "id": "n5-debug-same-subnet",
+  "unit": "n5-subnet",
+  "order": 5,
+  "title": "오류 찾기 — 같은 네트워크인 줄 아는 PC",
+  "summary": "주소를 다 준 토폴로지인데 PC1→PC2가 안 됩니다 — PC2의 마스크를 자세히 보세요",
+  "level": "intermediate",
+  "minutes": 8,
+  "goals": [
+    {
+      "text": "증상(바로 ARP로 묻는다)에서 마스크 오류를 찾는다",
+      "step": 1
+    },
+    {
+      "text": "마스크를 고쳐 통신을 되살린다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "게이트웨이를 안 쓴다",
+      "chapter": "관찰",
+      "text": "라우터가 /25로 쪼갠 네트워크입니다 — PC1은 `.0/25`, PC2는 `.128/25` 서브넷입니다. 그런데 PC1→PC2 ping이 안 됩니다.\n\n추적을 보면 PC2가 **게이트웨이로 보내지 않고 PC1에게 직접 ARP**를 묻습니다 — PC2가 상대를 같은 서브넷으로 아는 겁니다. 왜일까요?",
+      "hint": "PC2의 마스크가 255.255.255.0입니다 — .0/24 안에 PC1(.4.10)도 들어갑니다"
+    },
+    {
+      "short": "마스크 비교",
+      "chapter": "관찰",
+      "text": "PC2의 설정: `192.168.4.138` 마스크 `255.255.255.0` — PC2 눈엔 `192.168.4.0/24` 전부가 같은 네트워크입니다. 라우터가 쪼갠 /25와 어긋납니다."
+    },
+    {
+      "short": "/25로 고치기",
+      "chapter": "수정",
+      "text": "PC2의 마스크를 `255.255.255.128`로 고칩니다 — 그러면 PC1(`192.168.4.10`)이 다른 서브넷이 돼 게이트웨이(`192.168.4.129`)로 보냅니다.\n\nPC1→PC2, PC2→PC1 ping으로 확인하세요."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "51111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 140,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.4.10",
+          "mask": "255.255.255.128",
+          "gateway": "192.168.4.1"
+        }
+      },
+      {
+        "id": "52222222-2222-4222-8222-222222222222",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 380,
+          "y": 220
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "192.168.4.1",
+              "mask": "255.255.255.128"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "192.168.4.129",
+              "mask": "255.255.255.128"
+            }
+          },
+          "staticRoutes": []
+        }
+      },
+      {
+        "id": "53333333-3333-4333-8333-333333333333",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 620,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.4.138",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.4.129"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "5aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+        "ends": [
+          {
+            "deviceId": "51111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "52222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "5bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+        "ends": [
+          {
+            "deviceId": "53333333-3333-4333-8333-333333333333",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "52222222-2222-4222-8222-222222222222",
+            "port": "GigabitEthernet0/1"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ip",
+      "device": "PC2",
+      "port": "Ethernet0",
+      "ip": "192.168.4.138",
+      "mask": "255.255.255.128"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "192.168.4.138"
+    },
+    {
+      "kind": "ping",
+      "from": "PC2",
+      "to": "192.168.4.10"
+    },
+    {
+      "kind": "trace",
+      "code": "IPV4_FORWARDED"
+    }
+  ],
+  "tags": [
+    "IP/서브넷"
+  ],
+  "mode": "debug"
+}

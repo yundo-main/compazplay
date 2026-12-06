@@ -1,0 +1,209 @@
+{
+  "id": "n10-nat-pool",
+  "unit": "n10-nat",
+  "order": 3,
+  "title": "주소를 빌려 쓰는 — 동적 NAT 풀",
+  "summary": "공인 주소 여러 개를 '풀'로 만들어 두고, 나가는 사설 주소마다 풀에서 하나씩 빌려 쓰게 합니다",
+  "level": "expert",
+  "minutes": 15,
+  "goals": [
+    {
+      "text": "인터페이스 overload와 풀 방식의 차이를 안다",
+      "step": 1
+    },
+    {
+      "text": "NAT 풀을 만들고 변환 규칙에 붙인다",
+      "step": 2
+    },
+    {
+      "text": "두 PC가 풀에서 각각 다른 주소를 빌려 통신함을 확인한다",
+      "step": 3
+    }
+  ],
+  "steps": [
+    {
+      "short": "풀이란",
+      "chapter": "개념",
+      "text": "앞의 레슨은 모든 사설 주소가 바깥 인터페이스 주소 **하나**를 포트로 나눠 쓰는 overload(PAT)였습니다.\n\n**동적 NAT**는 다릅니다 — 공인 주소 **범위**(풀)를 미리 만들어 두고, 나가는 호스트마다 풀에서 비어 있는 주소를 하나씩 빌려 줍니다. 포트까지 나누지 않아서 규칙에 `overload`가 빠집니다.\n\n지도에는 사설망의 **PC1·PC2**가 스위치로 라우터 R1에 물려 있고, 바깥엔 웹 서버 WEB(`203.0.113.10`)이 있습니다."
+    },
+    {
+      "short": "인터페이스와 역할",
+      "chapter": "설정",
+      "text": "R1의 두 인터페이스를 켜고 주소·역할을 정합니다:\n\n- `GigabitEthernet0/0` (스위치 쪽): `192.168.1.1` / `255.255.255.0` → `ip nat inside`\n- `GigabitEthernet0/1` (WEB 쪽): `203.0.113.1` / `255.255.255.0` → `ip nat outside`"
+    },
+    {
+      "short": "풀과 규칙",
+      "chapter": "설정",
+      "text": "빌려 줄 공인 주소 범위를 풀로 만들고, 변환할 출발지 ACL과 함께 규칙에 묶습니다:\n\n```\nconfigure terminal\nip nat pool NETPOOL 203.0.113.20 203.0.113.25 netmask 255.255.255.0\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 pool NETPOOL\n```\n\nPC1과 PC2에서 각각 `ping 203.0.113.10`을 쳐 보세요 — 추적의 `NAT_TRANSLATED`에서 두 PC가 **서로 다른 풀 주소**를 빌려 쓰는 걸 볼 수 있습니다.",
+      "callout": {
+        "kind": "note",
+        "text": "풀 주소가 모자라면 나중에 나가는 호스트는 변환받지 못합니다 — 그래서 실무에선 풀에도 overload를 붙입니다"
+      }
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "b1111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 100,
+          "y": 140
+        },
+        "config": {
+          "ip": "192.168.1.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.1.1"
+        }
+      },
+      {
+        "id": "b2222222-2222-4222-8222-222222222222",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 100,
+          "y": 300
+        },
+        "config": {
+          "ip": "192.168.1.11",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.1.1"
+        }
+      },
+      {
+        "id": "b3333333-3333-4333-8333-333333333333",
+        "kind": "switch",
+        "name": "SW1",
+        "position": {
+          "x": 250,
+          "y": 220
+        },
+        "config": {
+          "vlans": [
+            {
+              "id": 1,
+              "name": "default"
+            }
+          ],
+          "ports": {}
+        }
+      },
+      {
+        "id": "b4444444-4444-4444-8444-444444444444",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 420,
+          "y": 220
+        },
+        "config": {
+          "interfaces": {},
+          "staticRoutes": []
+        }
+      },
+      {
+        "id": "b5555555-5555-4555-8555-555555555555",
+        "kind": "server",
+        "name": "WEB",
+        "position": {
+          "x": 610,
+          "y": 220
+        },
+        "config": {
+          "ip": "203.0.113.10",
+          "mask": "255.255.255.0"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "b0000000-0000-4000-8000-000000000001",
+        "ends": [
+          {
+            "deviceId": "b1111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "b3333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/1"
+          }
+        ]
+      },
+      {
+        "id": "b0000000-0000-4000-8000-000000000002",
+        "ends": [
+          {
+            "deviceId": "b2222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "b3333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/2"
+          }
+        ]
+      },
+      {
+        "id": "b0000000-0000-4000-8000-000000000003",
+        "ends": [
+          {
+            "deviceId": "b3333333-3333-4333-8333-333333333333",
+            "port": "FastEthernet0/3"
+          },
+          {
+            "deviceId": "b4444444-4444-4444-8444-444444444444",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "b0000000-0000-4000-8000-000000000004",
+        "ends": [
+          {
+            "deviceId": "b4444444-4444-4444-8444-444444444444",
+            "port": "GigabitEthernet0/1"
+          },
+          {
+            "deviceId": "b5555555-5555-4555-8555-555555555555",
+            "port": "Ethernet0"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ip",
+      "device": "R1",
+      "port": "GigabitEthernet0/0",
+      "ip": "192.168.1.1",
+      "mask": "255.255.255.0"
+    },
+    {
+      "kind": "ip",
+      "device": "R1",
+      "port": "GigabitEthernet0/1",
+      "ip": "203.0.113.1",
+      "mask": "255.255.255.0"
+    },
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "203.0.113.10"
+    },
+    {
+      "kind": "ping",
+      "from": "PC2",
+      "to": "203.0.113.10"
+    },
+    {
+      "kind": "trace",
+      "code": "NAT_TRANSLATED"
+    }
+  ],
+  "tags": [
+    "NAT",
+    "Cisco"
+  ]
+}

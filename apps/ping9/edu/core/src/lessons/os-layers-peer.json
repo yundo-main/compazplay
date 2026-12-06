@@ -1,0 +1,139 @@
+{
+  "id": "os-layers-peer",
+  "unit": "os-layers",
+  "order": 3,
+  "title": "쌓을 땐 겹겹이, 풀 땐 거꾸로 — 같은 계층끼리의 대화",
+  "summary": "보내는 쪽에서 계층을 쌓아 넣고 받는 쪽이 벗겨 읽는 캡슐화를 ping으로 관찰합니다",
+  "level": "beginner",
+  "minutes": 7,
+  "goals": [
+    {
+      "text": "데이터가 계층별 포장(캡슐화)으로 내려가고 올라옴을 안다",
+      "step": 1
+    },
+    {
+      "text": "중간 장비는 자기 계층까지만 본다는 걸 안다",
+      "step": 2
+    }
+  ],
+  "steps": [
+    {
+      "short": "겹겹이 싸기",
+      "chapter": "이론",
+      "text": "PC1이 ping을 보낼 때 데이터는 **위에서 아래로** 계층을 지나며 포장됩니다:\n\n1. ICMP(에코 요청)를 만들고\n2. 3계층이 **IP 포장지**(출발·도착 주소)를 씌우고\n3. 2계층이 **프레임 포장지**(MAC)를 씌워 선에 실음\n\n받는 쪽은 **거꾸로** 벗겨 읽습니다. 이걸 **캡슐화**라 합니다 — 봉투 안의 봉투."
+    },
+    {
+      "short": "각자의 대화",
+      "chapter": "이론",
+      "text": "재미있는 점 — 각 계층은 **같은 계층끼리만** 대화합니다:\n\n- PC1의 3계층 ↔ PC2의 3계층 (IP 대화, R1이 이어 줌)\n- 스위치·R1의 2계층은 프레임 MAC만 보고 다음 구간으로 넘김\n- R1은 **3계층까지** 들여다보지만(길을 찾아야 하니까), 스위치는 2계층까지만 봅니다"
+    },
+    {
+      "short": "관찰",
+      "chapter": "확인",
+      "text": "PC1에서 `ping 10.0.0.10`을 치고 추적을 계층 순서로 읽어 보세요.\n\n- `ARP_*`·`FRAME_*` — 2계층의 일\n- `ICMP_ECHO_*`·`IPV4_FORWARDED` — 3계층의 일 (R1이 넘김)\n\n중간의 R1은 안의 ICMP를 몰라도 됩니다 — IP 포장지만 보고 길을 찾습니다."
+    }
+  ],
+  "startDocument": {
+    "schemaVersion": 1,
+    "devices": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "kind": "pc",
+        "name": "PC1",
+        "position": {
+          "x": 120,
+          "y": 220
+        },
+        "config": {
+          "ip": "192.168.1.10",
+          "mask": "255.255.255.0",
+          "gateway": "192.168.1.1"
+        }
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "kind": "router",
+        "name": "R1",
+        "position": {
+          "x": 300,
+          "y": 220
+        },
+        "config": {
+          "interfaces": {
+            "GigabitEthernet0/0": {
+              "adminUp": true,
+              "ip": "192.168.1.1",
+              "mask": "255.255.255.0"
+            },
+            "GigabitEthernet0/1": {
+              "adminUp": true,
+              "ip": "10.0.0.1",
+              "mask": "255.255.255.0"
+            }
+          },
+          "staticRoutes": []
+        }
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "kind": "pc",
+        "name": "PC2",
+        "position": {
+          "x": 480,
+          "y": 220
+        },
+        "config": {
+          "ip": "10.0.0.10",
+          "mask": "255.255.255.0",
+          "gateway": "10.0.0.1"
+        }
+      }
+    ],
+    "links": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "ends": [
+          {
+            "deviceId": "11111111-1111-4111-8111-111111111111",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "66666666-6666-4666-8666-666666666666",
+            "port": "GigabitEthernet0/0"
+          }
+        ]
+      },
+      {
+        "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "ends": [
+          {
+            "deviceId": "22222222-2222-4222-8222-222222222222",
+            "port": "Ethernet0"
+          },
+          {
+            "deviceId": "66666666-6666-4666-8666-666666666666",
+            "port": "GigabitEthernet0/1"
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "kind": "ping",
+      "from": "PC1",
+      "to": "10.0.0.10"
+    },
+    {
+      "kind": "trace",
+      "code": "IPV4_FORWARDED"
+    },
+    {
+      "kind": "trace",
+      "code": "ICMP_ECHO_REQUEST_SENT"
+    }
+  ],
+  "tags": [
+    "네트워크 모델"
+  ]
+}
