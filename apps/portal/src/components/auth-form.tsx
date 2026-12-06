@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, ArrowRight, AlertCircle } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
-import { createClient } from "@/lib/supabase/client";
+import { clearHostOnlySupabaseCookies, createClient } from "@/lib/supabase/client";
 import type { SupportedOAuthProvider } from "@/lib/validators";
 
 interface AuthFormProps {
@@ -46,6 +46,7 @@ export function AuthForm({
 
     setLoading(true);
     try {
+      clearHostOnlySupabaseCookies();
       const supabase = createClient();
 
       if (isLogin) {
@@ -92,6 +93,7 @@ export function AuthForm({
 
     setLoading(true);
     try {
+      clearHostOnlySupabaseCookies();
       const supabase = createClient();
       const siteUrl = window.location.origin;
       const { error: oauthError } = await supabase.auth.signInWithOAuth({

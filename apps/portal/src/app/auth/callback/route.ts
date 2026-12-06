@@ -1,6 +1,11 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { mergeCookieOptions } from "@/lib/supabase/cookie-options";
+import {
+  appendClearSupabaseCookie,
+  appendDualScopeSupabaseCookie,
+  collectSupabaseCookieNames,
+  getCanonicalRequestCookies,
+} from "@/lib/supabase/cookie-headers";
 import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/env";
 import { resolvePostAuthRedirectUrl } from "@/lib/validators";
 
@@ -13,18 +18,21 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(destination);
   }
 
+  const hostname =
+    request.headers.get("x-forwarded-host") ??
+    request.headers.get("host") ??
+    request.nextUrl.hostname;
+  const rawCookieHeader = request.headers.get("cookie");
+  const canonicalCookies = getCanonicalRequestCookies(request.cookies.getAll(), rawCookieHeader);
+
   if (code) {
-    const hostname =
-      request.headers.get("x-forwarded-host") ??
-      request.headers.get("host") ??
-      request.nextUrl.hostname;
     const { url, anonKey } = getSupabaseConfig();
     const cookiesToApply: Array<{ name: string; value: string; options: CookieOptions }> = [];
 
     const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll() {
-          return request.cookies.getAll();
+          return canonicalCookies;
         },
         setAll(cookiesToSet: Array<{ name: string; value: string; options: CookieOptions }>) {
           cookiesToSet.forEach((cookie) => cookiesToApply.push(cookie));
@@ -35,12 +43,34 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       const response = NextResponse.redirect(destination);
+      const appliedNames = new Set<string>();
+
       cookiesToApply.forEach(({ name, value, options }) => {
-        response.cookies.set(name, value, mergeCookieOptions(options, hostname));
+        appliedNames.add(name);
+        appendDualScopeSupabaseCookie(response.headers, name, value, options, hostname);
       });
+
+      // 기존 요청에 남아 있던 host-only 또는 구버전 청크·PKCE 검증 쿠키를 양쪽 스코프에서 정리합니다.
+      for (const existingName of collectSupabaseCookieNames(request.cookies.getAll(), rawCookieHeader)) {
+        if (!appliedNames.has(existingName)) {
+          appendClearSupabaseCookie(response.headers, existingName, hostname);
+        }
+      }
+
       return response;
     }
+
+    console.error("[auth/callback] exchangeCodeForSession failed:", {
+      message: error.message,
+      status: error.status,
+      code: (error as { code?: string }).code,
+    });
   }
 
-  return NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);
+  // 콜백 실패 시 손상/충돌된 잔여 sb-* 쿠키를 정리해 재시도 시 바로 성공하도록 복구합니다.
+  const failureResponse = NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);
+  for (const name of collectSupabaseCookieNames(request.cookies.getAll(), rawCookieHeader)) {
+    appendClearSupabaseCookie(failureResponse.headers, name, hostname);
+  }
+  return failureResponse;
 }

@@ -5,7 +5,7 @@
  * .compazplay.com 공용 쿠키(@supabase/ssr createBrowserClient)를 사용하여
  * 별도 로그인 화면 없이 포털 통합 인증 세션을 공유합니다.
  */
-import { createBrowserClient } from "https://esm.sh/@supabase/ssr@0.9.0";
+import { createBrowserClient } from "https://esm.sh/@supabase/ssr@0.12.7";
 
 const SUPABASE_URL = "https://sqyamqlvrhignebhtazb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY =
