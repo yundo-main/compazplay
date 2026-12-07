@@ -73,7 +73,7 @@ interface PortalDashboardProps {
   supabaseConfigured: boolean;
 }
 
-type ModalKind = null | "shelter" | "globe" | "study" | "sites" | "roadmap";
+type ModalKind = null | "astrolabe" | "shelter" | "globe" | "study" | "sites" | "roadmap";
 type RightPanelTab = "open" | "realms";
 type MapViewMode = "atlas2d" | "globe3d";
 
@@ -104,7 +104,7 @@ const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: str
   linux: { x: 22, y: 48, shortLabel: "쉘리아 리눅스" },
   virtualization: { x: 15, y: 62, shortLabel: "미러포지 가상화" },
   docker: { x: 29, y: 69, shortLabel: "컨테이너 Docker" },
-  kubernetes: { x: 46, y: 74, shortLabel: "헬름스피어 K8s" },
+  kubernetes: { x: 37, y: 80, shortLabel: "헬름스피어 K8s" },
   python: { x: 36, y: 37, shortLabel: "피토니아" },
   sql: { x: 64, y: 35, shortLabel: "타불라 SQL" },
   data: { x: 72, y: 21, shortLabel: "메트리카 데이터" },
@@ -112,6 +112,30 @@ const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: str
   agent: { x: 83, y: 60, shortLabel: "오라클 LangGraph" },
   network: { x: 84, y: 74, shortLabel: "남극 Ping9" },
 };
+
+const REALM_ACT_META: Record<RealmKey, { act: string; mentor: string }> = {
+  network: { act: "Act I", mentor: "한결 · 핑구" },
+  linux: { act: "Act II", mentor: "쉘리아" },
+  sweng: { act: "Act III", mentor: "아르킴 외 3인" },
+  data: { act: "Act IV", mentor: "케플러 외 3인" },
+  virtualization: { act: "Act V", mentor: "베른" },
+  docker: { act: "Act V", mentor: "도크" },
+  cicd: { act: "Act V", mentor: "코그" },
+  kubernetes: { act: "Act V", mentor: "헬름" },
+  cloud: { act: "Act V", mentor: "아에라" },
+  agent: { act: "Act VI", mentor: "아리아" },
+  git: { act: "기초", mentor: "기록관" },
+  python: { act: "데이터", mentor: "피토니아" },
+  sql: { act: "데이터", mentor: "타불라" },
+  ml: { act: "AI", mentor: "그라디엔트" },
+};
+
+const NEARFIELD_RING_BADGES = [
+  { id: "compass", label: "나침반 광장", dx: -7.5, dy: -5.5 },
+  { id: "beacon", label: "봉화 등대 언덕", dx: 7.5, dy: -5.5 },
+  { id: "workshop", label: "장인의 공방 터", dx: -7.5, dy: 6.0 },
+  { id: "harbor", label: "여명 출항 부두", dx: 7.5, dy: 6.0 },
+] as const;
 
 const REALM_SHORT_LABELS: Record<RealmKey, string> = Object.fromEntries(
   (Object.keys(REALM_MAP_COORDS) as RealmKey[]).map((k) => [k, REALM_MAP_COORDS[k].shortLabel])
@@ -634,7 +658,7 @@ export function PortalDashboard({
             selectedRegion={selectedRegion}
             shortLabels={REALM_SHORT_LABELS}
             onSelectRealm={(key) => handleSelectRealm(key, true)}
-            onOpenShelter={() => setActiveModal("shelter")}
+            onOpenAstrolabe={() => setActiveModal("astrolabe")}
             onSwitchTo2D={handleSwitchTo2D}
           />
         </section>
@@ -671,16 +695,51 @@ export function PortalDashboard({
           />
           <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
 
-          {/* Nautical Routes from Central CompaZ Shelter / Astrolabe Ring (50, 46) */}
+          {/* Nautical Routes & Central 8-Direction Astrolabe Ring Overlay (50, 46) */}
           <svg
             className="pointer-events-none absolute inset-0 h-full w-full"
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            {REALM_ORDER.map((key) => {
+            {/* 8-Way Stone Arch Spokes & Astrolabe Concentric Rings */}
+            <circle
+              cx={50}
+              cy={46}
+              r={4.4}
+              fill="none"
+              stroke="rgba(240, 201, 122, 0.34)"
+              strokeWidth={0.22}
+              strokeDasharray="0.9 0.6"
+            />
+            <circle
+              cx={50}
+              cy={46}
+              r={6.8}
+              fill="none"
+              stroke="rgba(212, 166, 87, 0.22)"
+              strokeWidth={0.18}
+            />
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+              const rad = (deg * Math.PI) / 180;
+              return (
+                <line
+                  key={`spoke-${deg}`}
+                  x1={50 + Math.cos(rad) * 2.2}
+                  y1={46 + Math.sin(rad) * 2.2}
+                  x2={50 + Math.cos(rad) * 7.2}
+                  y2={46 + Math.sin(rad) * 7.2}
+                  stroke="rgba(240, 201, 122, 0.26)"
+                  strokeWidth={0.18}
+                />
+              );
+            })}
+
+            {realmStates.map((st) => {
+              const key = st.realm.key;
               const pt = REALM_MAP_COORDS[key];
-              const isOpen = Boolean(EXPLORER_REALMS[key].directSiteUrl);
+              const isOpen = Boolean(st.realm.directSiteUrl);
+              const isAssigned = Boolean(st.bundle);
               const inRegion =
                 selectedRegion === "all" || REALM_REGION_BY_KEY[key] === selectedRegion;
               const mx = (50 + pt.x) / 2;
@@ -689,26 +748,28 @@ export function PortalDashboard({
                 <path
                   key={`route-${key}`}
                   d={`M 50 46 Q ${mx} ${my} ${pt.x} ${pt.y}`}
-                  opacity={inRegion ? 1 : 0.14}
+                  opacity={inRegion ? (isOpen || isAssigned ? 1 : 0.6) : 0.14}
+                  stroke={isAssigned && !isOpen ? "#f0c97a" : undefined}
+                  strokeDasharray={isAssigned && !isOpen ? "none" : undefined}
                   className={isOpen ? "portal-slg-route portal-slg-route-open" : "portal-slg-route"}
                 />
               );
             })}
           </svg>
 
-          {/* Central CompaZ Shelter & Astrolabe Ring Marker */}
+          {/* Central Astrolabe Ring Departure Hub Marker */}
           <button
             type="button"
             onClick={() => {
               if (panDragRef.current.moved) return;
-              setActiveModal("shelter");
+              setActiveModal("astrolabe");
             }}
             style={{
               left: "50%",
               top: "46%",
               transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
             }}
-            title="아스트롤라베 환성 · 중앙 출항 관문 (1단계 근교 답사 · 대륙 항로 출발지)"
+            title="아스트롤라베 환성 · 중앙 출항 관문 (Stage 1 근교 답사 · 4대 권역 항로 출발지)"
             className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
           >
             <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
@@ -719,6 +780,24 @@ export function PortalDashboard({
               <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">출항 관문 · 근교 답사</span>
             </span>
           </button>
+
+          {/* Zoom-In Stage 1 Nearfield Expedition 4-Spot Badges around Astrolabe Ring */}
+          {mapZoom >= 1.35 &&
+            NEARFIELD_RING_BADGES.map((spot) => (
+              <Link
+                key={spot.id}
+                href="/expedition/nearfield"
+                style={{
+                  left: `${50 + spot.dx}%`,
+                  top: `${46 + spot.dy}%`,
+                  transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
+                }}
+                className="absolute z-10 inline-flex items-center gap-1 rounded-full border border-[#48a894]/70 bg-[#102622]/92 px-2 py-0.5 text-[9.5px] font-semibold text-[#9af0da] shadow-md transition hover:border-[#7ee3ca] hover:bg-[#163630] whitespace-nowrap"
+              >
+                <Footprints className="h-2.5 w-2.5 text-[#7ee3ca]" />
+                <span>{spot.label}</span>
+              </Link>
+            ))}
 
           {/* 14 Realm Territory Markers */}
           {realmStates.map((st) => {
@@ -772,7 +851,15 @@ export function PortalDashboard({
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/45 bg-[#140f0b]/92 px-2 py-0.5 shadow-lg whitespace-nowrap">
+                  <span className="rounded bg-[#d4a657]/16 px-1 py-0.5 text-[9px] font-bold text-[#e6c47e]">
+                    {REALM_ACT_META[st.realm.key].act}
+                  </span>
                   <span className="text-[11px] font-bold text-[#f5efe3]">{pt.shortLabel}</span>
+                  {(isSelected || mapZoom >= 1.25) && (
+                    <span className="text-[9.5px] text-[#cbb89b]">
+                      · {REALM_ACT_META[st.realm.key].mentor}
+                    </span>
+                  )}
                   <span
                     className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${
                       isOpen
@@ -1481,6 +1568,7 @@ export function PortalDashboard({
               <div className="flex items-center gap-2.5">
                 <CompassLogo className="w-7 h-7" />
                 <h2 className="font-display text-base sm:text-lg font-bold">
+                  {activeModal === "astrolabe" && "아스트롤라베 환성 · 중앙 출항 관문 & 근교 답사"}
                   {activeModal === "shelter" && "별도 차원 · 컴파즈 쉘터 (쉼터 & 탐험 거점)"}
                   {activeModal === "globe" && "3D 지구본 · 컴파즈 세계 지도"}
                   {activeModal === "study" && "나의 서재 · 성장 기록 및 공인인증"}
@@ -1503,6 +1591,97 @@ export function PortalDashboard({
                 <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-xs flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[var(--patina)] shrink-0" />
                   <span>{feedbackBanner}</span>
+                </div>
+              )}
+
+              {activeModal === "astrolabe" && (
+                <div className="space-y-5">
+                  <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
+                    컴파즈 세계 정중앙 바다를 8갈래 석조 아치교와 출항 부두로 감싸는 <strong>아스트롤라베 환성</strong>입니다.
+                    원양 대륙 항해 전 외곽 <strong>Stage 1 · 근교 답사</strong> 4대 거점을 완주하거나, 4대 권역 항로 중 원하는 지역을 선택해 바로 조망할 수 있습니다.
+                  </p>
+
+                  <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--patina-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--patina)]">
+                          <Footprints className="h-3.5 w-3.5" />
+                          <span>Stage 1 · 근교 답사 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
+                        </span>
+                        <h3 className="mt-1.5 font-display text-base font-bold">아스트롤라베 환성 외곽 탐험로</h3>
+                      </div>
+                      <Link
+                        href="/expedition/nearfield"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 transition"
+                      >
+                        <span>근교 답사 출발하기</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                      {NEARFIELD_SPOTS.map((spot, idx) => {
+                        const done = idx < nearfieldDoneCount;
+                        return (
+                          <Link
+                            key={spot.id}
+                            href="/expedition/nearfield"
+                            className={`rounded-xl border px-3 py-2.5 text-xs transition ${
+                              done
+                                ? "border-[#48a894]/50 bg-[#48a894]/10"
+                                : "border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--primary)]"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1 font-bold">
+                              <span>{spot.order}. {spot.name}</span>
+                              <span className={done ? "text-[var(--patina)]" : "text-[var(--fg-muted)]"}>
+                                {done ? "완료" : "대기"}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[11px] text-[var(--fg-muted)] line-clamp-1">{spot.terrainLabel}</p>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <h3 className="font-display text-sm font-bold text-[var(--fg)]">8방위 출항 권역 선택 (지도 포커스 이동)</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {REALM_REGIONS.filter((reg) => reg.id !== "all").map((reg) => (
+                        <button
+                          key={reg.id}
+                          type="button"
+                          onClick={() => {
+                            handleSelectRegion(reg.id);
+                            setActiveModal(null);
+                          }}
+                          className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-3.5 text-left hover:border-[var(--primary)] transition cursor-pointer"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-display text-sm font-bold" style={{ color: reg.accentColor }}>
+                              {reg.label}
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
+                          </div>
+                          <p className="mt-1 text-[11px] text-[var(--fg-muted)] leading-relaxed">{reg.description}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4a657]/35 bg-[var(--surface-subtle)] px-4 py-3 text-xs">
+                    <span className="text-[var(--fg-muted)]">
+                      공부 중 잠시 숨을 고르거나 3단계 힌트가 필요하다면 세계 밖 별도 차원 <strong>컴파즈 쉘터</strong>를 소환하세요.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal("shelter")}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 cursor-pointer"
+                    >
+                      <LampDesk className="h-3.5 w-3.5" />
+                      <span>별도 차원 쉘터 소환</span>
+                    </button>
+                  </div>
                 </div>
               )}
 

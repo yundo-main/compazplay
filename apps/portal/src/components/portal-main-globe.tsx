@@ -26,7 +26,7 @@ interface PortalMainGlobeProps {
   selectedRegion: RealmRegionId;
   shortLabels: Record<RealmKey, string>;
   onSelectRealm: (realmKey: RealmKey) => void;
-  onOpenShelter: () => void;
+  onOpenAstrolabe: () => void;
   onSwitchTo2D: (realmKey?: RealmKey) => void;
 }
 
@@ -56,7 +56,7 @@ export function PortalMainGlobe({
   selectedRegion,
   shortLabels,
   onSelectRealm,
-  onOpenShelter,
+  onOpenAstrolabe,
   onSwitchTo2D,
 }: PortalMainGlobeProps) {
   const initialFocus = REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 0, rotLat: 8 };
@@ -436,13 +436,13 @@ export function PortalMainGlobe({
             );
           })}
 
-          {/* Central CompaZ Shelter / Astrolabe Ring Marker on Sphere */}
+          {/* Central Astrolabe Ring Departure Hub Marker on Sphere */}
           {hubProj.visible && hubProj.z > 0.05 && (
             <g
               data-globe-interactive="true"
               onClick={() => {
                 if (dragRef.current.moved) return;
-                onOpenShelter();
+                onOpenAstrolabe();
               }}
               className="cursor-pointer"
             >
@@ -457,9 +457,9 @@ export function PortalMainGlobe({
               <circle cx={hubProj.x} cy={hubProj.y} r={4.5} fill="#fff3cc" />
               <g transform={`translate(${hubProj.x}, ${hubProj.y - 20})`}>
                 <rect
-                  x={-48}
+                  x={-56}
                   y={-11}
-                  width={96}
+                  width={112}
                   height={20}
                   rx={6}
                   fill="rgba(18,13,9,0.92)"
@@ -473,7 +473,7 @@ export function PortalMainGlobe({
                   fontSize="10.5"
                   fontWeight="700"
                 >
-                  컴파즈 쉘터
+                  아스트롤라베 환성
                 </text>
               </g>
             </g>
