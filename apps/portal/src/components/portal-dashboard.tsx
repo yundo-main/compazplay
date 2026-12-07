@@ -802,8 +802,8 @@ export function PortalDashboard({
               setActiveModal("shelter");
             }}
             style={{
-              left: "90%",
-              top: "14%",
+              left: "25%",
+              top: "13%",
               transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
             }}
             title="쉘터 위성 · 성좌의 틈 (지구본 궤도를 도는 달 · 3단계 힌트 · 나의 서재)"

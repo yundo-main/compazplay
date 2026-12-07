@@ -575,10 +575,10 @@ export function PortalMainGlobe({
               if (dragRef.current.moved) return;
               onOpenShelter?.();
             }}
-            transform={`translate(${CX + radius + 36}, ${CY - radius * 0.56})`}
+            transform={`translate(${CX + radius * 0.88}, ${CY - radius * 0.86})`}
             className="cursor-pointer"
           >
-            <circle r={18} fill="rgba(240,201,122,0.12)" stroke="rgba(240,201,122,0.55)" strokeWidth="1" />
+            <circle r={18} fill="rgba(240,201,122,0.16)" stroke="rgba(240,201,122,0.7)" strokeWidth="1.2" />
             <circle r={11} fill="#f5e3ba" stroke="#9a6b2f" strokeWidth="1.2" />
             <circle cx={4} cy={-3} r={2.2} fill="rgba(154,107,47,0.35)" />
             <circle cx={-3} cy={3} r={1.6} fill="rgba(154,107,47,0.28)" />
@@ -590,7 +590,7 @@ export function PortalMainGlobe({
                 height={18}
                 rx={6}
                 fill="rgba(18,13,9,0.92)"
-                stroke="rgba(240,201,122,0.75)"
+                stroke="rgba(240,201,122,0.85)"
                 strokeWidth="1"
               />
               <text textAnchor="middle" y={3} fill="#fff2cc" fontSize="9.5" fontWeight="700">
