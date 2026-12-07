@@ -30,6 +30,7 @@ import {
 import {
   HUB_GEO,
   REALM_GEO_SPECS,
+  WORLD_SEA_GEO_LABELS,
   buildGlobePolygonPath,
   buildGlobePolylinePath,
   buildGreatCirclePoints,
@@ -741,9 +742,9 @@ export function RoadmapWorldMap({
                 type="button"
                 onClick={() => animateGlobeTo(6, -6)}
                 className="px-2 py-1 rounded-lg hover:bg-[#2f2014] transition cursor-pointer font-medium"
-                title="적도 컴파즈 쉘터로 복귀"
+                title="적도 아스트롤라베 환성으로 복귀"
               >
-                컴파즈 쉘터
+                아스트롤라베 환성
               </button>
               <button
                 type="button"
@@ -1133,6 +1134,52 @@ export function RoadmapWorldMap({
                     style={{ fill: "var(--shadow-veil)", pointerEvents: "none" }}
                   />
 
+                  {/* Binaria Ocean & 5 Guild Seas Watermark Labels on Globe */}
+                  <g style={{ pointerEvents: "none" }}>
+                    {WORLD_SEA_GEO_LABELS.map((sea) => {
+                      const p = projectOrthographic(
+                        sea.lon,
+                        sea.lat,
+                        rotLon,
+                        rotLat,
+                        GLOBE_CX,
+                        GLOBE_CY,
+                        GLOBE_R
+                      );
+                      if (!p.visible || p.z < 0.2) return null;
+                      return (
+                        <g
+                          key={`gsea-${sea.id}`}
+                          transform={`translate(${p.x}, ${p.y})`}
+                          opacity={Math.min(0.68, 0.22 + p.z * 0.48)}
+                        >
+                          <text
+                            textAnchor="middle"
+                            y={0}
+                            fontSize={sea.primary ? "11" : "9"}
+                            fontWeight="700"
+                            letterSpacing={sea.primary ? "1.5" : "0.8"}
+                            style={{
+                              fill: sea.primary ? "var(--brass-bright)" : "var(--ink-muted)",
+                              textShadow: "0 1px 2px rgba(0,0,0,0.45)",
+                            }}
+                          >
+                            {sea.label}
+                          </text>
+                          <text
+                            textAnchor="middle"
+                            y={10.5}
+                            fontSize="7"
+                            fontWeight="600"
+                            style={{ fill: "var(--ink-muted)", opacity: 0.78 }}
+                          >
+                            {sea.sub}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </g>
+
                   {/* Great-Circle Routes on Globe */}
                   <g style={{ pointerEvents: "none" }}>
                     {globeRealms.map(({ st, routeD }) => {
@@ -1325,9 +1372,9 @@ export function RoadmapWorldMap({
                         <polygon points="0,11 3.2,0 0,-2 -3.2,0" style={{ fill: "var(--chart-patina)" }} />
                       </g>
                       <rect
-                        x="-42"
+                        x="-49"
                         y="20"
-                        width="84"
+                        width="98"
                         height="19"
                         rx="5"
                         style={{ fill: "var(--badge-bg)", stroke: "var(--brass)" }}
@@ -1342,7 +1389,7 @@ export function RoadmapWorldMap({
                         className="font-display"
                         style={{ fill: "var(--ink-main)" }}
                       >
-                        탐험가의 서재
+                        아스트롤라베 환성
                       </text>
                     </g>
                   )}
@@ -1609,6 +1656,43 @@ export function RoadmapWorldMap({
                     style={{ fill: "var(--shadow-veil)", pointerEvents: "none" }}
                   />
 
+                  {/* Binaria Ocean & 5 Guild Seas Watermark Labels on Flat Map */}
+                  <g style={{ pointerEvents: "none" }}>
+                    {WORLD_SEA_GEO_LABELS.map((sea) => {
+                      const p = projectRobinson(sea.lon, sea.lat);
+                      return (
+                        <g
+                          key={`fsea-${sea.id}`}
+                          transform={`translate(${p.x}, ${p.y})`}
+                          opacity={0.62}
+                        >
+                          <text
+                            textAnchor="middle"
+                            y={0}
+                            fontSize={sea.primary ? "11.5" : "9.5"}
+                            fontWeight="700"
+                            letterSpacing={sea.primary ? "1.6" : "0.9"}
+                            style={{
+                              fill: sea.primary ? "var(--brass-bright)" : "var(--ink-muted)",
+                              textShadow: "0 1px 2px rgba(0,0,0,0.45)",
+                            }}
+                          >
+                            {sea.label}
+                          </text>
+                          <text
+                            textAnchor="middle"
+                            y={11}
+                            fontSize="7.2"
+                            fontWeight="600"
+                            style={{ fill: "var(--ink-muted)", opacity: 0.78 }}
+                          >
+                            {sea.sub}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </g>
+
                   {/* Great-Circle Routes */}
                   <g style={{ pointerEvents: "none" }}>
                     {realmStates.map((st) => {
@@ -1787,9 +1871,9 @@ export function RoadmapWorldMap({
                       <polygon points="0,12 3.4,0 0,-2 -3.4,0" style={{ fill: "var(--chart-patina)" }} />
                     </g>
                     <rect
-                      x="-46"
+                      x="-51"
                       y="21"
-                      width="92"
+                      width="102"
                       height="20"
                       rx="5"
                       style={{ fill: "var(--badge-bg)", stroke: "var(--brass)" }}
@@ -1804,7 +1888,7 @@ export function RoadmapWorldMap({
                       className="font-display"
                       style={{ fill: "var(--ink-main)" }}
                     >
-                      탐험가의 서재
+                      아스트롤라베 환성
                     </text>
                   </g>
 

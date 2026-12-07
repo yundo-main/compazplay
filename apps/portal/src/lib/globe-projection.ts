@@ -892,3 +892,22 @@ export function sampleGreatCircleProgress(
   const traveled = [...points.slice(0, idx + 1), current];
   return { current, previous, traveled };
 }
+
+export interface WorldSeaGeoLabel {
+  readonly id: string;
+  readonly label: string;
+  readonly sub: string;
+  readonly lon: number;
+  readonly lat: number;
+  readonly primary?: boolean;
+}
+
+export const WORLD_SEA_GEO_LABELS: readonly WorldSeaGeoLabel[] = [
+  { id: "binaria", label: "비나리아 대양", sub: "Binaria Ocean", lon: 4, lat: -12, primary: true },
+  { id: "asciia", label: "아스키아 해", sub: "Asciia Sea · 프론트", lon: -8, lat: 46 },
+  { id: "boolia", label: "불리아 해", sub: "Boolia Sea · 풀스택", lon: -84, lat: 24 },
+  { id: "hexaris", label: "헥사리스 해", sub: "Hexaris Sea · 인프라", lon: -124, lat: -16 },
+  { id: "langlia", label: "랑글리아 해", sub: "Langlia Sea · 데이터·AI", lon: 112, lat: 4 },
+  { id: "secura", label: "시큐라 해", sub: "Secura Sea · 보안", lon: -14, lat: -38 },
+  { id: "protocola", label: "프로토콜라 해협", sub: "Protocola Strait", lon: 6, lat: -52 },
+] as const;

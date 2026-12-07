@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Compass, Globe2, Maximize2, Minimize2, Pause, Play } from "lucide-react";
-import { type RealmKey, type WorldRealmState } from "@/lib/explorer-world";
+import {
+  REALM_REGION_BY_KEY,
+  type RealmKey,
+  type RealmRegionId,
+  type WorldRealmState,
+} from "@/lib/explorer-world";
 import {
   HUB_GEO,
   REALM_GEO_SPECS,
@@ -24,6 +29,17 @@ interface PortalLeftGlobeProps {
 const CX = 110;
 const CY = 110;
 const R = 86;
+
+const MINI_REGION_PALETTE: Record<
+  Exclude<RealmRegionId, "all">,
+  { base: string; active: string; stroke: string }
+> = {
+  secura: { base: "#2f5f73", active: "#4fa8c9", stroke: "#7bd3f6" },
+  hexaris: { base: "#6c522c", active: "#b7833d", stroke: "#e6b86a" },
+  asciia: { base: "#2a5772", active: "#4594be", stroke: "#8ad7f5" },
+  boolia: { base: "#5e4a29", active: "#a67f3c", stroke: "#f0c97a" },
+  langlia: { base: "#265d53", active: "#3b9180", stroke: "#7ee3ca" },
+};
 
 function formatCoord(lon: number, lat: number): string {
   const nLon = normalizeLon(lon);
@@ -391,16 +407,22 @@ export function PortalLeftGlobe({
             {projectedRealms.map(({ st, mainD, isletDs }) => {
               const isOpen = Boolean(st.realm.directSiteUrl);
               const isSelected = st.realm.key === selectedRealmKey;
-              const fill = isSelected
-                ? "#d8ad5e"
-                : isOpen
-                  ? "#4c8a7b"
-                  : "#7d6d58";
+              const regionId = REALM_REGION_BY_KEY[st.realm.key];
+              const palette = MINI_REGION_PALETTE[regionId];
+              const fill = st.realm.isIce
+                ? isSelected
+                  ? "#d6eef8"
+                  : "#9dc5d8"
+                : isSelected
+                  ? "#d8ad5e"
+                  : isOpen
+                    ? palette.active
+                    : palette.base;
               const stroke = isSelected
                 ? "#fff1c6"
                 : isOpen
                   ? "#8ee8d2"
-                  : "#c4a775";
+                  : palette.stroke;
 
               return (
                 <g
@@ -454,9 +476,10 @@ export function PortalLeftGlobe({
               );
             })}
 
-            {/* Central HQ Compass Beacon */}
+            {/* Central Astrolabe Ring Compass Beacon */}
             {hubProj.visible && (
-              <g style={{ pointerEvents: "none" }}>
+              <g>
+                <title>아스트롤라베 환성 · 비나리아 대양</title>
                 <circle
                   cx={hubProj.x}
                   cy={hubProj.y}

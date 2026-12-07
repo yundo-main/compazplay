@@ -12,6 +12,7 @@ import {
 import {
   HUB_GEO,
   REALM_GEO_SPECS,
+  WORLD_SEA_GEO_LABELS,
   buildGlobePolygonPath,
   buildGlobePolylinePath,
   buildGreatCirclePoints,
@@ -382,7 +383,52 @@ export function PortalMainGlobe({
             })}
           </g>
 
-          {/* 14 Fractal Continents */}
+          {/* Binaria Ocean & 5 Guild Seas Watermark Labels on Sphere */}
+          <g pointerEvents="none">
+            {WORLD_SEA_GEO_LABELS.map((sea) => {
+              const p = projectOrthographic(
+                sea.lon,
+                sea.lat,
+                rotLon,
+                rotLat,
+                CX,
+                CY,
+                radius
+              );
+              if (!p.visible || p.z < 0.18) return null;
+              return (
+                <g
+                  key={`sea-${sea.id}`}
+                  transform={`translate(${p.x}, ${p.y})`}
+                  opacity={Math.min(0.72, 0.25 + p.z * 0.52)}
+                >
+                  <text
+                    textAnchor="middle"
+                    y={0}
+                    fill={sea.primary ? "#f0c97a" : "#9bd4e6"}
+                    fontSize={sea.primary ? "11.5" : "9.5"}
+                    fontWeight="700"
+                    letterSpacing={sea.primary ? "1.6" : "0.9"}
+                    style={{ textShadow: "0 1px 4px rgba(4,10,14,0.9)" }}
+                  >
+                    {sea.label}
+                  </text>
+                  <text
+                    textAnchor="middle"
+                    y={11}
+                    fill="rgba(216, 200, 170, 0.72)"
+                    fontSize="7.5"
+                    fontWeight="600"
+                    letterSpacing="0.8"
+                  >
+                    {sea.sub}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+
+          {/* 16 Fractal Continents */}
           {realmStates.map((st) => {
             const spec = REALM_GEO_SPECS[st.realm.key];
             if (!spec) return null;
@@ -628,7 +674,7 @@ export function PortalMainGlobe({
           className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/25 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-[#f0e5d2] hover:border-[#f0c97a] cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5 text-[#d4a657]" />
-          <span>쉘터 중심으로</span>
+          <span>환성 중심으로</span>
         </button>
 
         <button
