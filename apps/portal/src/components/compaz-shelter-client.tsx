@@ -167,7 +167,7 @@ export function CompazShelterClient({
                   컴파즈 쉘터
                 </span>
                 <span className="text-[10px] text-[#b8a58b]">
-                  아스트롤라베 환성 · 탐험 힌트 안식처
+                  별도 차원 · 쉼터 &amp; 3단계 힌트 공간
                 </span>
               </span>
             </Link>
@@ -252,7 +252,7 @@ export function CompazShelterClient({
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a657]/40 bg-[#d4a657]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a]">
                 <LampDesk className="h-3.5 w-3.5" />
-                <span>COMPAZ SHELTER · 아스트롤라베 환성 중앙 안식처</span>
+                <span>COMPAZ SHELTER · 세계 밖 별도 차원의 안식처</span>
               </div>
               <h1 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-[#fff6e3] sm:text-3xl">
                 탐험 중 막혔을 때 소환하는{" "}
