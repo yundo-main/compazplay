@@ -138,7 +138,7 @@ export function CompazShelterClient({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 opacity-20"
         style={{
-          backgroundImage: "url('/images/portal-grand-atlas.jpg')",
+          backgroundImage: "url('/images/portal-world-map.webp')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           filter: "saturate(0.75) brightness(0.55)",

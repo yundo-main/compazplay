@@ -651,6 +651,171 @@ export const REALM_GEO_SPECS: Record<RealmKey, RealmGeoSpec> = {
       ),
     ],
   },
+  virtualization: {
+    key: "virtualization",
+    center: { lon: -96, lat: -10 },
+    port: { lon: -78, lat: -6 },
+    focus: { rotLon: -92, rotLat: -8 },
+    ring: buildGeoFractalRing(
+      [
+        [-114, -2],
+        [-96, 6],
+        [-78, 2],
+        [-74, -12],
+        [-86, -22],
+        [-106, -22],
+        [-116, -12],
+      ],
+      301,
+      2,
+      0.21
+    ),
+    islets: [
+      buildGeoFractalRing(
+        [
+          [-124, -14],
+          [-118, -12],
+          [-118, -18],
+          [-124, -19],
+        ],
+        311,
+        1,
+        0.14
+      ),
+    ],
+  },
+  docker: {
+    key: "docker",
+    center: { lon: -108, lat: -40 },
+    port: { lon: -88, lat: -34 },
+    focus: { rotLon: -104, rotLat: -34 },
+    ring: buildGeoFractalRing(
+      [
+        [-128, -34],
+        [-108, -28],
+        [-88, -32],
+        [-84, -44],
+        [-98, -52],
+        [-120, -50],
+        [-130, -42],
+      ],
+      302,
+      2,
+      0.21
+    ),
+    islets: [
+      buildGeoFractalRing(
+        [
+          [-136, -42],
+          [-131, -40],
+          [-131, -46],
+          [-136, -47],
+        ],
+        312,
+        1,
+        0.14
+      ),
+    ],
+  },
+  cicd: {
+    key: "cicd",
+    center: { lon: -146, lat: 26 },
+    port: { lon: -128, lat: 24 },
+    focus: { rotLon: -140, rotLat: 22 },
+    ring: buildGeoFractalRing(
+      [
+        [-166, 32],
+        [-148, 40],
+        [-130, 36],
+        [-126, 22],
+        [-138, 12],
+        [-158, 14],
+        [-168, 22],
+      ],
+      303,
+      2,
+      0.21
+    ),
+    islets: [
+      buildGeoFractalRing(
+        [
+          [-174, 24],
+          [-169, 26],
+          [-169, 20],
+          [-174, 19],
+        ],
+        313,
+        1,
+        0.14
+      ),
+    ],
+  },
+  kubernetes: {
+    key: "kubernetes",
+    center: { lon: -158, lat: -26 },
+    port: { lon: -140, lat: -22 },
+    focus: { rotLon: -152, rotLat: -22 },
+    ring: buildGeoFractalRing(
+      [
+        [-174, -18],
+        [-156, -12],
+        [-138, -18],
+        [-136, -32],
+        [-148, -40],
+        [-168, -38],
+        [-176, -28],
+      ],
+      304,
+      2,
+      0.22
+    ),
+    islets: [
+      buildGeoFractalRing(
+        [
+          [-132, -26],
+          [-126, -24],
+          [-126, -30],
+          [-132, -31],
+        ],
+        314,
+        1,
+        0.14
+      ),
+    ],
+  },
+  cloud: {
+    key: "cloud",
+    center: { lon: 158, lat: 26 },
+    port: { lon: 138, lat: 22 },
+    focus: { rotLon: 152, rotLat: 22 },
+    ring: buildGeoFractalRing(
+      [
+        [136, 32],
+        [154, 42],
+        [174, 36],
+        [176, 20],
+        [164, 12],
+        [144, 14],
+        [134, 22],
+      ],
+      305,
+      2,
+      0.21
+    ),
+    islets: [
+      buildGeoFractalRing(
+        [
+          [126, 24],
+          [132, 26],
+          [132, 20],
+          [126, 19],
+        ],
+        315,
+        1,
+        0.14
+      ),
+    ],
+  },
 };
 
 export function normalizeLon(lon: number): number {

@@ -29,6 +29,7 @@ import { ExplorerStudyView } from "@/components/explorer-study-view";
 import { LogoutConfirmButton } from "@/components/logout-confirm-button";
 import { PortalIntroOverlay } from "@/components/portal-intro-overlay";
 import { PortalLeftGlobe } from "@/components/portal-left-globe";
+import { PortalMainGlobe } from "@/components/portal-main-globe";
 import { RoadmapVoyageMap } from "@/components/roadmap-voyage-map";
 import { RoadmapWorldMap } from "@/components/roadmap-world-map";
 import {
@@ -38,8 +39,11 @@ import {
   EXPLORER_REALMS,
   matchBundleToRealmKey,
   REALM_ORDER,
+  REALM_REGIONS,
+  REALM_REGION_BY_KEY,
   type PortalCertification,
   type RealmKey,
+  type RealmRegionId,
 } from "@/lib/explorer-world";
 import {
   loadNearfieldState,
@@ -71,8 +75,17 @@ interface PortalDashboardProps {
 
 type ModalKind = null | "shelter" | "globe" | "study" | "sites" | "roadmap";
 type RightPanelTab = "open" | "realms";
+type MapViewMode = "atlas2d" | "globe3d";
 
-const OVERLAND_REALM_KEYS = new Set<RealmKey>(["linux", "data", "ml", "git"]);
+const OVERLAND_REALM_KEYS = new Set<RealmKey>([
+  "linux",
+  "data",
+  "ml",
+  "git",
+  "virtualization",
+  "cicd",
+  "cloud",
+]);
 
 function getRealmLaunchLabel(realmKey: RealmKey, realmName: string): string {
   return OVERLAND_REALM_KEYS.has(realmKey)
@@ -81,18 +94,28 @@ function getRealmLaunchLabel(realmKey: RealmKey, realmName: string): string {
 }
 
 const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
+const MAP_VIEW_STORAGE_KEY = "compazplay-portal-map-view-v1";
 
 const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
   git: { x: 50, y: 15, shortLabel: "북극 Git" },
-  sweng: { x: 28, y: 22, shortLabel: "청사진 SW" },
-  linux: { x: 25, y: 49, shortLabel: "쉘리아 리눅스" },
-  python: { x: 38, y: 36, shortLabel: "피토니아" },
-  sql: { x: 63, y: 34, shortLabel: "타불라 SQL" },
-  data: { x: 70, y: 22, shortLabel: "메트리카 데이터" },
-  ml: { x: 75, y: 49, shortLabel: "그라디엔트 ML" },
-  agent: { x: 82, y: 60, shortLabel: "오케스트라 AI" },
-  network: { x: 86, y: 73, shortLabel: "남극 Ping9" },
+  cicd: { x: 38, y: 20, shortLabel: "톱니바퀴 CI/CD" },
+  sweng: { x: 25, y: 22, shortLabel: "청사진 SW" },
+  cloud: { x: 14, y: 34, shortLabel: "스트라투스 클라우드" },
+  linux: { x: 22, y: 48, shortLabel: "쉘리아 리눅스" },
+  virtualization: { x: 15, y: 62, shortLabel: "미러포지 가상화" },
+  docker: { x: 29, y: 69, shortLabel: "컨테이너 Docker" },
+  kubernetes: { x: 46, y: 74, shortLabel: "헬름스피어 K8s" },
+  python: { x: 36, y: 37, shortLabel: "피토니아" },
+  sql: { x: 64, y: 35, shortLabel: "타불라 SQL" },
+  data: { x: 72, y: 21, shortLabel: "메트리카 데이터" },
+  ml: { x: 78, y: 47, shortLabel: "그라디엔트 ML" },
+  agent: { x: 83, y: 60, shortLabel: "오라클 LangGraph" },
+  network: { x: 84, y: 74, shortLabel: "남극 Ping9" },
 };
+
+const REALM_SHORT_LABELS: Record<RealmKey, string> = Object.fromEntries(
+  (Object.keys(REALM_MAP_COORDS) as RealmKey[]).map((k) => [k, REALM_MAP_COORDS[k].shortLabel])
+) as Record<RealmKey, string>;
 
 const REALM_BRIEFINGS: Record<RealmKey, { headline: string; body: string }> = {
   network: {
@@ -115,6 +138,26 @@ const REALM_BRIEFINGS: Record<RealmKey, { headline: string; body: string }> = {
     headline: "북극 Git 보관소 · 버전 관리 기초 권역",
     body: "저장소 초기화부터 브랜치 분기·병합, PR 협업, 충돌 해결까지 개발 협업의 핵심 항로를 익히는 북극 권역입니다.",
   },
+  virtualization: {
+    headline: "미러포지 계곡 · 가상화 · 하이퍼바이저 권역",
+    body: "하나의 물리 호스트를 황동 거울 격벽(하이퍼바이저)으로 분할해 멀티 VM·브리지 네트워크·스냅샷 복구를 익히는 서남 내륙 협곡입니다. (베른 장인장 예정)",
+  },
+  docker: {
+    headline: "컨테이너 자유항 · Docker 규격 패키징 권역",
+    body: "Dockerfile 레이어 최적화, 볼륨·포트 매핑, Docker Compose 멀티 컨테이너 구성을 규격 화물선 선적처럼 익히는 남서 자유항입니다. (도크 감독관 예정)",
+  },
+  cicd: {
+    headline: "톱니바퀴 조선소 · CI/CD 자동화 파이프라인 권역",
+    body: "코드 커밋부터 자동 테스트·이미지 빌드·무중단 배포(Blue-Green/Canary)·즉시 롤백까지 시계태엽처럼 맞물리는 공정 공방입니다. (코그 기사 예정)",
+  },
+  kubernetes: {
+    headline: "헬름스피어 군도 · Kubernetes 대함대 오케스트레이션",
+    body: "Pod·Deployment·Service·Ingress, Self-healing과 HPA 오토스케일링으로 수십 척의 컨테이너 선단을 지휘하는 원양 해역입니다. (헬름 조타수 예정)",
+  },
+  cloud: {
+    headline: "스트라투스 고원 · 클라우드 · VPC · IAM · IaC",
+    body: "구름 위 다중 리전·AZ 위에 VPC 네트워크, 최소권한 IAM, 스토리지, Terraform IaC로 탄력적 인프라를 설계하는 고원입니다. (아에라 총감 예정)",
+  },
   sql: {
     headline: "타불라 반도 · SQL 데이터베이스 권역",
     body: "SELECT 필터링, JOIN 결합, GROUP BY 집계, 인덱스 최적화까지 관계형 데이터베이스의 뼈대를 다지는 북동부 권역입니다.",
@@ -128,8 +171,8 @@ const REALM_BRIEFINGS: Record<RealmKey, { headline: string; body: string }> = {
     body: "지도·비지도 학습, 피처 엔지니어링, 교차검증과 모델 평가 파이프라인을 탐험하는 동부 고원입니다. 곧 정식 출항이 열립니다.",
   },
   agent: {
-    headline: "오케스트라 군도 · AI 에이전트 심화 대륙",
-    body: "도구 호출, 워크플로우 설계, 멀티에이전트 협업을 구축하는 최종 항해 권역입니다. 곧 정식 출항이 열립니다.",
+    headline: "오라클 그래프 성채 · LangChain · LangGraph AI 에이전트",
+    body: "LangChain 프롬프트·도구 체인·RAG부터 LangGraph 상태 그래프 분기·순환·체크포인트·멀티 에이전트 협업까지 통합 구축하는 AI 최전선입니다. (아리아 직조사 예정)",
   },
 };
 
@@ -164,6 +207,8 @@ export function PortalDashboard({
     (!supabaseConfigured ? previewSeed.bundles : initialBundles)[0]?.assignment.id ?? ""
   );
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
+  const [selectedRegion, setSelectedRegion] = useState<RealmRegionId>("all");
+  const [mapViewMode, setMapViewMode] = useState<MapViewMode>("atlas2d");
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
   const [dialogueVisible, setDialogueVisible] = useState(true);
   const [activeModal, setActiveModal] = useState<ModalKind>(null);
@@ -172,6 +217,23 @@ export function PortalDashboard({
 
   useEffect(() => {
     setNearfieldDoneCount(loadNearfieldState().completedSpots.length);
+    try {
+      const savedView = window.localStorage.getItem(MAP_VIEW_STORAGE_KEY);
+      if (savedView === "atlas2d" || savedView === "globe3d") {
+        setMapViewMode(savedView);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const handleSetMapViewMode = useCallback((mode: MapViewMode) => {
+    setMapViewMode(mode);
+    try {
+      window.localStorage.setItem(MAP_VIEW_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage access errors
+    }
   }, []);
 
   // Interactive Map Zoom & Pan (1.0x ~ 2.5x)
@@ -365,6 +427,72 @@ export function PortalDashboard({
     [realmStates]
   );
 
+  const regionCounts = useMemo(() => {
+    const counts: Record<RealmRegionId, number> = {
+      all: realmStates.length,
+      foundation: 0,
+      infra: 0,
+      data: 0,
+      ai: 0,
+    };
+    for (const st of realmStates) {
+      counts[REALM_REGION_BY_KEY[st.realm.key]] += 1;
+    }
+    return counts;
+  }, [realmStates]);
+
+  const filteredRealmStates = useMemo(() => {
+    if (selectedRegion === "all") return realmStates;
+    return realmStates.filter((st) => REALM_REGION_BY_KEY[st.realm.key] === selectedRegion);
+  }, [realmStates, selectedRegion]);
+
+  const focusMapPoint = useCallback(
+    (pctX: number, pctY: number, zoom: number) => {
+      if (zoom <= 1.01) {
+        setMapZoom(1);
+        setMapPan({ x: 0, y: 0 });
+        return;
+      }
+      const rect = mapViewportRef.current?.getBoundingClientRect();
+      const w = rect?.width ?? 1280;
+      const h = rect?.height ?? 800;
+      const clampedZoom = Math.max(1, Math.min(2.5, Number(zoom.toFixed(2))));
+      const rawX = ((50 - pctX) / 100) * w * clampedZoom;
+      const rawY = ((50 - pctY) / 100) * h * clampedZoom;
+      setMapZoom(clampedZoom);
+      setMapPan(clampPan(rawX, rawY, clampedZoom));
+    },
+    [clampPan]
+  );
+
+  function handleSelectRegion(regionId: RealmRegionId) {
+    setSelectedRegion(regionId);
+    const meta = REALM_REGIONS.find((r) => r.id === regionId);
+    if (meta && mapViewMode === "atlas2d") {
+      focusMapPoint(meta.mapFocus.x, meta.mapFocus.y, meta.mapFocus.zoom);
+    }
+    if (regionId !== "all" && REALM_REGION_BY_KEY[selectedRealmKey] !== regionId) {
+      const firstInRegion = realmStates.find(
+        (st) => REALM_REGION_BY_KEY[st.realm.key] === regionId
+      );
+      if (firstInRegion) {
+        handleSelectRealm(firstInRegion.realm.key, false);
+      }
+    }
+  }
+
+  function handleSwitchTo2D(targetRealm?: RealmKey) {
+    const key = targetRealm ?? selectedRealmKey;
+    handleSelectRealm(key, true);
+    handleSetMapViewMode("atlas2d");
+    const pt = REALM_MAP_COORDS[key];
+    if (pt) {
+      window.setTimeout(() => {
+        focusMapPoint(pt.x, pt.y, 1.55);
+      }, 40);
+    }
+  }
+
   const selectedRealmState =
     realmStates.find((r) => r.realm.key === selectedRealmKey) ?? realmStates[0];
   const selectedBriefing = REALM_BRIEFINGS[selectedRealmKey];
@@ -494,7 +622,23 @@ export function PortalDashboard({
 
   return (
     <main className="portal-slg-stage" aria-label="컴파즈 세계 지도 · 아스트롤라베 환성">
-      {/* 1. Background Grand World Map (Zoomable & Pannable) */}
+      {/* 1. Full-Bleed Main World Canvas: 2D Strategic Atlas (1안) OR Lightweight SVG 3D Globe (2안) */}
+      {mapViewMode === "globe3d" ? (
+        <section
+          className="absolute inset-0 overflow-hidden bg-[#0a0d12]"
+          aria-label="compazplay 3D 인터랙티브 지구본"
+        >
+          <PortalMainGlobe
+            realmStates={realmStates}
+            selectedRealmKey={selectedRealmKey}
+            selectedRegion={selectedRegion}
+            shortLabels={REALM_SHORT_LABELS}
+            onSelectRealm={(key) => handleSelectRealm(key, true)}
+            onOpenShelter={() => setActiveModal("shelter")}
+            onSwitchTo2D={handleSwitchTo2D}
+          />
+        </section>
+      ) : (
       <section
         ref={mapViewportRef}
         onWheel={handleMapWheel}
@@ -513,14 +657,14 @@ export function PortalDashboard({
         aria-label="compazplay 세계 지도"
       >
         <div
-          className={`absolute inset-0 ${isPanning ? "" : "transition-transform duration-150 ease-out"}`}
+          className={`absolute inset-0 ${isPanning ? "" : "transition-transform duration-200 ease-out"}`}
           style={{
             transform: `translate3d(${mapPan.x}px, ${mapPan.y}px, 0) scale(${mapZoom})`,
             transformOrigin: "center center",
           }}
         >
           <img
-            src="/images/portal-world-map.jpg"
+            src="/images/portal-world-map.webp"
             alt="compazplay 대항해 세계 지도"
             draggable={false}
             className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
@@ -537,12 +681,15 @@ export function PortalDashboard({
             {REALM_ORDER.map((key) => {
               const pt = REALM_MAP_COORDS[key];
               const isOpen = Boolean(EXPLORER_REALMS[key].directSiteUrl);
+              const inRegion =
+                selectedRegion === "all" || REALM_REGION_BY_KEY[key] === selectedRegion;
               const mx = (50 + pt.x) / 2;
               const my = (46 + pt.y) / 2 - 2.5;
               return (
                 <path
                   key={`route-${key}`}
                   d={`M 50 46 Q ${mx} ${my} ${pt.x} ${pt.y}`}
+                  opacity={inRegion ? 1 : 0.14}
                   className={isOpen ? "portal-slg-route portal-slg-route-open" : "portal-slg-route"}
                 />
               );
@@ -561,7 +708,7 @@ export function PortalDashboard({
               top: "46%",
               transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
             }}
-            title="컴파즈 쉘터 · 아스트롤라베 환성 (근교 답사 & 나의 서재 열기)"
+            title="컴파즈 쉘터 · 아스트롤라베 환성 (탐험 힌트실 · 근교 답사 · 나의 서재)"
             className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
           >
             <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
@@ -573,11 +720,13 @@ export function PortalDashboard({
             </span>
           </button>
 
-          {/* 9 Realm Territory Markers */}
+          {/* 14 Realm Territory Markers */}
           {realmStates.map((st) => {
             const pt = REALM_MAP_COORDS[st.realm.key];
             const isOpen = Boolean(st.realm.directSiteUrl);
             const isSelected = selectedRealmKey === st.realm.key;
+            const inRegion =
+              selectedRegion === "all" || REALM_REGION_BY_KEY[st.realm.key] === selectedRegion;
             const markerScale = (1 / Math.pow(mapZoom, 0.55)).toFixed(3);
             return (
               <button
@@ -595,7 +744,7 @@ export function PortalDashboard({
                 aria-label={`${st.realm.name} (${st.realm.subject}) 선택`}
                 className={`absolute flex flex-col items-center gap-1 cursor-pointer transition-opacity hover:brightness-110 ${
                   isSelected ? "z-20" : "z-10"
-                }`}
+                } ${inRegion ? "opacity-100" : "opacity-25 hover:opacity-80"}`}
               >
                 <span
                   className={`portal-slg-tile ${
@@ -623,9 +772,9 @@ export function PortalDashboard({
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/45 bg-[#140f0b]/92 px-2 py-0.5 shadow-lg whitespace-nowrap">
-                  <span className="text-[11.5px] font-bold text-[#f5efe3]">{pt.shortLabel}</span>
+                  <span className="text-[11px] font-bold text-[#f5efe3]">{pt.shortLabel}</span>
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[9.5px] font-extrabold ${
+                    className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${
                       isOpen
                         ? "bg-[#48a894]/30 text-[#7ee3ca]"
                         : st.bundle
@@ -642,8 +791,81 @@ export function PortalDashboard({
         </div>
         <div className="portal-slg-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
       </section>
+      )}
 
-      {/* Map Zoom Controls (Bottom-Right above dock) */}
+      {/* Map View Mode Toggle (1안 2D 고지도 ⇄ 2안 3D 지구본) + 4대 권역 필터 */}
+      <div
+        className="absolute left-1/2 top-[60px] z-25 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-2 max-w-[calc(100vw-24px)] pointer-events-none"
+        aria-label="지도 뷰 모드 및 권역 필터"
+      >
+        <div
+          className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
+          role="group"
+          aria-label="2D 고지도 / 3D 지구본 전환"
+        >
+          <button
+            type="button"
+            onClick={() => handleSetMapViewMode("atlas2d")}
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+              mapViewMode === "atlas2d"
+                ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
+                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
+            }`}
+          >
+            <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
+            <span>2D 고지도</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSetMapViewMode("globe3d")}
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+              mapViewMode === "globe3d"
+                ? "bg-[#48a894]/30 text-[#dffff7] border border-[#7ee3ca]/70"
+                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
+            }`}
+          >
+            <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
+            <span>3D 지구본</span>
+          </button>
+        </div>
+
+        <div
+          className="pointer-events-auto inline-flex items-center gap-1 rounded-xl border border-[#d4a657]/38 bg-[#120d0a]/90 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur-md"
+          role="group"
+          aria-label="4대 권역 필터"
+        >
+          {REALM_REGIONS.map((region) => {
+            const active = selectedRegion === region.id;
+            return (
+              <button
+                key={region.id}
+                type="button"
+                onClick={() => handleSelectRegion(region.id)}
+                title={region.description}
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+                  active
+                    ? "border border-[#f0c97a]/65 bg-[#d4a657]/24 text-[#fff4d6]"
+                    : "border border-transparent text-[#cbb99e] hover:bg-white/[0.06] hover:text-[#f5efe3]"
+                }`}
+              >
+                {region.id !== "all" && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: region.accentColor }}
+                  />
+                )}
+                <span>{region.shortLabel}</span>
+                <span className="font-mono text-[9.5px] opacity-80">
+                  {regionCounts[region.id]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Map Zoom Controls (Bottom-Right above dock — shown in 2D Atlas mode) */}
+      {mapViewMode === "atlas2d" && (
       <div
         className="absolute right-3.5 bottom-[78px] z-30 flex flex-col items-center gap-1 rounded-xl border border-[#d4a657]/45 bg-[#140f0b]/92 p-1.5 shadow-[0_10px_24px_rgba(0,0,0,0.6)] backdrop-blur-md"
         role="group"
@@ -690,6 +912,7 @@ export function PortalDashboard({
           </button>
         )}
       </div>
+      )}
 
       {/* 2. Top Commander & Explorer Metrics HUD Bar */}
       <header className="absolute top-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#d4a657]/40 bg-gradient-to-b from-[#110c08]/95 to-[#18120d]/86 px-3.5 py-2 backdrop-blur-md">
@@ -852,15 +1075,17 @@ export function PortalDashboard({
         </div>
       </header>
 
-      {/* 2.5 Left Interactive 3D Globe Widget */}
-      <PortalLeftGlobe
-        realmStates={realmStates}
-        selectedRealmKey={selectedRealmKey}
-        onSelectRealm={(key) => handleSelectRealm(key, true)}
-        onOpenFullGlobe={() => setActiveModal("globe")}
-      />
+      {/* 2.5 Left Interactive 3D Globe Widget (shown alongside 2D Atlas; clicking expand switches to 3D Globe view) */}
+      {mapViewMode === "atlas2d" && (
+        <PortalLeftGlobe
+          realmStates={realmStates}
+          selectedRealmKey={selectedRealmKey}
+          onSelectRealm={(key) => handleSelectRealm(key, true)}
+          onOpenFullGlobe={() => handleSetMapViewMode("globe3d")}
+        />
+      )}
 
-      {/* 3. Right Tactical Panel (열린 대륙 / 9대 권역) */}
+      {/* 3. Right Tactical Panel (열린 대륙 / 14대 권역) */}
       <aside
         className="hidden md:block absolute top-[62px] right-3.5 z-20 w-[248px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/90 shadow-2xl backdrop-blur-md"
         aria-label="대륙 및 교육 사이트 바로가기"
@@ -886,7 +1111,7 @@ export function PortalDashboard({
                 : "text-[#b8a58b] hover:text-[#f5efe3]"
             }`}
           >
-            전체 권역 (9)
+            권역 ({filteredRealmStates.length})
           </button>
         </div>
 
@@ -945,7 +1170,7 @@ export function PortalDashboard({
                   </a>
                 );
               })
-            : realmStates.map((st) => {
+            : filteredRealmStates.map((st) => {
                 const isOpen = Boolean(st.realm.directSiteUrl);
                 const isActive = selectedRealmKey === st.realm.key;
                 return (
@@ -1115,11 +1340,24 @@ export function PortalDashboard({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setActiveModal("globe")}
+                    onClick={() =>
+                      mapViewMode === "globe3d"
+                        ? handleSwitchTo2D(selectedRealmKey)
+                        : handleSetMapViewMode("globe3d")
+                    }
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110 cursor-pointer"
                   >
-                    <Globe2 className="h-3.5 w-3.5" />
-                    <span>3D 지구본으로 보기</span>
+                    {mapViewMode === "globe3d" ? (
+                      <>
+                        <MapIcon className="h-3.5 w-3.5" />
+                        <span>2D 고지도로 확대 보기</span>
+                      </>
+                    ) : (
+                      <>
+                        <Globe2 className="h-3.5 w-3.5" />
+                        <span>3D 지구본으로 보기</span>
+                      </>
+                    )}
                   </button>
                 )}
               </div>
@@ -1158,11 +1396,22 @@ export function PortalDashboard({
 
             <button
               type="button"
-              onClick={() => setActiveModal("globe")}
+              onClick={() =>
+                handleSetMapViewMode(mapViewMode === "globe3d" ? "atlas2d" : "globe3d")
+              }
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
-              <Globe2 className="h-3.5 w-3.5 text-[#f0c97a]" />
-              <span>3D 지구본</span>
+              {mapViewMode === "globe3d" ? (
+                <>
+                  <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <span>2D 고지도</span>
+                </>
+              ) : (
+                <>
+                  <Globe2 className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <span>3D 지구본</span>
+                </>
+              )}
             </button>
 
             <button

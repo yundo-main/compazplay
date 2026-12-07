@@ -5,6 +5,11 @@ export type StoryRealmKey =
   | "sweng"
   | "data"
   | "git"
+  | "virtualization"
+  | "docker"
+  | "cicd"
+  | "kubernetes"
+  | "cloud"
   | "python"
   | "sql"
   | "ml"
@@ -199,6 +204,84 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
     portraitPath: "/assets/mentor-clara.png",
     accentColor: "#6fb3c9",
   },
+  {
+    id: "vern",
+    name: "베른",
+    englishName: "Vern",
+    realmKey: "virtualization",
+    realmName: "미러포지 계곡",
+    role: "가상화 격벽 장인장",
+    specialty: "하이퍼바이저 · 멀티 VM · 브리지 네트워크 · 스냅샷 복구",
+    quote: "견고한 격벽 하나가 한 채의 대장간을 열 개의 안전한 작업실로 바꿉니다.",
+    bio: "물리 호스트 위에 하이퍼바이저와 가상 네트워크를 정교하게 분할·복구하는 미러포지 계곡의 장인장입니다.",
+    portraitPath: "/images/guide-orion.png",
+    accentColor: "#a6896b",
+  },
+  {
+    id: "doke",
+    name: "도크",
+    englishName: "Doke",
+    realmKey: "docker",
+    realmName: "컨테이너 자유항",
+    role: "항만 하역감독관",
+    specialty: "Dockerfile · 이미지 레이어 · 볼륨 · Docker Compose",
+    quote: "어느 항구에 내려도 똑같이 굴러가게 봉인하는 것, 그게 규격 화물의 힘입니다.",
+    bio: "실행 환경의 불일치를 끝내기 위해 모든 앱과 의존성을 컨테이너 규격으로 선적하는 자유항 감독관입니다.",
+    portraitPath: "/images/guide-orion.png",
+    accentColor: "#53a4c9",
+  },
+  {
+    id: "cog",
+    name: "코그",
+    englishName: "Cog",
+    realmKey: "cicd",
+    realmName: "톱니바퀴 조선소",
+    role: "공정 자동화 기사",
+    specialty: "CI/CD 파이프라인 · 자동 테스트 · 무중단 배포 · 롤백",
+    quote: "손으로 반복하는 배포는 실수를 부르지만, 잘 맞물린 톱니는 새벽에도 흔들리지 않습니다.",
+    bio: "커밋부터 테스트·빌드·카나리 배포와 즉시 롤백까지 자동화 수로를 설계하는 공정 기사입니다.",
+    portraitPath: "/images/guide-orion.png",
+    accentColor: "#d99b43",
+  },
+  {
+    id: "helm",
+    name: "헬름",
+    englishName: "Helm",
+    realmKey: "kubernetes",
+    realmName: "헬름스피어 군도",
+    role: "대함대 총조타수",
+    specialty: "Kubernetes · Pod/Deployment · Ingress · Self-healing · HPA",
+    quote: "배 한 척이 파도에 흔들려도 함대의 진형은 스스로 복구되어야 합니다.",
+    bio: "수십 척의 컨테이너 선단을 오케스트레이션하고 장애 복구와 자동 확장을 지휘하는 대함대 총조타수입니다.",
+    portraitPath: "/images/guide-orion.png",
+    accentColor: "#5c92c9",
+  },
+  {
+    id: "aera",
+    name: "아에라",
+    englishName: "Aera",
+    realmKey: "cloud",
+    realmName: "스트라투스 고원",
+    role: "운해 측량총감",
+    specialty: "클라우드 아키텍처 · Multi-AZ VPC · 최소권한 IAM · IaC",
+    quote: "성채를 직접 쌓기 전에 구름 위 설계도 한 장으로 영지 전체를 재현할 수 있어야 합니다.",
+    bio: "다중 리전·VPC·IAM 보안과 Terraform IaC를 총괄하는 스트라투스 고원의 측량총감입니다.",
+    portraitPath: "/images/guide-orion.png",
+    accentColor: "#78a6c4",
+  },
+  {
+    id: "aria",
+    name: "아리아",
+    englishName: "Aria",
+    realmKey: "agent",
+    realmName: "오라클 그래프 성채",
+    role: "에이전트 그래프 직조사",
+    specialty: "LangChain · LangGraph · 도구 호출 · RAG · 멀티 에이전트 상태 그래프",
+    quote: "단순한 문답을 넘어, 상태와 분기와 기억을 엮는 순간 에이전트는 스스로 항로를 찾습니다.",
+    bio: "LangChain 체인과 LangGraph 상태 그래프·체크포인트·평가 하네스를 통합 설계하는 AI 최전선 직조사입니다.",
+    portraitPath: "/images/guide-orion.png",
+    accentColor: "#e06d58",
+  },
 ] as const;
 
 export const STORYBOARD_ACTS: readonly StoryboardAct[] = [
@@ -249,6 +332,22 @@ export const STORYBOARD_ACTS: readonly StoryboardAct[] = [
     realmName: "메트리카 평원",
     summary: "EDA·정제·가설검정·회귀·대시보드로 근거 중심 의사결정 역량을 쌓습니다.",
     characterIds: ["kepler", "yuna", "theo", "clara"],
+  },
+  {
+    actCode: "ACT V",
+    title: "인프라 · 클라우드 대항로",
+    realmKey: "cloud",
+    realmName: "미러포지 · 컨테이너 자유항 · 톱니바퀴 조선소 · 헬름스피어 · 스트라투스 고원",
+    summary: "가상화 → Docker → CI/CD → Kubernetes → 클라우드(VPC·IAM·IaC)까지 현대 운영 인프라 전체를 육상·해상·고원 원정으로 연결합니다.",
+    characterIds: ["vern", "doke", "cog", "helm", "aera"],
+  },
+  {
+    actCode: "ACT VI",
+    title: "오라클 그래프 성채 · AI 에이전트",
+    realmKey: "agent",
+    realmName: "오라클 그래프 성채 (LangChain · LangGraph)",
+    summary: "LangChain 툴 체인·RAG와 LangGraph 상태 그래프·분기·체크포인트 기반 멀티 에이전트 시스템을 구축합니다.",
+    characterIds: ["aria"],
   },
 ] as const;
 

@@ -12,9 +12,15 @@ export type RealmKey =
   | "sql"
   | "python"
   | "sweng"
+  | "virtualization"
+  | "docker"
+  | "cicd"
+  | "kubernetes"
+  | "cloud"
   | "data"
   | "ml"
   | "agent";
+export type RealmRegionId = "all" | "foundation" | "infra" | "data" | "ai";
 export type RealmRing = "inner" | "outer";
 export type RealmVisibilityState = "assigned" | "completed" | "gated" | "shrouded";
 
@@ -66,13 +72,93 @@ export interface ExplorerRealmConfig {
   directSiteLabel?: string;
 }
 
+export interface RealmRegionMeta {
+  id: RealmRegionId;
+  label: string;
+  shortLabel: string;
+  accentColor: string;
+  description: string;
+  globeFocus: { rotLon: number; rotLat: number };
+  mapFocus: { x: number; y: number; zoom: number };
+}
+
+export const REALM_REGIONS: readonly RealmRegionMeta[] = [
+  {
+    id: "all",
+    label: "전체 권역",
+    shortLabel: "전체",
+    accentColor: "#f0c97a",
+    description: "컴파즈 세계 14대 기술 대륙과 아스트롤라베 환성 전체 조망",
+    globeFocus: { rotLon: 0, rotLat: 6 },
+    mapFocus: { x: 50, y: 46, zoom: 1 },
+  },
+  {
+    id: "foundation",
+    label: "기초 항로",
+    shortLabel: "기초",
+    accentColor: "#7bd3f6",
+    description: "Git · 남극 Ping9(네트워크) · 쉘리아(리눅스) · 청사진(SW 공학)",
+    globeFocus: { rotLon: -24, rotLat: 6 },
+    mapFocus: { x: 46, y: 44, zoom: 1.2 },
+  },
+  {
+    id: "infra",
+    label: "인프라 · 클라우드",
+    shortLabel: "인프라",
+    accentColor: "#e6b86a",
+    description: "가상화 · Docker · CI/CD · Kubernetes · 클라우드 실전 항로",
+    globeFocus: { rotLon: -124, rotLat: -6 },
+    mapFocus: { x: 28, y: 52, zoom: 1.48 },
+  },
+  {
+    id: "data",
+    label: "데이터 · 분석",
+    shortLabel: "데이터",
+    accentColor: "#7ee3ca",
+    description: "Python · SQL · 메트리카(데이터 분석) 내륙·연안 항로",
+    globeFocus: { rotLon: 34, rotLat: 24 },
+    mapFocus: { x: 58, y: 31, zoom: 1.48 },
+  },
+  {
+    id: "ai",
+    label: "AI · 에이전트",
+    shortLabel: "AI",
+    accentColor: "#f28c74",
+    description: "그라디엔트(ML) · 오라클 그래프 성채(LangChain · LangGraph)",
+    globeFocus: { rotLon: 132, rotLat: -18 },
+    mapFocus: { x: 78, y: 54, zoom: 1.55 },
+  },
+] as const;
+
+export const REALM_REGION_BY_KEY: Record<RealmKey, Exclude<RealmRegionId, "all">> = {
+  git: "foundation",
+  network: "foundation",
+  linux: "foundation",
+  sweng: "foundation",
+  virtualization: "infra",
+  docker: "infra",
+  cicd: "infra",
+  kubernetes: "infra",
+  cloud: "infra",
+  python: "data",
+  sql: "data",
+  data: "data",
+  ml: "ai",
+  agent: "ai",
+};
+
 export const REALM_ORDER: RealmKey[] = [
   "git",
   "network",
   "linux",
-  "sql",
-  "python",
   "sweng",
+  "virtualization",
+  "docker",
+  "cicd",
+  "kubernetes",
+  "cloud",
+  "python",
+  "sql",
   "data",
   "ml",
   "agent",
@@ -454,17 +540,222 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     offlineCertTitle: "컴파즈플레이 머신러닝 공인인증",
     bookSpineColor: "#784932",
   },
+  virtualization: {
+    key: "virtualization",
+    ring: "outer",
+    ringLabel: "인프라 권역 · 서남 내륙",
+    name: "미러포지 계곡",
+    subject: "가상화 · 하이퍼바이저 · VM",
+    englishName: "MIRRORFORGE VALLEY",
+    direction: "서남 내륙 협곡",
+    needleDeg: 235,
+    prereqs: ["linux", "network"],
+    prereqText: "쉘리아 대륙(리눅스) 및 남극 Ping9(네트워크) 기초 통과 권장",
+    cx: 292,
+    cy: 392,
+    portX: 332,
+    portY: 368,
+    hubRouteD: "M 500 304 Q 416 344, 332 368",
+    anchorPts: [
+      [252, 376],
+      [284, 356],
+      [326, 362],
+      [340, 392],
+      [318, 422],
+      [274, 424],
+      [246, 402],
+    ],
+    islets: [
+      [
+        [232, 412],
+        [244, 408],
+        [246, 418],
+        [234, 420],
+      ],
+    ],
+    seed: 301,
+    capstoneName: "멀티 VM 격리망 & 스냅샷 복구 아키텍처 실습",
+    capstoneRelicTitle: "황동 거울 격벽 인장",
+    capstoneRelicSummary: "하이퍼바이저·브리지 네트워크·자원 격리를 마스터한 가상화 캡스톤 유물",
+    stageCertTitle: "가상화 인프라 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 가상화 실전 공인인증",
+    bookSpineColor: "#6d5b4b",
+  },
+  docker: {
+    key: "docker",
+    ring: "outer",
+    ringLabel: "인프라 권역 · 남서 해안",
+    name: "컨테이너 자유항",
+    subject: "Docker · 컨테이너 패키징",
+    englishName: "CRATEHAVEN PORT",
+    direction: "남서 자유무역항",
+    needleDeg: 215,
+    prereqs: ["linux", "virtualization"],
+    prereqText: "쉘리아 대륙(리눅스) 기초 및 미러포지 계곡(가상화) 이해 권장",
+    cx: 356,
+    cy: 454,
+    portX: 392,
+    portY: 422,
+    hubRouteD: "M 500 304 Q 446 376, 392 422",
+    anchorPts: [
+      [316, 444],
+      [350, 422],
+      [392, 426],
+      [406, 456],
+      [382, 482],
+      [338, 484],
+      [310, 466],
+    ],
+    islets: [
+      [
+        [300, 476],
+        [312, 472],
+        [314, 484],
+        [302, 486],
+      ],
+    ],
+    seed: 302,
+    capstoneName: "멀티스테이지 Dockerfile & Docker Compose 풀스택 선적",
+    capstoneRelicTitle: "규격 화물 봉인 인장",
+    capstoneRelicSummary: "이미지 레이어·볼륨·Compose 네트워크 구성을 증명한 Docker 캡스톤 유물",
+    stageCertTitle: "Docker 컨테이너 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 Docker 실전 공인인증",
+    bookSpineColor: "#2d6480",
+  },
+  cicd: {
+    key: "cicd",
+    ring: "outer",
+    ringLabel: "인프라 권역 · 서북 수로",
+    name: "톱니바퀴 조선소",
+    subject: "CI/CD · 자동화 파이프라인",
+    englishName: "CLOCKWORK FOUNDRY",
+    direction: "서북 자동화 수로",
+    needleDeg: 325,
+    prereqs: ["git", "sweng", "docker"],
+    prereqText: "북극 Git · 청사진 SW · 컨테이너 자유항 기초 통과 권장",
+    cx: 382,
+    cy: 158,
+    portX: 418,
+    portY: 196,
+    hubRouteD: "M 500 304 Q 454 252, 418 196",
+    anchorPts: [
+      [344, 146],
+      [378, 128],
+      [416, 134],
+      [428, 162],
+      [406, 188],
+      [362, 188],
+      [338, 168],
+    ],
+    islets: [
+      [
+        [324, 152],
+        [336, 148],
+        [338, 160],
+        [326, 162],
+      ],
+    ],
+    seed: 303,
+    capstoneName: "자동 테스트·빌드·무중단 배포 & 즉시 롤백 파이프라인",
+    capstoneRelicTitle: "황동 톱니 릴리즈 기어",
+    capstoneRelicSummary: "지속적 통합·자동 검증·카나리 배포를 완수한 CI/CD 캡스톤 유물",
+    stageCertTitle: "CI/CD 자동화 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 CI/CD 실전 공인인증",
+    bookSpineColor: "#8f6230",
+  },
+  kubernetes: {
+    key: "kubernetes",
+    ring: "outer",
+    ringLabel: "인프라 권역 · 남서 원양",
+    name: "헬름스피어 군도",
+    subject: "Kubernetes · 컨테이너 오케스트레이션",
+    englishName: "HELMSPHERE FLEET",
+    direction: "남서 대함대 해역",
+    needleDeg: 200,
+    prereqs: ["docker", "network"],
+    prereqText: "컨테이너 자유항(Docker) 및 남극 Ping9(네트워크) 통과 권장",
+    cx: 416,
+    cy: 514,
+    portX: 438,
+    portY: 478,
+    hubRouteD: "M 500 304 Q 464 402, 438 478",
+    anchorPts: [
+      [376, 504],
+      [412, 480],
+      [452, 486],
+      [464, 518],
+      [438, 542],
+      [394, 542],
+      [370, 524],
+    ],
+    islets: [
+      [
+        [356, 530],
+        [368, 526],
+        [370, 536],
+        [358, 538],
+      ],
+    ],
+    seed: 304,
+    capstoneName: "Self-healing · Ingress · HPA 멀티 파드 함대 지휘 실습",
+    capstoneRelicTitle: "대함대 황동 조타륜",
+    capstoneRelicSummary: "Deployment·Service·Ingress·오토스케일링을 증명한 Kubernetes 캡스톤 유물",
+    stageCertTitle: "Kubernetes 오케스트레이션 자격",
+    offlineCertTitle: "컴파즈플레이 Kubernetes 실전 공인인증",
+    bookSpineColor: "#335c85",
+  },
+  cloud: {
+    key: "cloud",
+    ring: "outer",
+    ringLabel: "인프라 권역 · 서쪽 운해 고원",
+    name: "스트라투스 고원",
+    subject: "클라우드 · VPC · IAM · IaC",
+    englishName: "STRATUS HIGHLANDS",
+    direction: "서쪽 운해 고지대",
+    needleDeg: 285,
+    prereqs: ["network", "virtualization", "kubernetes"],
+    prereqText: "네트워크·가상화·컨테이너 기반 아키텍처 이해 권장",
+    cx: 214,
+    cy: 268,
+    portX: 268,
+    portY: 282,
+    hubRouteD: "M 500 304 Q 382 284, 268 282",
+    anchorPts: [
+      [172, 254],
+      [208, 232],
+      [252, 238],
+      [268, 270],
+      [244, 300],
+      [196, 302],
+      [168, 280],
+    ],
+    islets: [
+      [
+        [152, 266],
+        [164, 262],
+        [166, 274],
+        [154, 276],
+      ],
+    ],
+    seed: 305,
+    capstoneName: "Multi-AZ VPC · 최소권한 IAM · IaC 클라우드 영지 구축",
+    capstoneRelicTitle: "운해 천문 측량경",
+    capstoneRelicSummary: "고가용성 클라우드 네트워크·보안·IaC 설계를 증명한 클라우드 캡스톤 유물",
+    stageCertTitle: "클라우드 아키텍처 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 클라우드 실전 공인인증",
+    bookSpineColor: "#4f6b82",
+  },
   agent: {
     key: "agent",
     ring: "outer",
-    ringLabel: "심화 대륙 · 남동",
-    name: "오라클 신대륙",
-    subject: "AI 에이전트 엔지니어링",
-    englishName: "ORACULUM CONTINENT",
+    ringLabel: "AI 권역 · 남동 신대륙",
+    name: "오라클 그래프 성채",
+    subject: "LangChain · LangGraph · AI 에이전트",
+    englishName: "ORACULUM GRAPH CITADEL",
     direction: "남동 신대륙",
     needleDeg: 135,
     prereqs: ["python", "ml"],
-    prereqText: "기초 권역(파이썬 기초) 핵심 2단계 통과 또는 탐험 자격 인증",
+    prereqText: "피토니아(Python) 및 그라디엔트(ML) 기초 통과 권장",
     cx: 632,
     cy: 416,
     portX: 586,
@@ -489,11 +780,11 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
       ],
     ],
     seed: 204,
-    capstoneName: "멀티 툴 자율 AI 에이전트 & 평가 하네스 구축",
-    capstoneRelicTitle: "황동 천구의 (Astrolabe)",
-    capstoneRelicSummary: "도구 호출·메모리·평가를 통합한 AI 에이전트 캡스톤 유물",
-    stageCertTitle: "AI 에이전트 탐험 자격",
-    offlineCertTitle: "컴파즈플레이 AI 에이전트 공인인증",
+    capstoneName: "LangChain 툴 체인 & LangGraph 상태 그래프 멀티 에이전트 구축",
+    capstoneRelicTitle: "황동 그래프 천구의",
+    capstoneRelicSummary: "LangChain 도구 호출·RAG와 LangGraph 상태 분기·체크포인트·평가를 통합한 AI 캡스톤 유물",
+    stageCertTitle: "LangChain · LangGraph 에이전트 자격",
+    offlineCertTitle: "컴파즈플레이 AI 에이전트(LangGraph) 공인인증",
     bookSpineColor: "#8b2d24",
   },
 };
@@ -585,8 +876,55 @@ export function matchBundleToRealmKey(bundle: Pick<StudentRoadmapBundle, "roadma
     return "linux";
   }
   if (
+    haystack.includes("kubernetes") ||
+    haystack.includes("k8s") ||
+    haystack.includes("쿠버네티스") ||
+    haystack.includes("헬름스피어")
+  ) {
+    return "kubernetes";
+  }
+  if (
+    haystack.includes("docker") ||
+    haystack.includes("도커") ||
+    haystack.includes("컨테이너")
+  ) {
+    return "docker";
+  }
+  if (
+    haystack.includes("ci/cd") ||
+    haystack.includes("cicd") ||
+    haystack.includes("파이프라인") ||
+    haystack.includes("github actions") ||
+    haystack.includes("톱니바퀴")
+  ) {
+    return "cicd";
+  }
+  if (
+    haystack.includes("virtual") ||
+    haystack.includes("가상화") ||
+    haystack.includes("하이퍼바이저") ||
+    haystack.includes("vmware") ||
+    haystack.includes("미러포지")
+  ) {
+    return "virtualization";
+  }
+  if (
+    haystack.includes("cloud") ||
+    haystack.includes("클라우드") ||
+    haystack.includes("aws") ||
+    haystack.includes("gcp") ||
+    haystack.includes("terraform") ||
+    haystack.includes("스트라투스")
+  ) {
+    return "cloud";
+  }
+  if (
     haystack.includes("agent") ||
     haystack.includes("에이전트") ||
+    haystack.includes("langchain") ||
+    haystack.includes("langgraph") ||
+    haystack.includes("랭체인") ||
+    haystack.includes("랭그래프") ||
     haystack.includes("llm") ||
     haystack.includes("oracle")
   ) {

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  EXPLORER_REALMS,
+  REALM_ORDER,
+  REALM_REGIONS,
+  REALM_REGION_BY_KEY,
   buildExplorerPreviewData,
   buildFractalCoastPath,
   computeStudySummary,
@@ -8,6 +12,7 @@ import {
   matchBundleToRealmKey,
   type PortalCertification,
 } from "../explorer-world.ts";
+import { REALM_GEO_SPECS } from "../globe-projection.ts";
 import { DRAFT_ROADMAP, DRAFT_ROADMAP_STEPS, type StudentRoadmapBundle } from "../roadmap-types.ts";
 import { calculateRoadmapStats, mergeRoadmapSteps } from "../roadmap-utils.ts";
 
@@ -190,4 +195,37 @@ test("buildExplorerPreviewData includes Antarctica Ping9, Arctic Git milestones,
   assert.equal(summary.currentLevel.level, 5);
   assert.equal(summary.offlineCertCount, 1);
   assert.ok(summary.capstones.some((c) => c.realmKey === "git"));
+});
+
+test("14 realms cover infra/cloud + integrated LangChain/LangGraph AI and 3D globe specs", () => {
+  assert.equal(REALM_ORDER.length, 14);
+  assert.equal(REALM_REGIONS.length, 5); // all + 4 regions
+  for (const key of REALM_ORDER) {
+    assert.ok(EXPLORER_REALMS[key], `Missing EXPLORER_REALMS.${key}`);
+    assert.ok(REALM_REGION_BY_KEY[key], `Missing REALM_REGION_BY_KEY.${key}`);
+    assert.ok(REALM_GEO_SPECS[key], `Missing REALM_GEO_SPECS.${key}`);
+  }
+  assert.ok(EXPLORER_REALMS.agent.subject.includes("LangChain"));
+  assert.ok(EXPLORER_REALMS.agent.subject.includes("LangGraph"));
+  assert.equal(
+    matchBundleToRealmKey({
+      roadmap: { ...DRAFT_ROADMAP, slug: "docker-compose", title: "Docker 컨테이너 입문", description: "" },
+      steps: [],
+    }),
+    "docker"
+  );
+  assert.equal(
+    matchBundleToRealmKey({
+      roadmap: { ...DRAFT_ROADMAP, slug: "k8s-core", title: "Kubernetes 오케스트레이션", description: "" },
+      steps: [],
+    }),
+    "kubernetes"
+  );
+  assert.equal(
+    matchBundleToRealmKey({
+      roadmap: { ...DRAFT_ROADMAP, slug: "langgraph-agent", title: "LangGraph 멀티 에이전트", description: "" },
+      steps: [],
+    }),
+    "agent"
+  );
 });

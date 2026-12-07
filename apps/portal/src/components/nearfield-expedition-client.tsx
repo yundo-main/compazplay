@@ -148,7 +148,7 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
       {/* Zone 1: Overland Nearfield Map */}
       <section className="absolute inset-0 overflow-hidden bg-[#1a2920]" aria-label="근교 답사 육상 지도">
         <img
-          src="/images/nearfield-land-map.jpg"
+          src="/images/nearfield-land-map.webp"
           alt="아스트롤라베 환성 외곽 근교 답사 육상 탐험 지도"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
