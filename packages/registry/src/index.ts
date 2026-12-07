@@ -55,9 +55,9 @@ export const COMPAZ_HUB = {
   outerRingEnglishName: "Astrolabe Ring",
   shortLabel: "쉘터",
   badge: "SHELTER",
-  subtitle: "컴파즈 세계 · 아스트롤라베 환성",
+  subtitle: "별도 차원 · 쉼터 & 3단계 힌트 공간",
   shelterPath: "/shelter",
-  tagline: "컴파즈 세계 정중앙 아스트롤라베 환성 안에서 탐험 중 포털로 소환해 단계별 힌트를 얻고 재정비하는 안식처",
+  tagline: "컴파즈 세계 밖 별도 차원에 자리한 고요한 안식처. 공부 중 지치거나 막힐 때 포털로 소환해 잠시 숨을 고르고 1→2→3단계 힌트를 얻어 아스트롤라베 환성·대륙 탐험으로 복귀합니다.",
 } as const;
 
 export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
@@ -69,8 +69,8 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
     realmName: "컴파즈 쉘터",
     role: "컴파즈 쉘터 수석 안내관",
     specialty: "초보 탐험가 온보딩 · 전 대륙 항로 안내 · 서재 기록 관리",
-    quote: "첫 항해가 막막해도 괜찮습니다. 컴파즈 쉘터에서 나침반을 맞추고 한 걸음씩 출항해 봅시다.",
-    bio: "컴파즈 쉘터를 지키는 따뜻한 선배 탐험가이자 수석 안내관. 초보 탐험가가 안전하게 기초를 다지고 원하는 기술 대륙으로 나아가도록 안내합니다.",
+    quote: "항해가 버겁거나 문제가 풀리지 않을 땐 잠시 멈춰도 됩니다. 세계 밖 별도 차원의 쉘터에서 숨을 고르고 나침반을 다시 맞춰 봅시다.",
+    bio: "컴파즈 세계 밖 별도 차원 '컴파즈 쉘터'를 지키는 따뜻한 선배 탐험가이자 수석 안내관. 초보 탐험가가 잠시 숨을 돌리고 3단계 힌트를 얻어 아스트롤라베 환성과 각 기술 대륙으로 다시 나아가도록 돕습니다.",
     portraitPath: "/images/guide-orion.png",
     accentColor: "#d4a657",
   },
@@ -287,10 +287,10 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
 export const STORYBOARD_ACTS: readonly StoryboardAct[] = [
   {
     actCode: "PROLOGUE",
-    title: "컴파즈 세계로의 입항",
+    title: "별도 차원 쉘터에서 나침반을 받고 입항",
     realmKey: "shelter",
-    realmName: "컴파즈 세계 · 아스트롤라베 환성",
-    summary: "초보 탐험가가 컴파즈 세계 정중앙의 아스트롤라베 환성·컴파즈 쉘터에 도착해 오리온에게 나침반을 받고 첫 항해를 준비합니다.",
+    realmName: "별도 차원 · 컴파즈 쉘터 → 아스트롤라베 환성",
+    summary: "초보 탐험가가 세계 밖 별도 차원의 컴파즈 쉘터에서 오리온에게 나침반을 받고, 잠시 숨을 고르거나 힌트를 얻은 뒤 중앙 출항 관문 아스트롤라베 환성으로 들어섭니다.",
     characterIds: ["orion"],
   },
   {

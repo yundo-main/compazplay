@@ -708,15 +708,15 @@ export function PortalDashboard({
               top: "46%",
               transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
             }}
-            title="컴파즈 쉘터 · 아스트롤라베 환성 (탐험 힌트실 · 근교 답사 · 나의 서재)"
+            title="아스트롤라베 환성 · 중앙 출항 관문 (1단계 근교 답사 · 대륙 항로 출발지)"
             className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
           >
             <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
               <CompassLogo className="w-10 h-10" />
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/60 bg-[#140f0b]/92 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] shadow-lg whitespace-nowrap">
-              <span>컴파즈 쉘터</span>
-              <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">아스트롤라베 환성</span>
+              <span>아스트롤라베 환성</span>
+              <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">출항 관문 · 근교 답사</span>
             </span>
           </button>
 
@@ -931,7 +931,7 @@ export function PortalDashboard({
             <CompassLogo className="w-8 h-8" />
             <span className="flex flex-col leading-tight">
               <span className="font-display text-[13px] font-bold text-[#f0c97a]">컴파즈 (CompaZ)</span>
-              <span className="text-[10px] text-[#b8a58b]">아스트롤라베 환성 · 컴파즈 쉘터</span>
+              <span className="text-[10px] text-[#b8a58b]">아스트롤라베 환성 · 세계 지도</span>
             </span>
           </Link>
 
@@ -1375,7 +1375,7 @@ export function PortalDashboard({
           <button
             type="button"
             onClick={() => setActiveModal("shelter")}
-            title="컴파즈 쉘터 열기 (탐험 힌트 소환실 · 근교 답사 · 나의 서재)"
+            title="별도 차원 컴파즈 쉘터 소환 (잠시 숨 고르기 · 3단계 힌트 · 나의 서재)"
             className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] flex-col items-center justify-center rounded-full border-2 border-[#f0c97a] bg-gradient-to-b from-[#c99244] via-[#7c501d] to-[#3c240c] text-[#fff9eb] font-display text-xs sm:text-[13px] font-bold shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 hover:brightness-110 cursor-pointer shrink-0"
           >
             <Compass className="h-4 w-4 mb-0.5" />
@@ -1481,7 +1481,7 @@ export function PortalDashboard({
               <div className="flex items-center gap-2.5">
                 <CompassLogo className="w-7 h-7" />
                 <h2 className="font-display text-base sm:text-lg font-bold">
-                  {activeModal === "shelter" && "컴파즈 쉘터 · 아스트롤라베 환성 거점 메뉴"}
+                  {activeModal === "shelter" && "별도 차원 · 컴파즈 쉘터 (쉼터 & 탐험 거점)"}
                   {activeModal === "globe" && "3D 지구본 · 컴파즈 세계 지도"}
                   {activeModal === "study" && "나의 서재 · 성장 기록 및 공인인증"}
                   {activeModal === "sites" && `연결된 교육 사이트 (${activeSites.length})`}
@@ -1509,8 +1509,8 @@ export function PortalDashboard({
               {activeModal === "shelter" && (
                 <div className="space-y-4">
                   <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                    <strong>아스트롤라베 환성</strong> 한가운데의 <strong>컴파즈 쉘터</strong>입니다.
-                    탐험 중 막혔을 때 포털로 소환해 <strong>단계별 힌트</strong>를 얻거나, 원양 출항 전 근교 답사와 나의 서재를 이용할 수 있습니다.
+                    컴파즈 세계 밖 <strong>별도 차원</strong>에 떠 있는 <strong>컴파즈 쉘터</strong>입니다.
+                    공부 중 막히거나 지칠 때 포털로 소환해 잠시 숨을 고르고 <strong>단계별 힌트</strong>를 얻거나, 세계 중앙 <strong>아스트롤라베 환성</strong>의 근교 답사·나의 서재로 이동할 수 있습니다.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <Link
