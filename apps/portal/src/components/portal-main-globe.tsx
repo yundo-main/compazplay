@@ -27,6 +27,7 @@ interface PortalMainGlobeProps {
   shortLabels: Record<RealmKey, string>;
   onSelectRealm: (realmKey: RealmKey) => void;
   onOpenAstrolabe: () => void;
+  onOpenShelter?: () => void;
   onSwitchTo2D: (realmKey?: RealmKey) => void;
 }
 
@@ -57,6 +58,7 @@ export function PortalMainGlobe({
   shortLabels,
   onSelectRealm,
   onOpenAstrolabe,
+  onOpenShelter,
   onSwitchTo2D,
 }: PortalMainGlobeProps) {
   const initialFocus = REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 0, rotLat: 8 };
@@ -457,9 +459,9 @@ export function PortalMainGlobe({
               <circle cx={hubProj.x} cy={hubProj.y} r={4.5} fill="#fff3cc" />
               <g transform={`translate(${hubProj.x}, ${hubProj.y - 20})`}>
                 <rect
-                  x={-56}
+                  x={-62}
                   y={-11}
-                  width={112}
+                  width={124}
                   height={20}
                   rx={6}
                   fill="rgba(18,13,9,0.92)"
@@ -473,7 +475,7 @@ export function PortalMainGlobe({
                   fontSize="10.5"
                   fontWeight="700"
                 >
-                  아스트롤라베 환성
+                  컴파즈 본부 · 환성
                 </text>
               </g>
             </g>
@@ -553,6 +555,49 @@ export function PortalMainGlobe({
 
           {/* Rim Atmospheric Highlight */}
           <circle cx={CX} cy={CY} r={radius} fill="url(#mainGlobeRim)" pointerEvents="none" />
+
+          {/* Orbiting Shelter Moon Satellite: 성좌의 틈 (Astral Fold) */}
+          <ellipse
+            cx={CX}
+            cy={CY}
+            rx={radius + 54}
+            ry={radius * 0.72}
+            transform={`rotate(-18 ${CX} ${CY})`}
+            fill="none"
+            stroke="rgba(240, 201, 122, 0.22)"
+            strokeWidth="1"
+            strokeDasharray="4 6"
+            pointerEvents="none"
+          />
+          <g
+            data-globe-interactive="true"
+            onClick={() => {
+              if (dragRef.current.moved) return;
+              onOpenShelter?.();
+            }}
+            transform={`translate(${CX + radius + 36}, ${CY - radius * 0.56})`}
+            className="cursor-pointer"
+          >
+            <circle r={18} fill="rgba(240,201,122,0.12)" stroke="rgba(240,201,122,0.55)" strokeWidth="1" />
+            <circle r={11} fill="#f5e3ba" stroke="#9a6b2f" strokeWidth="1.2" />
+            <circle cx={4} cy={-3} r={2.2} fill="rgba(154,107,47,0.35)" />
+            <circle cx={-3} cy={3} r={1.6} fill="rgba(154,107,47,0.28)" />
+            <g transform="translate(0, 24)">
+              <rect
+                x={-60}
+                y={-9}
+                width={120}
+                height={18}
+                rx={6}
+                fill="rgba(18,13,9,0.92)"
+                stroke="rgba(240,201,122,0.75)"
+                strokeWidth="1"
+              />
+              <text textAnchor="middle" y={3} fill="#fff2cc" fontSize="9.5" fontWeight="700">
+                성좌의 틈 · 쉘터 위성
+              </text>
+            </g>
+          </g>
         </g>
       </svg>
 
