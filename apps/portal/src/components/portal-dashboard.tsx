@@ -15,6 +15,7 @@ import {
   Map as MapIcon,
   Play,
   RotateCcw,
+  ScrollText,
   Search,
   Settings,
   ShieldCheck,
@@ -23,6 +24,12 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import {
+  STORYBOARD_ACTS,
+  getCharacterById,
+  getCharactersByRealm,
+  type StoryRealmKey,
+} from "@compazplay/registry";
 import { updateMyStepProgress } from "@/app/roadmap/actions";
 import { CompassLogo } from "@/components/compass-logo";
 import { ExplorerStudyView } from "@/components/explorer-study-view";
@@ -73,7 +80,7 @@ interface PortalDashboardProps {
   supabaseConfigured: boolean;
 }
 
-type ModalKind = null | "astrolabe" | "shelter" | "globe" | "study" | "sites" | "roadmap";
+type ModalKind = null | "astrolabe" | "shelter" | "storyboard" | "globe" | "study" | "sites" | "roadmap";
 type RightPanelTab = "open" | "realms";
 type MapViewMode = "atlas2d" | "globe3d";
 
@@ -520,6 +527,18 @@ export function PortalDashboard({
   const selectedRealmState =
     realmStates.find((r) => r.realm.key === selectedRealmKey) ?? realmStates[0];
   const selectedBriefing = REALM_BRIEFINGS[selectedRealmKey];
+  const selectedRealmCharacters = useMemo(
+    () => getCharactersByRealm(selectedRealmKey as StoryRealmKey),
+    [selectedRealmKey]
+  );
+  const selectedStoryboardAct = useMemo(
+    () =>
+      STORYBOARD_ACTS.find((a) => a.realmKey === selectedRealmKey) ??
+      (REALM_REGION_BY_KEY[selectedRealmKey] === "infra"
+        ? STORYBOARD_ACTS.find((a) => a.actCode === "ACT V")
+        : undefined),
+    [selectedRealmKey]
+  );
 
   const primarySite = activeSites[0] ?? null;
   const openLaunchUrl =
@@ -1215,7 +1234,7 @@ export function PortalDashboard({
                     컴파즈 쉘터
                   </span>
                   <span className="block truncate text-[10px] text-[#cbb695]">
-                    탐험 중 소환 · 3단계 힌트 안식처
+                    별도 차원 · 쉼터 &amp; 3단계 힌트
                   </span>
                 </span>
               </span>
@@ -1340,6 +1359,11 @@ export function PortalDashboard({
               </div>
 
               <div className="flex items-center gap-1.5">
+                {selectedStoryboardAct && (
+                  <span className="rounded border border-[#f0c97a]/45 bg-[#d4a657]/18 px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#f0c97a]">
+                    {selectedStoryboardAct.actCode}
+                  </span>
+                )}
                 <span className="rounded border border-[#d4a657]/25 bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#e6dac3]">
                   {selectedRealmState.realm.name} · {selectedRealmState.realm.subject}
                 </span>
@@ -1362,6 +1386,30 @@ export function PortalDashboard({
               <p className="mt-1 text-xs sm:text-[14px] leading-relaxed text-[#e6dac3]">
                 {selectedBriefing.body}
               </p>
+              {selectedRealmCharacters.length > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-[#d4a657]/25 bg-white/[0.03] px-2.5 py-1.5 text-[11.5px]">
+                  <span className="font-bold text-[#f0c97a]">현지 멘토</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {selectedRealmCharacters.map((ch) => (
+                      <span
+                        key={ch.id}
+                        className="inline-flex items-center gap-1 rounded border border-[#d4a657]/30 bg-[#1f160f]/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-[#fdf2d6]"
+                        title={`${ch.role} — ${ch.specialty}`}
+                      >
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: ch.accentColor }}
+                        />
+                        <span>{ch.name}</span>
+                        <span className="text-[#b8a58b]">({ch.role})</span>
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-[#cbb695] italic">
+                    “{selectedRealmCharacters[0].quote}”
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Quick open continent pills + Action CTAs */}
@@ -1524,6 +1572,15 @@ export function PortalDashboard({
 
             <button
               type="button"
+              onClick={() => setActiveModal("storyboard")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+            >
+              <ScrollText className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <span>연대기</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setActiveModal("roadmap")}
               className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-3 py-2 text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
@@ -1570,6 +1627,7 @@ export function PortalDashboard({
                 <h2 className="font-display text-base sm:text-lg font-bold">
                   {activeModal === "astrolabe" && "아스트롤라베 환성 · 중앙 출항 관문 & 근교 답사"}
                   {activeModal === "shelter" && "별도 차원 · 컴파즈 쉘터 (쉼터 & 탐험 거점)"}
+                  {activeModal === "storyboard" && "컴파즈 대항해 연대기 · 공식 스토리보드 (Prologue ~ Act VI)"}
                   {activeModal === "globe" && "3D 지구본 · 컴파즈 세계 지도"}
                   {activeModal === "study" && "나의 서재 · 성장 기록 및 공인인증"}
                   {activeModal === "sites" && `연결된 교육 사이트 (${activeSites.length})`}
@@ -1591,6 +1649,89 @@ export function PortalDashboard({
                 <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-xs flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[var(--patina)] shrink-0" />
                   <span>{feedbackBanner}</span>
+                </div>
+              )}
+
+              {activeModal === "storyboard" && (
+                <div className="space-y-4">
+                  <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
+                    컴파즈(CompaZ) 세계의 공식 스토리보드입니다. 별도 차원 <strong>컴파즈 쉘터</strong>에서 나침반을 받아 중앙 해상 관문 <strong>아스트롤라베 환성</strong>에 입항하고, 근교 답사(Stage 1)를 거쳐 14대 기술 대륙(Act I ~ VI)으로 항해합니다.
+                  </p>
+                  <div className="space-y-3">
+                    {STORYBOARD_ACTS.map((act) => {
+                      const characters = act.characterIds
+                        .map((cid) => getCharacterById(cid))
+                        .filter((c): c is NonNullable<typeof c> => Boolean(c));
+                      return (
+                        <div
+                          key={act.actCode}
+                          className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="space-y-1.5 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-md bg-[#d4a657]/20 px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--primary)]">
+                                {act.actCode}
+                              </span>
+                              <h3 className="font-display text-sm sm:text-base font-bold">{act.title}</h3>
+                              <span className="text-xs text-[var(--fg-muted)]">· {act.realmName}</span>
+                            </div>
+                            <p className="text-xs text-[var(--fg-muted)] leading-relaxed">{act.summary}</p>
+                            {characters.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                {characters.map((ch) => (
+                                  <span
+                                    key={ch.id}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[11px]"
+                                    title={ch.quote}
+                                  >
+                                    <span
+                                      className="h-2 w-2 rounded-full"
+                                      style={{ backgroundColor: ch.accentColor }}
+                                    />
+                                    <strong className="font-semibold">{ch.name}</strong>
+                                    <span className="text-[var(--fg-muted)]">{ch.role}</span>
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="shrink-0">
+                            {act.actCode === "PROLOGUE" ? (
+                              <button
+                                type="button"
+                                onClick={() => setActiveModal("shelter")}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[var(--primary)] bg-[var(--primary)]/12 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[var(--primary)]/22 cursor-pointer"
+                              >
+                                <LampDesk className="h-3.5 w-3.5" />
+                                <span>쉘터 소환</span>
+                              </button>
+                            ) : act.actCode === "STAGE 1" ? (
+                              <Link
+                                href="/expedition/nearfield"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[var(--patina)] bg-[var(--patina-soft)] px-3 py-1.5 text-xs font-bold text-[var(--patina)] hover:brightness-110"
+                              >
+                                <Footprints className="h-3.5 w-3.5" />
+                                <span>근교 답사 이동</span>
+                              </Link>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleSelectRealm(act.realmKey as RealmKey, true);
+                                  setActiveModal(null);
+                                }}
+                                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-bold hover:border-[var(--primary)] hover:text-[var(--primary)] cursor-pointer"
+                              >
+                                <Compass className="h-3.5 w-3.5" />
+                                <span>지도에서 보기</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
