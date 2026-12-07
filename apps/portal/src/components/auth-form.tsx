@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
 import { PortalIntroOverlay } from "@/components/portal-intro-overlay";
-import { SLG_GATE_MENTOR } from "@/lib/slg-auth-data";
 import { clearHostOnlySupabaseCookies, createClient } from "@/lib/supabase/client";
 import type { SupportedOAuthProvider } from "@/lib/validators";
 
@@ -182,7 +181,7 @@ export function AuthForm({
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 42%, rgba(28, 20, 13, 0.52) 0%, rgba(15, 11, 8, 0.88) 68%, rgba(10, 7, 5, 0.97) 100%)",
+              "radial-gradient(ellipse at 50% 42%, rgba(28, 20, 13, 0.5) 0%, rgba(15, 11, 8, 0.88) 68%, rgba(10, 7, 5, 0.97) 100%)",
           }}
         />
         <div className="absolute inset-0 slg-tactical-grid opacity-55" />
@@ -225,7 +224,7 @@ export function AuthForm({
         </div>
       </header>
 
-      {/* Centered Clean SLG Title & Gate Login Console */}
+      {/* Centered Clean SLG Title & Brass Compass Login Console */}
       <main
         className={`relative z-20 flex-1 flex flex-col items-center justify-center px-4 py-6 sm:py-10 transition-opacity duration-300 ${
           introChecked && !introOpen ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -247,42 +246,218 @@ export function AuthForm({
           </p>
         </div>
 
-        {/* Focused SLG Character + Login Card */}
-        <div className="w-full max-w-[880px] relative flex items-end justify-center">
-          {/* Left Transparent Cutout Mentor Standing Organically Beside Gate Card */}
+        {/* Focused Antique Brass Compass + Login Card */}
+        <section className="w-full max-w-[840px] rounded-2xl border border-[#d4a657]/45 bg-[#120d09]/92 backdrop-blur-md shadow-[0_28px_70px_rgba(0,0,0,0.72)] relative overflow-hidden">
+          {/* Subtle Antique Brass Top Hairline */}
           <div
-            className="hidden lg:block absolute -left-4 bottom-0 w-[264px] h-[352px] pointer-events-none z-20"
-            aria-hidden="true"
-          >
-            <Image
-              src={SLG_GATE_MENTOR.portrait}
-              alt={`${SLG_GATE_MENTOR.name} ${SLG_GATE_MENTOR.title}`}
-              width={540}
-              height={720}
-              priority
-              className="slg-mentor-portrait w-full h-full"
-            />
-          </div>
+            className="absolute inset-x-0 top-0 h-[2px] pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(240,201,122,0.78) 38%, rgba(72,168,148,0.65) 75%, transparent 100%)",
+            }}
+          />
 
-          <section className="w-full lg:pl-[248px] rounded-2xl border border-[#d4a657]/45 bg-[#120d09]/92 backdrop-blur-md shadow-[0_28px_70px_rgba(0,0,0,0.72)] relative overflow-hidden">
-            {/* Subtle Antique Brass Top Hairline */}
-            <div
-              className="absolute inset-x-0 top-0 h-[2px] pointer-events-none"
-              style={{
-                background:
-                  "linear-gradient(90deg, transparent 0%, rgba(240,201,122,0.78) 38%, rgba(72,168,148,0.65) 75%, transparent 100%)",
-              }}
-            />
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Left: Antique Brass Astrolabe Compass Centerpiece */}
+            <div className="lg:col-span-5 relative flex flex-col items-center justify-center p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-[#d4a657]/22 bg-gradient-to-b from-[#1a130c]/95 via-[#150f0a]/95 to-[#100b07]/95 overflow-hidden">
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    "radial-gradient(circle at 50% 45%, rgba(212, 166, 87, 0.14) 0%, transparent 65%)",
+                }}
+              />
 
-            <div className="p-5 sm:p-7 space-y-5">
-              {/* Nameplate & Gate Lock Indicator */}
+              {/* Sculptural Brass Astrolabe Compass Dial */}
+              <div className="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
+                <svg
+                  viewBox="0 0 240 240"
+                  className="w-full h-full drop-shadow-[0_14px_30px_rgba(0,0,0,0.65)]"
+                  aria-label="컴파즈 앤티크 황동 나침반"
+                >
+                  <defs>
+                    <linearGradient id="gateBrassRing" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#f3cd7c" />
+                      <stop offset="48%" stopColor="#b58134" />
+                      <stop offset="100%" stopColor="#7a511c" />
+                    </linearGradient>
+                    <radialGradient id="gateDialFace" cx="50%" cy="42%" r="60%">
+                      <stop offset="0%" stopColor="#281d13" />
+                      <stop offset="72%" stopColor="#17100a" />
+                      <stop offset="100%" stopColor="#0f0a06" />
+                    </radialGradient>
+                    <linearGradient id="gateNeedleNorth" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#f6d78e" />
+                      <stop offset="100%" stopColor="#b88234" />
+                    </linearGradient>
+                    <linearGradient id="gateNeedleSouth" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#5cc5b0" />
+                      <stop offset="100%" stopColor="#245c51" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Outer Astrolabe Brass Bezel */}
+                  <circle
+                    cx="120"
+                    cy="120"
+                    r="112"
+                    fill="url(#gateDialFace)"
+                    stroke="url(#gateBrassRing)"
+                    strokeWidth="4.5"
+                  />
+                  <circle
+                    cx="120"
+                    cy="120"
+                    r="102"
+                    fill="none"
+                    stroke="rgba(240,201,122,0.34)"
+                    strokeWidth="1"
+                    strokeDasharray="2 4"
+                  />
+                  <circle
+                    cx="120"
+                    cy="120"
+                    r="84"
+                    fill="none"
+                    stroke="rgba(212,166,87,0.48)"
+                    strokeWidth="1.2"
+                  />
+                  <circle
+                    cx="120"
+                    cy="120"
+                    r="56"
+                    fill="none"
+                    stroke="rgba(72,168,148,0.34)"
+                    strokeWidth="1"
+                    strokeDasharray="3 4"
+                  />
+
+                  {/* 36 Degree Tick Marks */}
+                  {Array.from({ length: 36 }).map((_, idx) => {
+                    const deg = idx * 10;
+                    const isMajor = idx % 9 === 0;
+                    const isMid = idx % 3 === 0;
+                    const y1 = isMajor ? 15 : isMid ? 17 : 20;
+                    const y2 = 26;
+                    return (
+                      <line
+                        key={deg}
+                        x1="120"
+                        y1={y1}
+                        x2="120"
+                        y2={y2}
+                        stroke={isMajor ? "#f0c97a" : "rgba(212,166,87,0.45)"}
+                        strokeWidth={isMajor ? 2 : 1}
+                        transform={`rotate(${deg} 120 120)`}
+                      />
+                    );
+                  })}
+
+                  {/* Cardinal Letters */}
+                  <text
+                    x="120"
+                    y="42"
+                    textAnchor="middle"
+                    fontSize="13"
+                    fontWeight="700"
+                    fill="#f3cd7c"
+                    className="font-display"
+                  >
+                    N
+                  </text>
+                  <text
+                    x="120"
+                    y="207"
+                    textAnchor="middle"
+                    fontSize="11"
+                    fontWeight="600"
+                    fill="#8fb8ae"
+                    className="font-display"
+                  >
+                    S
+                  </text>
+                  <text
+                    x="200"
+                    y="124"
+                    textAnchor="middle"
+                    fontSize="11"
+                    fontWeight="600"
+                    fill="#c8b392"
+                    className="font-display"
+                  >
+                    E
+                  </text>
+                  <text
+                    x="40"
+                    y="124"
+                    textAnchor="middle"
+                    fontSize="11"
+                    fontWeight="600"
+                    fill="#c8b392"
+                    className="font-display"
+                  >
+                    W
+                  </text>
+
+                  {/* 8-Point Engraved Compass Star */}
+                  <g opacity="0.38">
+                    <polygon points="120,48 128,112 120,120 112,112" fill="#d4a657" />
+                    <polygon points="120,192 128,128 120,120 112,128" fill="#48a894" />
+                    <polygon points="192,120 128,128 120,120 128,112" fill="#d4a657" />
+                    <polygon points="48,120 112,128 120,120 112,112" fill="#d4a657" />
+                  </g>
+                  <g opacity="0.24" transform="rotate(45 120 120)">
+                    <polygon points="120,62 125,115 120,120 115,115" fill="#f0c97a" />
+                    <polygon points="120,178 125,125 120,120 115,125" fill="#f0c97a" />
+                    <polygon points="178,120 125,125 120,120 125,115" fill="#f0c97a" />
+                    <polygon points="62,120 115,125 120,120 115,115" fill="#f0c97a" />
+                  </g>
+
+                  {/* Precision Compass Needle */}
+                  <g transform="rotate(24 120 120)">
+                    <polygon
+                      points="120,44 130,120 120,112 110,120"
+                      fill="url(#gateNeedleNorth)"
+                    />
+                    <polygon
+                      points="120,196 130,120 120,128 110,120"
+                      fill="url(#gateNeedleSouth)"
+                    />
+                  </g>
+
+                  {/* Center Brass Hub Pin */}
+                  <circle
+                    cx="120"
+                    cy="120"
+                    r="11"
+                    fill="#1b130c"
+                    stroke="#f0c97a"
+                    strokeWidth="2.4"
+                  />
+                  <circle cx="120" cy="120" r="4.2" fill="#f3cd7c" />
+                </svg>
+              </div>
+
+              <div className="relative z-10 mt-5 text-center space-y-1.5">
+                <div className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#d4a657]">
+                  ASTROLABE COMPASS
+                </div>
+                <p className="font-display text-sm font-bold text-[#fdf7ea]">
+                  하나의 나침반으로 여는 컴파즈
+                </p>
+                <p className="text-[11px] leading-relaxed text-[#b8a58b] max-w-[230px]">
+                  계정 인증을 마치면 세계 지도와 탐험가의 서재가 열립니다.
+                </p>
+              </div>
+            </div>
+
+            {/* Right: Focused Login / Signup Form */}
+            <div className="lg:col-span-7 p-5 sm:p-7 space-y-5 flex flex-col justify-center">
+              {/* Header & Gate Lock Indicator */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#d4a657]/22">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gradient-to-r from-[#8f6127] to-[#c99546] text-[#171009] font-display text-xs font-extrabold tracking-wide shadow-sm">
                     <Compass className="w-3.5 h-3.5" />
-                    {SLG_GATE_MENTOR.name} · {SLG_GATE_MENTOR.title}
-                  </span>
-                  <span className="text-xs font-semibold text-[#f0c97a]">
                     {isLogin ? "탐험가 로그인" : "신규 탐험가 등록"}
                   </span>
                 </div>
@@ -292,21 +467,6 @@ export function AuthForm({
                   <span>로그인 후 세계 지도 개방</span>
                 </span>
               </div>
-
-              {/* Concise Greeting Line */}
-              <p className="text-xs sm:text-[13px] leading-relaxed text-[#efe5d4]">
-                {isLogin ? (
-                  <>
-                    “탐험가님, <span className="slg-hl">컴파즈(CompaZ)</span> 출정 관문에 오신 것을
-                    환영합니다. 계정을 확인하시면 즉시 세계 지도와 나의 서재로 안내해 드리겠습니다.”
-                  </>
-                ) : (
-                  <>
-                    “처음 오셨군요. <span className="slg-hl">탐험가 계정</span>을 등록하시면 컴파즈
-                    세계의 모든 대륙과 학습 기록을 하나의 계정으로 이어가실 수 있습니다.”
-                  </>
-                )}
-              </p>
 
               {/* Status / Error Strip */}
               <div
@@ -389,7 +549,7 @@ export function AuthForm({
 
               {/* Email / Password Form */}
               <form onSubmit={handleEmailSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-3">
                   <div>
                     <label
                       htmlFor="email"
@@ -471,8 +631,8 @@ export function AuthForm({
                 )}
               </p>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </main>
 
       {/* Subtle Footer Crest */}
