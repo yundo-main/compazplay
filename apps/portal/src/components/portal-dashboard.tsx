@@ -21,6 +21,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Trophy,
   X,
   ZoomIn,
   ZoomOut,
@@ -32,12 +33,14 @@ import {
   COMPAZ_SANCTUARY,
   COMPAZ_SHELTER,
   EXPLORATION_RANKS,
+  GUILD_CERT_TIERS,
   SANCTUARY_CERT_TIERS,
   getCharactersByRealm,
   getGuildByRealm,
   type GuildKey,
   type StoryRealmKey,
 } from "@compazplay/registry";
+import { RankingBoard } from "@/components/ranking-board";
 import { updateMyStepProgress } from "@/app/roadmap/actions";
 import { CompassLogo } from "@/components/compass-logo";
 import { ExplorerStudyView } from "@/components/explorer-study-view";
@@ -90,7 +93,7 @@ interface PortalDashboardProps {
   supabaseConfigured: boolean;
 }
 
-type ModalKind = null | "hq" | "shelter" | "guilds" | "globe" | "study" | "sites" | "roadmap";
+type ModalKind = null | "hq" | "shelter" | "guilds" | "ranking" | "globe" | "study" | "sites" | "roadmap";
 type RightPanelTab = "open" | "realms";
 type MapViewMode = "atlas2d" | "globe3d";
 
@@ -1619,6 +1622,15 @@ export function PortalDashboard({
 
             <button
               type="button"
+              onClick={() => setActiveModal("ranking")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a]/35 bg-[#d4a657]/12 px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold text-[#fff1cb] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/25 cursor-pointer whitespace-nowrap"
+            >
+              <Trophy className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <span>랭킹</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setActiveModal("guilds")}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
@@ -1674,7 +1686,8 @@ export function PortalDashboard({
                 <h2 className="font-display text-base sm:text-lg font-bold">
                   {activeModal === "hq" && `${COMPAZ_HQ.name} · ${COMPAZ_HQ.outerRingName} & ${COMPAZ_SANCTUARY.name}`}
                   {activeModal === "shelter" && `${COMPAZ_SHELTER.dimensionName} · ${COMPAZ_SHELTER.name}`}
-                  {activeModal === "guilds" && "5대 길드 전당 · 탐험 & 생츄어리 인증 등급"}
+                  {activeModal === "ranking" && "컴파즈 개인별 · 5대 길드별 종합 랭킹"}
+                  {activeModal === "guilds" && "5대 길드 전당 · 탐험 & 길드 & 생츄어리 인증 등급"}
                   {activeModal === "globe" && "3D 지구본 · 컴파즈 세계 지도"}
                   {activeModal === "study" && "나의 서재 · 성장 기록 및 공인인증"}
                   {activeModal === "sites" && `연결된 교육 사이트 (${activeSites.length})`}
@@ -1697,6 +1710,10 @@ export function PortalDashboard({
                   <CheckCircle2 className="w-4 h-4 text-[var(--patina)] shrink-0" />
                   <span>{feedbackBanner}</span>
                 </div>
+              )}
+
+              {activeModal === "ranking" && (
+                <RankingBoard supabaseConfigured={supabaseConfigured} />
               )}
 
               {activeModal === "guilds" && (
@@ -1780,7 +1797,7 @@ export function PortalDashboard({
                     })}
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 space-y-2">
                       <h4 className="font-display text-sm font-bold">탐험 등급 (개인 · 5단계)</h4>
                       <div className="flex flex-wrap gap-1.5">
@@ -1796,7 +1813,21 @@ export function PortalDashboard({
                       </div>
                     </div>
                     <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 space-y-2">
-                      <h4 className="font-display text-sm font-bold">생츄어리 인증 (길드별 · 4단계)</h4>
+                      <h4 className="font-display text-sm font-bold">길드 인증 (일반 · 3단계)</h4>
+                      <div className="flex flex-wrap gap-1.5">
+                        {GUILD_CERT_TIERS.map((t) => (
+                          <span
+                            key={t.key}
+                            className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs"
+                            title={`${t.englishName} (${t.mode})`}
+                          >
+                            <strong>{t.name}</strong>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 space-y-2">
+                      <h4 className="font-display text-sm font-bold">생츄어리 인증 (최상위)</h4>
                       <div className="flex flex-wrap gap-1.5">
                         {SANCTUARY_CERT_TIERS.map((t) => (
                           <span

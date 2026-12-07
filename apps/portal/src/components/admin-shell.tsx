@@ -13,6 +13,7 @@ import {
   Menu,
   MessageSquare,
   Network,
+  Trophy,
   Users,
   X,
 } from "lucide-react";
@@ -35,6 +36,7 @@ interface NavItem {
 
 const ADMIN_NAV_ITEMS: readonly NavItem[] = [
   { href: "/admin", label: "통합 관제 홈", icon: LayoutDashboard, exact: true },
+  { href: "/admin/ranking", label: "개인·길드 랭킹", icon: Trophy },
   { href: "/admin/users", label: "사용자 · 승인", icon: Users },
   { href: "/admin/classes", label: "반 · 진도 매트릭스", icon: BookOpen },
   { href: "/admin/ping9", label: "Ping9 과제 · 레슨", icon: Network },

@@ -390,16 +390,16 @@ export interface ExplorationRank {
   readonly condition: string;
 }
 
-/** 탐험 등급 (여행자 등급) — 길드와 무관한 개인 등급 · 조건은 초안 */
+/** 탐험 등급 (개인 · 1개) — 05-ranks.md 정본 */
 export const EXPLORATION_RANKS: readonly ExplorationRank[] = [
-  { tier: 1, key: "apprentice", name: "견습", englishName: "Apprentice", condition: "쉘터에서 나침반 수령" },
-  { tier: 2, key: "scout", name: "정찰", englishName: "Scout", condition: "근교 답사 완주" },
-  { tier: 3, key: "navigator", name: "항해사", englishName: "Navigator", condition: "기술 대륙 3곳 상륙" },
-  { tier: 4, key: "captain", name: "선장", englishName: "Captain", condition: "길드 의뢰 누적 완료" },
-  { tier: 5, key: "admiral", name: "제독", englishName: "Admiral", condition: "전 대륙 상륙" },
+  { tier: 1, key: "wanderer", name: "나그네", englishName: "Wanderer", condition: "쉘터에서 나침반 수령" },
+  { tier: 2, key: "traveler", name: "여행자", englishName: "Traveler", condition: "근교 답사 완주" },
+  { tier: 3, key: "explorer", name: "탐험가", englishName: "Explorer", condition: "기술 대륙 3곳 방문" },
+  { tier: 4, key: "pioneer", name: "개척자", englishName: "Pioneer", condition: "해역 3곳 이상에서 의뢰 완료" },
+  { tier: 5, key: "cartographer", name: "지도 제작자", englishName: "Cartographer", condition: "16대 대륙 모두 방문" },
 ] as const;
 
-export type CertMode = "auto" | "guild" | "online" | "offline";
+export type CertMode = "auto" | "guild" | "online" | "offline" | "stars" | "nomination";
 
 export interface SanctuaryCertTier {
   readonly tier: number;
@@ -410,12 +410,38 @@ export interface SanctuaryCertTier {
   readonly zoneId: string;
 }
 
-/** 생츄어리 인증 등급 — 길드별 공인 인증 */
-export const SANCTUARY_CERT_TIERS: readonly SanctuaryCertTier[] = [
+/** 길드 일반 인증 (아스트롤라베 환성 내 길드 전당 · 장인 시험장) */
+export const GUILD_CERT_TIERS: readonly SanctuaryCertTier[] = [
   { tier: 1, key: "novice", name: "견습", englishName: "Novice", mode: "auto", zoneId: "guild-hall" },
   { tier: 2, key: "member", name: "정회원", englishName: "Member", mode: "guild", zoneId: "guild-hall" },
   { tier: 3, key: "artisan", name: "장인", englishName: "Artisan", mode: "online", zoneId: "artisan-trial" },
-  { tier: 4, key: "master", name: "마스터", englishName: "Master", mode: "offline", zoneId: "master-chamber" },
+] as const;
+
+/** 생츄어리 최상위 인증 등급 (장인 이상 응시) */
+export const SANCTUARY_CERT_TIERS: readonly SanctuaryCertTier[] = [
+  { tier: 1, key: "master-1", name: "마스터 ★1", englishName: "Master ★1", mode: "offline", zoneId: "master-chamber" },
+  { tier: 2, key: "master-2", name: "마스터 ★2", englishName: "Master ★2", mode: "stars", zoneId: "hall-of-stars" },
+  { tier: 3, key: "master-3", name: "마스터 ★3", englishName: "Master ★3", mode: "stars", zoneId: "hall-of-stars" },
+  { tier: 4, key: "grandmaster", name: "그랜드마스터", englishName: "Grandmaster", mode: "nomination", zoneId: "grandmaster-hall" },
+] as const;
+
+export interface CompazSea {
+  readonly key: string;
+  readonly name: string;
+  readonly englishName: string;
+  readonly guildKey: GuildKey | null;
+  readonly accentColor: string;
+}
+
+/** 08-seas.md 바다 체계 (비나리아 대양 + 5대 해역 + 프로토콜라 해협) */
+export const COMPAZ_SEAS: readonly CompazSea[] = [
+  { key: "binaria", name: "비나리아 대양", englishName: "Binaria Ocean", guildKey: null, accentColor: "#f0c97a" },
+  { key: "secura", name: "시큐라 해", englishName: "Secura Sea", guildKey: "security", accentColor: "#7bd3f6" },
+  { key: "hexaris", name: "헥사리스 해", englishName: "Hexaris Sea", guildKey: "infra", accentColor: "#e6b86a" },
+  { key: "asciia", name: "아스키아 해", englishName: "Asciia Sea", guildKey: "frontend", accentColor: "#8ad7f5" },
+  { key: "boolia", name: "불리아 해", englishName: "Boolia Sea", guildKey: "fullstack", accentColor: "#f0c97a" },
+  { key: "langlia", name: "랑글리아 해", englishName: "Langlia Sea", guildKey: "data-ai", accentColor: "#7ee3ca" },
+  { key: "protocola", name: "프로토콜라 해협", englishName: "Protocola Strait", guildKey: null, accentColor: "#b8a58b" },
 ] as const;
 
 export function getGuildByKey(key: GuildKey): CompazGuild | undefined {
