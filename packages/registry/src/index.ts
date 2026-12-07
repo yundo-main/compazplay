@@ -210,6 +210,14 @@ export const STORYBOARD_ACTS: readonly StoryboardAct[] = [
     characterIds: ["orion"],
   },
   {
+    actCode: "STAGE 1",
+    title: "근교 답사 · 첫 발걸음 (육상 입문)",
+    realmKey: "shelter",
+    realmName: "아스트롤라베 환성 외곽 탐험로",
+    summary: "원양 대륙 원정 전, 석조 다리를 걸어 나침반 광장·봉화 등대 언덕·장인의 공방 터·여명 출항 부두를 답사하며 4대 분야를 가볍게 체험합니다.",
+    characterIds: ["orion"],
+  },
+  {
     actCode: "ACT I",
     title: "극지 통신선 복구",
     realmKey: "network",

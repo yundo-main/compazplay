@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Footprints,
   Globe2,
   Map as MapIcon,
   Play,
@@ -40,6 +41,10 @@ import {
   type RealmKey,
 } from "@/lib/explorer-world";
 import {
+  loadNearfieldState,
+  NEARFIELD_SPOTS,
+} from "@/lib/nearfield-expedition";
+import {
   AUTH_MODE_LABELS,
   CATEGORY_LABELS,
   VISIBILITY_LABELS,
@@ -63,8 +68,16 @@ interface PortalDashboardProps {
   supabaseConfigured: boolean;
 }
 
-type ModalKind = null | "globe" | "study" | "sites" | "roadmap";
+type ModalKind = null | "shelter" | "globe" | "study" | "sites" | "roadmap";
 type RightPanelTab = "open" | "realms";
+
+const OVERLAND_REALM_KEYS = new Set<RealmKey>(["linux", "data", "ml", "git"]);
+
+function getRealmLaunchLabel(realmKey: RealmKey, realmName: string): string {
+  return OVERLAND_REALM_KEYS.has(realmKey)
+    ? `${realmName} 내륙 답사하기`
+    : `${realmName} 상륙 · 출항하기`;
+}
 
 const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
 
@@ -154,6 +167,11 @@ export function PortalDashboard({
   const [dialogueVisible, setDialogueVisible] = useState(true);
   const [activeModal, setActiveModal] = useState<ModalKind>(null);
   const [introOpen, setIntroOpen] = useState(false);
+  const [nearfieldDoneCount, setNearfieldDoneCount] = useState(0);
+
+  useEffect(() => {
+    setNearfieldDoneCount(loadNearfieldState().completedSpots.length);
+  }, []);
 
   // Interactive Map Zoom & Pan (1.0x ~ 2.5x)
   const [mapZoom, setMapZoom] = useState(1);
@@ -535,14 +553,14 @@ export function PortalDashboard({
             type="button"
             onClick={() => {
               if (panDragRef.current.moved) return;
-              setActiveModal("study");
+              setActiveModal("shelter");
             }}
             style={{
               left: "50%",
               top: "46%",
               transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
             }}
-            title="컴파즈 쉘터 · 아스트롤라베 환성 (나의 서재 열기)"
+            title="컴파즈 쉘터 · 아스트롤라베 환성 (근교 답사 & 나의 서재 열기)"
             className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
           >
             <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
@@ -1035,6 +1053,14 @@ export function PortalDashboard({
               </div>
 
               <div className="flex items-center gap-2">
+                <Link
+                  href="/expedition/nearfield"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/50 bg-[#2a1d11]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                >
+                  <Footprints className="h-3.5 w-3.5" />
+                  <span>근교 답사 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
+                </Link>
+
                 {selectedRealmState.bundle && (
                   <button
                     type="button"
@@ -1053,7 +1079,7 @@ export function PortalDashboard({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110"
                   >
-                    <span>{selectedRealmState.realm.name} 출항하기</span>
+                    <span>{getRealmLaunchLabel(selectedRealmState.realm.key, selectedRealmState.realm.name)}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 ) : (
@@ -1092,6 +1118,17 @@ export function PortalDashboard({
           </button>
 
           <div className="flex items-center gap-1 rounded-xl border border-[#d4a657]/40 bg-[#120d0a]/94 p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md">
+            <Link
+              href="/expedition/nearfield"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a]/45 bg-[#9a6b2f]/25 px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#fff2cc] transition hover:border-[#f0c97a] hover:bg-[#9a6b2f]/40 whitespace-nowrap"
+            >
+              <Footprints className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <span>근교 답사</span>
+              <span className="hidden sm:inline rounded-full bg-[#48a894]/30 px-1.5 py-0.5 font-mono text-[10px] text-[#7ee3ca]">
+                {nearfieldDoneCount}/{NEARFIELD_SPOTS.length}
+              </span>
+            </Link>
+
             <button
               type="button"
               onClick={() => setActiveModal("globe")}
@@ -1168,7 +1205,8 @@ export function PortalDashboard({
               <div className="flex items-center gap-2.5">
                 <CompassLogo className="w-7 h-7" />
                 <h2 className="font-display text-base sm:text-lg font-bold">
-                  {activeModal === "globe" && "3D 지구본 · 탐험 세계 지도"}
+                  {activeModal === "shelter" && "컴파즈 쉘터 · 아스트롤라베 환성 거점 메뉴"}
+                  {activeModal === "globe" && "3D 지구본 · 컴파즈 세계 지도"}
                   {activeModal === "study" && "나의 서재 · 성장 기록 및 공인인증"}
                   {activeModal === "sites" && `연결된 교육 사이트 (${activeSites.length})`}
                   {activeModal === "roadmap" && "대륙 탐사 로드맵 & 단계 기록"}
@@ -1189,6 +1227,56 @@ export function PortalDashboard({
                 <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-xs flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[var(--patina)] shrink-0" />
                   <span>{feedbackBanner}</span>
+                </div>
+              )}
+
+              {activeModal === "shelter" && (
+                <div className="space-y-4">
+                  <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
+                    <strong>아스트롤라베 환성</strong> 한가운데의 <strong>컴파즈 쉘터</strong>입니다.
+                    원양 대륙으로 떠나기 전 가까운 땅을 걸으며 연습하거나, 나의 탐험 서재를 확인할 수 있습니다.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Link
+                      href="/expedition/nearfield"
+                      className="rounded-2xl border-2 border-[var(--primary)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-3 hover:shadow-md transition"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--patina-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--patina)]">
+                          <Footprints className="h-3.5 w-3.5" />
+                          <span>1단계 · 도보 육상 입문 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
+                        </div>
+                        <h3 className="font-display text-lg font-bold">근교 답사 떠나기</h3>
+                        <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
+                          석조 다리를 건너 나침반 광장, 봉화 등대 언덕(미니 터미널), 장인의 공방 터, 여명 출항 부두 4곳을 걸으며 3~5분 만에 가볍게 체험해 보세요.
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]">
+                        <span>근교 답사 지도로 이동</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal("study")}
+                      className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 text-left flex flex-col justify-between gap-3 hover:border-[var(--primary)] transition cursor-pointer"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--fg-muted)]">
+                          <BookOpen className="h-3.5 w-3.5" />
+                          <span>탐험 수첩 · 공인 인증</span>
+                        </div>
+                        <h3 className="font-display text-lg font-bold">나의 서재 열기</h3>
+                        <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
+                          탐험가 등급({studySummary.currentLevel.title}), 완료한 단계({studySummary.totalCompletedSteps}개), 획득한 인증서를 한곳에서 확인합니다.
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]">
+                        <span>나의 서재 보기 →</span>
+                      </span>
+                    </button>
+                  </div>
                 </div>
               )}
 

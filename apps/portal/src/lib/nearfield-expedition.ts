@@ -1,0 +1,237 @@
+export const NEARFIELD_STORAGE_KEY = "compazplay-nearfield-v1";
+
+export type NearfieldSpotId = "plaza" | "beacon-hill" | "workshop" | "dawn-pier";
+export type RecommendedTrackKey = "network" | "linux" | "sweng" | "data";
+
+export interface NearfieldSpot {
+  readonly id: NearfieldSpotId;
+  readonly order: number;
+  readonly name: string;
+  readonly shortLabel: string;
+  readonly terrainLabel: string;
+  readonly x: number;
+  readonly y: number;
+  readonly rewardBadge: string;
+  readonly headline: string;
+  readonly summary: string;
+}
+
+export const NEARFIELD_SPOTS: readonly NearfieldSpot[] = [
+  {
+    id: "plaza",
+    order: 1,
+    name: "나침반 광장",
+    shortLabel: "01 나침반 광장",
+    terrainLabel: "환성 석조 광장 · 도보",
+    x: 28,
+    y: 49,
+    rewardBadge: "탐험 수첩",
+    headline: "나침반 광장 · 컴파즈 4대 기술 감각 워밍업",
+    summary:
+      "아스트롤라베 환성의 석조 아치교를 건너 처음 밟는 땅입니다. 멀리 떠나기 전, 네트워크·터미널·설계·데이터가 현실에서 어떤 역할을 하는지 가볍게 몸풀기해 봅시다.",
+  },
+  {
+    id: "beacon-hill",
+    order: 2,
+    name: "봉화 등대 언덕",
+    shortLabel: "02 등대 언덕",
+    terrainLabel: "해안 초원 언덕 · 도보 등반",
+    x: 24,
+    y: 21,
+    rewardBadge: "신호 랜턴",
+    headline: "봉화 등대 언덕 · 첫 통신 & 쉘 명령어 체험",
+    summary:
+      "바람 부는 해안 언덕 위 석조 봉화대입니다. 아래 미니 터미널에 ping과 ls 명령어를 한 줄씩 입력해 등대 신호를 켜고, 남극 Ping9 기지와 쉘리아 리눅스의 감각을 미리 느껴 보세요.",
+  },
+  {
+    id: "workshop",
+    order: 3,
+    name: "장인의 공방 터",
+    shortLabel: "03 장인의 공방",
+    terrainLabel: "개울가 석조 공방 · 도보",
+    x: 53,
+    y: 29,
+    rewardBadge: "제도 나침반",
+    headline: "장인의 공방 터 · 설계 의사결정 & 데이터 이상치 찾기",
+    summary:
+      "물레방아가 도는 석조 공방입니다. 요구사항을 명확히 정하는 SW 설계 판단 1문제와, 기상 관측 수치에서 이상치를 골라내는 데이터 분석 1문제를 해결해 보세요.",
+  },
+  {
+    id: "dawn-pier",
+    order: 4,
+    name: "여명 출항 부두",
+    shortLabel: "04 여명 부두",
+    terrainLabel: "잔잔한 모래만 · 연안",
+    x: 76,
+    y: 56,
+    rewardBadge: "초보 탐험가 증명서",
+    headline: "여명 출항 부두 · 나의 첫 대륙 찾기 & 원정 출발",
+    summary:
+      "근교 도보 답사의 종착지이자 원양 탐험의 출발 부두입니다. 지금 가장 끌리는 탐험 스타일을 고르면 맞춤 첫 대륙을 추천하고, 초보 탐험가 증명서를 발급해 드립니다.",
+  },
+] as const;
+
+export interface NearfieldProgressState {
+  completedSpots: NearfieldSpotId[];
+  recommendedTrack: RecommendedTrackKey | null;
+  updatedAt: string | null;
+}
+
+export const EMPTY_NEARFIELD_STATE: NearfieldProgressState = {
+  completedSpots: [],
+  recommendedTrack: null,
+  updatedAt: null,
+};
+
+export interface TerminalCommandResult {
+  readonly output: string[];
+  readonly kind: "ping" | "ls" | "cat" | "pwd" | "help" | "whoami" | "unknown";
+}
+
+export function runNearfieldTerminalCommand(rawInput: string): TerminalCommandResult {
+  const trimmed = rawInput.trim();
+  const lower = trimmed.toLowerCase();
+
+  if (lower === "" || lower === "help") {
+    return {
+      kind: "help",
+      output: [
+        "사용 가능한 연습 명령어:",
+        "  ping 192.168.1.1   — 등대 게이트웨이 통신 응답 확인",
+        "  ls                 — 현재 언덕 기지 파일 목록 보기",
+        "  cat note.txt       — 오리온의 현장 메모 읽기",
+        "  pwd                — 현재 위치 확인",
+      ],
+    };
+  }
+
+  if (lower === "ping" || lower.startsWith("ping ")) {
+    const target = trimmed.split(/\s+/)[1] || "192.168.1.1";
+    return {
+      kind: "ping",
+      output: [
+        `PING ${target} (56 data bytes):`,
+        `64 bytes from ${target}: icmp_seq=1 ttl=64 time=1.4 ms`,
+        `64 bytes from ${target}: icmp_seq=2 ttl=64 time=1.1 ms`,
+        "✓ 등대 통신선이 정상 연결되었습니다!",
+      ],
+    };
+  }
+
+  if (lower === "ls" || lower.startsWith("ls ")) {
+    return {
+      kind: "ls",
+      output: ["compass.cfg   lighthouse.log   note.txt   routes/"],
+    };
+  }
+
+  if (lower === "pwd") {
+    return {
+      kind: "pwd",
+      output: ["/compaz/astrolabe-ring/beacon-hill"],
+    };
+  }
+
+  if (lower === "whoami") {
+    return {
+      kind: "whoami",
+      output: ["explorer@compaz-shelter"],
+    };
+  }
+
+  if (lower === "cat note.txt" || lower.startsWith("cat ")) {
+    return {
+      kind: "cat",
+      output: [
+        "[오리온의 메모] 훌륭합니다! 터미널에서 직접 입력해 본 첫 명령어가",
+        "남극 Ping9 기지와 쉘리아 리눅스 대륙으로 이어지는 열쇠입니다.",
+      ],
+    };
+  }
+
+  return {
+    kind: "unknown",
+    output: [`명령어를 찾을 수 없습니다: '${trimmed}' (help 를 입력해 보세요)`],
+  };
+}
+
+export interface ContinentRecommendation {
+  readonly key: RecommendedTrackKey;
+  readonly continentName: string;
+  readonly actionLabel: string;
+  readonly url: string;
+  readonly mentorName: string;
+  readonly reason: string;
+}
+
+export const CONTINENT_RECOMMENDATIONS: Record<RecommendedTrackKey, ContinentRecommendation> = {
+  network: {
+    key: "network",
+    continentName: "남극 Ping9 기지 (네트워크)",
+    actionLabel: "남극 Ping9 기지 상륙하기",
+    url: "https://ping9.compazplay.com",
+    mentorName: "한결 통신 대장 & 핑구",
+    reason:
+      "장비를 직접 연결하고 패킷이 오가는 원리를 눈으로 확인하는 실전 감각이 뛰어나시네요! 남극 Ping9 기지의 기초 등대 관측소부터 시작해 보세요.",
+  },
+  linux: {
+    key: "linux",
+    continentName: "쉘리아 대륙 (리눅스 쉘)",
+    actionLabel: "쉘리아 대륙 내륙 답사하기",
+    url: "https://linux.compazplay.com",
+    mentorName: "쉘리아 터미널 교관",
+    reason:
+      "명령어로 시스템을 직접 다루고 문제를 해결하는 성향에 딱 맞습니다! 쉘리아 대륙의 가상 리눅스 랩에서 10개 거점을 개척해 보세요.",
+  },
+  sweng: {
+    key: "sweng",
+    continentName: "청사진 군도 (SW 공학)",
+    actionLabel: "청사진 군도 상륙하기",
+    url: "https://sw.compazplay.com",
+    mentorName: "아르킴 수석 아키텍트 외 3인",
+    reason:
+      "전체 구조를 설계하고 요구사항·일정·품질의 균형을 잡는 전략가 기질이 보입니다! 청사진 군도 설계 길드에서 실무 의사결정을 경험해 보세요.",
+  },
+  data: {
+    key: "data",
+    continentName: "메트리카 평원 (데이터 분석)",
+    actionLabel: "메트리카 평원 내륙 답사하기",
+    url: "https://data.compazplay.com",
+    mentorName: "케플러 관측대장 외 3인",
+    reason:
+      "숫자 속 패턴과 근거를 찾아내는 관찰력이 돋보입니다! 메트리카 평원 관측 길드에서 EDA·통계·대시보드 여정을 시작해 보세요.",
+  },
+};
+
+export function loadNearfieldState(): NearfieldProgressState {
+  if (typeof window === "undefined") return EMPTY_NEARFIELD_STATE;
+  try {
+    const raw = window.localStorage.getItem(NEARFIELD_STORAGE_KEY);
+    if (!raw) return EMPTY_NEARFIELD_STATE;
+    const parsed = JSON.parse(raw) as Partial<NearfieldProgressState>;
+    const validIds = new Set<string>(NEARFIELD_SPOTS.map((s) => s.id));
+    const completedSpots = Array.isArray(parsed.completedSpots)
+      ? parsed.completedSpots.filter((id): id is NearfieldSpotId => validIds.has(String(id)))
+      : [];
+    const recommendedTrack =
+      parsed.recommendedTrack && parsed.recommendedTrack in CONTINENT_RECOMMENDATIONS
+        ? parsed.recommendedTrack
+        : null;
+    return {
+      completedSpots: Array.from(new Set(completedSpots)),
+      recommendedTrack,
+      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : null,
+    };
+  } catch {
+    return EMPTY_NEARFIELD_STATE;
+  }
+}
+
+export function saveNearfieldState(state: NearfieldProgressState): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(NEARFIELD_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage errors
+  }
+}
