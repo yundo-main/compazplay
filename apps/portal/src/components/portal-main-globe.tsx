@@ -560,12 +560,12 @@ export function PortalMainGlobe({
           <ellipse
             cx={CX}
             cy={CY}
-            rx={radius + 54}
-            ry={radius * 0.72}
+            rx={Math.min(radius + 44, 340)}
+            ry={Math.min(radius * 0.68, 225)}
             transform={`rotate(-18 ${CX} ${CY})`}
             fill="none"
-            stroke="rgba(240, 201, 122, 0.22)"
-            strokeWidth="1"
+            stroke="rgba(255, 243, 204, 0.34)"
+            strokeWidth="1.2"
             strokeDasharray="4 6"
             pointerEvents="none"
           />
@@ -575,25 +575,26 @@ export function PortalMainGlobe({
               if (dragRef.current.moved) return;
               onOpenShelter?.();
             }}
-            transform={`translate(${CX + radius * 0.88}, ${CY - radius * 0.86})`}
+            transform={`translate(${CX + Math.min(radius + 34, 310) * 0.82}, ${CY - Math.min(radius + 34, 310) * 0.64})`}
             className="cursor-pointer"
           >
-            <circle r={18} fill="rgba(240,201,122,0.16)" stroke="rgba(240,201,122,0.7)" strokeWidth="1.2" />
-            <circle r={11} fill="#f5e3ba" stroke="#9a6b2f" strokeWidth="1.2" />
-            <circle cx={4} cy={-3} r={2.2} fill="rgba(154,107,47,0.35)" />
-            <circle cx={-3} cy={3} r={1.6} fill="rgba(154,107,47,0.28)" />
-            <g transform="translate(0, 24)">
+            <circle r={26} fill="rgba(255,243,204,0.16)" stroke="rgba(240,201,122,0.75)" strokeWidth="1.2" strokeDasharray="3 3" />
+            <circle r={15} fill="#fff3cc" stroke="#b9873d" strokeWidth="1.6" />
+            <path d="M 4 -12 A 13 13 0 0 1 4 12 A 10 10 0 0 0 4 -12 Z" fill="rgba(154,107,47,0.22)" />
+            <circle cx={-4} cy={-4} r={2.6} fill="rgba(154,107,47,0.3)" />
+            <circle cx={3} cy={4} r={1.8} fill="rgba(154,107,47,0.25)" />
+            <g transform="translate(0, 32)">
               <rect
-                x={-60}
-                y={-9}
-                width={120}
-                height={18}
-                rx={6}
-                fill="rgba(18,13,9,0.92)"
-                stroke="rgba(240,201,122,0.85)"
-                strokeWidth="1"
+                x={-68}
+                y={-10}
+                width={136}
+                height={20}
+                rx={7}
+                fill="rgba(16,11,8,0.95)"
+                stroke="#f0c97a"
+                strokeWidth="1.2"
               />
-              <text textAnchor="middle" y={3} fill="#fff2cc" fontSize="9.5" fontWeight="700">
+              <text textAnchor="middle" y={3.5} fill="#fff5d6" fontSize="10.5" fontWeight="700">
                 성좌의 틈 · 쉘터 위성
               </text>
             </g>

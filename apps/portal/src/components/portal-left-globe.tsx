@@ -515,6 +515,13 @@ export function PortalLeftGlobe({
             <circle cx={CX} cy={CY} r={R} fill="url(#mini-globe-sheen)" style={{ pointerEvents: "none" }} />
             <circle cx={CX} cy={CY} r={R} fill="url(#mini-globe-rim-shade)" style={{ pointerEvents: "none" }} />
           </g>
+
+          {/* Orbiting Shelter Moon Satellite (성좌의 틈) on Mini Globe */}
+          <g transform={`translate(${CX + R + 2}, ${CY - R + 4})`} style={{ pointerEvents: "none" }}>
+            <circle r={10} fill="rgba(255,243,204,0.18)" stroke="rgba(240,201,122,0.7)" strokeWidth="0.9" strokeDasharray="2 2" />
+            <circle r={5.8} fill="#fff3cc" stroke="#9a6b2f" strokeWidth="1" />
+            <circle cx={-1.5} cy={-1.2} r={1.1} fill="rgba(154,107,47,0.3)" />
+          </g>
         </svg>
       </div>
 

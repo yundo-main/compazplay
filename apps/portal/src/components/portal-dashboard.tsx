@@ -13,6 +13,7 @@ import {
   Globe2,
   LampDesk,
   Map as MapIcon,
+  Moon,
   Play,
   RotateCcw,
   ScrollText,
@@ -802,19 +803,23 @@ export function PortalDashboard({
               setActiveModal("shelter");
             }}
             style={{
-              left: "25%",
-              top: "13%",
+              left: "61%",
+              top: "17%",
               transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
             }}
             title="쉘터 위성 · 성좌의 틈 (지구본 궤도를 도는 달 · 3단계 힌트 · 나의 서재)"
-            className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
+            className="absolute z-20 flex flex-col items-center gap-1.5 cursor-pointer group"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f5e3ba]/85 bg-gradient-to-br from-[#342619] to-[#17110b] shadow-[0_0_18px_rgba(240,201,122,0.45)] transition group-hover:scale-105">
-              <LampDesk className="h-4 w-4 text-[#f0c97a]" />
+            <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-[#f0c97a]/75 bg-[#f0c97a]/10 shadow-[0_0_28px_rgba(255,243,204,0.45)] transition group-hover:scale-110">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#fff3cc] bg-gradient-to-br from-[#fff5d6] via-[#f0c97a] to-[#a97832] shadow-[0_0_14px_rgba(255,243,204,0.85)]">
+                <Moon className="h-4 w-4 text-[#231911]" />
+              </span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-[#f0c97a]/55 bg-[#140f0b]/92 px-2 py-0.5 text-[10.5px] font-bold text-[#fff2cc] shadow-lg whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#f0c97a] bg-[#140f0b]/95 px-2.5 py-0.5 text-[11px] font-bold text-[#fff5d6] shadow-[0_6px_18px_rgba(0,0,0,0.75)] whitespace-nowrap">
               <span>성좌의 틈</span>
-              <span className="rounded bg-[#f0c97a]/20 px-1 text-[9px] text-[#f0c97a]">쉘터 위성</span>
+              <span className="rounded bg-[#f0c97a]/25 px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#f0c97a]">
+                쉘터 위성
+              </span>
             </span>
           </button>
 
