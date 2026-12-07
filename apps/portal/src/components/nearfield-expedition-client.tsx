@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Compass,
   Footprints,
+  LampDesk,
   MapPin,
   RotateCcw,
   Sparkles,
@@ -282,6 +283,14 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5">
+          <Link
+            href="/shelter?from=nearfield&return=%2Fexpedition%2Fnearfield"
+            title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 힌트 확인"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#f0c97a]/65 bg-[#332312]/90 px-2.5 py-1.5 text-[11px] font-bold text-[#fff1cb] transition hover:border-[#f0c97a] hover:bg-[#473119]"
+          >
+            <LampDesk className="h-3.5 w-3.5 text-[#f0c97a]" />
+            <span>쉘터 소환 (힌트)</span>
+          </Link>
           <button
             type="button"
             onClick={() => setDialogueOpen((v) => !v)}

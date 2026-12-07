@@ -387,9 +387,11 @@ function renderUserBar(user, supabase) {
   }
 
   const name = getDisplayName(user);
+  const shelterUrl = `${PORTAL_URL}/shelter?from=sw&return=${encodeURIComponent(window.location.href)}`;
   bar.innerHTML = `
     <span class="cp-dot" aria-hidden="true"></span>
     <span class="cp-name" title="${user.email || name}">${name}</span>
+    <a class="cp-sso-shelter-link" href="${shelterUrl}" target="compaz-shelter" rel="noopener noreferrer" title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 SW 힌트 확인" style="border-color:rgba(154,107,47,0.7);background:rgba(154,107,47,0.14);color:var(--primary,#9a6b2f);">✦ 쉘터 힌트</a>
     <a class="cp-sso-portal-link" href="${PORTAL_URL}" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기"><img src="/assets/compaz-icon.png" alt="" /><span>포털</span></a>
     <button type="button" id="cp-sso-signout">로그아웃</button>
   `;

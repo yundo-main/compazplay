@@ -304,6 +304,20 @@ function SimPlayer({ lesson, nextLesson, session, onExit, onSignOut, onPassed, o
               topbarEnd={
                 <div className="edu-tb">
                   {/* 문제 풀이 중엔 내보내기·가져오기를 막는다 — 완성된 토폴로지를 불러와 제출하는 우회를 막음 (E6.45). 자유 연습에선 열려 있다 */}
+                  <a
+                    href={`${PORTAL_URL}/shelter?from=ping9&return=${encodeURIComponent(window.location.href)}`}
+                    target="compaz-shelter"
+                    rel="noopener noreferrer"
+                    className="edu-tb-btn"
+                    style={{
+                      borderColor: "rgba(240, 184, 75, 0.72)",
+                      color: "#ffe8b0",
+                      textDecoration: "none",
+                    }}
+                    title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 힌트 확인"
+                  >
+                    ✦ 쉘터 힌트
+                  </a>
                   <button type="button" className="edu-tb-btn" onClick={() => setBriefOpen((open) => !open)}>
                     {briefOpen ? "과제 닫기" : "과제 보기"}
                   </button>
@@ -374,6 +388,21 @@ function QuizPlayer({ lesson, nextLesson, session, onExit, onPassed, onNext }: P
         <b className="edu-tb-title">{lesson.title}</b>
         {lesson.level !== undefined && <i className={`edu-level lvl-${lesson.level}`}>{LEVEL_LABELS[lesson.level] ?? lesson.level}</i>}
         {lesson.minutes !== undefined && <span className="edu-tb-minutes">~{lesson.minutes}분</span>}
+        <a
+          href={`${PORTAL_URL}/shelter?from=ping9&return=${encodeURIComponent(window.location.href)}`}
+          target="compaz-shelter"
+          rel="noopener noreferrer"
+          className="edu-tb-btn"
+          style={{
+            marginLeft: "auto",
+            borderColor: "rgba(240, 184, 75, 0.72)",
+            color: "#ffe8b0",
+            textDecoration: "none",
+          }}
+          title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 힌트 확인"
+        >
+          ✦ 쉘터 힌트
+        </a>
       </div>
       <div className="edu-quiz-body">
         <div className="edu-quiz-panel">

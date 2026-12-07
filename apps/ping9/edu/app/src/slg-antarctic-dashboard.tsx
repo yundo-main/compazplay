@@ -403,6 +403,20 @@ export function AntarcticSlgDashboard({
 
         {/* 우측 컨트롤 */}
         <div className="p9-slg-top-actions">
+          <a
+            href={`${PORTAL_URL}/shelter?from=ping9&return=${encodeURIComponent(window.location.href)}`}
+            target="compaz-shelter"
+            rel="noopener noreferrer"
+            className="p9-slg-hud-btn"
+            style={{
+              borderColor: "rgba(240, 184, 75, 0.72)",
+              color: "#ffe9b5",
+              textDecoration: "none",
+            }}
+            title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 단계별 힌트 보기"
+          >
+            ✦ 쉘터 힌트
+          </a>
           <button
             type="button"
             className="p9-slg-hud-btn"

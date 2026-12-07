@@ -51,7 +51,8 @@ export const COMPAZ_HUB = {
   shortLabel: "쉘터",
   badge: "SHELTER",
   subtitle: "컴파즈 세계 · 아스트롤라베 환성",
-  tagline: "컴파즈 세계 정중앙 아스트롤라베 환성 안에서 초보 탐험가가 첫 항해를 준비하는 베이스캠프",
+  shelterPath: "/shelter",
+  tagline: "컴파즈 세계 정중앙 아스트롤라베 환성 안에서 탐험 중 포털로 소환해 단계별 힌트를 얻고 재정비하는 안식처",
 } as const;
 
 export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [

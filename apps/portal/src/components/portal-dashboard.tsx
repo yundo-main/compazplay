@@ -11,6 +11,7 @@ import {
   Compass,
   Footprints,
   Globe2,
+  LampDesk,
   Map as MapIcon,
   Play,
   RotateCcw,
@@ -890,6 +891,27 @@ export function PortalDashboard({
         </div>
 
         <div className="portal-slg-scroll max-h-[268px] overflow-y-auto p-2 flex flex-col gap-1.5">
+          {rightTab === "open" && (
+            <Link
+              href="/shelter"
+              className="flex items-center justify-between gap-2 rounded-lg border border-[#f0c97a]/55 bg-gradient-to-r from-[#2c1f11]/90 to-[#1a130c]/90 px-2.5 py-2 text-left transition hover:border-[#f0c97a] hover:brightness-110"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <LampDesk className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-bold text-[#fff3d2]">
+                    컴파즈 쉘터
+                  </span>
+                  <span className="block truncate text-[10px] text-[#cbb695]">
+                    탐험 중 소환 · 3단계 힌트 안식처
+                  </span>
+                </span>
+              </span>
+              <span className="shrink-0 rounded bg-[#d4a657]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#f0c97a]">
+                힌트실 →
+              </span>
+            </Link>
+          )}
           {rightTab === "open"
             ? activeSites.map((site) => {
                 let host = site.url;
@@ -1054,6 +1076,14 @@ export function PortalDashboard({
 
               <div className="flex items-center gap-2">
                 <Link
+                  href="/shelter"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#f0c97a]/55 bg-[#2d2011]/92 px-3 py-1.5 text-xs font-semibold text-[#fff1cb] transition hover:border-[#f0c97a]"
+                >
+                  <LampDesk className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <span>쉘터 힌트</span>
+                </Link>
+
+                <Link
                   href="/expedition/nearfield"
                   className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/50 bg-[#2a1d11]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
                 >
@@ -1106,11 +1136,8 @@ export function PortalDashboard({
         <div className="flex items-center gap-2 pointer-events-auto">
           <button
             type="button"
-            onClick={() => {
-              setActiveModal(null);
-              setDialogueVisible(true);
-            }}
-            title="컴파즈 쉘터 안내관 브리핑 열기"
+            onClick={() => setActiveModal("shelter")}
+            title="컴파즈 쉘터 열기 (탐험 힌트 소환실 · 근교 답사 · 나의 서재)"
             className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] flex-col items-center justify-center rounded-full border-2 border-[#f0c97a] bg-gradient-to-b from-[#c99244] via-[#7c501d] to-[#3c240c] text-[#fff9eb] font-display text-xs sm:text-[13px] font-bold shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 hover:brightness-110 cursor-pointer shrink-0"
           >
             <Compass className="h-4 w-4 mb-0.5" />
@@ -1234,12 +1261,32 @@ export function PortalDashboard({
                 <div className="space-y-4">
                   <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
                     <strong>아스트롤라베 환성</strong> 한가운데의 <strong>컴파즈 쉘터</strong>입니다.
-                    원양 대륙으로 떠나기 전 가까운 땅을 걸으며 연습하거나, 나의 탐험 서재를 확인할 수 있습니다.
+                    탐험 중 막혔을 때 포털로 소환해 <strong>단계별 힌트</strong>를 얻거나, 원양 출항 전 근교 답사와 나의 서재를 이용할 수 있습니다.
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <Link
+                      href="/shelter"
+                      className="rounded-2xl border-2 border-[var(--primary)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-3 hover:shadow-md transition"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary)]/15 px-2.5 py-0.5 text-[11px] font-bold text-[var(--primary)]">
+                          <LampDesk className="h-3.5 w-3.5" />
+                          <span>포털 소환 · 3단계 힌트실</span>
+                        </div>
+                        <h3 className="font-display text-lg font-bold">컴파즈 쉘터 힌트실</h3>
+                        <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
+                          Ping9·리눅스·SW·데이터·근교 답사 중 막혔을 때 정답 스포일러 없이 1→2→3단계 실마리를 확인하고 바로 복귀합니다.
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]">
+                        <span>컴파즈 쉘터 입장</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </Link>
+
                     <Link
                       href="/expedition/nearfield"
-                      className="rounded-2xl border-2 border-[var(--primary)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-3 hover:shadow-md transition"
+                      className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-3 hover:border-[var(--primary)] hover:shadow-md transition"
                     >
                       <div className="space-y-1.5">
                         <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--patina-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--patina)]">
@@ -1248,7 +1295,7 @@ export function PortalDashboard({
                         </div>
                         <h3 className="font-display text-lg font-bold">근교 답사 떠나기</h3>
                         <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                          석조 다리를 건너 나침반 광장, 봉화 등대 언덕(미니 터미널), 장인의 공방 터, 여명 출항 부두 4곳을 걸으며 3~5분 만에 가볍게 체험해 보세요.
+                          석조 다리를 건너 나침반 광장, 봉화 등대 언덕(미니 터미널), 장인의 공방 터, 여명 출항 부두 4곳을 걸으며 3~5분 만에 체험해 보세요.
                         </p>
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]">

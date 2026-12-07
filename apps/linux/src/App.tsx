@@ -397,8 +397,18 @@ export function App() {
           })}
         </nav>
 
-        {/* Right Controls: Progress, SSO User Pill, Theme Toggle, Inspector Toggle */}
+        {/* Right Controls: Progress, Shelter Summon, User Pill, Theme Toggle, Inspector Toggle */}
         <div className="flex items-center gap-2">
+          <a
+            href={`${auth.portalUrl.replace(/\/+$/, '')}/shelter?from=linux&return=${encodeURIComponent(window.location.href)}`}
+            target="compaz-shelter"
+            rel="noopener noreferrer"
+            title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 리눅스 힌트 확인"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--primary)]/60 bg-[var(--primary)]/14 px-2.5 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:border-[var(--primary)] hover:bg-[var(--primary)]/24"
+          >
+            <Compass className="h-3.5 w-3.5" strokeWidth={1.9} />
+            <span>쉘터 힌트</span>
+          </a>
           <div className="hidden items-center gap-2.5 lg:flex">
             <div className="text-right">
               <div className="font-mono text-xs font-semibold text-[var(--patina)] tabular-nums">
