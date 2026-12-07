@@ -1,0 +1,148 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Activity,
+  Award,
+  BookOpen,
+  Compass,
+  Globe,
+  LayoutDashboard,
+  Menu,
+  MessageSquare,
+  Network,
+  Users,
+  X,
+} from "lucide-react";
+import { CompassLogo } from "@/components/compass-logo";
+
+interface AdminShellProps {
+  isAdmin: boolean;
+  isTeacher: boolean;
+  userEmail: string;
+  children: React.ReactNode;
+}
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  adminOnly?: boolean;
+  exact?: boolean;
+}
+
+const ADMIN_NAV_ITEMS: readonly NavItem[] = [
+  { href: "/admin", label: "통합 관제 홈", icon: LayoutDashboard, exact: true },
+  { href: "/admin/users", label: "사용자 · 승인", icon: Users },
+  { href: "/admin/classes", label: "반 · 진도 매트릭스", icon: BookOpen },
+  { href: "/admin/ping9", label: "Ping9 과제 · 레슨", icon: Network },
+  { href: "/admin/trainees", label: "전 대륙 교육생 관제", icon: Activity },
+  { href: "/admin/roadmaps", label: "로드맵 · 길드 인증", icon: Award },
+  { href: "/admin/community", label: "공지사항 · Q&A", icon: MessageSquare },
+  { href: "/admin/sites", label: "사이트 · 접속 로그", icon: Globe, adminOnly: true },
+];
+
+export function AdminShell({
+  isAdmin,
+  isTeacher,
+  userEmail,
+  children,
+}: AdminShellProps) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const visibleItems = ADMIN_NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+  const roleLabel = isAdmin ? "총괄 관리자" : isTeacher ? "담당 교사" : "스태프";
+
+  const isActive = (item: NavItem) => {
+    if (item.exact) return pathname === item.href;
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  };
+
+  return (
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col lg:flex-row">
+      {/* Mobile Top Bar */}
+      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
+        <div className="flex items-center gap-2">
+          <CompassLogo className="w-7 h-7" />
+          <div className="leading-tight">
+            <div className="font-display text-sm font-bold">컴파즈 통합 관리자</div>
+            <div className="text-[11px] text-[var(--fg-muted)]">{roleLabel}</div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-xs font-semibold hover:border-[var(--primary)]"
+          >
+            <Compass className="w-3.5 h-3.5 text-[var(--primary)]" />
+            <span>세계 지도</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] p-1.5"
+            aria-label="관리자 메뉴 열기"
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Sidebar */}
+      <aside
+        className={`${
+          mobileOpen ? "block" : "hidden"
+        } lg:block w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[var(--border)] bg-[var(--surface)] flex flex-col`}
+      >
+        <div className="hidden lg:flex items-center gap-2.5 border-b border-[var(--border)] px-4 py-4">
+          <CompassLogo className="w-8 h-8 shrink-0" />
+          <div className="min-w-0">
+            <div className="font-display text-sm font-bold truncate">컴파즈 통합 관리자</div>
+            <div className="text-[11px] text-[var(--fg-muted)] truncate">{userEmail}</div>
+          </div>
+        </div>
+
+        <div className="px-3 pt-3 pb-1 hidden lg:flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--primary)]">
+            {roleLabel}
+          </span>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--fg-muted)] hover:text-[var(--primary)]"
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span>세계 지도 →</span>
+          </Link>
+        </div>
+
+        <nav className="p-2.5 space-y-1 flex-1" aria-label="통합 관리자 메뉴">
+          {visibleItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                  active
+                    ? "border border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]"
+                    : "border border-transparent text-[var(--fg-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 min-w-0">{children}</div>
+    </div>
+  );
+}
