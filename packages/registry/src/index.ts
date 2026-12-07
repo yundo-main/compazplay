@@ -29,15 +29,6 @@ export interface CompazCharacter {
   readonly accentColor: string;
 }
 
-export interface StoryboardAct {
-  readonly actCode: string;
-  readonly title: string;
-  readonly realmKey: StoryRealmKey;
-  readonly realmName: string;
-  readonly summary: string;
-  readonly characterIds: readonly string[];
-}
-
 export const COMPAZ_WORLD = {
   id: "compaz",
   name: "컴파즈",
@@ -46,6 +37,22 @@ export const COMPAZ_WORLD = {
   tagline: "중세의 나침반과 현대의 기술 대륙이 하나의 바다로 이어진 탐험 세계",
 } as const;
 
+/** 컴파즈 본부 — 물질계 아스트롤라베 환성 중심의 거점 */
+export const COMPAZ_HQ = {
+  id: "compaz-hq",
+  worldName: "컴파즈",
+  name: "컴파즈 본부",
+  englishName: "CompaZ HQ",
+  shortLabel: "본부",
+  badge: "HQ",
+  location: "아스트롤라베 환성 중심",
+  outerRingName: "아스트롤라베 환성",
+  outerRingEnglishName: "Astrolabe Ring",
+  services: ["길드 등록", "의뢰 게시판", "항로 안내"],
+  tagline: "아스트롤라베 환성 중심에서 길드 등록과 의뢰를 맡고, 근교 답사와 컴파즈 생츄어리로 이어지는 세계의 본부",
+} as const;
+
+/** 컴파즈 쉘터 — 지구본 궤도를 도는 위성(성좌의 틈) 안의 별도 공간 */
 export const COMPAZ_HUB = {
   id: "compaz-shelter",
   worldName: "컴파즈",
@@ -53,11 +60,53 @@ export const COMPAZ_HUB = {
   englishName: "CompaZ Shelter",
   outerRingName: "아스트롤라베 환성",
   outerRingEnglishName: "Astrolabe Ring",
+  dimensionName: "성좌의 틈",
+  dimensionEnglishName: "Astral Fold",
+  bodyType: "moon",
+  mapDisplay: "orbit",
+  portalName: "귀환 포털",
+  portalEnglishName: "Return Portal",
   shortLabel: "쉘터",
   badge: "SHELTER",
-  subtitle: "컴파즈 세계 · 아스트롤라베 환성",
+  subtitle: "컴파즈 세계 · 쉘터 위성 성좌의 틈",
   shelterPath: "/shelter",
-  tagline: "컴파즈 세계 정중앙 아스트롤라베 환성 안에서 탐험 중 포털로 소환해 단계별 힌트를 얻고 재정비하는 안식처",
+  tagline: "지구본 궤도를 도는 위성 성좌의 틈 안의 안식처. 어디서든 귀환 포털을 열어 다녀오며 단계별 힌트를 얻고 재정비합니다",
+} as const;
+
+/** COMPAZ_HUB의 명시적 별칭 */
+export const COMPAZ_SHELTER = COMPAZ_HUB;
+
+/** 컴파즈 생츄어리 — 본부 안 인증 기관 (내부 지도) */
+export const COMPAZ_SANCTUARY = {
+  id: "compaz-sanctuary",
+  name: "컴파즈 생츄어리",
+  englishName: "CompaZ Sanctuary",
+  parentId: "compaz-hq",
+  mapMode: "interior",
+  tagline: "컴파즈 본부 안의 인증 기관. 들어서면 내부 지도로 전환되어 구역 사이를 이동합니다",
+  zones: [
+    { id: "guild-hall", name: "길드 전당", englishName: "Guild Hall", summary: "5대 길드 홀 · 의뢰 수락 · 등급 확인" },
+    { id: "artisan-trial", name: "장인 시험장", englishName: "Artisan Trial", summary: "장인 등급 온라인 인증" },
+    { id: "master-chamber", name: "마스터 인증실", englishName: "Master Chamber", summary: "마스터 등급 오프라인 인증" },
+  ],
+} as const;
+
+/** 근교 답사 — 본부에서 출발하는 도보 입문 (Python · SQL 포함) */
+export const COMPAZ_NEARFIELD = {
+  id: "nearfield",
+  name: "근교 답사",
+  englishName: "Nearfield Expedition",
+  parentId: "compaz-hq",
+  path: "/expedition/nearfield",
+  reward: "초보 탐험가 증명서",
+  sites: [
+    { id: "compass-plaza", name: "나침반 광장", summary: "출발 집결지 · 탐험 기본기" },
+    { id: "beacon-hill", name: "봉화 등대 언덕", summary: "미니 터미널 체험" },
+    { id: "artisan-yard", name: "장인의 공방 터", summary: "설계 · 데이터 맛보기" },
+    { id: "dawn-pier", name: "여명 출항 부두", summary: "성향 진단 · 길드 추천" },
+    { id: "pythonia-workshop", name: "피토니아 공방", realmKey: "python", summary: "Python 기초" },
+    { id: "tabula-archive", name: "타불라 서고", realmKey: "sql", summary: "SQL 기초" },
+  ],
 } as const;
 
 export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
@@ -70,7 +119,7 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
     role: "컴파즈 쉘터 수석 안내관",
     specialty: "초보 탐험가 온보딩 · 전 대륙 항로 안내 · 서재 기록 관리",
     quote: "첫 항해가 막막해도 괜찮습니다. 컴파즈 쉘터에서 나침반을 맞추고 한 걸음씩 출항해 봅시다.",
-    bio: "컴파즈 쉘터를 지키는 따뜻한 선배 탐험가이자 수석 안내관. 초보 탐험가가 안전하게 기초를 다지고 원하는 기술 대륙으로 나아가도록 안내합니다.",
+    bio: "이면 차원 성좌의 틈 속 컴파즈 쉘터를 지키는 따뜻한 선배 탐험가이자 수석 안내관. 초보 탐험가가 안전하게 기초를 다지고 원하는 기술 대륙으로 나아가도록 안내합니다.",
     portraitPath: "/images/guide-orion.png",
     accentColor: "#d4a657",
   },
@@ -106,10 +155,10 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
     englishName: "Archim",
     realmKey: "sweng",
     realmName: "청사진 군도 · 본성",
-    role: "수석 아키텍트 · 총괄 전략가",
+    role: "수석 아키텍트 · 풀스택 길드장",
     specialty: "SW 공학 총괄 · 아키텍처 · 디자인 패턴",
     quote: "견고한 성채는 벽돌을 쌓기 전, 제도판 위의 청사진에서 이미 결정됩니다.",
-    bio: "청사진 군도 설계 길드의 수장. 수많은 대규모 시스템 구축을 지휘하며 일정·예산·품질의 균형을 설계하는 베테랑 아키텍트입니다.",
+    bio: "청사진 군도를 관리하는 풀스택 길드의 수장. 수많은 대규모 시스템 구축을 지휘하며 일정·예산·품질의 균형을 설계하는 베테랑 아키텍트입니다.",
     portraitPath: "/assets/mentor-archim.png",
     accentColor: "#d4a657",
   },
@@ -161,7 +210,7 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
     role: "수석 데이터 전략가 · 관측대장",
     specialty: "분석 설계 · 통계 직관 · 데이터 거버넌스",
     quote: "좋은 질문 없이 수집한 수백만 건의 로그는 통찰이 아니라 소음일 뿐입니다.",
-    bio: "메트리카 평원 관측 길드의 총사령관. 비즈니스 질문을 통계적 지표와 재현 가능한 분석 파이프라인으로 번역하는 수석 전략가입니다.",
+    bio: "데이터·AI 길드 메트리카 평원 지부의 총사령관. 비즈니스 질문을 통계적 지표와 재현 가능한 분석 파이프라인으로 번역하는 수석 전략가입니다.",
     portraitPath: "/assets/mentor-kepler.png",
     accentColor: "#d4a657",
   },
@@ -284,72 +333,98 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
   },
 ] as const;
 
-export const STORYBOARD_ACTS: readonly StoryboardAct[] = [
+export type GuildKey = "infra" | "security" | "frontend" | "fullstack" | "data-ai";
+
+export interface CompazGuild {
+  readonly key: GuildKey;
+  readonly name: string;
+  readonly englishName: string;
+  readonly realmKeys: readonly StoryRealmKey[];
+  readonly summary: string;
+}
+
+/** 직업군 길드 — 각 대륙은 한 길드가 관리 (학습 순서 없음) */
+export const COMPAZ_GUILDS: readonly CompazGuild[] = [
   {
-    actCode: "PROLOGUE",
-    title: "컴파즈 세계로의 입항",
-    realmKey: "shelter",
-    realmName: "컴파즈 세계 · 아스트롤라베 환성",
-    summary: "초보 탐험가가 컴파즈 세계 정중앙의 아스트롤라베 환성·컴파즈 쉘터에 도착해 오리온에게 나침반을 받고 첫 항해를 준비합니다.",
-    characterIds: ["orion"],
+    key: "infra",
+    name: "인프라 길드",
+    englishName: "Infra Guild",
+    realmKeys: ["virtualization", "docker", "cicd", "kubernetes", "cloud"],
+    summary: "가상화 · 컨테이너 · 배포 자동화 · 오케스트레이션 · 클라우드 구축 의뢰",
   },
   {
-    actCode: "STAGE 1",
-    title: "근교 답사 · 첫 발걸음 (육상 입문)",
-    realmKey: "shelter",
-    realmName: "아스트롤라베 환성 외곽 탐험로",
-    summary: "원양 대륙 원정 전, 석조 다리를 걸어 나침반 광장·봉화 등대 언덕·장인의 공방 터·여명 출항 부두를 답사하며 4대 분야를 가볍게 체험합니다.",
-    characterIds: ["orion"],
+    key: "security",
+    name: "보안 길드",
+    englishName: "Security Guild",
+    realmKeys: ["network", "linux"],
+    summary: "네트워크 방어 · 방화벽/VPN · 리눅스 권한 · 서버 하드닝 의뢰",
   },
   {
-    actCode: "ACT I",
-    title: "극지 통신선 복구",
-    realmKey: "network",
-    realmName: "남극 Ping9 기지",
-    summary: "6대 남극 통신 거점에서 실제 네트워크 시뮬레이터로 라우팅·VLAN·방화벽을 구축합니다.",
-    characterIds: ["hangyeol", "pingu"],
+    key: "frontend",
+    name: "프론트엔드 길드",
+    englishName: "Frontend Guild",
+    realmKeys: ["git"],
+    summary: "버전 관리 · 협업 브랜치 · 화면 개발 의뢰",
   },
   {
-    actCode: "ACT II",
-    title: "쉘 터미널 개척",
-    realmKey: "linux",
-    realmName: "쉘리아 대륙",
-    summary: "가상 리눅스 터미널에서 파일·권한·프로세스·네트워크 실전 명령을 익힙니다.",
-    characterIds: [],
+    key: "fullstack",
+    name: "풀스택 길드",
+    englishName: "Full-stack Guild",
+    realmKeys: ["sweng"],
+    summary: "요구사항 → 설계 → 구현 → QA 전 과정 의뢰",
   },
   {
-    actCode: "ACT III",
-    title: "설계 길드의 시련",
-    realmKey: "sweng",
-    realmName: "청사진 군도",
-    summary: "요구사항·SDLC·UML·디자인 패턴 의사결정을 통해 SW 공학 균형을 완성합니다.",
-    characterIds: ["archim", "sera", "marcus", "lin"],
-  },
-  {
-    actCode: "ACT IV",
-    title: "관측 길드의 데이터 분석",
-    realmKey: "data",
-    realmName: "메트리카 평원",
-    summary: "EDA·정제·가설검정·회귀·대시보드로 근거 중심 의사결정 역량을 쌓습니다.",
-    characterIds: ["kepler", "yuna", "theo", "clara"],
-  },
-  {
-    actCode: "ACT V",
-    title: "인프라 · 클라우드 대항로",
-    realmKey: "cloud",
-    realmName: "미러포지 · 컨테이너 자유항 · 톱니바퀴 조선소 · 헬름스피어 · 스트라투스 고원",
-    summary: "가상화 → Docker → CI/CD → Kubernetes → 클라우드(VPC·IAM·IaC)까지 현대 운영 인프라 전체를 육상·해상·고원 원정으로 연결합니다.",
-    characterIds: ["vern", "doke", "cog", "helm", "aera"],
-  },
-  {
-    actCode: "ACT VI",
-    title: "오라클 그래프 성채 · AI 에이전트",
-    realmKey: "agent",
-    realmName: "오라클 그래프 성채 (LangChain · LangGraph)",
-    summary: "LangChain 툴 체인·RAG와 LangGraph 상태 그래프·분기·체크포인트 기반 멀티 에이전트 시스템을 구축합니다.",
-    characterIds: ["aria"],
+    key: "data-ai",
+    name: "데이터·AI 길드",
+    englishName: "Data & AI Guild",
+    realmKeys: ["data", "ml", "agent"],
+    summary: "데이터 분석 · ML 모델 · LangChain/LangGraph 에이전트 의뢰",
   },
 ] as const;
+
+export interface ExplorationRank {
+  readonly tier: number;
+  readonly key: string;
+  readonly name: string;
+  readonly englishName: string;
+  readonly condition: string;
+}
+
+/** 탐험 등급 (여행자 등급) — 길드와 무관한 개인 등급 · 조건은 초안 */
+export const EXPLORATION_RANKS: readonly ExplorationRank[] = [
+  { tier: 1, key: "apprentice", name: "견습", englishName: "Apprentice", condition: "쉘터에서 나침반 수령" },
+  { tier: 2, key: "scout", name: "정찰", englishName: "Scout", condition: "근교 답사 완주" },
+  { tier: 3, key: "navigator", name: "항해사", englishName: "Navigator", condition: "기술 대륙 3곳 상륙" },
+  { tier: 4, key: "captain", name: "선장", englishName: "Captain", condition: "길드 의뢰 누적 완료" },
+  { tier: 5, key: "admiral", name: "제독", englishName: "Admiral", condition: "전 대륙 상륙" },
+] as const;
+
+export type CertMode = "auto" | "guild" | "online" | "offline";
+
+export interface SanctuaryCertTier {
+  readonly tier: number;
+  readonly key: string;
+  readonly name: string;
+  readonly englishName: string;
+  readonly mode: CertMode;
+  readonly zoneId: string;
+}
+
+/** 생츄어리 인증 등급 — 길드별 공인 인증 */
+export const SANCTUARY_CERT_TIERS: readonly SanctuaryCertTier[] = [
+  { tier: 1, key: "novice", name: "견습", englishName: "Novice", mode: "auto", zoneId: "guild-hall" },
+  { tier: 2, key: "member", name: "정회원", englishName: "Member", mode: "guild", zoneId: "guild-hall" },
+  { tier: 3, key: "artisan", name: "장인", englishName: "Artisan", mode: "online", zoneId: "artisan-trial" },
+  { tier: 4, key: "master", name: "마스터", englishName: "Master", mode: "offline", zoneId: "master-chamber" },
+] as const;
+
+export function getGuildByKey(key: GuildKey): CompazGuild | undefined {
+  return COMPAZ_GUILDS.find((g) => g.key === key);
+}
+
+export function getGuildByRealm(realmKey: StoryRealmKey): CompazGuild | undefined {
+  return COMPAZ_GUILDS.find((g) => g.realmKeys.includes(realmKey));
+}
 
 export function getCharacterById(id: string): CompazCharacter | undefined {
   return COMPAZ_CHARACTERS.find((c) => c.id === id);
@@ -486,7 +561,7 @@ function normalizePortalSiteTitle(slug: string, normalizedUrl: string, rawTitle:
 }
 
 /**
- * DB에 등록된 사이트와 코드 내장 SSO 사이트(ping9, linux, sw)를 합쳐 중복 없이 반환합니다.
+ * DB에 등록된 사이트와 코드 내장 SSO 사이트(ping9, linux, sw, data)를 합쳐 중복 없이 반환합니다.
  * DB에 같은 slug나 호스트가 이미 있으면 DB 설정을 우선하되, 이전 임시 도메인은 자동 정규화합니다.
  */
 export function mergePortalSites(dbSites: PortalSite[]): PortalSite[] {

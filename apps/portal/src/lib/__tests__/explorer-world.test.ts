@@ -5,6 +5,9 @@ import {
   REALM_ORDER,
   REALM_REGIONS,
   REALM_REGION_BY_KEY,
+  REALM_LANDFORMS,
+  REALM_LANDFORM_BY_KEY,
+  getRealmLandform,
   buildExplorerPreviewData,
   buildFractalCoastPath,
   computeStudySummary,
@@ -228,4 +231,21 @@ test("14 realms cover infra/cloud + integrated LangChain/LangGraph AI and 3D glo
     }),
     "agent"
   );
+});
+
+test("every realm has a landform and peninsulas point to a continent parent", () => {
+  for (const key of REALM_ORDER) {
+    const assign = REALM_LANDFORM_BY_KEY[key];
+    assert.ok(assign, `Missing landform for ${key}`);
+    assert.ok(REALM_LANDFORMS[assign.landform]);
+    if (assign.landform === "peninsula") {
+      assert.ok(assign.parent, `Peninsula ${key} needs a parent`);
+      assert.equal(REALM_LANDFORM_BY_KEY[assign.parent!].landform, "continent");
+    }
+  }
+  assert.equal(getRealmLandform("linux").label, "대륙");
+  assert.equal(getRealmLandform("sql").label, "반도");
+  assert.equal(getRealmLandform("docker").label, "섬");
+  assert.equal(getRealmLandform("sweng").label, "군도");
+  assert.equal(getRealmLandform("agent").label, "신대륙");
 });

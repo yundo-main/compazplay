@@ -147,6 +147,122 @@ export const REALM_REGION_BY_KEY: Record<RealmKey, Exclude<RealmRegionId, "all">
   agent: "ai",
 };
 
+/**
+ * 컴파즈 지형 등급 (Landform) — 과정의 규모·연결 방식·이동 방법을 지형으로 표현합니다.
+ * 세계 > 해역(4대 권역) > 지형(대륙·반도·군도·섬…) > 지역 > 거점(레슨)
+ */
+export type RealmLandform =
+  | "polar"
+  | "continent"
+  | "peninsula"
+  | "archipelago"
+  | "island"
+  | "highland"
+  | "newworld";
+
+export interface RealmLandformMeta {
+  id: RealmLandform;
+  label: string;
+  englishLabel: string;
+  icon: string;
+  travelVerb: string;
+  scale: string;
+  meaning: string;
+}
+
+export const REALM_LANDFORMS: Record<RealmLandform, RealmLandformMeta> = {
+  polar: {
+    id: "polar",
+    label: "극지",
+    englishLabel: "Polar",
+    icon: "❄",
+    travelVerb: "쇄빙 원정하기",
+    scale: "기초 · 즉시 탐험",
+    meaning: "모든 탐험가가 가장 먼저 밟는 남북 양극의 기초 기지. 선행 조건 없이 쉘터에서 바로 출발합니다.",
+  },
+  continent: {
+    id: "continent",
+    label: "대륙",
+    englishLabel: "Continent",
+    icon: "⛰",
+    travelVerb: "내륙 답사하기",
+    scale: "대형 핵심 트랙 · 다수 지역/거점",
+    meaning: "여러 지역과 거점이 육로로 이어진 핵심 과정. 순서대로 내륙을 답사하며 대륙 정복 인증을 받습니다.",
+  },
+  peninsula: {
+    id: "peninsula",
+    label: "반도",
+    englishLabel: "Peninsula",
+    icon: "◗",
+    travelVerb: "육로로 진입하기",
+    scale: "모대륙 연계 확장 과정",
+    meaning: "모대륙에 육로로 붙어 있는 확장 과정. 모대륙의 기초를 먼저 익히면 자연스럽게 걸어 들어갈 수 있습니다.",
+  },
+  archipelago: {
+    id: "archipelago",
+    label: "군도",
+    englishLabel: "Archipelago",
+    icon: "⁂",
+    travelVerb: "섬마다 상륙하기",
+    scale: "독립 모듈 묶음 · 순서 자유",
+    meaning: "작은 섬(모듈) 여러 개가 모인 과정. 원하는 섬부터 골라 상륙하고 모든 섬을 돌면 군도 인증을 받습니다.",
+  },
+  island: {
+    id: "island",
+    label: "섬",
+    englishLabel: "Island",
+    icon: "◉",
+    travelVerb: "상륙 · 출항하기",
+    scale: "단일 주제 집중 단기 과정",
+    meaning: "하나의 주제에 집중하는 단기 과정. 선행 항로만 갖추면 어느 대륙에서든 배를 띄워 바로 상륙합니다.",
+  },
+  highland: {
+    id: "highland",
+    label: "고원",
+    englishLabel: "Highland",
+    icon: "▲",
+    travelVerb: "고원 등정하기",
+    scale: "심화 과정 · 다중 선행",
+    meaning: "여러 대륙·섬의 기초 위에 솟은 심화 과정. 아래 지형을 충분히 탐험한 뒤 등정합니다.",
+  },
+  newworld: {
+    id: "newworld",
+    label: "신대륙",
+    englishLabel: "New World",
+    icon: "✦",
+    travelVerb: "신대륙 개척하기",
+    scale: "최종 프런티어 · 캡스톤",
+    meaning: "가장 먼 바다 끝의 최종 프런티어. 데이터·AI 항로를 모두 거친 탐험가가 개척하는 최신 기술 대륙입니다.",
+  },
+};
+
+export interface RealmLandformAssignment {
+  landform: RealmLandform;
+  /** 반도·연계 지형의 모대륙 */
+  parent?: RealmKey;
+}
+
+export const REALM_LANDFORM_BY_KEY: Record<RealmKey, RealmLandformAssignment> = {
+  git: { landform: "polar" },
+  network: { landform: "polar" },
+  linux: { landform: "continent" },
+  data: { landform: "continent" },
+  virtualization: { landform: "peninsula", parent: "linux" },
+  sql: { landform: "peninsula", parent: "data" },
+  sweng: { landform: "archipelago" },
+  python: { landform: "archipelago" },
+  kubernetes: { landform: "archipelago" },
+  docker: { landform: "island" },
+  cicd: { landform: "island" },
+  cloud: { landform: "highland" },
+  ml: { landform: "highland" },
+  agent: { landform: "newworld" },
+};
+
+export function getRealmLandform(key: RealmKey): RealmLandformMeta {
+  return REALM_LANDFORMS[REALM_LANDFORM_BY_KEY[key].landform];
+}
+
 export const REALM_ORDER: RealmKey[] = [
   "git",
   "network",

@@ -41,6 +41,8 @@ import {
   REALM_ORDER,
   REALM_REGIONS,
   REALM_REGION_BY_KEY,
+  REALM_LANDFORM_BY_KEY,
+  getRealmLandform,
   type PortalCertification,
   type RealmKey,
   type RealmRegionId,
@@ -77,20 +79,17 @@ type ModalKind = null | "shelter" | "globe" | "study" | "sites" | "roadmap";
 type RightPanelTab = "open" | "realms";
 type MapViewMode = "atlas2d" | "globe3d";
 
-const OVERLAND_REALM_KEYS = new Set<RealmKey>([
-  "linux",
-  "data",
-  "ml",
-  "git",
-  "virtualization",
-  "cicd",
-  "cloud",
-]);
-
 function getRealmLaunchLabel(realmKey: RealmKey, realmName: string): string {
-  return OVERLAND_REALM_KEYS.has(realmKey)
-    ? `${realmName} 내륙 답사하기`
-    : `${realmName} 상륙 · 출항하기`;
+  return `${realmName} ${getRealmLandform(realmKey).travelVerb}`;
+}
+
+function getLandformCaption(realmKey: RealmKey): string {
+  const assign = REALM_LANDFORM_BY_KEY[realmKey];
+  const meta = getRealmLandform(realmKey);
+  if (assign.parent) {
+    return `${meta.icon} ${EXPLORER_REALMS[assign.parent].name} 부속 ${meta.label}`;
+  }
+  return `${meta.icon} ${meta.label}`;
 }
 
 const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
@@ -741,7 +740,8 @@ export function PortalDashboard({
                   top: `${pt.y}%`,
                   transform: `translate(-50%, -50%) scale(${markerScale})`,
                 }}
-                aria-label={`${st.realm.name} (${st.realm.subject}) 선택`}
+                aria-label={`${st.realm.name} (${getRealmLandform(st.realm.key).label} · ${st.realm.subject}) 선택`}
+                title={`${getLandformCaption(st.realm.key)} · ${st.realm.subject}`}
                 className={`absolute flex flex-col items-center gap-1 cursor-pointer transition-opacity hover:brightness-110 ${
                   isSelected ? "z-20" : "z-10"
                 } ${inRegion ? "opacity-100" : "opacity-25 hover:opacity-80"}`}
@@ -1195,6 +1195,9 @@ export function PortalDashboard({
                           {st.realm.name}
                         </span>
                         <span className="block truncate text-[10px] text-[#b8a58b]">
+                          <span className="mr-1 rounded bg-[#d4a657]/16 px-1 text-[9.5px] font-bold text-[#f0c97a]">
+                            {getRealmLandform(st.realm.key).icon} {getRealmLandform(st.realm.key).label}
+                          </span>
                           {st.realm.subject}
                         </span>
                       </span>
@@ -1255,6 +1258,12 @@ export function PortalDashboard({
               <div className="flex items-center gap-1.5">
                 <span className="rounded border border-[#d4a657]/25 bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#e6dac3]">
                   {selectedRealmState.realm.name} · {selectedRealmState.realm.subject}
+                </span>
+                <span
+                  title={getRealmLandform(selectedRealmState.realm.key).meaning}
+                  className="rounded border border-[#f0c97a]/40 bg-[#d4a657]/16 px-2 py-0.5 text-[11px] font-bold text-[#f0c97a]"
+                >
+                  {getLandformCaption(selectedRealmState.realm.key)}
                 </span>
                 <button
                   type="button"
