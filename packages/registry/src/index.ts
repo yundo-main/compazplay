@@ -37,19 +37,19 @@ export const COMPAZ_WORLD = {
   tagline: "중세의 나침반과 현대의 기술 대륙이 하나의 바다로 이어진 탐험 세계",
 } as const;
 
-/** 컴파즈 본부 — 물질계 아스트롤라베 환성 중심의 거점 */
+/** 아스트롤라베 환성 — 비나리아 대양 한가운데 세계의 중심 거점 */
 export const COMPAZ_HQ = {
   id: "compaz-hq",
   worldName: "컴파즈",
-  name: "컴파즈 본부",
-  englishName: "CompaZ HQ",
-  shortLabel: "본부",
-  badge: "HQ",
-  location: "아스트롤라베 환성 중심",
+  name: "아스트롤라베 환성",
+  englishName: "Astrolabe Ring",
+  shortLabel: "환성",
+  badge: "RING",
+  location: "비나리아 대양 중심",
   outerRingName: "아스트롤라베 환성",
   outerRingEnglishName: "Astrolabe Ring",
-  services: ["길드 등록", "의뢰 게시판", "항로 안내"],
-  tagline: "아스트롤라베 환성 중심에서 길드 등록과 의뢰를 맡고, 근교 답사와 컴파즈 생츄어리로 이어지는 세계의 본부",
+  services: ["길드 전당", "장인 시험장", "근교 답사", "생츄어리"],
+  tagline: "비나리아 대양 한가운데에서 길드 전당·장인 시험장·근교 답사·생츄어리로 이어지는 세계의 중심 거점",
 } as const;
 
 /** 컴파즈 쉘터 — 지구본 궤도를 도는 위성(성좌의 틈) 안의 별도 공간 */
@@ -76,22 +76,22 @@ export const COMPAZ_HUB = {
 /** COMPAZ_HUB의 명시적 별칭 */
 export const COMPAZ_SHELTER = COMPAZ_HUB;
 
-/** 컴파즈 생츄어리 — 본부 안 인증 기관 (내부 지도) */
+/** 생츄어리 — 아스트롤라베 환성 안 최상위 인증 기관 (내부 지도) */
 export const COMPAZ_SANCTUARY = {
   id: "compaz-sanctuary",
-  name: "컴파즈 생츄어리",
-  englishName: "CompaZ Sanctuary",
+  name: "생츄어리",
+  englishName: "Sanctuary",
   parentId: "compaz-hq",
   mapMode: "interior",
-  tagline: "컴파즈 본부 안의 인증 기관. 들어서면 내부 지도로 전환되어 구역 사이를 이동합니다",
+  tagline: "아스트롤라베 환성 안의 최상위 인증 기관. 들어서면 내부 지도로 전환되어 구역 사이를 이동합니다",
   zones: [
-    { id: "guild-hall", name: "길드 전당", englishName: "Guild Hall", summary: "5대 길드 홀 · 의뢰 수락 · 등급 확인" },
-    { id: "artisan-trial", name: "장인 시험장", englishName: "Artisan Trial", summary: "장인 등급 온라인 인증" },
-    { id: "master-chamber", name: "마스터 인증실", englishName: "Master Chamber", summary: "마스터 등급 오프라인 인증" },
+    { id: "master-chamber", name: "마스터 인증실", englishName: "Master Chamber", summary: "장인 인증 탐험가의 오프라인 마스터 인증" },
+    { id: "hall-of-stars", name: "별의 회랑", englishName: "Hall of Stars", summary: "마스터 ★1 → ★2 → ★3 단계 심사" },
+    { id: "grandmaster-hall", name: "그랜드마스터 전당", englishName: "Grandmaster Hall", summary: "★3 마스터 가운데 그랜드마스터 추대" },
   ],
 } as const;
 
-/** 근교 답사 — 본부에서 출발하는 도보 입문 (Python · SQL 포함) */
+/** 근교 답사 — 아스트롤라베 환성에서 출발하는 도보 입문 (Python · SQL 포함) */
 export const COMPAZ_NEARFIELD = {
   id: "nearfield",
   name: "근교 답사",

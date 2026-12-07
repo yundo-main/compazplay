@@ -475,7 +475,7 @@ export function PortalMainGlobe({
                   fontSize="10.5"
                   fontWeight="700"
                 >
-                  컴파즈 본부 · 환성
+                  아스트롤라베 환성
                 </text>
               </g>
             </g>

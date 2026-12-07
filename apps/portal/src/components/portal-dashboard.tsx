@@ -786,15 +786,15 @@ export function PortalDashboard({
               top: "46%",
               transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
             }}
-            title="컴파즈 본부 · 아스트롤라베 환성 중심 (길드 등록 · 컴파즈 생츄어리 · 근교 답사)"
+            title="아스트롤라베 환성 · 세계의 중심 거점 (길드 전당 · 생츄어리 · 근교 답사)"
             className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
           >
             <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
               <CompassLogo className="w-10 h-10" />
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/60 bg-[#140f0b]/92 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] shadow-lg whitespace-nowrap">
-              <span>컴파즈 본부</span>
-              <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">환성 · 생츄어리</span>
+              <span>아스트롤라베 환성</span>
+              <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">중심 거점 · 생츄어리</span>
             </span>
           </button>
 
@@ -1684,7 +1684,7 @@ export function PortalDashboard({
               <div className="flex items-center gap-2.5">
                 <CompassLogo className="w-7 h-7" />
                 <h2 className="font-display text-base sm:text-lg font-bold">
-                  {activeModal === "hq" && `${COMPAZ_HQ.name} · ${COMPAZ_HQ.outerRingName} & ${COMPAZ_SANCTUARY.name}`}
+                  {activeModal === "hq" && `${COMPAZ_HQ.name} · ${COMPAZ_SANCTUARY.name} & 근교 답사`}
                   {activeModal === "shelter" && `${COMPAZ_SHELTER.dimensionName} · ${COMPAZ_SHELTER.name}`}
                   {activeModal === "ranking" && "컴파즈 개인별 · 5대 길드별 종합 랭킹"}
                   {activeModal === "guilds" && "5대 길드 전당 · 탐험 & 길드 & 생츄어리 인증 등급"}
@@ -1850,13 +1850,13 @@ export function PortalDashboard({
                     {COMPAZ_HQ.tagline}
                   </p>
 
-                  {/* 컴파즈 생츄어리 (본부 내부 지도) */}
+                  {/* 생츄어리 (아스트롤라베 환성 내부 지도) */}
                   <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d4a657]/18 px-2.5 py-0.5 text-[11px] font-bold text-[var(--primary)]">
                           <ShieldCheck className="h-3.5 w-3.5" />
-                          <span>{COMPAZ_SANCTUARY.englishName} · 본부 내부 구역</span>
+                          <span>{COMPAZ_SANCTUARY.englishName} · 아스트롤라베 환성 내부 구역</span>
                         </span>
                         <h3 className="mt-1.5 font-display text-base font-bold">{COMPAZ_SANCTUARY.name}</h3>
                         <p className="text-xs text-[var(--fg-muted)]">{COMPAZ_SANCTUARY.tagline}</p>
@@ -1875,7 +1875,7 @@ export function PortalDashboard({
                         <button
                           key={zone.id}
                           type="button"
-                          onClick={() => setActiveModal(zone.id === "guild-hall" ? "guilds" : "study")}
+                          onClick={() => setActiveModal("study")}
                           className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-left text-xs hover:border-[var(--primary)] transition cursor-pointer"
                         >
                           <div className="font-bold text-[var(--fg)]">{zone.name}</div>
@@ -1885,7 +1885,7 @@ export function PortalDashboard({
                     </div>
                   </div>
 
-                  {/* 근교 답사 (본부 출발 도보 구역) */}
+                  {/* 근교 답사 (환성 출발 도보 구역) */}
                   <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
