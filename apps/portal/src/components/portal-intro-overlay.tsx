@@ -8,6 +8,7 @@ interface PortalIntroOverlayProps {
   open: boolean;
   userEmail: string;
   openRealmCount: number;
+  mode?: "prelogin" | "portal";
   onComplete: () => void;
 }
 
@@ -25,11 +26,14 @@ export function PortalIntroOverlay({
   open,
   userEmail,
   openRealmCount,
+  mode = "portal",
   onComplete,
 }: PortalIntroOverlayProps) {
   const [step, setStep] = useState(0);
+  const isPrelogin = mode === "prelogin";
 
-  const displayName = userEmail.includes("@") ? userEmail.split("@")[0] : userEmail || "탐험가";
+  const rawName = userEmail.includes("@") ? userEmail.split("@")[0] : userEmail;
+  const greetingName = rawName && rawName !== "탐험가" ? `${rawName} 탐험가님` : "탐험가님";
 
   const slides: IntroSlide[] = [
     {
@@ -43,22 +47,32 @@ export function PortalIntroOverlay({
     },
     {
       act: "PROLOGUE · II",
-      title: `컴파즈 세계에 어서 오세요, ${displayName} 탐험가님`,
+      title: `컴파즈 세계에 어서 오세요, ${greetingName}`,
       speaker: "오리온",
       role: "컴파즈 쉘터 수석 안내관",
       body: "저는 컴파즈 세계의 출발 거점, 아스트롤라베 환성 안쪽의 컴파즈 쉘터를 지키는 수석 안내관 오리온입니다. 여기서 나침반을 받아 남극 Ping9 기지, 쉘리아 리눅스, 청사진 SW 군도, 메트리카 데이터 평원으로 자유롭게 출항하실 수 있습니다.",
-      highlight: `컴파즈 세계 ${openRealmCount}개 대륙 즉시 출항 가능`,
+      highlight: `컴파즈 세계 ${openRealmCount}개 대륙 탐험 대기`,
       showPortrait: true,
     },
-    {
-      act: "PROLOGUE · III",
-      title: "컴파즈 세계의 지도를 펼치고 출항하세요",
-      speaker: "오리온",
-      role: "컴파즈 쉘터 수석 안내관",
-      body: "지도를 확대·축소하거나 좌측 3D 지구본으로 컴파즈 세계 전체를 둘러보고 원하는 대륙을 클릭해 보세요. 당신이 개척한 모든 단계와 인증서는 언제든 이곳 컴파즈 쉘터의 [나의 서재]에 안전하게 기록됩니다.",
-      highlight: "컴파즈 세계로의 첫 항해를 시작합니다",
-      showPortrait: true,
-    },
+    isPrelogin
+      ? {
+          act: "PROLOGUE · III",
+          title: "아스트롤라베 관문을 통과해 세계 지도를 열어 보세요",
+          speaker: "오리온",
+          role: "컴파즈 쉘터 수석 안내관",
+          body: "탐험가 로그인을 마치면 컴파즈 세계의 전체 지도와 3D 지구본, 그리고 당신만의 [탐험가의 서재]가 열립니다. 지금 로그인 관문으로 입장해 첫 항해를 준비해 보세요.",
+          highlight: "로그인 완료 시 컴파즈 세계 지도 개방",
+          showPortrait: true,
+        }
+      : {
+          act: "PROLOGUE · III",
+          title: "컴파즈 세계의 지도를 펼치고 출항하세요",
+          speaker: "오리온",
+          role: "컴파즈 쉘터 수석 안내관",
+          body: "지도를 확대·축소하거나 좌측 3D 지구본으로 컴파즈 세계 전체를 둘러보고 원하는 대륙을 클릭해 보세요. 당신이 개척한 모든 단계와 인증서는 언제든 이곳 컴파즈 쉘터의 [나의 서재]에 안전하게 기록됩니다.",
+          highlight: "컴파즈 세계로의 첫 항해를 시작합니다",
+          showPortrait: true,
+        },
   ];
 
   useEffect(() => {
@@ -100,11 +114,11 @@ export function PortalIntroOverlay({
       aria-modal="true"
       aria-label="compazplay 시작 인트로"
     >
-      {/* Background atmospheric map */}
+      {/* Background atmosphere (compass in pre-login so world map stays hidden before auth) */}
       <img
-        src="/images/portal-world-map.jpg"
+        src={isPrelogin ? "/images/compaz-compass.jpg" : "/images/portal-world-map.jpg"}
         alt=""
-        className="absolute inset-0 h-full w-full object-cover opacity-40 scale-105 transition-transform duration-1000"
+        className="absolute inset-0 h-full w-full object-cover opacity-35 scale-105 transition-transform duration-1000"
       />
       <div
         className="absolute inset-0"
@@ -234,7 +248,7 @@ export function PortalIntroOverlay({
                 : "border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24]"
             }`}
           >
-            <span>{isLast ? "지도실 입장하기" : "다음"}</span>
+            <span>{isLast ? (isPrelogin ? "로그인 관문으로 입장" : "지도실 입장하기") : "다음"}</span>
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
