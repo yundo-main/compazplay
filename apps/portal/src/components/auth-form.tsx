@@ -103,7 +103,17 @@ export function AuthForm({
         if (nextPath.startsWith("https://")) {
           window.location.assign(nextPath);
         } else {
-          router.push(nextPath);
+          let targetPath = nextPath;
+          if (!targetPath || targetPath === "/") {
+            const [{ data: isAdmin }, { data: isTeacher }] = await Promise.all([
+              supabase.rpc("is_admin"),
+              supabase.rpc("is_teacher"),
+            ]);
+            if (isAdmin || isTeacher) {
+              targetPath = "/admin";
+            }
+          }
+          router.push(targetPath);
           router.refresh();
         }
       } else {

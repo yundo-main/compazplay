@@ -42,7 +42,19 @@ export async function GET(request: NextRequest) {
 
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      const response = NextResponse.redirect(destination);
+      let finalDestination = destination;
+      const rawNext = searchParams.get("next");
+      if (!rawNext || rawNext === "/") {
+        const [{ data: isAdmin }, { data: isTeacher }] = await Promise.all([
+          supabase.rpc("is_admin"),
+          supabase.rpc("is_teacher"),
+        ]);
+        if (isAdmin || isTeacher) {
+          finalDestination = new URL("/admin", origin).toString();
+        }
+      }
+
+      const response = NextResponse.redirect(finalDestination);
       const appliedNames = new Set<string>();
 
       cookiesToApply.forEach(({ name, value, options }) => {
