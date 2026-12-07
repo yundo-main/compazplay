@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { CompazShelterClient } from "@/components/compaz-shelter-client";
 import { normalizeShelterRealm } from "@/lib/shelter-hints";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { enforcePortalApproval } from "@/lib/approval-guard";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeRedirectPath } from "@/lib/validators";
 
@@ -55,6 +56,8 @@ export default async function CompazShelterPage({ searchParams }: ShelterPagePro
     const target = `/shelter${qs ? `?${qs}` : ""}`;
     redirect(`/login?next=${encodeURIComponent(target)}`);
   }
+
+  await enforcePortalApproval(supabase);
 
   return (
     <CompazShelterClient

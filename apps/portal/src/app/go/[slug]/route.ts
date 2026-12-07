@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkPortalApproval } from "@/lib/approval-guard";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
@@ -34,6 +35,11 @@ export async function GET(request: Request, context: RouteContext) {
     const loginUrl = new URL("/login", origin);
     loginUrl.searchParams.set("next", `/go/${slug}`);
     return NextResponse.redirect(loginUrl);
+  }
+
+  const approval = await checkPortalApproval(supabase);
+  if (approval.approvalRequired && !approval.isApproved) {
+    return NextResponse.redirect(new URL("/pending-approval", origin));
   }
 
   // RLS가 활성화된 portal_sites 조회 (권한 없는 사이트는 조회되지 않음)

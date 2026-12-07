@@ -720,3 +720,23 @@ export async function deleteQnaComment(id: string): Promise<string | null> {
   const { error } = await supabase.from("qna_comments").delete().eq("id", id);
   return error ? error.message : null;
 }
+
+export async function getSignupApprovalRequired(): Promise<boolean> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("get_signup_approval_required");
+  if (error) return false;
+  return Boolean(data);
+}
+
+export async function setSignupApprovalRequired(
+  enabled: boolean
+): Promise<{ enabled: boolean; error: string | null }> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("set_signup_approval_required", {
+    enabled,
+  });
+  if (error) {
+    return { enabled: !enabled, error: error.message };
+  }
+  return { enabled: Boolean(data), error: null };
+}

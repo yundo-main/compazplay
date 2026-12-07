@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { NearfieldExpeditionClient } from "@/components/nearfield-expedition-client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { enforcePortalApproval } from "@/lib/approval-guard";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,8 @@ export default async function NearfieldExpeditionPage() {
   if (!user) {
     redirect("/login?next=%2Fexpedition%2Fnearfield");
   }
+
+  await enforcePortalApproval(supabase);
 
   return (
     <NearfieldExpeditionClient

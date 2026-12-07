@@ -3,6 +3,7 @@ import { StudentRoadmapView } from "@/components/student-roadmap-view";
 import { buildExplorerPreviewData } from "@/lib/explorer-world";
 import { loadStudentExplorerData } from "@/lib/roadmap-server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { enforcePortalApproval } from "@/lib/approval-guard";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,8 @@ export default async function RoadmapPage() {
   if (!user) {
     redirect("/login?next=%2Froadmap");
   }
+
+  await enforcePortalApproval(supabase);
 
   const [{ data: teacherFlag }, explorerData] = await Promise.all([
     supabase.rpc("is_teacher"),

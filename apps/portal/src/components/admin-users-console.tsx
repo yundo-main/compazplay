@@ -6,9 +6,11 @@ import {
   changeUserRole,
   decideStudentRequest,
   decideTeacherRequest,
+  getSignupApprovalRequired,
   listAdminUsers,
   listPendingStudentRequests,
   listPendingTeacherRequests,
+  setSignupApprovalRequired,
   setUserDisplayName,
   withdrawUserByAdmin,
   type AdminUserRow,
@@ -41,6 +43,8 @@ export function AdminUsersConsole({
   const [roleFilter, setRoleFilter] = useState<"all" | AdminUserRow["role"]>("all");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [approvalRequired, setApprovalRequired] = useState(false);
+  const [togglingApproval, setTogglingApproval] = useState(false);
 
   const loadAll = useCallback(async () => {
     if (!supabaseConfigured) {
@@ -49,15 +53,17 @@ export function AdminUsersConsole({
     }
     setLoading(true);
     setError(null);
-    const [uRes, sReqs, tReqs] = await Promise.all([
+    const [uRes, sReqs, tReqs, reqApproval] = await Promise.all([
       isAdmin ? listAdminUsers() : Promise.resolve({ users: [], error: null }),
       listPendingStudentRequests(),
       isAdmin ? listPendingTeacherRequests() : Promise.resolve([]),
+      getSignupApprovalRequired(),
     ]);
     if (uRes.error) setError(uRes.error);
     setUsers(uRes.users);
     setStudentReqs(sReqs);
     setTeacherReqs(tReqs);
+    setApprovalRequired(reqApproval);
     setLoading(false);
   }, [isAdmin, supabaseConfigured]);
 
@@ -134,6 +140,26 @@ export function AdminUsersConsole({
     await loadAll();
   }
 
+  async function handleToggleApproval() {
+    if (!isAdmin || togglingApproval) return;
+    setTogglingApproval(true);
+    setError(null);
+    setNotice(null);
+    const next = !approvalRequired;
+    const res = await setSignupApprovalRequired(next);
+    setTogglingApproval(false);
+    if (res.error) {
+      setError(res.error);
+      return;
+    }
+    setApprovalRequired(res.enabled);
+    setNotice(
+      res.enabled
+        ? "전체 사이트 회원가입 승인제가 활성화되었습니다. 미승인 계정은 승인 대기 화면으로 이동합니다."
+        : "전체 사이트 회원가입 승인제가 비활성화되었습니다. 모든 로그인 회원이 포털을 이용할 수 있습니다."
+    );
+  }
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
@@ -162,6 +188,50 @@ export function AdminUsersConsole({
         <div className="rounded-xl border border-[var(--patina)]/40 bg-[var(--patina-soft)] px-4 py-2.5 text-xs text-[var(--patina)]">
           {notice}
         </div>
+      )}
+
+      {isAdmin && (
+        <section className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <Shield className="w-4 h-4 text-[var(--primary)] shrink-0" />
+              <h2 className="font-display text-sm font-bold">
+                가입 시 관리자 승인 필수 (전체 사이트 적용)
+              </h2>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  approvalRequired
+                    ? "bg-[var(--patina-soft)] text-[var(--patina)] border border-[var(--patina)]/40"
+                    : "bg-[var(--surface-subtle)] text-[var(--fg-muted)] border border-[var(--border)]"
+                }`}
+              >
+                {approvalRequired ? "ON · 승인제 운영 중" : "OFF · 자유 가입"}
+              </span>
+            </div>
+            <p className="text-xs text-[var(--fg-muted)]">
+              활성화하면 관리자·교사 및 승인된 학생을 제외한 신규/미승인 회원은 포털과 연결된 모든 학습 사이트 접근이 제한되고 승인 대기 화면으로 이동합니다.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={approvalRequired}
+            disabled={togglingApproval || !supabaseConfigured}
+            onClick={() => void handleToggleApproval()}
+            className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border transition cursor-pointer disabled:opacity-50 ${
+              approvalRequired
+                ? "border-[var(--patina)] bg-[var(--patina)]"
+                : "border-[var(--border-strong)] bg-[var(--surface-subtle)]"
+            }`}
+          >
+            <span className="sr-only">가입 시 관리자 승인 필수 토글</span>
+            <span
+              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
+                approvalRequired ? "translate-x-7" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </section>
       )}
 
       {/* 대기 중인 승인 요청 */}

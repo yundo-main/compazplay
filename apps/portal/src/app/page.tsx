@@ -12,6 +12,7 @@ import {
 import { loadStudentExplorerData } from "@/lib/roadmap-server";
 import type { StudentRoadmapBundle } from "@/lib/roadmap-types";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { enforcePortalApproval } from "@/lib/approval-guard";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +43,8 @@ export default async function HomePage() {
   if (!user) {
     redirect("/login");
   }
+
+  await enforcePortalApproval(supabase);
 
   const [{ data: sitesData }, { data: adminFlag }, { data: teacherFlag }] = await Promise.all([
     supabase

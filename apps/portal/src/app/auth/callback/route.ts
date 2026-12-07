@@ -43,14 +43,20 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       let finalDestination = destination;
-      const rawNext = searchParams.get("next");
-      if (!rawNext || rawNext === "/") {
-        const [{ data: isAdmin }, { data: isTeacher }] = await Promise.all([
-          supabase.rpc("is_admin"),
-          supabase.rpc("is_teacher"),
-        ]);
-        if (isAdmin || isTeacher) {
-          finalDestination = new URL("/admin", origin).toString();
+      const { data: accessRows } = await supabase.rpc("my_portal_access_status");
+      const accessStatus = Array.isArray(accessRows) ? accessRows[0] : null;
+      if (accessStatus?.approval_required && !accessStatus?.is_approved) {
+        finalDestination = new URL("/pending-approval", origin).toString();
+      } else {
+        const rawNext = searchParams.get("next");
+        if (!rawNext || rawNext === "/") {
+          const [{ data: isAdmin }, { data: isTeacher }] = await Promise.all([
+            supabase.rpc("is_admin"),
+            supabase.rpc("is_teacher"),
+          ]);
+          if (isAdmin || isTeacher) {
+            finalDestination = new URL("/admin", origin).toString();
+          }
         }
       }
 
