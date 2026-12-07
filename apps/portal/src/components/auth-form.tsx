@@ -197,28 +197,12 @@ export function AuthForm({
         </button>
       </header>
 
-      {/* Centered Clean SLG Title & Brass Compass Login Console */}
+      {/* Centered Clean Brass Compass Login Console */}
       <main
         className={`relative z-20 flex-1 flex flex-col items-center justify-center px-4 py-6 sm:py-10 transition-opacity duration-300 ${
           introChecked && !introOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
-        {/* Title Crest */}
-        <div className="text-center mb-6 sm:mb-8 max-w-xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#d4a657]/38 bg-[#1b140d]/85 text-[11px] font-mono tracking-[0.14em] text-[#f0c97a] mb-3">
-            <Compass className="w-3.5 h-3.5" />
-            <span>WORLD OF COMPAZ</span>
-          </div>
-          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#fdf7ea]">
-            {isLogin ? "아스트롤라베 환성 관문" : "새 탐험가 등록 관문"}
-          </h1>
-          <p className="mt-2 text-xs sm:text-sm text-[#cbbba2] leading-relaxed">
-            {isLogin
-              ? "탐험가 로그인을 완료하면 컴파즈 세계 지도와 탐험가의 서재가 열립니다."
-              : "탐험가 계정을 등록하고 컴파즈 세계의 첫 항해를 시작해 보세요."}
-          </p>
-        </div>
-
         {/* Focused Antique Brass Compass + Login Card */}
         <section className="w-full max-w-[840px] rounded-2xl border border-[#d4a657]/45 bg-[#120d09]/92 backdrop-blur-md shadow-[0_28px_70px_rgba(0,0,0,0.72)] relative overflow-hidden">
           {/* Subtle Antique Brass Top Hairline */}
@@ -413,7 +397,7 @@ export function AuthForm({
 
               <div className="relative z-10 mt-5 text-center space-y-1.5">
                 <div className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#d4a657]">
-                  ASTROLABE COMPASS
+                  COMPAZ COMPASS
                 </div>
                 <p className="font-display text-sm font-bold text-[#fdf7ea]">
                   하나의 나침반으로 여는 컴파즈
@@ -649,7 +633,7 @@ export function AuthForm({
 
       {/* Subtle Footer Crest */}
       <footer className="relative z-20 px-4 py-3 text-center text-[11px] font-mono tracking-wider text-[#9b8970]">
-        COMPAZ · ASTROLABE RING GATE · LOG IN TO ENTER THE WORLD
+        COMPAZ · WORLD OF EXPLORATION
       </footer>
     </div>
   );
