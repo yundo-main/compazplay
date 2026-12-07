@@ -12,9 +12,7 @@ import {
   Lock,
   Play,
   ShieldCheck,
-  UserCheck,
 } from "lucide-react";
-import { CompassLogo } from "@/components/compass-logo";
 import { PortalIntroOverlay } from "@/components/portal-intro-overlay";
 import { clearHostOnlySupabaseCookies, createClient } from "@/lib/supabase/client";
 import type { SupportedOAuthProvider } from "@/lib/validators";
@@ -187,41 +185,16 @@ export function AuthForm({
         <div className="absolute inset-0 slg-tactical-grid opacity-55" />
       </div>
 
-      {/* Minimal Top Bar — Brand Identity & Intro Replay Only */}
-      <header className="relative z-20 w-full px-4 sm:px-7 py-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <CompassLogo className="w-9 h-9 border-[#d4a657]/70" />
-          <div className="leading-tight">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-sm sm:text-base font-bold tracking-wider text-[#fdf7ea]">
-                컴파즈 (CompaZ)
-              </span>
-              <span className="hidden sm:inline-flex px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#d4a657]/16 text-[#f0c97a] border border-[#d4a657]/32">
-                아스트롤라베 관문
-              </span>
-            </div>
-            <p className="text-[11px] text-[#b8a58b]">중세의 나침반과 현대 기술이 만나는 탐험의 세계</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIntroOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d4a657]/35 bg-[#1a130d]/85 hover:border-[#f0c97a]/75 text-xs font-medium text-[#e6dac3] hover:text-[#fffaf0] transition cursor-pointer"
-          >
-            <Play className="w-3 h-3 text-[#f0c97a]" />
-            <span>인트로</span>
-          </button>
-
-          <Link
-            href={switchModeHref}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#48a894]/45 bg-[#142723]/85 hover:bg-[#1b3630] text-xs font-semibold text-[#8fe8d5] transition"
-          >
-            <UserCheck className="w-3.5 h-3.5" />
-            <span>{isLogin ? "신규 탐험가 등록" : "기존 계정 로그인"}</span>
-          </Link>
-        </div>
+      {/* Minimal Top Bar — Intro Replay Only (Top-left removed; Signup moved into login card) */}
+      <header className="relative z-20 w-full px-4 sm:px-7 py-4 flex items-center justify-end">
+        <button
+          type="button"
+          onClick={() => setIntroOpen(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d4a657]/35 bg-[#1a130d]/85 hover:border-[#f0c97a]/75 text-xs font-medium text-[#e6dac3] hover:text-[#fffaf0] transition cursor-pointer"
+        >
+          <Play className="w-3 h-3 text-[#f0c97a]" />
+          <span>인트로</span>
+        </button>
       </header>
 
       {/* Centered Clean SLG Title & Brass Compass Login Console */}
@@ -453,13 +426,52 @@ export function AuthForm({
 
             {/* Right: Focused Login / Signup Form */}
             <div className="lg:col-span-7 p-5 sm:p-7 space-y-5 flex flex-col justify-center">
-              {/* Header & Gate Lock Indicator */}
+              {/* Header Mode Tabs (Login / Signup inside Login Card) & Gate Lock Indicator */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#d4a657]/22">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gradient-to-r from-[#8f6127] to-[#c99546] text-[#171009] font-display text-xs font-extrabold tracking-wide shadow-sm">
-                    <Compass className="w-3.5 h-3.5" />
-                    {isLogin ? "탐험가 로그인" : "신규 탐험가 등록"}
-                  </span>
+                <div
+                  role="tablist"
+                  aria-label="로그인 / 탐험가 등록 전환"
+                  className="inline-flex items-center rounded-lg border border-[#d4a657]/30 bg-[#1a130d] p-0.5 text-xs"
+                >
+                  {isLogin ? (
+                    <span
+                      role="tab"
+                      aria-selected="true"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-gradient-to-r from-[#8f6127] to-[#c99546] text-[#171009] font-display font-extrabold tracking-wide shadow-sm"
+                    >
+                      <Compass className="w-3.5 h-3.5" />
+                      탐험가 로그인
+                    </span>
+                  ) : (
+                    <Link
+                      href={switchModeHref}
+                      role="tab"
+                      aria-selected="false"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-display font-semibold text-[#b8a58b] hover:text-[#fdf7ea] transition"
+                    >
+                      탐험가 로그인
+                    </Link>
+                  )}
+
+                  {!isLogin ? (
+                    <span
+                      role="tab"
+                      aria-selected="true"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-gradient-to-r from-[#8f6127] to-[#c99546] text-[#171009] font-display font-extrabold tracking-wide shadow-sm"
+                    >
+                      <Compass className="w-3.5 h-3.5" />
+                      신규 탐험가 등록
+                    </span>
+                  ) : (
+                    <Link
+                      href={switchModeHref}
+                      role="tab"
+                      aria-selected="false"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-display font-semibold text-[#b8a58b] hover:text-[#fdf7ea] transition"
+                    >
+                      신규 탐험가 등록
+                    </Link>
+                  )}
                 </div>
 
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#162724]/85 border border-[#48a894]/38 text-[11px] font-medium text-[#8fe8d5]">
