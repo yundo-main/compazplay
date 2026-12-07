@@ -13,6 +13,7 @@ import {
   Globe2,
   LampDesk,
   Map as MapIcon,
+  Minimize2,
   Moon,
   Play,
   RotateCcw,
@@ -252,6 +253,7 @@ export function PortalDashboard({
   const [selectedRegion, setSelectedRegion] = useState<RealmRegionId>("all");
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>("atlas2d");
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
+  const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const [dialogueVisible, setDialogueVisible] = useState(true);
   const [activeModal, setActiveModal] = useState<ModalKind>(null);
   const [introOpen, setIntroOpen] = useState(false);
@@ -1262,35 +1264,47 @@ export function PortalDashboard({
         />
       )}
 
-      {/* 3. Right Tactical Panel (열린 대륙 / 14대 권역) */}
-      <aside
-        className="hidden md:block absolute top-[62px] right-3.5 z-20 w-[248px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/90 shadow-2xl backdrop-blur-md"
-        aria-label="대륙 및 교육 사이트 바로가기"
-      >
-        <div className="grid grid-cols-2 border-b border-[#d4a657]/35 bg-[#0e0a07]/60">
-          <button
-            type="button"
-            onClick={() => setRightTab("open")}
-            className={`py-2 text-xs font-bold transition cursor-pointer ${
-              rightTab === "open"
-                ? "bg-[#d4a657]/18 text-[#f0c97a] shadow-[inset_0_-2px_0_#f0c97a]"
-                : "text-[#b8a58b] hover:text-[#f5efe3]"
-            }`}
-          >
-            열린 대륙 ({activeSites.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setRightTab("realms")}
-            className={`py-2 text-xs font-bold transition cursor-pointer ${
-              rightTab === "realms"
-                ? "bg-[#d4a657]/18 text-[#f0c97a] shadow-[inset_0_-2px_0_#f0c97a]"
-                : "text-[#b8a58b] hover:text-[#f5efe3]"
-            }`}
-          >
-            권역 ({filteredRealmStates.length})
-          </button>
-        </div>
+      {/* 3. Right Tactical Panel (열린 대륙 / 16대 권역) */}
+      {rightPanelOpen ? (
+        <aside
+          className="hidden md:block absolute top-[62px] right-3.5 z-20 w-[248px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/90 shadow-2xl backdrop-blur-md"
+          aria-label="대륙 및 교육 사이트 바로가기"
+        >
+          <div className="flex items-center border-b border-[#d4a657]/35 bg-[#0e0a07]/60">
+            <div className="grid flex-1 grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setRightTab("open")}
+                className={`py-2 text-xs font-bold transition cursor-pointer ${
+                  rightTab === "open"
+                    ? "bg-[#d4a657]/18 text-[#f0c97a] shadow-[inset_0_-2px_0_#f0c97a]"
+                    : "text-[#b8a58b] hover:text-[#f5efe3]"
+                }`}
+              >
+                열린 대륙 ({activeSites.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setRightTab("realms")}
+                className={`py-2 text-xs font-bold transition cursor-pointer ${
+                  rightTab === "realms"
+                    ? "bg-[#d4a657]/18 text-[#f0c97a] shadow-[inset_0_-2px_0_#f0c97a]"
+                    : "text-[#b8a58b] hover:text-[#f5efe3]"
+                }`}
+              >
+                권역 ({filteredRealmStates.length})
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRightPanelOpen(false)}
+              title="패널 접기"
+              aria-label="열린 대륙 및 권역 패널 접기"
+              className="mx-1.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-[#d4a657]/30 bg-white/[0.04] text-[#b8a58b] transition hover:border-[#f0c97a] hover:text-white cursor-pointer"
+            >
+              <Minimize2 className="h-2.5 w-2.5" />
+            </button>
+          </div>
 
         <div className="portal-slg-scroll max-h-[268px] overflow-y-auto p-2 flex flex-col gap-1.5">
           {rightTab === "open" && (
@@ -1393,6 +1407,23 @@ export function PortalDashboard({
               })}
         </div>
       </aside>
+      ) : (
+        <aside
+          className="hidden md:block absolute top-[62px] right-3.5 z-20"
+          aria-label="대륙 및 교육 사이트 바로가기 열기"
+        >
+          <button
+            type="button"
+            onClick={() => setRightPanelOpen(true)}
+            className="inline-flex items-center gap-2 rounded-full border border-[#d4a657]/55 bg-[#16110d]/92 px-3 py-2 text-xs font-bold text-[#f0c97a] shadow-[0_10px_24px_rgba(0,0,0,0.6)] backdrop-blur-md transition hover:border-[#f0c97a] hover:bg-[#221912] cursor-pointer"
+          >
+            <Compass className="h-4 w-4 text-[#7ee3ca]" />
+            <span>
+              열린 대륙 ({activeSites.length}) · 권역 ({filteredRealmStates.length})
+            </span>
+          </button>
+        </aside>
+      )}
 
       {/* 4. Bottom-Left Transparent Navigator Portrait (오리온) + Dark Dialogue Box */}
       <section
