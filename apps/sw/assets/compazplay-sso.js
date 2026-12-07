@@ -202,8 +202,138 @@ function ensureStyles() {
       object-fit: cover;
       display: block;
     }
+    #cp-signout-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(8, 6, 4, 0.76);
+      backdrop-filter: blur(4px);
+    }
+    #cp-signout-dialog {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 16px;
+      border: 1px solid rgba(212, 166, 87, 0.5);
+      background: rgba(20, 15, 11, 0.96);
+      color: #f5efe3;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      font-family: var(--font-body, system-ui, sans-serif);
+    }
+    #cp-signout-dialog .cp-so-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(212, 166, 87, 0.25);
+      background: #1b140e;
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: #f0c97a;
+    }
+    #cp-signout-dialog .cp-so-body {
+      padding: 18px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e8dac2;
+    }
+    #cp-signout-dialog .cp-so-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #b8a58b;
+    }
+    #cp-signout-dialog .cp-so-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 0 18px 18px;
+    }
+    #cp-signout-dialog button {
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #cp-signout-dialog .cp-so-cancel {
+      border: 1px solid rgba(212, 166, 87, 0.35);
+      background: #1e1712;
+      color: #e6dac3;
+    }
+    #cp-signout-dialog .cp-so-confirm {
+      border: none;
+      background: linear-gradient(90deg, #b58134, #d4a657);
+      color: #191109;
+    }
   `;
   document.head.appendChild(style);
+}
+
+function clearAllSupabaseCookies() {
+  try {
+    const names = document.cookie
+      .split(";")
+      .map((part) => part.split("=")[0]?.trim())
+      .filter((name) => name && name.startsWith("sb-"));
+    const isProd = isCompazplayProdHost(window.location.hostname);
+    for (const name of names) {
+      document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
+      if (isProd) {
+        document.cookie = `${name}=; domain=.compazplay.com; path=/; max-age=0; SameSite=Lax; Secure`;
+      }
+    }
+  } catch {
+    // ignore cookie errors
+  }
+}
+
+function openSignOutConfirmModal(onConfirm) {
+  ensureStyles();
+  const existing = document.getElementById("cp-signout-backdrop");
+  if (existing) existing.remove();
+
+  const backdrop = document.createElement("div");
+  backdrop.id = "cp-signout-backdrop";
+  backdrop.innerHTML = `
+    <div id="cp-signout-dialog" role="dialog" aria-modal="true" aria-labelledby="cp-so-title">
+      <div class="cp-so-head" id="cp-so-title">활동 내용 저장 후 로그아웃</div>
+      <div class="cp-so-body">
+        <div><strong>활동 내용을 저장한 뒤 로그아웃하시겠습니까?</strong></div>
+        <div class="cp-so-sub">현재까지의 탐험 진행 기록을 안전하게 저장한 뒤 초기 로그인 화면으로 이동합니다.</div>
+      </div>
+      <div class="cp-so-actions">
+        <button type="button" class="cp-so-cancel" id="cp-so-cancel">취소</button>
+        <button type="button" class="cp-so-confirm" id="cp-so-confirm">저장 후 로그아웃</button>
+      </div>
+    </div>
+  `;
+
+  const close = () => {
+    window.removeEventListener("keydown", onKey);
+    backdrop.remove();
+  };
+  const onKey = (ev) => {
+    if (ev.key === "Escape") close();
+  };
+  window.addEventListener("keydown", onKey);
+  backdrop.addEventListener("click", (ev) => {
+    if (ev.target === backdrop) close();
+  });
+
+  document.body.appendChild(backdrop);
+  document.getElementById("cp-so-cancel")?.addEventListener("click", close);
+  const confirmBtn = document.getElementById("cp-so-confirm");
+  confirmBtn?.addEventListener("click", async () => {
+    confirmBtn.setAttribute("disabled", "true");
+    confirmBtn.textContent = "저장 후 로그아웃 중...";
+    try {
+      await onConfirm();
+    } finally {
+      window.removeEventListener("keydown", onKey);
+    }
+  });
 }
 
 function renderGate(mode, loginUrl) {
@@ -217,26 +347,25 @@ function renderGate(mode, loginUrl) {
   if (mode === "loading") {
     gate.innerHTML = `
       <div class="cp-sso-card">
-        <a class="cp-sso-emblem-link" href="${PORTAL_URL}" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기">
+        <a class="cp-sso-emblem-link" href="${PORTAL_URL}" title="컴파즈 세계 지도로 돌아가기" aria-label="컴파즈 세계 지도로 돌아가기">
           <img src="/assets/compaz-icon.png" alt="compazplay" />
         </a>
-        <div class="cp-sso-pill">compazplay 통합 인증 연동</div>
+        <div class="cp-sso-pill">컴파즈 (CompaZ) · 청사진 군도</div>
         <h1>청사진 군도 입항을 확인하고 있습니다</h1>
-        <p>메인 포털(compazplay.com)의 Google 통합 인증 세션을 불러오는 중입니다...</p>
+        <p>아스트롤라베 환성에서 탐험가 인장을 확인하는 중입니다...</p>
       </div>
     `;
   } else {
     gate.innerHTML = `
       <div class="cp-sso-card">
-        <a class="cp-sso-emblem-link" href="${PORTAL_URL}" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기">
+        <a class="cp-sso-emblem-link" href="${PORTAL_URL}" title="컴파즈 세계 지도로 돌아가기" aria-label="컴파즈 세계 지도로 돌아가기">
           <img src="/assets/compaz-icon.png" alt="compazplay" />
         </a>
-        <div class="cp-sso-pill">compazplay 통합 인증 연동</div>
-        <h1>메인 포털 로그인이 필요합니다</h1>
-        <p>청사진 군도는 별도 가입 없이 <strong>compazplay.com</strong>의 Google 통합 계정으로 이용합니다. 잠시 후 포털 로그인 화면으로 이동합니다.</p>
+        <div class="cp-sso-pill">컴파즈 (CompaZ) · 청사진 군도</div>
+        <h1>컴파즈 로그인이 필요합니다</h1>
+        <p>청사진 군도는 <strong>컴파즈(CompaZ)</strong> 탐험가 로그인 후 바로 입장할 수 있습니다. 잠시 후 로그인 화면으로 이동합니다.</p>
         <div class="cp-sso-actions">
-          <a class="cp-sso-primary" href="${loginUrl}">compazplay에서 Google 로그인하기</a>
-          <a class="cp-sso-secondary" href="${PORTAL_URL}">compazplay.com 포털로 이동</a>
+          <a class="cp-sso-primary" href="${loginUrl}">컴파즈 로그인 화면으로 이동</a>
         </div>
       </div>
     `;
@@ -267,12 +396,16 @@ function renderUserBar(user, supabase) {
 
   const signoutBtn = document.getElementById("cp-sso-signout");
   if (signoutBtn) {
-    signoutBtn.addEventListener("click", async () => {
-      try {
-        await supabase.auth.signOut();
-      } finally {
-        window.location.href = getPortalLoginUrl();
-      }
+    signoutBtn.addEventListener("click", () => {
+      openSignOutConfirmModal(async () => {
+        try {
+          window.dispatchEvent(new CustomEvent("compazplay:before-signout"));
+          await supabase.auth.signOut();
+        } finally {
+          clearAllSupabaseCookies();
+          window.location.replace(`${PORTAL_URL}/login`);
+        }
+      });
     });
   }
 }

@@ -118,16 +118,33 @@ export function useCompazplayAuth(): CompazplayAuthState {
   }, [enforceSso]);
 
   const signOut = useCallback(async () => {
-    if (supabase) {
-      await supabase.auth.signOut();
+    try {
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+    } finally {
+      try {
+        const names = document.cookie
+          .split(';')
+          .map((part) => part.split('=')[0]?.trim())
+          .filter((name): name is string => Boolean(name && name.startsWith('sb-')));
+        for (const name of names) {
+          document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
+          if (isProductionHost) {
+            document.cookie = `${name}=; domain=.compazplay.com; path=/; max-age=0; SameSite=Lax; Secure`;
+          }
+        }
+      } catch {
+        // ignore cookie errors
+      }
+      setUser(null);
+      if (enforceSso) {
+        window.location.replace(`${portalUrl}/login`);
+      } else {
+        setStatus('local-preview');
+      }
     }
-    setUser(null);
-    if (enforceSso) {
-      window.location.href = portalLoginUrl;
-    } else {
-      setStatus('local-preview');
-    }
-  }, [enforceSso, portalLoginUrl]);
+  }, [enforceSso, isProductionHost, portalUrl]);
 
   return {
     status,

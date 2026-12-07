@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CompassLogo } from "@/components/compass-logo";
+import { LogoutConfirmButton } from "@/components/logout-confirm-button";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import {
   AUTH_MODE_LABELS,
@@ -195,6 +196,8 @@ export function AdminConsole({
             <Plus className="w-4 h-4" />
             <span>{showForm ? "등록 폼 닫기" : "새 교육 사이트 등록"}</span>
           </button>
+
+          {supabaseConfigured && <LogoutConfirmButton />}
         </div>
       </div>
 

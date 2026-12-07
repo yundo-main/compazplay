@@ -15,7 +15,6 @@ import {
   Compass,
   Globe2,
   List,
-  LogOut,
   Map as MapIcon,
   MessageSquare,
   PlayCircle,
@@ -24,6 +23,7 @@ import {
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
 import { ExplorerStudyView } from "@/components/explorer-study-view";
+import { LogoutConfirmButton } from "@/components/logout-confirm-button";
 import { RoadmapVoyageMap } from "@/components/roadmap-voyage-map";
 import { RoadmapWorldMap } from "@/components/roadmap-world-map";
 import { updateMyStepProgress } from "@/app/roadmap/actions";
@@ -66,20 +66,20 @@ export function StudentRoadmapView({
 }: StudentRoadmapViewProps) {
   const isEmptyAccount = initialBundles.length === 0;
   const previewSeed = useMemo(() => buildExplorerPreviewData(), []);
-  const isPreviewMode = !supabaseConfigured || isEmptyAccount;
+  const isPreviewMode = !supabaseConfigured;
 
   const [bundles, setBundles] = useState<StudentRoadmapBundle[]>(
-    isEmptyAccount ? previewSeed.bundles : initialBundles
+    !supabaseConfigured ? previewSeed.bundles : initialBundles
   );
   const [certifications] = useState<PortalCertification[]>(
-    isEmptyAccount ? previewSeed.certifications : initialCertifications
+    !supabaseConfigured ? previewSeed.certifications : initialCertifications
   );
   const [licensedRealms, setLicensedRealms] = useState<Set<RealmKey>>(() => new Set());
   const [selectedId, setSelectedId] = useState<string>(
-    (isEmptyAccount ? previewSeed.bundles : initialBundles)[0]?.assignment.id ?? ""
+    (!supabaseConfigured ? previewSeed.bundles : initialBundles)[0]?.assignment.id ?? ""
   );
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>(() => {
-    const first = (isEmptyAccount ? previewSeed.bundles : initialBundles)[0];
+    const first = (!supabaseConfigured ? previewSeed.bundles : initialBundles)[0];
     return first ? matchBundleToRealmKey(first) : "network";
   });
   const [viewMode, setViewMode] = useState<ExplorerViewMode>("world");
@@ -253,16 +253,25 @@ export function StudentRoadmapView({
             </div>
 
             {supabaseConfigured && (
-              <form action="/auth/signout" method="post">
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[var(--border)] hover:border-[var(--danger)] hover:text-[var(--danger)] text-xs font-medium transition cursor-pointer"
-                  title="로그아웃"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">로그아웃</span>
-                </button>
-              </form>
+              <LogoutConfirmButton
+                hasUnsavedChanges={Object.keys(noteDrafts).length > 0}
+                onBeforeLogout={async () => {
+                  if (isPreviewMode || Object.keys(noteDrafts).length === 0) return;
+                  for (const bundle of bundles) {
+                    for (const step of bundle.steps) {
+                      const draft = noteDrafts[step.key];
+                      if (draft === undefined || draft === (step.studentNote ?? "")) continue;
+                      await updateMyStepProgress({
+                        studentRoadmapId: bundle.assignment.id,
+                        stepId: step.stepId,
+                        progressId: step.progressId,
+                        status: step.effectiveStatus,
+                        studentNote: draft,
+                      });
+                    }
+                  }
+                }}
+              />
             )}
           </div>
         </div>
@@ -277,9 +286,9 @@ export function StudentRoadmapView({
             <div className="flex items-center gap-2 min-w-0">
               <Compass className="w-4 h-4 text-[var(--primary)] shrink-0" />
               <span className="text-[var(--fg)] leading-relaxed">
-                <strong className="text-[var(--primary)]">탐험가의 서재 미리보기 모드</strong> —
-                아직 배정된 개인 로드맵이 없어 남극 Ping9 기지와 오프라인 공인인증 예시로
-                보여드립니다. 강사가 과정을 배정하면 내 실제 진도로 자동 전환됩니다.
+                <strong className="text-[var(--primary)]">새 탐험가 초기 상태</strong> —
+                아직 배정된 개인 로드맵이 없습니다. 열려 있는 컴파즈 대륙을 자유롭게 탐험하거나
+                강사의 로드맵 배정을 기다려 주세요.
               </span>
             </div>
             {canManage && (

@@ -5,7 +5,7 @@ import { grade, type GradeResult, type Lesson } from "@ping9/edu-core";
 import { EditorApp, simulator } from "@ping9/editor";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import compazUrl from "./assets/compaz-icon.png";
-import { PORTAL_URL, signOut, type EduSession } from "./auth";
+import { PORTAL_URL, type EduSession } from "./auth";
 import { checkLabel } from "./check-label";
 import { recordAttempt } from "./classes";
 import { clearLessonState, pullLessonState, pushLessonState } from "./lesson-state";
@@ -27,6 +27,7 @@ interface PlayerProps {
   readonly nextLesson: Lesson | null;
   readonly session: EduSession | null;
   readonly onExit: () => void;
+  readonly onSignOut: (beforeLogout?: () => Promise<void>) => void;
   readonly onPassed: (lessonId: string) => void;
   readonly onNext: (lesson: Lesson) => void;
 }
@@ -36,7 +37,7 @@ export function LessonPlayer(props: PlayerProps) {
   return props.lesson.startDocument === undefined ? <QuizPlayer {...props} /> : <SimPlayer {...props} />;
 }
 
-function SimPlayer({ lesson, nextLesson, session, onExit, onPassed, onNext }: PlayerProps) {
+function SimPlayer({ lesson, nextLesson, session, onExit, onSignOut, onPassed, onNext }: PlayerProps) {
   const [ready, setReady] = useState(false);
   const [grading, setGrading] = useState(false);
   const [result, setResult] = useState<GradeResult | null>(null);
@@ -258,7 +259,19 @@ function SimPlayer({ lesson, nextLesson, session, onExit, onPassed, onNext }: Pl
             <span className="edu-brief-email" title={session.guest ? "게스트" : session.email}>
               {session.guest ? "게스트" : session.email}
             </span>
-            <button type="button" className="edu-btn" onClick={() => { void signOut(); window.location.hash = "#/login"; }}>로그아웃</button>
+            <button
+              type="button"
+              className="edu-btn"
+              onClick={() => {
+                onSignOut(async () => {
+                  if (ready && session !== null && !session.guest) {
+                    await pushLessonState(session, lesson.id, simulator.getSnapshot().document);
+                  }
+                });
+              }}
+            >
+              로그아웃
+            </button>
           </div>
         )}
         <div className="edu-player-sim">

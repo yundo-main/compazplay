@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CompassLogo } from "@/components/compass-logo";
+import { LogoutConfirmButton } from "@/components/logout-confirm-button";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -430,28 +431,31 @@ export function AdminRoadmapsConsole({
           </div>
         </div>
 
-        <nav
-          aria-label="관리자 섹션 전환"
-          className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs"
-        >
-          <Link
-            href="/admin/trainees"
-            className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+        <div className="flex flex-wrap items-center gap-2">
+          <nav
+            aria-label="관리자 섹션 전환"
+            className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs"
           >
-            교육생 관제
-          </Link>
-          <span className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">
-            교육생 로드맵 관리
-          </span>
-          {isAdmin && (
             <Link
-              href="/admin"
+              href="/admin/trainees"
               className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
             >
-              교육 사이트 관리
+              교육생 관제
             </Link>
-          )}
-        </nav>
+            <span className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">
+              교육생 로드맵 관리
+            </span>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+              >
+                교육 사이트 관리
+              </Link>
+            )}
+          </nav>
+          {supabaseConfigured && <LogoutConfirmButton />}
+        </div>
       </div>
 
       {/* KPI Strip */}

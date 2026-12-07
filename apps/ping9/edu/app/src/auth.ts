@@ -131,6 +131,31 @@ export async function updateDisplayName(name: string): Promise<string | null> {
   return error?.message ?? null;
 }
 
+export function isCompazplayProdHost(): boolean {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname.toLowerCase();
+  return host === "compazplay.com" || host.endsWith(".compazplay.com");
+}
+
+function clearAllSupabaseCookies(): void {
+  if (typeof document === "undefined") return;
+  try {
+    const names = document.cookie
+      .split(";")
+      .map((part) => part.split("=")[0]?.trim())
+      .filter((name): name is string => Boolean(name && name.startsWith("sb-")));
+    const prod = isCompazplayProdHost();
+    for (const name of names) {
+      document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
+      if (prod) {
+        document.cookie = `${name}=; domain=.compazplay.com; path=/; max-age=0; SameSite=Lax; Secure`;
+      }
+    }
+  } catch {
+    // ignore cookie errors
+  }
+}
+
 export async function signOut(): Promise<void> {
   try {
     localStorage.removeItem(GUEST_KEY);
@@ -138,19 +163,35 @@ export async function signOut(): Promise<void> {
     // 저장 접근이 막혀도 로그아웃은 진행한다
   }
   emit(null);
-  await supabase?.auth.signOut();
+  try {
+    await supabase?.auth.signOut();
+  } finally {
+    clearAllSupabaseCookies();
+  }
 }
 
-export function onSession(callback: (session: EduSession | null) => void): void {
+export function onSession(callback: (session: EduSession | null) => void): () => void {
   listeners.add(callback);
   if (supabase === undefined) {
     callback(readGuest());
-    return;
+    return () => {
+      listeners.delete(callback);
+    };
   }
+  let cancelled = false;
   void supabase.auth.getSession().then(({ data }) => {
-    callback(data.session === null ? readGuest() : mapSession(data.session));
+    if (!cancelled) {
+      callback(data.session === null ? readGuest() : mapSession(data.session));
+    }
   });
-  supabase.auth.onAuthStateChange((_event, session) => {
-    callback(session === null ? readGuest() : mapSession(session));
+  const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    if (!cancelled) {
+      callback(session === null ? readGuest() : mapSession(session));
+    }
   });
+  return () => {
+    cancelled = true;
+    listeners.delete(callback);
+    sub.subscription.unsubscribe();
+  };
 }

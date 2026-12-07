@@ -4,9 +4,9 @@
 // 로그인한 사용자의 홈은 대시보드: 루트로 오면 대시보드로 보내고 레슨 목록은 `#/lessons`에 둔다
 
 import type { Lesson } from "@ping9/edu-core";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import compazUrl from "./assets/compaz-icon.png";
-import { onSession, PORTAL_URL, signOut, type EduSession } from "./auth";
+import { isCompazplayProdHost, onSession, PORTAL_URL, signOut, type EduSession } from "./auth";
 import { cancelWithdrawal, myStudentApproved, myWithdrawal, requestStudent } from "./classes";
 import { AuthPage } from "./auth-page";
 import { Dashboard } from "./dashboard";
@@ -40,6 +40,9 @@ export function App() {
   const [studentApproved, setStudentApproved] = useState<boolean | null>(null);
   // 탈퇴 유예 상태 — undefined는 아직 확인 중, 문자열은 완전 삭제 시각 (E6.132)
   const [withdrawal, setWithdrawal] = useState<string | null | undefined>(undefined);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [logoutSaving, setLogoutSaving] = useState(false);
+  const beforeLogoutRef = useRef<(() => Promise<void>) | null>(null);
   useEffect(() => onSession((next) => {
     setSession(next);
     setSessionReady(true);
@@ -69,11 +72,131 @@ export function App() {
     window.location.hash = lesson === null ? "#/lessons" : `/lesson/${lesson.id}`;
   };
 
-  // 로그아웃하면 첫 화면(로그인)으로 돌아간다 — 머물던 화면이 세션을 요구할 수 있으므로
-  const logout = () => {
-    void signOut();
-    window.location.hash = "#/login";
+  // 로그아웃 요청: 활동 내용 저장 여부를 먼저 확인한 뒤 저장 -> 세션 정리 -> 초기 로그인 화면으로 이동
+  const requestLogout = (beforeLogout?: () => Promise<void>) => {
+    beforeLogoutRef.current = beforeLogout ?? null;
+    setLogoutConfirmOpen(true);
   };
+
+  const logout = () => {
+    requestLogout();
+  };
+
+  const confirmLogout = async () => {
+    if (logoutSaving) return;
+    setLogoutSaving(true);
+    try {
+      if (beforeLogoutRef.current) {
+        await beforeLogoutRef.current();
+      }
+    } catch {
+      // 저장 오류가 발생해도 로그아웃은 안전하게 진행합니다.
+    } finally {
+      await signOut();
+      setLogoutSaving(false);
+      setLogoutConfirmOpen(false);
+      beforeLogoutRef.current = null;
+      if (isCompazplayProdHost()) {
+        window.location.replace(`${PORTAL_URL}/login`);
+      } else {
+        window.location.hash = "#/login";
+      }
+    }
+  };
+
+  const logoutModal = logoutConfirmOpen ? (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 10000,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 20,
+        background: "rgba(8, 6, 4, 0.76)",
+        backdropFilter: "blur(4px)",
+      }}
+      onClick={() => {
+        if (!logoutSaving) setLogoutConfirmOpen(false);
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ping9-logout-title"
+        style={{
+          width: "100%",
+          maxWidth: 400,
+          borderRadius: 16,
+          border: "1px solid rgba(212, 166, 87, 0.5)",
+          background: "rgba(20, 15, 11, 0.96)",
+          color: "#f5efe3",
+          boxShadow: "0 24px 60px rgba(0,0,0,0.65)",
+          overflow: "hidden",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div
+          id="ping9-logout-title"
+          style={{
+            padding: "14px 18px",
+            borderBottom: "1px solid rgba(212, 166, 87, 0.25)",
+            background: "#1b140e",
+            fontWeight: 700,
+            fontSize: 15,
+            color: "#f0c97a",
+          }}
+        >
+          활동 내용 저장 후 로그아웃
+        </div>
+        <div style={{ padding: 18, fontSize: 13, lineHeight: 1.6, color: "#e8dac2" }}>
+          <div style={{ fontWeight: 700, color: "#fdf7ea" }}>
+            활동 내용을 저장한 뒤 로그아웃하시겠습니까?
+          </div>
+          <div style={{ marginTop: 6, fontSize: 12, color: "#b8a58b" }}>
+            현재 진행 중인 실습과 활동 기록을 안전하게 저장한 뒤 초기 로그인 화면으로 이동합니다.
+          </div>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 16 }}>
+            <button
+              type="button"
+              disabled={logoutSaving}
+              onClick={() => setLogoutConfirmOpen(false)}
+              style={{
+                borderRadius: 10,
+                padding: "8px 14px",
+                fontSize: 12,
+                fontWeight: 600,
+                border: "1px solid rgba(212, 166, 87, 0.35)",
+                background: "#1e1712",
+                color: "#e6dac3",
+                cursor: "pointer",
+              }}
+            >
+              취소
+            </button>
+            <button
+              type="button"
+              disabled={logoutSaving}
+              onClick={() => void confirmLogout()}
+              style={{
+                borderRadius: 10,
+                padding: "8px 14px",
+                fontSize: 12,
+                fontWeight: 700,
+                border: "none",
+                background: "linear-gradient(90deg, #b58134, #d4a657)",
+                color: "#191109",
+                cursor: "pointer",
+              }}
+            >
+              {logoutSaving ? "저장 후 로그아웃 중..." : "저장 후 로그아웃"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   const list = session !== null && (
     <EduShell session={session} nav="lessons"
@@ -97,7 +220,11 @@ export function App() {
   // 세션(계정·게스트) 없이는 어디로도 못 간다 — 로그인 화면이 서비스의 문 (E6.8)
   if (!sessionReady) return null;
   if (session === null) {
-    window.location.hash = "#/login";
+    if (isCompazplayProdHost()) {
+      window.location.replace(`${PORTAL_URL}/login?next=${encodeURIComponent(window.location.href)}`);
+    } else {
+      window.location.hash = "#/login";
+    }
     return null;
   }
 
@@ -107,23 +234,26 @@ export function App() {
     if (withdrawal !== null) {
       const days = Math.max(0, Math.ceil((Date.parse(withdrawal) - Date.now()) / 86_400_000));
       return (
-        <div className="edu-auth">
-          <div className="edu-auth-card">
-            <div className="edu-auth-body">
-              <h1>탈퇴 예정 계정</h1>
-              <p className="edu-auth-sub">이 계정은 {days}일 뒤에 완전히 삭제돼요 — 지금 복구하면 진도와 반이 그대로 남아요</p>
-              <button type="button" className="edu-auth-submit"
-                onClick={() => void cancelWithdrawal().then((err) => { if (err === null) setWithdrawal(null); })}>
-                계정 복구
-              </button>
-              <button type="button" className="edu-guest" onClick={logout}>로그아웃</button>
-              <a className="edu-auth-portal" href={PORTAL_URL} title="compazplay 메인 포털로 돌아가기">
-                <img src={compazUrl} alt="" />
-                <span>← compazplay 포털로 돌아가기</span>
-              </a>
+        <>
+          <div className="edu-auth">
+            <div className="edu-auth-card">
+              <div className="edu-auth-body">
+                <h1>탈퇴 예정 계정</h1>
+                <p className="edu-auth-sub">이 계정은 {days}일 뒤에 완전히 삭제돼요 — 지금 복구하면 진도와 반이 그대로 남아요</p>
+                <button type="button" className="edu-auth-submit"
+                  onClick={() => void cancelWithdrawal().then((err) => { if (err === null) setWithdrawal(null); })}>
+                  계정 복구
+                </button>
+                <button type="button" className="edu-guest" onClick={logout}>로그아웃</button>
+                <a className="edu-auth-portal" href={PORTAL_URL} title="compazplay 메인 포털로 돌아가기">
+                  <img src={compazUrl} alt="" />
+                  <span>← compazplay 포털로 돌아가기</span>
+                </a>
+              </div>
             </div>
           </div>
-        </div>
+          {logoutModal}
+        </>
       );
     }
   }
@@ -135,21 +265,24 @@ export function App() {
       // 소셜 로그인 등 가입 폼을 안 거친 학생은 신청 행이 없을 수 있다 — 대기 화면에서 자동 신청 (E6.38)
       void requestStudent();
       return (
-        <div className="edu-auth">
-          <div className="edu-auth-card">
-            <div className="edu-auth-body">
-              <h1>승인 대기 중</h1>
-              <p className="edu-auth-sub">교사나 관리자가 가입을 승인하면 학습을 시작할 수 있어요</p>
-              <button type="button" className="edu-auth-submit"
-                onClick={() => void myStudentApproved().then(setStudentApproved)}>승인 확인</button>
-              <button type="button" className="edu-guest" onClick={logout}>로그아웃</button>
-              <a className="edu-auth-portal" href={PORTAL_URL} title="compazplay 메인 포털로 돌아가기">
-                <img src={compazUrl} alt="" />
-                <span>← compazplay 포털로 돌아가기</span>
-              </a>
+        <>
+          <div className="edu-auth">
+            <div className="edu-auth-card">
+              <div className="edu-auth-body">
+                <h1>승인 대기 중</h1>
+                <p className="edu-auth-sub">교사나 관리자가 가입을 승인하면 학습을 시작할 수 있어요</p>
+                <button type="button" className="edu-auth-submit"
+                  onClick={() => void myStudentApproved().then(setStudentApproved)}>승인 확인</button>
+                <button type="button" className="edu-guest" onClick={logout}>로그아웃</button>
+                <a className="edu-auth-portal" href={PORTAL_URL} title="compazplay 메인 포털로 돌아가기">
+                  <img src={compazUrl} alt="" />
+                  <span>← compazplay 포털로 돌아가기</span>
+                </a>
+              </div>
             </div>
           </div>
-        </div>
+          {logoutModal}
+        </>
       );
     }
   }
@@ -163,10 +296,20 @@ export function App() {
   if (dashMatch !== null) {
     const section = dashMatch[1];
     if (session.role !== "student") {
-      return <TeacherDashboard session={session} lessons={lessons ?? []} section={section} onSignOut={logout} />;
+      return (
+        <>
+          <TeacherDashboard session={session} lessons={lessons ?? []} section={section} onSignOut={logout} />
+          {logoutModal}
+        </>
+      );
     }
-    return <Dashboard session={session} lessons={lessons ?? []} passed={passed} onPick={openLesson}
-      section={section} onSignOut={logout} />;
+    return (
+      <>
+        <Dashboard session={session} lessons={lessons ?? []} passed={passed} onPick={openLesson}
+          section={section} onSignOut={logout} />
+        {logoutModal}
+      </>
+    );
   }
 
   if (route === "#/lessons") {
@@ -175,7 +318,12 @@ export function App() {
       window.location.hash = "#/dashboard@progress";
       return null;
     }
-    return list;
+    return (
+      <>
+        {list}
+        {logoutModal}
+      </>
+    );
   }
 
   const match = LESSON_HASH.exec(route);
@@ -195,37 +343,44 @@ export function App() {
 
   if (match !== null && lesson !== null && guestLocked && session !== null) {
     return (
-      <EduShell session={session} nav="dashboard" items={studentNav(true)} onSignOut={logout}>
-        <div className="edu-sec">
-          <b className="edu-eyebrow">{lesson.title}</b>
-          <section className="edu-card">
-            <p className="edu-note">이 레슨은 게스트에겐 닫혀 있어요 — 게스트는 초급 레슨만 열립니다. <a href="#/signup">가입</a>하면 전체가 보여요</p>
-            <p className="edu-note"><a className="edu-btn" href="#/dashboard">← 대시보드로 돌아가기</a></p>
-          </section>
-        </div>
-      </EduShell>
+      <>
+        <EduShell session={session} nav="dashboard" items={studentNav(true)} onSignOut={logout}>
+          <div className="edu-sec">
+            <b className="edu-eyebrow">{lesson.title}</b>
+            <section className="edu-card">
+              <p className="edu-note">이 레슨은 게스트에겐 닫혀 있어요 — 게스트는 초급 레슨만 열립니다. <a href="#/signup">가입</a>하면 전체가 보여요</p>
+              <p className="edu-note"><a className="edu-btn" href="#/dashboard">← 대시보드로 돌아가기</a></p>
+            </section>
+          </div>
+        </EduShell>
+        {logoutModal}
+      </>
     );
   }
   if (match !== null && lesson !== null) {
     return (
-      <Suspense fallback={<div className="edu-loading">시뮬레이터를 불러오는 중…</div>}>
-      <LessonPlayer
-        lesson={lesson}
-        nextLesson={nextLesson}
-        session={session}
-        onExit={() => openLesson(null)}
-        onPassed={(id) => {
-          const next = markPassed(id);
-          setPassed(next);
-          if (session !== null && !session.guest) {
-            void pushPassed(id, next.get(id)!, session);
-            // 완료할 때마다 서버 진도와 동기화 — 이전에 기록 실패한 완료도 다시 올린다 (E6.133)
-            void pullPassed(session).then(setPassed);
-          }
-        }}
-        onNext={openLesson}
-      />
-      </Suspense>
+      <>
+        <Suspense fallback={<div className="edu-loading">시뮬레이터를 불러오는 중…</div>}>
+        <LessonPlayer
+          lesson={lesson}
+          nextLesson={nextLesson}
+          session={session}
+          onExit={() => openLesson(null)}
+          onSignOut={requestLogout}
+          onPassed={(id) => {
+            const next = markPassed(id);
+            setPassed(next);
+            if (session !== null && !session.guest) {
+              void pushPassed(id, next.get(id)!, session);
+              // 완료할 때마다 서버 진도와 동기화 — 이전에 기록 실패한 완료도 다시 올린다 (E6.133)
+              void pullPassed(session).then(setPassed);
+            }
+          }}
+          onNext={openLesson}
+        />
+        </Suspense>
+        {logoutModal}
+      </>
     );
   }
 

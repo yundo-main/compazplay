@@ -36,7 +36,7 @@ test("resolveNextPathRealm and formatNextDestinationLabel resolve SSO targets", 
   assert.equal(resolveNextPathRealm("/roadmap").id, "git");
   assert.equal(resolveNextPathRealm("/").id, "portal");
 
-  assert.equal(formatNextDestinationLabel("/"), "compazplay 통합 포털");
-  assert.equal(formatNextDestinationLabel("https://ping9.compazplay.com/"), "ping9.compazplay.com");
+  assert.equal(formatNextDestinationLabel("/"), "컴파즈 세계 지도");
+  assert.equal(formatNextDestinationLabel("https://ping9.compazplay.com/"), "남극 Ping9 기지");
   assert.equal(formatNextDestinationLabel("/roadmap"), "나의 지평선 · 로드맵");
 });

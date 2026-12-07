@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
+import { LogoutConfirmButton } from "@/components/logout-confirm-button";
 import {
   computeMonitoringSummary,
   PING9_SECTORS,
@@ -133,28 +134,31 @@ export function AdminTraineesConsole({
           </div>
         </div>
 
-        <nav
-          aria-label="관리자 섹션 전환"
-          className="inline-flex flex-wrap items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs"
-        >
-          <span className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">
-            교육생 관제
-          </span>
-          <Link
-            href="/admin/roadmaps"
-            className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+        <div className="flex flex-wrap items-center gap-2">
+          <nav
+            aria-label="관리자 섹션 전환"
+            className="inline-flex flex-wrap items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs"
           >
-            로드맵 관리
-          </Link>
-          {isAdmin && (
+            <span className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">
+              교육생 관제
+            </span>
             <Link
-              href="/admin"
+              href="/admin/roadmaps"
               className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
             >
-              교육 사이트 관리
+              로드맵 관리
             </Link>
-          )}
-        </nav>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+              >
+                교육 사이트 관리
+              </Link>
+            )}
+          </nav>
+          {supabaseConfigured && <LogoutConfirmButton />}
+        </div>
       </div>
 
       {!supabaseConfigured && (

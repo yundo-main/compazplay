@@ -10,7 +10,6 @@ import {
   Clock,
   Compass,
   Globe2,
-  LogOut,
   Map as MapIcon,
   Play,
   RotateCcw,
@@ -25,6 +24,7 @@ import {
 import { updateMyStepProgress } from "@/app/roadmap/actions";
 import { CompassLogo } from "@/components/compass-logo";
 import { ExplorerStudyView } from "@/components/explorer-study-view";
+import { LogoutConfirmButton } from "@/components/logout-confirm-button";
 import { PortalIntroOverlay } from "@/components/portal-intro-overlay";
 import { PortalLeftGlobe } from "@/components/portal-left-globe";
 import { RoadmapVoyageMap } from "@/components/roadmap-voyage-map";
@@ -74,10 +74,10 @@ const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: str
   linux: { x: 25, y: 49, shortLabel: "쉘리아 리눅스" },
   python: { x: 38, y: 36, shortLabel: "피토니아" },
   sql: { x: 63, y: 34, shortLabel: "타불라 SQL" },
-  data: { x: 71, y: 22, shortLabel: "메트리카 데이터" },
-  ml: { x: 81, y: 48, shortLabel: "그라디엔트 ML" },
-  agent: { x: 91, y: 58, shortLabel: "오케스트라 AI" },
-  network: { x: 88, y: 73, shortLabel: "남극 Ping9" },
+  data: { x: 70, y: 22, shortLabel: "메트리카 데이터" },
+  ml: { x: 75, y: 49, shortLabel: "그라디엔트 ML" },
+  agent: { x: 82, y: 60, shortLabel: "오케스트라 AI" },
+  network: { x: 86, y: 73, shortLabel: "남극 Ping9" },
 };
 
 const REALM_BRIEFINGS: Record<RealmKey, { headline: string; body: string }> = {
@@ -136,19 +136,18 @@ export function PortalDashboard({
   isTeacher = false,
   supabaseConfigured,
 }: PortalDashboardProps) {
-  const isEmptyAccount = initialBundles.length === 0;
   const previewSeed = useMemo(() => buildExplorerPreviewData(), []);
-  const isPreviewMode = !supabaseConfigured || isEmptyAccount;
+  const isPreviewMode = !supabaseConfigured;
 
   const [bundles, setBundles] = useState<StudentRoadmapBundle[]>(
-    isEmptyAccount ? previewSeed.bundles : initialBundles
+    !supabaseConfigured ? previewSeed.bundles : initialBundles
   );
   const [certifications] = useState<PortalCertification[]>(
-    isEmptyAccount ? previewSeed.certifications : initialCertifications
+    !supabaseConfigured ? previewSeed.certifications : initialCertifications
   );
   const [licensedRealms, setLicensedRealms] = useState<Set<RealmKey>>(() => new Set());
   const [selectedId, setSelectedId] = useState<string>(
-    (isEmptyAccount ? previewSeed.bundles : initialBundles)[0]?.assignment.id ?? ""
+    (!supabaseConfigured ? previewSeed.bundles : initialBundles)[0]?.assignment.id ?? ""
   );
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
@@ -803,15 +802,26 @@ export function PortalDashboard({
             <span>{dialogueVisible ? "지도 크게 보기" : "브리핑 열기"}</span>
           </button>
           {supabaseConfigured ? (
-            <form action="/auth/signout" method="post">
-              <button
-                type="submit"
-                title="로그아웃"
-                className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/30 bg-[#1e1712]/85 px-2 py-1.5 text-[11px] font-semibold text-[#b8a58b] transition hover:border-[#d96b59] hover:text-[#ffb3a7] cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </button>
-            </form>
+            <LogoutConfirmButton
+              variant="slg-icon"
+              hasUnsavedChanges={Object.keys(noteDrafts).length > 0}
+              onBeforeLogout={async () => {
+                if (isPreviewMode || Object.keys(noteDrafts).length === 0) return;
+                for (const bundle of bundles) {
+                  for (const step of bundle.steps) {
+                    const draft = noteDrafts[step.key];
+                    if (draft === undefined || draft === (step.studentNote ?? "")) continue;
+                    await updateMyStepProgress({
+                      studentRoadmapId: bundle.assignment.id,
+                      stepId: step.stepId,
+                      progressId: step.progressId,
+                      status: step.effectiveStatus,
+                      studentNote: draft,
+                    });
+                  }
+                }
+              }}
+            />
           ) : (
             <Link
               href="/login"

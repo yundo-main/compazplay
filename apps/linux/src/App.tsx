@@ -78,6 +78,8 @@ export function App() {
     }
     return new Set();
   });
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [logoutSaving, setLogoutSaving] = useState(false);
 
   useEffect(() => {
     try {
@@ -425,8 +427,8 @@ export function App() {
               </span>
               <button
                 type="button"
-                onClick={auth.signOut}
-                title="compazplay 통합 로그아웃"
+                onClick={() => setLogoutConfirmOpen(true)}
+                title="로그아웃"
                 className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-[var(--fg-muted)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--danger)]"
                 aria-label="로그아웃"
               >
@@ -436,10 +438,10 @@ export function App() {
           ) : (
             <a
               href={auth.portalLoginUrl}
-              title="compazplay.com 포털 Google 인증 연결"
+              title="컴파즈 로그인 화면으로 이동"
               className="hidden items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--fg-muted)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] sm:inline-flex"
             >
-              <span>포털</span>
+              <span>컴파즈</span>
               <ArrowUpRight className="h-3 w-3" strokeWidth={1.75} />
             </a>
           )}
@@ -615,6 +617,66 @@ export function App() {
           </div>
         )}
       </main>
+
+      {logoutConfirmOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => {
+            if (!logoutSaving) setLogoutConfirmOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="linux-logout-title"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-[#d4a657]/50 bg-[#140f0b]/96 text-[#f5efe3] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="border-b border-[#d4a657]/25 bg-[#1b140e] px-5 py-3.5 font-display text-sm font-bold text-[#f0c97a]" id="linux-logout-title">
+              활동 내용 저장 후 로그아웃
+            </div>
+            <div className="space-y-2 p-5 text-xs leading-relaxed text-[#e8dac2]">
+              <p className="text-sm font-semibold text-[#fdf7ea]">
+                활동 내용을 저장한 뒤 로그아웃하시겠습니까?
+              </p>
+              <p className="text-[#b8a58b]">
+                현재까지 완료한 리눅스 실습 기록을 저장한 뒤 초기 로그인 화면으로 이동합니다.
+              </p>
+              <div className="flex justify-end gap-2 pt-3">
+                <button
+                  type="button"
+                  disabled={logoutSaving}
+                  onClick={() => setLogoutConfirmOpen(false)}
+                  className="rounded-xl border border-[#d4a657]/35 bg-[#1e1712] px-4 py-2 text-xs font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] disabled:opacity-40"
+                >
+                  취소
+                </button>
+                <button
+                  type="button"
+                  disabled={logoutSaving}
+                  onClick={async () => {
+                    setLogoutSaving(true);
+                    try {
+                      localStorage.setItem(
+                        progressStorageKey,
+                        JSON.stringify(Array.from(completedIds)),
+                      );
+                    } catch {
+                      // ignore storage errors
+                    }
+                    await auth.signOut();
+                    setLogoutSaving(false);
+                    setLogoutConfirmOpen(false);
+                  }}
+                  className="rounded-xl bg-gradient-to-r from-[#b58134] via-[#d4a657] to-[#c49141] px-4 py-2 text-xs font-bold text-[#191109] shadow-md transition hover:brightness-110 disabled:opacity-60"
+                >
+                  {logoutSaving ? '저장 후 로그아웃 중...' : '저장 후 로그아웃'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

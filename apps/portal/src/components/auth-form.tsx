@@ -31,7 +31,7 @@ import {
   SLG_GATE_MENTOR,
   SLG_GATE_REALMS,
   SLG_GATE_ROUTES,
-  SLG_SSO_PILLARS,
+  SLG_WORLD_GUIDES,
   type SlgGateRealm,
 } from "@/lib/slg-auth-data";
 import { clearHostOnlySupabaseCookies, createClient } from "@/lib/supabase/client";
@@ -142,7 +142,7 @@ export function AuthForm({
 
   function handleSelectRealm(realm: SlgGateRealm) {
     setSelectedRealmId(realm.id);
-    showToast(`${realm.name} (${realm.domain}) · 로그인 후 출정 가능`);
+    showToast(`${realm.name} (${realm.regionLabel}) · 로그인 후 출정 가능`);
   }
 
   function handleSelectPostLoginDestination(realm: SlgGateRealm) {
@@ -285,19 +285,19 @@ export function AuthForm({
 
   const metrics = [
     {
-      label: "통합 SSO",
+      label: "세계 연결",
       value: supabaseConfigured ? 100 : 45,
       color: "from-[#2d6a5e] to-[#57c2ac]",
       delta: null as string | null,
     },
     {
-      label: "연결 영지",
+      label: "개방 대륙",
       value: 100,
       color: "from-[#9a6b2f] to-[#f0c97a]",
       delta: null as string | null,
     },
     {
-      label: "보안 세션",
+      label: "활동 보호",
       value: 96,
       color: "from-[#2d6a5e] to-[#7ee0cb]",
       delta: null as string | null,
@@ -381,7 +381,7 @@ export function AuthForm({
                 onClick={() => handleSelectRealm(realm)}
                 style={{ left: `${realm.x}%`, top: `${realm.y}%` }}
                 className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer focus:outline-none z-10"
-                aria-label={`${realm.name} (${realm.domain}) 선택`}
+                aria-label={`${realm.name} (${realm.regionLabel}) 선택`}
               >
                 {/* Diamond Tile Aura */}
                 <div className="relative flex items-center justify-center">
@@ -457,10 +457,10 @@ export function AuthForm({
             <div className="leading-tight">
               <div className="flex items-center gap-1.5">
                 <span className="font-display text-sm sm:text-base font-bold tracking-wider text-[#fdf7ea]">
-                  compazplay
+                  CompaZ
                 </span>
                 <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#d4a657]/18 text-[#f0c97a] border border-[#d4a657]/35">
-                  AUTH GATE
+                  아스트롤라베 관문
                 </span>
               </div>
               <div className="text-[11px] text-[#c8b89f] truncate max-w-[180px] sm:max-w-[260px]">
@@ -553,7 +553,7 @@ export function AuthForm({
                 : "text-[#b6a388] hover:text-[#f5efe3]"
             }`}
           >
-            연결 영지 (6)
+            컴파즈 대륙 (6)
           </button>
           <button
             type="button"
@@ -627,8 +627,8 @@ export function AuthForm({
                       <div className="font-display text-xs font-bold truncate">
                         {realm.id === "portal" ? "메인 세계 지도 (기본)" : realm.name}
                       </div>
-                      <div className="text-[10px] font-mono text-[#8cc8bb] truncate">
-                        {realm.domain}
+                      <div className="text-[10px] text-[#8cc8bb] truncate">
+                        {realm.subject}
                       </div>
                     </div>
                     {isTarget ? (
@@ -689,7 +689,7 @@ export function AuthForm({
                       <span>{selectedRealm.name}</span>
                       <span className="text-[#8e7a60]">|</span>
                       <span className="text-[#f0c97a] font-semibold">
-                        {isLogin ? "통합 계정 로그인" : "신규 탐험가 회원가입"}
+                        {isLogin ? "탐험가 로그인" : "신규 탐험가 등록"}
                       </span>
                     </span>
                   </div>
@@ -754,8 +754,8 @@ export function AuthForm({
                     <div className="md:col-span-5 flex flex-col justify-between gap-2.5 md:pr-4 md:border-r md:border-[#d4a657]/20">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[#b6a388]">
-                          <span>소셜 출정 패스 (SSO)</span>
-                          <span className="text-[#7ee0cb]">원클릭 인증</span>
+                          <span>소셜 빠른 출정</span>
+                          <span className="text-[#7ee0cb]">원클릭 입장</span>
                         </div>
                         <div className="space-y-2">
                           {oauthProviders.map((provider, idx) => (
@@ -809,8 +809,8 @@ export function AuthForm({
                                   </div>
                                   <div className="text-[10px] text-[#a9967b] truncate">
                                     {provider === "google"
-                                      ? "공용 .compazplay.com SSO 권장"
-                                      : "개발자 계정으로 바로 연동"}
+                                      ? "Google 계정으로 컴파즈 세계 입장"
+                                      : "GitHub 계정으로 컴파즈 세계 입장"}
                                   </div>
                                 </div>
                               </div>
@@ -823,7 +823,7 @@ export function AuthForm({
                       <div className="text-[11px] text-[#b6a388] pt-1">
                         {isLogin ? (
                           <>
-                            아직 통합 계정이 없으신가요?{" "}
+                            아직 탐험가 계정이 없으신가요?{" "}
                             <Link
                               href={switchModeHref}
                               className="text-[#f0c97a] font-semibold hover:underline"
@@ -833,7 +833,7 @@ export function AuthForm({
                           </>
                         ) : (
                           <>
-                            이미 통합 계정이 있으신가요?{" "}
+                            이미 탐험가 계정이 있으신가요?{" "}
                             <Link
                               href={switchModeHref}
                               className="text-[#f0c97a] font-semibold hover:underline"
@@ -987,7 +987,7 @@ export function AuthForm({
             className="px-2.5 sm:px-3.5 py-1.5 rounded-xl hover:bg-[#241b13] text-[#efe4d0] text-[11px] sm:text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition"
           >
             <Layers className="w-3.5 h-3.5 text-[#f0c97a]" />
-            <span>연결 영지</span>
+            <span>대륙 도감</span>
           </button>
           <button
             type="button"
@@ -995,7 +995,7 @@ export function AuthForm({
             className="px-2.5 sm:px-3.5 py-1.5 rounded-xl hover:bg-[#241b13] text-[#efe4d0] text-[11px] sm:text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#7ee0cb]" />
-            <span>보안·SSO</span>
+            <span>세계 안내</span>
           </button>
           <button
             type="button"
@@ -1038,8 +1038,8 @@ export function AuthForm({
                 <Compass className="w-4 h-4 text-[#f0c97a]" />
                 <h2 className="font-display text-base font-bold">
                   {activeModal === "advisor" && "관문 조언자 · 수석 항로관 세린"}
-                  {activeModal === "realms" && "compazplay 통합 연결 영지 (6)"}
-                  {activeModal === "security" && "통합 인증(SSO) · 보안 세션 안내"}
+                  {activeModal === "realms" && "컴파즈 (CompaZ) 세계 대륙 (6)"}
+                  {activeModal === "security" && "컴파즈 계정 · 활동 저장 안내"}
                   {activeModal === "help" && "관문 이용 안내 및 단축키"}
                 </h2>
               </div>
@@ -1101,7 +1101,7 @@ export function AuthForm({
                         </span>
                       </div>
                       <div className="text-[11px] font-mono text-[#a9967b]">
-                        {realm.domain} · {realm.coords}
+                        {realm.regionLabel} · {realm.coords}
                       </div>
                       <p className="text-xs text-[#d6c8b2] leading-relaxed">{realm.briefing}</p>
                       <div className="pt-1 flex items-center justify-between text-[11px]">
@@ -1124,7 +1124,7 @@ export function AuthForm({
 
               {activeModal === "security" && (
                 <div className="space-y-3">
-                  {SLG_SSO_PILLARS.map((pillar) => (
+                  {SLG_WORLD_GUIDES.map((pillar) => (
                     <div
                       key={pillar.code}
                       className="p-3.5 rounded-xl border border-[#48a894]/28 bg-[#15221f]/65 space-y-1"
@@ -1152,15 +1152,15 @@ export function AuthForm({
                     </h3>
                     <ul className="list-disc pl-4 space-y-1">
                       <li>
-                        좌측 <strong>소셜 출정 패스(Google / GitHub)</strong>를 누르면 별도 비밀번호
-                        없이 통합 계정에 즉시 연동됩니다.
+                        좌측 <strong>소셜 빠른 출정(Google / GitHub)</strong>을 누르면 별도 비밀번호
+                        없이 컴파즈(CompaZ) 세계에 바로 입장할 수 있습니다.
                       </li>
                       <li>
                         이메일과 비밀번호를 입력하면 상단 <strong>출정 준비</strong> 지표가
-                        실시간으로 채워지며 바로 포털로 이동할 수 있습니다.
+                        실시간으로 채워지며 바로 세계 지도로 이동할 수 있습니다.
                       </li>
                       <li>
-                        배경 전술 지도의 6개 영지 노드를 클릭하면 각 교육 아카데미의 연동 상태를
+                        배경 전술 지도의 6개 대륙 노드를 클릭하면 각 대륙의 학습 주제를
                         미리 확인할 수 있습니다.
                       </li>
                     </ul>
