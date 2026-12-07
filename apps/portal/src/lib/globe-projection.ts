@@ -453,8 +453,28 @@ export const REALM_GEO_SPECS: Record<RealmKey, RealmGeoSpec> = {
       ),
     ],
   },
-  sql: {
-    key: "sql",
+  crypto: {
+    key: "crypto",
+    center: { lon: 34, lat: -36 },
+    port: { lon: 22, lat: -26 },
+    focus: { rotLon: 28, rotLat: -28 },
+    ring: buildGeoFractalRing(
+      [
+        [18, -32],
+        [34, -26],
+        [48, -32],
+        [50, -44],
+        [36, -50],
+        [20, -44],
+      ],
+      401,
+      2,
+      0.2
+    ),
+    islets: [],
+  },
+  hyperia: {
+    key: "hyperia",
     center: { lon: 28, lat: 28 },
     port: { lon: 18, lat: 19 },
     focus: { rotLon: 20, rotLat: 18 },
@@ -472,25 +492,33 @@ export const REALM_GEO_SPECS: Record<RealmKey, RealmGeoSpec> = {
       2,
       0.2
     ),
-    islets: [
-      buildGeoFractalRing(
-        [
-          [52, 24],
-          [58, 25],
-          [57, 20],
-          [51, 20],
-        ],
-        102,
-        1,
-        0.14
-      ),
-    ],
+    islets: [],
   },
-  python: {
-    key: "python",
-    center: { lon: -42, lat: 4 },
-    port: { lon: -24, lat: 4 },
-    focus: { rotLon: -36, rotLat: 4 },
+  componenta: {
+    key: "componenta",
+    center: { lon: 54, lat: 46 },
+    port: { lon: 40, lat: 38 },
+    focus: { rotLon: 46, rotLat: 38 },
+    ring: buildGeoFractalRing(
+      [
+        [38, 48],
+        [54, 56],
+        [70, 50],
+        [72, 38],
+        [56, 34],
+        [40, 38],
+      ],
+      402,
+      2,
+      0.2
+    ),
+    islets: [],
+  },
+  serva: {
+    key: "serva",
+    center: { lon: -44, lat: 6 },
+    port: { lon: -26, lat: 6 },
+    focus: { rotLon: -36, rotLat: 6 },
     ring: buildGeoFractalRing(
       [
         [-62, 12],
@@ -505,19 +533,7 @@ export const REALM_GEO_SPECS: Record<RealmKey, RealmGeoSpec> = {
       2,
       0.22
     ),
-    islets: [
-      buildGeoFractalRing(
-        [
-          [-72, 2],
-          [-66, 5],
-          [-66, -2],
-          [-72, -4],
-        ],
-        104,
-        1,
-        0.14
-      ),
-    ],
+    islets: [],
   },
   sweng: {
     key: "sweng",

@@ -9,18 +9,21 @@ export type RealmKey =
   | "git"
   | "network"
   | "linux"
-  | "sql"
-  | "python"
-  | "sweng"
+  | "crypto"
   | "virtualization"
   | "docker"
-  | "cicd"
   | "kubernetes"
   | "cloud"
+  | "hyperia"
+  | "componenta"
+  | "sweng"
+  | "cicd"
+  | "serva"
   | "data"
   | "ml"
   | "agent";
-export type RealmRegionId = "all" | "foundation" | "infra" | "data" | "ai";
+export type LegacyRealmKey = RealmKey | "python" | "sql";
+export type RealmRegionId = "all" | "secura" | "hexaris" | "asciia" | "boolia" | "langlia";
 export type RealmRing = "inner" | "outer";
 export type RealmVisibilityState = "assigned" | "completed" | "gated" | "shrouded";
 
@@ -30,7 +33,7 @@ export interface PortalCertification {
   id: string;
   user_id: string;
   roadmap_id: string | null;
-  realm_key: RealmKey;
+  realm_key: LegacyRealmKey;
   cert_tier: Exclude<CertificationTier, "milestone_stamp">;
   title: string;
   serial_code: string | null;
@@ -85,66 +88,77 @@ export interface RealmRegionMeta {
 export const REALM_REGIONS: readonly RealmRegionMeta[] = [
   {
     id: "all",
-    label: "전체 권역",
+    label: "전체 해역 · 비나리아 대양",
     shortLabel: "전체",
     accentColor: "#f0c97a",
-    description: "컴파즈 세계 14대 기술 대륙과 아스트롤라베 환성 전체 조망",
+    description: "비나리아 대양(아스트롤라베 환성)과 5대 해역 · 16대 기술 대륙 전체 조망",
     globeFocus: { rotLon: 0, rotLat: 6 },
     mapFocus: { x: 50, y: 46, zoom: 1 },
   },
   {
-    id: "foundation",
-    label: "기초 항로",
-    shortLabel: "기초",
+    id: "secura",
+    label: "시큐라 해 · 보안",
+    shortLabel: "시큐라",
     accentColor: "#7bd3f6",
-    description: "Git · 남극 Ping9(네트워크) · 쉘리아(리눅스) · 청사진(SW 공학)",
-    globeFocus: { rotLon: -24, rotLat: 6 },
-    mapFocus: { x: 46, y: 44, zoom: 1.2 },
+    description: "남극 Ping9 기지 · 쉘리아 대륙 · 크립토스 요새섬 (보안 길드)",
+    globeFocus: { rotLon: -18, rotLat: -28 },
+    mapFocus: { x: 56, y: 66, zoom: 1.32 },
   },
   {
-    id: "infra",
-    label: "인프라 · 클라우드",
-    shortLabel: "인프라",
+    id: "hexaris",
+    label: "헥사리스 해 · 인프라",
+    shortLabel: "헥사리스",
     accentColor: "#e6b86a",
-    description: "가상화 · Docker · CI/CD · Kubernetes · 클라우드 실전 항로",
+    description: "미러포지 · 컨테이너 자유항 · 헬름스피어 군도 · 스트라투스 고원 (인프라 길드)",
     globeFocus: { rotLon: -124, rotLat: -6 },
-    mapFocus: { x: 28, y: 52, zoom: 1.48 },
+    mapFocus: { x: 24, y: 58, zoom: 1.42 },
   },
   {
-    id: "data",
-    label: "데이터 · 분석",
-    shortLabel: "데이터",
+    id: "asciia",
+    label: "아스키아 해 · 프론트",
+    shortLabel: "아스키아",
+    accentColor: "#8ad7f5",
+    description: "북극 Git 보관소 · 히페리아 대륙 · 컴포넨타 군도 (프론트엔드 길드)",
+    globeFocus: { rotLon: -12, rotLat: 42 },
+    mapFocus: { x: 42, y: 22, zoom: 1.42 },
+  },
+  {
+    id: "boolia",
+    label: "불리아 해 · 풀스택",
+    shortLabel: "불리아",
+    accentColor: "#f0c97a",
+    description: "청사진 군도 · 톱니바퀴 조선소 · 세르바 대륙 (풀스택 길드)",
+    globeFocus: { rotLon: -84, rotLat: 24 },
+    mapFocus: { x: 34, y: 30, zoom: 1.42 },
+  },
+  {
+    id: "langlia",
+    label: "랑글리아 해 · 데이터·AI",
+    shortLabel: "랑글리아",
     accentColor: "#7ee3ca",
-    description: "Python · SQL · 메트리카(데이터 분석) 내륙·연안 항로",
-    globeFocus: { rotLon: 34, rotLat: 24 },
-    mapFocus: { x: 58, y: 31, zoom: 1.48 },
-  },
-  {
-    id: "ai",
-    label: "AI · 에이전트",
-    shortLabel: "AI",
-    accentColor: "#f28c74",
-    description: "그라디엔트(ML) · 오라클 그래프 성채(LangChain · LangGraph)",
-    globeFocus: { rotLon: 132, rotLat: -18 },
-    mapFocus: { x: 78, y: 54, zoom: 1.55 },
+    description: "메트리카 평원 · 그라디엔트 고원 · 오라클 그래프 성채 (데이터·AI 길드)",
+    globeFocus: { rotLon: 112, rotLat: 4 },
+    mapFocus: { x: 76, y: 42, zoom: 1.42 },
   },
 ] as const;
 
 export const REALM_REGION_BY_KEY: Record<RealmKey, Exclude<RealmRegionId, "all">> = {
-  git: "foundation",
-  network: "foundation",
-  linux: "foundation",
-  sweng: "foundation",
-  virtualization: "infra",
-  docker: "infra",
-  cicd: "infra",
-  kubernetes: "infra",
-  cloud: "infra",
-  python: "data",
-  sql: "data",
-  data: "data",
-  ml: "ai",
-  agent: "ai",
+  network: "secura",
+  linux: "secura",
+  crypto: "secura",
+  virtualization: "hexaris",
+  docker: "hexaris",
+  kubernetes: "hexaris",
+  cloud: "hexaris",
+  git: "asciia",
+  hyperia: "asciia",
+  componenta: "asciia",
+  sweng: "boolia",
+  cicd: "boolia",
+  serva: "boolia",
+  data: "langlia",
+  ml: "langlia",
+  agent: "langlia",
 };
 
 /**
@@ -247,13 +261,15 @@ export const REALM_LANDFORM_BY_KEY: Record<RealmKey, RealmLandformAssignment> = 
   network: { landform: "polar" },
   linux: { landform: "continent" },
   data: { landform: "continent" },
+  hyperia: { landform: "continent" },
+  serva: { landform: "continent" },
   virtualization: { landform: "peninsula", parent: "linux" },
-  sql: { landform: "peninsula", parent: "data" },
   sweng: { landform: "archipelago" },
-  python: { landform: "archipelago" },
   kubernetes: { landform: "archipelago" },
+  componenta: { landform: "archipelago" },
   docker: { landform: "island" },
   cicd: { landform: "island" },
+  crypto: { landform: "island" },
   cloud: { landform: "highland" },
   ml: { landform: "highland" },
   agent: { landform: "newworld" },
@@ -267,14 +283,16 @@ export const REALM_ORDER: RealmKey[] = [
   "git",
   "network",
   "linux",
-  "sweng",
+  "crypto",
   "virtualization",
   "docker",
-  "cicd",
   "kubernetes",
   "cloud",
-  "python",
-  "sql",
+  "hyperia",
+  "componenta",
+  "sweng",
+  "cicd",
+  "serva",
   "data",
   "ml",
   "agent",
@@ -440,101 +458,17 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     directSiteUrl: "https://linux.compazplay.com",
     directSiteLabel: "linux.compazplay.com 바로 이동",
   },
-  sql: {
-    key: "sql",
-    ring: "inner",
-    ringLabel: "기초 권역 · 북동부",
-    name: "타불라 반도",
-    subject: "SQL · 데이터베이스",
-    englishName: "TABULA PENINSULA",
-    direction: "북동 권역",
-    needleDeg: 28,
-    prereqs: [],
-    prereqText: "컴파즈 쉘터에서 즉시 탐험 가능",
-    cx: 562,
-    cy: 204,
-    portX: 544,
-    portY: 232,
-    hubRouteD: "M 500 304 Q 512 262, 544 232",
-    anchorPts: [
-      [518, 188],
-      [546, 174],
-      [584, 176],
-      [608, 194],
-      [606, 220],
-      [576, 232],
-      [538, 230],
-      [516, 210],
-    ],
-    islets: [
-      [
-        [498, 196],
-        [510, 192],
-        [512, 204],
-        [500, 206],
-      ],
-    ],
-    seed: 101,
-    capstoneName: "실전 비즈니스 데이터 모델링 & 쿼리 최적화",
-    capstoneRelicTitle: "관계형 고대 석판",
-    capstoneRelicSummary: "정규화·JOIN·인덱스 최적화를 증명한 SQL 캡스톤 유물",
-    stageCertTitle: "SQL 데이터베이스 탐험 자격",
-    offlineCertTitle: "컴파즈플레이 SQL 데이터 공인인증",
-    bookSpineColor: "#2d6a5e",
-  },
-  python: {
-    key: "python",
-    ring: "inner",
-    ringLabel: "기초 권역 · 서부",
-    name: "피토니아 제도",
-    subject: "파이썬 기초",
-    englishName: "PYTHONIA ARCHIPELAGO",
-    direction: "서부 권역",
-    needleDeg: -90,
-    prereqs: [],
-    prereqText: "컴파즈 쉘터에서 즉시 탐험 가능",
-    cx: 382,
-    cy: 310,
-    portX: 428,
-    portY: 308,
-    hubRouteD: "M 500 304 Q 464 292, 428 308",
-    anchorPts: [
-      [332, 292],
-      [364, 274],
-      [404, 278],
-      [430, 298],
-      [426, 326],
-      [394, 342],
-      [354, 340],
-      [328, 318],
-    ],
-    islets: [
-      [
-        [308, 310],
-        [320, 306],
-        [322, 318],
-        [310, 320],
-      ],
-    ],
-    seed: 103,
-    capstoneName: "업무 자동화 CLI 파이썬 도구 제작",
-    capstoneRelicTitle: "황동 태엽 오토마톤",
-    capstoneRelicSummary: "모듈화와 파일 입출력 자동화를 구현한 파이썬 캡스톤 유물",
-    stageCertTitle: "파이썬 기초 탐험 자격",
-    offlineCertTitle: "컴파즈플레이 파이썬 실전 공인인증",
-    bookSpineColor: "#8c5c28",
-  },
   sweng: {
     key: "sweng",
     ring: "outer",
-    ringLabel: "심화 대륙 · 북서",
-    name: "아키텍토 대륙",
+    ringLabel: "불리아 해 · 풀스택",
+    name: "청사진 군도",
     subject: "소프트웨어 공학",
-    englishName: "CONTINENT OF ARCHITECTO",
-    direction: "북서 대륙",
+    englishName: "BLUEPRINT ARCHIPELAGO",
+    direction: "불리아 해",
     needleDeg: -45,
-    prereqs: ["git", "python", "network"],
-    prereqText: "기초 권역(Git · 파이썬 · 남극 Ping9 중 1개) 핵심 2단계 완료 또는 탐험 자격 인증",
+    prereqs: ["git", "network"],
+    prereqText: "선행 제약 없이 아스트롤라베 환성에서 바로 출항 가능",
     cx: 356,
     cy: 194,
     portX: 408,
@@ -553,33 +487,172 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     ],
     islets: [
       [
-        [274, 218],
-        [288, 214],
-        [290, 226],
-        [276, 228],
+        [342, 114],
+        [358, 110],
+        [360, 124],
+        [344, 126],
       ],
     ],
     seed: 201,
-    capstoneName: "도메인 주도 설계 & CI/CD 서비스 아키텍처",
-    capstoneRelicTitle: "설계 청사진 콤파스",
-    capstoneRelicSummary: "테스트 자동화와 계층형 아키텍처를 증명한 SW공학 캡스톤 유물",
-    stageCertTitle: "소프트웨어 공학 탐험 자격",
+    capstoneName: "요구사항(SRS)·SDLC·UML·디자인 패턴 아키텍처 설계",
+    capstoneRelicTitle: "청사진 제도판 나침반",
+    capstoneRelicSummary: "명세·일정·예산·품질 균형을 증명한 SW 공학 캡스톤 유물",
+    stageCertTitle: "SW 공학 청사진 탐험 자격",
     offlineCertTitle: "컴파즈플레이 SW 아키텍처 공인인증",
-    bookSpineColor: "#5c4a38",
+    bookSpineColor: "#58688a",
     directSiteUrl: "https://sw.compazplay.com",
-    directSiteLabel: "sw.compazplay.com 바로 이동",
+    directSiteLabel: "청사진 군도 열기",
+  },
+  crypto: {
+    key: "crypto",
+    ring: "outer",
+    ringLabel: "시큐라 해 · 보안",
+    name: "크립토스 요새섬",
+    subject: "웹 보안 · 암호화 · 인증",
+    englishName: "KRYPTOS ISLE",
+    direction: "시큐라 해",
+    needleDeg: 140,
+    prereqs: ["network", "linux"],
+    prereqText: "시큐라 해 기초(남극 Ping9 · 쉘리아) 탐험 권장",
+    cx: 690,
+    cy: 430,
+    portX: 650,
+    portY: 410,
+    hubRouteD: "M 500 304 Q 580 370, 650 410",
+    anchorPts: [
+      [660, 405],
+      [702, 398],
+      [726, 424],
+      [718, 456],
+      [678, 462],
+      [654, 438],
+    ],
+    islets: [],
+    seed: 401,
+    capstoneName: "JWT·OAuth2 보안 점검 및 암호화 침투 방어",
+    capstoneRelicTitle: "암호 해독 인장",
+    capstoneRelicSummary: "웹 보안·인증·암호화 취약점 대응을 증명한 보안 유물",
+    stageCertTitle: "웹 보안 · 암호화 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 보안 요새 공인인증",
+    bookSpineColor: "#3a6e7c",
+  },
+  hyperia: {
+    key: "hyperia",
+    ring: "inner",
+    ringLabel: "아스키아 해 · 프론트엔드",
+    name: "히페리아 대륙",
+    subject: "HTML · CSS · JavaScript",
+    englishName: "HYPERIA CONTINENT",
+    direction: "아스키아 해",
+    needleDeg: 22,
+    prereqs: ["git"],
+    prereqText: "북극 Git 또는 근교 답사 후 탐험 가능",
+    cx: 562,
+    cy: 196,
+    portX: 540,
+    portY: 226,
+    hubRouteD: "M 500 304 Q 518 260, 540 226",
+    anchorPts: [
+      [522, 178],
+      [564, 166],
+      [602, 182],
+      [604, 214],
+      [566, 228],
+      [524, 214],
+    ],
+    islets: [],
+    seed: 402,
+    capstoneName: "시맨틱 웹 · 반응형 CSS · 바닐라 JS 인터랙티브 앱",
+    capstoneRelicTitle: "하이퍼텍스트 양피지",
+    capstoneRelicSummary: "웹 표준과 DOM·비동기 JavaScript 구현을 증명한 유물",
+    stageCertTitle: "웹 프론트엔드 기초 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 웹 표준 공인인증",
+    bookSpineColor: "#3b768f",
+  },
+  componenta: {
+    key: "componenta",
+    ring: "outer",
+    ringLabel: "아스키아 해 · 프론트엔드",
+    name: "컴포넨타 군도",
+    subject: "React 컴포넌트 · 상태 관리",
+    englishName: "COMPONENTA ARCHIPELAGO",
+    direction: "아스키아 해",
+    needleDeg: 40,
+    prereqs: ["hyperia"],
+    prereqText: "히페리아 대륙 기초 탐험 후 상륙 권장",
+    cx: 642,
+    cy: 148,
+    portX: 608,
+    portY: 176,
+    hubRouteD: "M 500 304 Q 560 230, 608 176",
+    anchorPts: [
+      [612, 130],
+      [656, 120],
+      [684, 146],
+      [672, 174],
+      [630, 178],
+      [606, 156],
+    ],
+    islets: [
+      [
+        [690, 132],
+        [704, 130],
+        [704, 142],
+        [690, 144],
+      ],
+    ],
+    seed: 403,
+    capstoneName: "컴포넌트 아키텍처 & 상태 관리 SPA 구축",
+    capstoneRelicTitle: "모듈 조합 톱니",
+    capstoneRelicSummary: "재사용 컴포넌트와 단방향 상태 흐름 설계를 증명한 유물",
+    stageCertTitle: "React 컴포넌트 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 프론트엔드 공인인증",
+    bookSpineColor: "#2f6b84",
+  },
+  serva: {
+    key: "serva",
+    ring: "outer",
+    ringLabel: "불리아 해 · 풀스택",
+    name: "세르바 대륙",
+    subject: "서버 · REST API · DB 연동",
+    englishName: "SERVA CONTINENT",
+    direction: "불리아 해",
+    needleDeg: -72,
+    prereqs: ["sweng"],
+    prereqText: "청사진 군도 또는 근교 답사 후 탐험 가능",
+    cx: 274,
+    cy: 294,
+    portX: 332,
+    portY: 298,
+    hubRouteD: "M 500 304 Q 416 296, 332 298",
+    anchorPts: [
+      [230, 274],
+      [274, 258],
+      [318, 272],
+      [322, 312],
+      [280, 330],
+      [232, 316],
+    ],
+    islets: [],
+    seed: 404,
+    capstoneName: "REST API 서버 설계 · 트랜잭션 · DB 마이그레이션",
+    capstoneRelicTitle: "서버 관문 열쇠",
+    capstoneRelicSummary: "백엔드 API 아키텍처와 데이터 영속성을 증명한 유물",
+    stageCertTitle: "백엔드 서버 개발 탐험 자격",
+    offlineCertTitle: "컴파즈플레이 백엔드 공인인증",
+    bookSpineColor: "#7c582b",
   },
   data: {
     key: "data",
     ring: "outer",
-    ringLabel: "심화 대륙 · 북동",
+    ringLabel: "랑글리아 해 · 데이터·AI",
     name: "메트리카 평원",
     subject: "데이터 분석",
     englishName: "METRICA PLAINS",
-    direction: "북동 대륙",
+    direction: "랑글리아 해",
     needleDeg: 45,
-    prereqs: ["sql", "python"],
-    prereqText: "기초 권역(SQL 또는 파이썬 기초) 핵심 2단계 완료 또는 탐험 자격 인증",
+    prereqs: [],
+    prereqText: "근교 답사(피토니아 공방 · 타불라 서고) 후 바로 출항 가능",
     cx: 662,
     cy: 194,
     portX: 616,
@@ -870,7 +943,7 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     englishName: "ORACULUM GRAPH CITADEL",
     direction: "남동 신대륙",
     needleDeg: 135,
-    prereqs: ["python", "ml"],
+    prereqs: ["data", "ml"],
     prereqText: "피토니아(Python) 및 그라디엔트(ML) 기초 통과 권장",
     cx: 632,
     cy: 416,
@@ -1064,20 +1137,55 @@ export function matchBundleToRealmKey(bundle: Pick<StudentRoadmapBundle, "roadma
     return "data";
   }
   if (
+    haystack.includes("crypto") ||
+    haystack.includes("kryptos") ||
+    haystack.includes("security") ||
+    haystack.includes("암호") ||
+    haystack.includes("보안") ||
+    haystack.includes("크립토스")
+  ) {
+    return "crypto";
+  }
+  if (
+    haystack.includes("react") ||
+    haystack.includes("component") ||
+    haystack.includes("컴포넨타")
+  ) {
+    return "componenta";
+  }
+  if (
+    haystack.includes("html") ||
+    haystack.includes("css") ||
+    haystack.includes("javascript") ||
+    haystack.includes("hyperia") ||
+    haystack.includes("히페리아")
+  ) {
+    return "hyperia";
+  }
+  if (
+    haystack.includes("serva") ||
+    haystack.includes("세르바") ||
+    haystack.includes("backend") ||
+    haystack.includes("백엔드") ||
+    haystack.includes("rest api")
+  ) {
+    return "serva";
+  }
+  if (
     haystack.includes("sql") ||
     haystack.includes("database") ||
     haystack.includes("데이터베이스") ||
-    haystack.includes("쿼리")
+    haystack.includes("쿼리") ||
+    haystack.includes("python") ||
+    haystack.includes("파이썬")
   ) {
-    return "sql";
-  }
-  if (haystack.includes("python") || haystack.includes("파이썬")) {
-    return "python";
+    return "data";
   }
   if (
     haystack.includes("sweng") ||
     haystack.includes("software") ||
     haystack.includes("소프트웨어") ||
+    haystack.includes("청사진") ||
     haystack.includes("아키텍")
   ) {
     return "sweng";
@@ -1098,6 +1206,11 @@ export interface WorldRealmState {
   offlineCert: PortalCertification | null;
 }
 
+function normalizeLegacyRealmKey(key: LegacyRealmKey): RealmKey {
+  if (key === "sql" || key === "python") return "data";
+  return key;
+}
+
 export function computeWorldRealmStates(
   bundles: StudentRoadmapBundle[],
   certifications: PortalCertification[] = [],
@@ -1113,9 +1226,10 @@ export function computeWorldRealmStates(
 
   const certByRealm = new Map<RealmKey, PortalCertification[]>();
   for (const cert of certifications) {
-    const list = certByRealm.get(cert.realm_key) ?? [];
+    const norm = normalizeLegacyRealmKey(cert.realm_key);
+    const list = certByRealm.get(norm) ?? [];
     list.push(cert);
-    certByRealm.set(cert.realm_key, list);
+    certByRealm.set(norm, list);
   }
 
   // Determine which inner foundation realms are active/unlocked for gating hints
@@ -1320,15 +1434,16 @@ export function computeStudySummary(
   // Add DB certifications (stage_verified & offline_official)
   const seenStageRealms = new Set<RealmKey>();
   for (const cert of dbCertifications) {
-    const realm = EXPLORER_REALMS[cert.realm_key];
+    const normKey = normalizeLegacyRealmKey(cert.realm_key);
+    const realm = EXPLORER_REALMS[normKey];
     if (!realm) continue;
     if (cert.cert_tier === "stage_verified") {
-      seenStageRealms.add(cert.realm_key);
+      seenStageRealms.add(normKey);
     }
     certifications.push({
       id: cert.id,
       tier: cert.cert_tier,
-      realmKey: cert.realm_key,
+      realmKey: normKey,
       realmName: realm.name,
       title: cert.title,
       subtitle:

@@ -27,9 +27,9 @@ test("projectOrthographic places rotation center exactly at globe center (z = 1)
 });
 
 test("buildGlobePolygonPath clips continents smoothly and hides far-hemisphere realms", () => {
-  // Looking at Prime Meridian (0, 0): SQL (28E, 28N) is visible; Agent (146E, -36S) is on back side
-  const sqlPath = buildGlobePolygonPath(REALM_GEO_SPECS.sql.ring, 0, 0, 500, 256, 220);
-  assert.ok(sqlPath && sqlPath.startsWith("M ") && sqlPath.endsWith(" Z"));
+  // Looking at Prime Meridian (0, 0): Hyperia (28E, 28N) is visible; Agent (146E, -36S) is on back side
+  const hyperiaPath = buildGlobePolygonPath(REALM_GEO_SPECS.hyperia.ring, 0, 0, 500, 256, 220);
+  assert.ok(hyperiaPath && hyperiaPath.startsWith("M ") && hyperiaPath.endsWith(" Z"));
 
   const agentFromFront = buildGlobePolygonPath(REALM_GEO_SPECS.agent.ring, 0, 0, 500, 256, 220);
   assert.equal(agentFromFront, null);

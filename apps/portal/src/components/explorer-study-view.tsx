@@ -213,7 +213,7 @@ function RelicArtwork({
           />
         </g>
       );
-    case "sql":
+    case "serva":
       return (
         <g opacity={opacity}>
           <rect x="-13" y="0" width="26" height="4" rx="1.5" fill="#7c522b" />
@@ -240,7 +240,7 @@ function RelicArtwork({
           <circle cx="0" cy="-23" r="3" fill="#f7d893" />
         </g>
       );
-    case "python":
+    case "crypto":
       return (
         <g opacity={opacity}>
           <rect x="-13" y="0" width="26" height="4" rx="1.5" fill="#7c522b" />

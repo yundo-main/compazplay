@@ -114,20 +114,22 @@ const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
 const MAP_VIEW_STORAGE_KEY = "compazplay-portal-map-view-v1";
 
 const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
-  git: { x: 50, y: 15, shortLabel: "북극 Git" },
-  cicd: { x: 38, y: 20, shortLabel: "톱니바퀴 CI/CD" },
-  sweng: { x: 25, y: 22, shortLabel: "청사진 SW" },
+  git: { x: 46, y: 14, shortLabel: "북극 Git" },
+  hyperia: { x: 58, y: 21, shortLabel: "히페리아 웹" },
+  componenta: { x: 67, y: 15, shortLabel: "컴포넨타 React" },
+  cicd: { x: 37, y: 20, shortLabel: "톱니바퀴 CI/CD" },
+  sweng: { x: 25, y: 22, shortLabel: "청사진 군도" },
+  serva: { x: 34, y: 34, shortLabel: "세르바 서버" },
   cloud: { x: 14, y: 34, shortLabel: "스트라투스 클라우드" },
   linux: { x: 22, y: 48, shortLabel: "쉘리아 리눅스" },
   virtualization: { x: 15, y: 62, shortLabel: "미러포지 가상화" },
-  docker: { x: 29, y: 69, shortLabel: "컨테이너 Docker" },
+  docker: { x: 28, y: 69, shortLabel: "컨테이너 Docker" },
   kubernetes: { x: 37, y: 80, shortLabel: "헬름스피어 K8s" },
-  python: { x: 36, y: 37, shortLabel: "피토니아" },
-  sql: { x: 64, y: 35, shortLabel: "타불라 SQL" },
-  data: { x: 72, y: 21, shortLabel: "메트리카 데이터" },
-  ml: { x: 78, y: 47, shortLabel: "그라디엔트 ML" },
-  agent: { x: 83, y: 60, shortLabel: "오라클 LangGraph" },
-  network: { x: 84, y: 74, shortLabel: "남극 Ping9" },
+  crypto: { x: 66, y: 74, shortLabel: "크립토스 보안" },
+  data: { x: 75, y: 28, shortLabel: "메트리카 데이터" },
+  ml: { x: 80, y: 44, shortLabel: "그라디엔트 ML" },
+  agent: { x: 84, y: 58, shortLabel: "오라클 LangGraph" },
+  network: { x: 83, y: 76, shortLabel: "남극 Ping9" },
 };
 
 const GUILD_STYLE_BY_KEY: Record<GuildKey, { shortLabel: string; color: string }> = {
@@ -159,8 +161,24 @@ const REALM_BRIEFINGS: Record<RealmKey, { headline: string; body: string }> = {
     body: "브라우저 속 가상 리눅스 터미널에서 파일시스템·권한·프로세스·네트워크 명령어를 10개 거점 항로로 단계별 실습할 수 있습니다.",
   },
   sweng: {
-    headline: "청사진 군도 · SW 공학 전략 아카데미",
-    body: "설계 길드 전략가 4인과 대화·의사결정을 거치며 요구사항(SRS), SDLC, UML 2.5, 디자인 패턴, QA 배포까지 정복하는 대화형 SW 공학 대륙입니다.",
+    headline: "청사진 군도 · SW 공학 전략 아카데미 (불리아 해)",
+    body: "풀스택 길드 전략가 4인과 대화·의사결정을 거치며 요구사항(SRS), SDLC, UML 2.5, 디자인 패턴, QA 배포까지 정복하는 대화형 SW 공학 군도입니다.",
+  },
+  crypto: {
+    headline: "크립토스 요새섬 · 웹 보안 · 암호화 (시큐라 해)",
+    body: "인증·암호화·웹 보안 취약점 점검과 침투 방어 실전을 익히는 시큐라 해의 요새섬입니다. (수비대장 배정 예정)",
+  },
+  hyperia: {
+    headline: "히페리아 대륙 · HTML · CSS · JavaScript (아스키아 해)",
+    body: "웹 표준 시맨틱 마크업, 레이아웃 스타일링, JavaScript DOM·비동기 인터랙션을 다지는 아스키아 해의 기초 대륙입니다.",
+  },
+  componenta: {
+    headline: "컴포넨타 군도 · React 컴포넌트 · 상태 관리 (아스키아 해)",
+    body: "모듈형 React 컴포넌트 설계와 상태 관리·SPA 아키텍처를 섬마다 상륙하며 익히는 프론트엔드 군도입니다.",
+  },
+  serva: {
+    headline: "세르바 대륙 · 서버 · REST API · DB 연동 (불리아 해)",
+    body: "백엔드 서버 관문 설계, RESTful API, 데이터베이스 연동과 트랜잭션을 다루는 풀스택 길드의 서버 대륙입니다.",
   },
   data: {
     headline: "메트리카 평원 · 데이터 분석 전략 아카데미",
@@ -189,14 +207,6 @@ const REALM_BRIEFINGS: Record<RealmKey, { headline: string; body: string }> = {
   cloud: {
     headline: "스트라투스 고원 · 클라우드 · VPC · IAM · IaC",
     body: "구름 위 다중 리전·AZ 위에 VPC 네트워크, 최소권한 IAM, 스토리지, Terraform IaC로 탄력적 인프라를 설계하는 고원입니다. (아에라 총감 예정)",
-  },
-  sql: {
-    headline: "타불라 반도 · SQL 데이터베이스 권역",
-    body: "SELECT 필터링, JOIN 결합, GROUP BY 집계, 인덱스 최적화까지 관계형 데이터베이스의 뼈대를 다지는 북동부 권역입니다.",
-  },
-  python: {
-    headline: "피토니아 제도 · 파이썬 기초 권역",
-    body: "자료구조, 함수, 모듈화와 자동화 스크립트 기초를 다져 데이터·AI 대륙으로 나아가는 서부 제도입니다.",
   },
   ml: {
     headline: "그라디엔트 고원 · 머신러닝 심화 대륙",
@@ -462,10 +472,11 @@ export function PortalDashboard({
   const regionCounts = useMemo(() => {
     const counts: Record<RealmRegionId, number> = {
       all: realmStates.length,
-      foundation: 0,
-      infra: 0,
-      data: 0,
-      ai: 0,
+      secura: 0,
+      hexaris: 0,
+      asciia: 0,
+      boolia: 0,
+      langlia: 0,
     };
     for (const st of realmStates) {
       counts[REALM_REGION_BY_KEY[st.realm.key]] += 1;
@@ -711,6 +722,32 @@ export function PortalDashboard({
             className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
           />
           <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+
+          {/* Ocean & 5 Guild Seas Watermark Labels (비나리아 대양 · 5대 해역 · 프로토콜라 해협) */}
+          <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
+            {[
+              { label: "비나리아 대양", sub: "Binaria Ocean", x: 50, y: 55 },
+              { label: "아스키아 해", sub: "Asciia Sea · 프론트", x: 56, y: 12 },
+              { label: "불리아 해", sub: "Boolia Sea · 풀스택", x: 31, y: 27 },
+              { label: "헥사리스 해", sub: "Hexaris Sea · 인프라", x: 22, y: 74 },
+              { label: "랑글리아 해", sub: "Langlia Sea · 데이터·AI", x: 75, y: 37 },
+              { label: "시큐라 해", sub: "Secura Sea · 보안", x: 73, y: 80 },
+              { label: "프로토콜라 해협", sub: "Protocola Strait", x: 50, y: 69 },
+            ].map((sea) => (
+              <div
+                key={sea.label}
+                style={{ left: `${sea.x}%`, top: `${sea.y}%`, transform: "translate(-50%, -50%)" }}
+                className="absolute text-center opacity-55"
+              >
+                <div className="font-display text-[11px] sm:text-xs font-bold tracking-[0.18em] text-[#f0c97a]/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                  {sea.label}
+                </div>
+                <div className="font-mono text-[8.5px] tracking-wider text-[#d9c8ae]/65">
+                  {sea.sub}
+                </div>
+              </div>
+            ))}
+          </div>
 
           {/* Nautical Routes & Central 8-Direction Astrolabe Ring Overlay (50, 46) */}
           <svg

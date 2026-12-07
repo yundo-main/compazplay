@@ -38,10 +38,11 @@ const CY = 322;
 const BASE_R = 236;
 
 const REGION_FILL_MAP: Record<Exclude<RealmRegionId, "all">, { base: string; active: string; stroke: string }> = {
-  foundation: { base: "#2f5f73", active: "#4fa8c9", stroke: "#8ad7f5" },
-  infra: { base: "#6c522c", active: "#b7833d", stroke: "#f0c97a" },
-  data: { base: "#265d53", active: "#3b9180", stroke: "#7ee3ca" },
-  ai: { base: "#6e322a", active: "#b34d3e", stroke: "#f29a85" },
+  secura: { base: "#2f5f73", active: "#4fa8c9", stroke: "#7bd3f6" },
+  hexaris: { base: "#6c522c", active: "#b7833d", stroke: "#e6b86a" },
+  asciia: { base: "#2a5772", active: "#4594be", stroke: "#8ad7f5" },
+  boolia: { base: "#5e4a29", active: "#a67f3c", stroke: "#f0c97a" },
+  langlia: { base: "#265d53", active: "#3b9180", stroke: "#7ee3ca" },
 };
 
 function formatCoord(lon: number, lat: number): string {

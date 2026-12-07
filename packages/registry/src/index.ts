@@ -2,9 +2,13 @@ export type StoryRealmKey =
   | "shelter"
   | "network"
   | "linux"
+  | "crypto"
   | "sweng"
+  | "serva"
   | "data"
   | "git"
+  | "hyperia"
+  | "componenta"
   | "virtualization"
   | "docker"
   | "cicd"
@@ -343,42 +347,42 @@ export interface CompazGuild {
   readonly summary: string;
 }
 
-/** 직업군 길드 — 각 대륙은 한 길드가 관리 (학습 순서 없음) */
+/** 직업군 길드 — 길드별 관리 해역과 대륙 (03-guilds.md · 08-seas.md 정본) */
 export const COMPAZ_GUILDS: readonly CompazGuild[] = [
-  {
-    key: "infra",
-    name: "인프라 길드",
-    englishName: "Infra Guild",
-    realmKeys: ["virtualization", "docker", "cicd", "kubernetes", "cloud"],
-    summary: "가상화 · 컨테이너 · 배포 자동화 · 오케스트레이션 · 클라우드 구축 의뢰",
-  },
   {
     key: "security",
     name: "보안 길드",
     englishName: "Security Guild",
-    realmKeys: ["network", "linux"],
-    summary: "네트워크 방어 · 방화벽/VPN · 리눅스 권한 · 서버 하드닝 의뢰",
+    realmKeys: ["network", "linux", "crypto"],
+    summary: "시큐라 해 — 네트워크 방어 · 리눅스 권한 · 암호화 · 웹 보안 의뢰",
+  },
+  {
+    key: "infra",
+    name: "인프라 길드",
+    englishName: "Infra Guild",
+    realmKeys: ["virtualization", "docker", "kubernetes", "cloud"],
+    summary: "헥사리스 해 — 가상화 · 컨테이너 · 오케스트레이션 · 클라우드 구축 의뢰",
   },
   {
     key: "frontend",
     name: "프론트엔드 길드",
     englishName: "Frontend Guild",
-    realmKeys: ["git"],
-    summary: "버전 관리 · 협업 브랜치 · 화면 개발 의뢰",
+    realmKeys: ["git", "hyperia", "componenta"],
+    summary: "아스키아 해 — 버전 관리 · HTML/CSS/JS · React 컴포넌트 의뢰",
   },
   {
     key: "fullstack",
     name: "풀스택 길드",
     englishName: "Full-stack Guild",
-    realmKeys: ["sweng"],
-    summary: "요구사항 → 설계 → 구현 → QA 전 과정 의뢰",
+    realmKeys: ["sweng", "cicd", "serva"],
+    summary: "불리아 해 — 요구사항 → 설계 → 서버/API 구현 → CI/CD 배포 의뢰",
   },
   {
     key: "data-ai",
     name: "데이터·AI 길드",
     englishName: "Data & AI Guild",
     realmKeys: ["data", "ml", "agent"],
-    summary: "데이터 분석 · ML 모델 · LangChain/LangGraph 에이전트 의뢰",
+    summary: "랑글리아 해 — 데이터 분석 · ML 모델 · LangChain/LangGraph 에이전트 의뢰",
   },
 ] as const;
 

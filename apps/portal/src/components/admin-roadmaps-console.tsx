@@ -1408,7 +1408,11 @@ export function AdminRoadmapsConsole({
               <div className="space-y-2.5">
                 {certifications.map((cert) => {
                   const userObj = users.find((u) => u.user_id === cert.user_id);
-                  const realm = EXPLORER_REALMS[cert.realm_key];
+                  const normalizedKey =
+                    cert.realm_key === "sql" || cert.realm_key === "python"
+                      ? "data"
+                      : cert.realm_key;
+                  const realm = EXPLORER_REALMS[normalizedKey];
                   const isOffline = cert.cert_tier === "offline_official";
                   return (
                     <div

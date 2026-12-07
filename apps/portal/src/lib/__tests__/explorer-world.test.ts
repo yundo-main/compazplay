@@ -82,7 +82,7 @@ test("matchBundleToRealmKey assigns Ping9 roadmaps to Antarctica network realm",
       },
       steps: [],
     }),
-    "sql"
+    "data"
   );
 
   assert.equal(
@@ -141,7 +141,7 @@ test("computeWorldRealmStates illuminates assigned Ping9 Antarctica and shrouds 
   // sweng has network as prereq -> gated
   assert.equal(byKey.get("sweng")?.visibility, "gated");
   // unrelated realms stay shrouded under Fog-of-War
-  assert.equal(byKey.get("sql")?.visibility, "shrouded");
+  assert.equal(byKey.get("data")?.visibility, "shrouded");
   assert.equal(byKey.get("ml")?.visibility, "shrouded");
   assert.equal(byKey.get("agent")?.visibility, "shrouded");
 });
@@ -200,14 +200,15 @@ test("buildExplorerPreviewData includes Antarctica Ping9, Arctic Git milestones,
   assert.ok(summary.capstones.some((c) => c.realmKey === "git"));
 });
 
-test("14 realms cover infra/cloud + integrated LangChain/LangGraph AI and 3D globe specs", () => {
-  assert.equal(REALM_ORDER.length, 14);
-  assert.equal(REALM_REGIONS.length, 5); // all + 4 regions
+test("16 realms cover 5 guild seas + integrated LangChain/LangGraph AI and 3D globe specs", () => {
+  assert.equal(REALM_ORDER.length, 16);
+  assert.equal(REALM_REGIONS.length, 6); // all (Binaria Ocean) + 5 guild seas
   for (const key of REALM_ORDER) {
     assert.ok(EXPLORER_REALMS[key], `Missing EXPLORER_REALMS.${key}`);
     assert.ok(REALM_REGION_BY_KEY[key], `Missing REALM_REGION_BY_KEY.${key}`);
     assert.ok(REALM_GEO_SPECS[key], `Missing REALM_GEO_SPECS.${key}`);
   }
+  assert.equal(EXPLORER_REALMS.sweng.name, "청사진 군도");
   assert.ok(EXPLORER_REALMS.agent.subject.includes("LangChain"));
   assert.ok(EXPLORER_REALMS.agent.subject.includes("LangGraph"));
   assert.equal(
@@ -244,7 +245,7 @@ test("every realm has a landform and peninsulas point to a continent parent", ()
     }
   }
   assert.equal(getRealmLandform("linux").label, "대륙");
-  assert.equal(getRealmLandform("sql").label, "반도");
+  assert.equal(getRealmLandform("virtualization").label, "반도");
   assert.equal(getRealmLandform("docker").label, "섬");
   assert.equal(getRealmLandform("sweng").label, "군도");
   assert.equal(getRealmLandform("agent").label, "신대륙");
