@@ -2,16 +2,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   CONTINENT_RECOMMENDATIONS,
+  evaluatePythonMission,
   NEARFIELD_SPOTS,
+  PYTHONIA_MISSIONS,
   runNearfieldTerminalCommand,
 } from "../nearfield-expedition.ts";
 
-test("NEARFIELD_SPOTS defines 4 overland novice checkpoints with valid map coordinates", () => {
-  assert.equal(NEARFIELD_SPOTS.length, 4);
+test("NEARFIELD_SPOTS defines 5 overland novice checkpoints including Pythonia with valid map coordinates", () => {
+  assert.equal(NEARFIELD_SPOTS.length, 5);
+  assert.ok(NEARFIELD_SPOTS.some((spot) => spot.id === "pythonia"));
   for (const spot of NEARFIELD_SPOTS) {
     assert.ok(spot.x > 5 && spot.x < 95);
     assert.ok(spot.y > 5 && spot.y < 95);
   }
+});
+
+test("evaluatePythonMission grades Pythonia missions accurately", () => {
+  assert.equal(PYTHONIA_MISSIONS.length, 3);
+  assert.equal(evaluatePythonMission("m1-hello", "Welcome to CompaZ\n", true).passed, true);
+  assert.equal(evaluatePythonMission("m1-hello", "Hello\n", true).passed, false);
+  assert.equal(evaluatePythonMission("m2-sum", "54\n", true).passed, true);
+  assert.equal(evaluatePythonMission("m3-filter", "[12, 14, 13, 15]\n", true).passed, true);
+  assert.equal(evaluatePythonMission("m3-filter", "[12, 14, 13, 15]\n", false).passed, false);
 });
 
 test("runNearfieldTerminalCommand responds cleanly to ping, ls, cat, pwd, and unknown commands", () => {

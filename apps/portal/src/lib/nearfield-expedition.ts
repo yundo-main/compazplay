@@ -1,6 +1,6 @@
 export const NEARFIELD_STORAGE_KEY = "compazplay-nearfield-v1";
 
-export type NearfieldSpotId = "plaza" | "beacon-hill" | "workshop" | "dawn-pier";
+export type NearfieldSpotId = "plaza" | "beacon-hill" | "workshop" | "pythonia" | "dawn-pier";
 export type RecommendedTrackKey = "network" | "linux" | "sweng" | "data";
 
 export interface NearfieldSpot {
@@ -57,10 +57,23 @@ export const NEARFIELD_SPOTS: readonly NearfieldSpot[] = [
       "물레방아가 도는 석조 공방입니다. 요구사항을 명확히 정하는 SW 설계 판단 1문제와, 기상 관측 수치에서 이상치를 골라내는 데이터 분석 1문제를 해결해 보세요.",
   },
   {
-    id: "dawn-pier",
+    id: "pythonia",
     order: 4,
+    name: "피토니아 공방",
+    shortLabel: "04 피토니아 공방",
+    terrainLabel: "석조 시계 공방 · Python 실습",
+    x: 68,
+    y: 36,
+    rewardBadge: "피토니아 황동 톱니",
+    headline: "피토니아 공방 · 브라우저 Python 3 기초 실습",
+    summary:
+      "실제 Python 3 코드를 브라우저에서 바로 실행해 보는 공방입니다. 출력·합계·이상치 필터 3가지 기초 미션을 통과하거나 자유 실행 탭에서 코드를 실험해 보세요.",
+  },
+  {
+    id: "dawn-pier",
+    order: 5,
     name: "여명 출항 부두",
-    shortLabel: "04 여명 부두",
+    shortLabel: "05 여명 부두",
     terrainLabel: "잔잔한 모래만 · 연안",
     x: 76,
     y: 56,
@@ -71,14 +84,104 @@ export const NEARFIELD_SPOTS: readonly NearfieldSpot[] = [
   },
 ] as const;
 
+export type PythonMissionId = "m1-hello" | "m2-sum" | "m3-filter";
+
+export interface PythoniaMission {
+  readonly id: PythonMissionId;
+  readonly order: number;
+  readonly shortLabel: string;
+  readonly title: string;
+  readonly instruction: string;
+  readonly hint: string;
+  readonly starterCode: string;
+  readonly solutionCode: string;
+  readonly expectedOutput: string;
+}
+
+export const PYTHONIA_MISSIONS: readonly PythoniaMission[] = [
+  {
+    id: "m1-hello",
+    order: 1,
+    shortLabel: "M1 출력",
+    title: "미션 1 · 변수와 출력 (print)",
+    instruction: '변수 city를 이용해 정확히 "Welcome to CompaZ"가 출력되도록 print()를 완성해 보세요.',
+    hint: 'print(f"Welcome to {city}") 또는 print("Welcome to " + city) 를 입력해 보세요.',
+    starterCode: 'city = "CompaZ"\n# 아래 줄에 Welcome to CompaZ 를 출력하는 코드를 작성해 보세요\n',
+    solutionCode: 'city = "CompaZ"\nprint(f"Welcome to {city}")\n',
+    expectedOutput: "Welcome to CompaZ",
+  },
+  {
+    id: "m2-sum",
+    order: 2,
+    shortLabel: "M2 합계",
+    title: "미션 2 · 리스트 합계 구하기",
+    instruction: "관측 기온 리스트 temps의 전체 합계(54)를 구해 출력해 보세요. (sum() 또는 for문 모두 가능)",
+    hint: "total = sum(temps) 후 print(total) 을 실행해 보세요.",
+    starterCode: "temps = [12, 14, 13, 15]\n# 리스트 temps의 합계를 계산해 출력해 보세요\n",
+    solutionCode: "temps = [12, 14, 13, 15]\ntotal = sum(temps)\nprint(total)\n",
+    expectedOutput: "54",
+  },
+  {
+    id: "m3-filter",
+    order: 3,
+    shortLabel: "M3 필터",
+    title: "미션 3 · 조건문으로 이상치 걸러내기",
+    instruction: "기온 기록 [12, 14, 13, 98, 15]에서 50 미만인 정상 값만 골라 리스트로 출력해 보세요.",
+    hint: "clean = [t for t in raw if t < 50] 후 print(clean) 을 실행해 보세요.",
+    starterCode:
+      "raw = [12, 14, 13, 98, 15]\n# 50 미만인 값만 담은 리스트를 만들어 출력해 보세요\n",
+    solutionCode: "raw = [12, 14, 13, 98, 15]\nclean = [t for t in raw if t < 50]\nprint(clean)\n",
+    expectedOutput: "[12, 14, 13, 15]",
+  },
+] as const;
+
+export const PYTHONIA_PLAYGROUND_STARTER = `# 피토니아 자유 실습장 (Python 3)
+# 원하는 코드를 자유롭게 작성하고 실행해 보세요!
+scores = [82, 95, 78, 91]
+avg = sum(scores) / len(scores)
+print(f"탐험대 평균 점수: {avg:.1f}점")
+`;
+
+export function evaluatePythonMission(
+  missionId: PythonMissionId,
+  stdout: string,
+  ok: boolean,
+): { passed: boolean; feedback: string } {
+  const mission = PYTHONIA_MISSIONS.find((m) => m.id === missionId);
+  if (!mission) {
+    return { passed: false, feedback: "알 수 없는 미션입니다." };
+  }
+  if (!ok) {
+    return { passed: false, feedback: "실행 중 오류가 발생했습니다. 아래 오류 메시지를 확인해 보세요." };
+  }
+  const normalized = stdout.trim().replace(/\r\n/g, "\n");
+  const lines = normalized.split("\n").map((line) => line.trim());
+  const matched =
+    normalized === mission.expectedOutput ||
+    lines[lines.length - 1] === mission.expectedOutput;
+
+  if (matched) {
+    return {
+      passed: true,
+      feedback: `실습 통과! 기대 출력(${mission.expectedOutput})과 정확히 일치합니다.`,
+    };
+  }
+  return {
+    passed: false,
+    feedback: `출력 결과가 기대값(${mission.expectedOutput})과 다릅니다. 현재 출력: ${normalized || "(없음)"}`,
+  };
+}
+
 export interface NearfieldProgressState {
   completedSpots: NearfieldSpotId[];
+  completedPythonMissions?: PythonMissionId[];
   recommendedTrack: RecommendedTrackKey | null;
   updatedAt: string | null;
 }
 
 export const EMPTY_NEARFIELD_STATE: NearfieldProgressState = {
   completedSpots: [],
+  completedPythonMissions: [],
   recommendedTrack: null,
   updatedAt: null,
 };
@@ -213,12 +316,17 @@ export function loadNearfieldState(): NearfieldProgressState {
     const completedSpots = Array.isArray(parsed.completedSpots)
       ? parsed.completedSpots.filter((id): id is NearfieldSpotId => validIds.has(String(id)))
       : [];
+    const validPythonIds = new Set<string>(PYTHONIA_MISSIONS.map((m) => m.id));
+    const completedPythonMissions = Array.isArray(parsed.completedPythonMissions)
+      ? parsed.completedPythonMissions.filter((id): id is PythonMissionId => validPythonIds.has(String(id)))
+      : [];
     const recommendedTrack =
       parsed.recommendedTrack && parsed.recommendedTrack in CONTINENT_RECOMMENDATIONS
         ? parsed.recommendedTrack
         : null;
     return {
       completedSpots: Array.from(new Set(completedSpots)),
+      completedPythonMissions: Array.from(new Set(completedPythonMissions)),
       recommendedTrack,
       updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : null,
     };
