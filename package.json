@@ -10,7 +10,9 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "lint": "turbo run lint"
+    "lint": "turbo run lint",
+    "harness": "node scripts/compaz-harness.mjs",
+    "harness:full": "node scripts/compaz-harness.mjs && turbo run typecheck test build"
   },
   "devDependencies": {
     "turbo": "^2.5.4"
