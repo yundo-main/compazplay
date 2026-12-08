@@ -162,6 +162,7 @@ function toMapSvgY(pctY: number): number {
 
 const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
 const MAP_VIEW_STORAGE_KEY = "compazplay-portal-map-view-v1";
+const OPEN_ONLY_STORAGE_KEY = "compazplay-portal-open-only-v1";
 
 const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
   git: { x: 50, y: 11, shortLabel: "북극 Git" },
@@ -304,6 +305,7 @@ export function PortalDashboard({
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
   const [selectedRegion, setSelectedRegion] = useState<RealmRegionId>("all");
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>("atlas2d");
+  const [openOnlyMode, setOpenOnlyMode] = useState(false);
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const [dialogueVisible, setDialogueVisible] = useState(true);
@@ -318,6 +320,10 @@ export function PortalDashboard({
       if (savedView === "atlas2d" || savedView === "globe3d") {
         setMapViewMode(savedView);
       }
+      const savedOpenOnly = window.localStorage.getItem(OPEN_ONLY_STORAGE_KEY);
+      if (savedOpenOnly === "true") {
+        setOpenOnlyMode(true);
+      }
     } catch {
       // Ignore storage access errors
     }
@@ -327,6 +333,15 @@ export function PortalDashboard({
     setMapViewMode(mode);
     try {
       window.localStorage.setItem(MAP_VIEW_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const handleSetOpenOnlyMode = useCallback((openOnly: boolean) => {
+    setOpenOnlyMode(openOnly);
+    try {
+      window.localStorage.setItem(OPEN_ONLY_STORAGE_KEY, openOnly ? "true" : "false");
     } catch {
       // Ignore storage access errors
     }
@@ -550,29 +565,60 @@ export function PortalDashboard({
   }, [activeSites, selectedCategory, query]);
 
   const openRealmStates = useMemo(
-    () => realmStates.filter((r) => Boolean(r.realm.directSiteUrl)),
-    [realmStates]
+    () =>
+      realmStates.filter((st) => {
+        if (Boolean(st.realm.directSiteUrl)) return true;
+        const realmCfg = realmConfigByKey.get(st.realm.key);
+        if (!realmCfg) return false;
+        const accessible =
+          realmCfg.effective_accessible ??
+          (realmCfg.status === "open" || realmCfg.status === "beta");
+        return accessible && (realmCfg.status === "open" || realmCfg.status === "beta");
+      }),
+    [realmStates, realmConfigByKey]
   );
+
+  const displayedRealmStates = useMemo(() => {
+    if (!openOnlyMode) return realmStates;
+    return openRealmStates.length > 0 ? openRealmStates : realmStates;
+  }, [openOnlyMode, openRealmStates, realmStates]);
+
+  const displayedRealmKeySet = useMemo(
+    () => new Set(displayedRealmStates.map((st) => st.realm.key)),
+    [displayedRealmStates]
+  );
+
+  useEffect(() => {
+    if (!openOnlyMode) return;
+    if (
+      displayedRealmStates.length > 0 &&
+      !displayedRealmStates.some((st) => st.realm.key === selectedRealmKey)
+    ) {
+      setSelectedRealmKey(displayedRealmStates[0].realm.key);
+    }
+  }, [openOnlyMode, displayedRealmStates, selectedRealmKey]);
 
   const regionCounts = useMemo(() => {
     const counts: Record<RealmRegionId, number> = {
-      all: realmStates.length,
+      all: displayedRealmStates.length,
       secura: 0,
       hexaris: 0,
       asciia: 0,
       boolia: 0,
       langlia: 0,
     };
-    for (const st of realmStates) {
+    for (const st of displayedRealmStates) {
       counts[REALM_REGION_BY_KEY[st.realm.key]] += 1;
     }
     return counts;
-  }, [realmStates]);
+  }, [displayedRealmStates]);
 
   const filteredRealmStates = useMemo(() => {
-    if (selectedRegion === "all") return realmStates;
-    return realmStates.filter((st) => REALM_REGION_BY_KEY[st.realm.key] === selectedRegion);
-  }, [realmStates, selectedRegion]);
+    if (selectedRegion === "all") return displayedRealmStates;
+    return displayedRealmStates.filter(
+      (st) => REALM_REGION_BY_KEY[st.realm.key] === selectedRegion
+    );
+  }, [displayedRealmStates, selectedRegion]);
 
   const focusMapPoint = useCallback(
     (pctX: number, pctY: number, zoom: number) => {
@@ -804,7 +850,7 @@ export function PortalDashboard({
           aria-label="compazplay 3D 인터랙티브 지구본"
         >
           <PortalMainGlobe
-            realmStates={realmStates}
+            realmStates={displayedRealmStates}
             selectedRealmKey={selectedRealmKey}
             selectedRegion={selectedRegion}
             shortLabels={REALM_SHORT_LABELS}
@@ -924,8 +970,8 @@ export function PortalDashboard({
                 );
               })}
 
-              {/* Hub Nautical Routes (Astrolabe -> 16 Realms) */}
-              {realmStates.map((st) => {
+              {/* Hub Nautical Routes (Astrolabe -> Displayed Realms) */}
+              {displayedRealmStates.map((st) => {
                 const key = st.realm.key;
                 const pt = REALM_MAP_COORDS[key];
                 const sx = toMapSvgX(pt.x);
@@ -949,12 +995,13 @@ export function PortalDashboard({
               })}
 
               {/* Inter-Continent Prerequisite Routes (st.realm.prereqs) */}
-              {realmStates.map((st) => {
+              {displayedRealmStates.map((st) => {
                 const targetKey = st.realm.key;
                 const targetPt = REALM_MAP_COORDS[targetKey];
                 const parentKey = REALM_LANDFORM_BY_KEY[targetKey].parent;
                 return st.realm.prereqs.map((prereqKey) => {
                   if (parentKey === prereqKey) return null;
+                  if (!displayedRealmKeySet.has(prereqKey)) return null;
                   const sourcePt = REALM_MAP_COORDS[prereqKey];
                   if (!sourcePt) return null;
                   const x1 = toMapSvgX(sourcePt.x);
@@ -995,11 +1042,12 @@ export function PortalDashboard({
               })}
 
               {/* Peninsula Overland Connectors (e.g., virtualization <-> linux) */}
-              {realmStates.map((st) => {
+              {displayedRealmStates.map((st) => {
                 const key = st.realm.key;
                 const landformAssign = REALM_LANDFORM_BY_KEY[key];
                 if (landformAssign.landform !== "peninsula" || !landformAssign.parent) return null;
                 const parentKey = landformAssign.parent;
+                if (!displayedRealmKeySet.has(parentKey)) return null;
                 const pt = REALM_MAP_COORDS[key];
                 const parentPt = REALM_MAP_COORDS[parentKey];
                 if (!parentPt) return null;
@@ -1036,7 +1084,7 @@ export function PortalDashboard({
               })}
 
               {/* Planned / Unopen Continent Coastal Silhouette Halos */}
-              {realmStates.map((st, idx) => {
+              {displayedRealmStates.map((st, idx) => {
                 const key = st.realm.key;
                 const isOpen = Boolean(st.realm.directSiteUrl);
                 if (isOpen) return null;
@@ -1152,8 +1200,8 @@ export function PortalDashboard({
                 </Link>
               ))}
 
-            {/* 16 Realm Territory Markers */}
-            {realmStates.map((st) => {
+            {/* Realm Territory Markers */}
+            {displayedRealmStates.map((st) => {
               const pt = REALM_MAP_COORDS[st.realm.key];
               const isOpen = Boolean(st.realm.directSiteUrl);
               const isSelected = selectedRealmKey === st.realm.key;
@@ -1308,6 +1356,39 @@ export function PortalDashboard({
           >
             <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
             <span>3D 지구본</span>
+          </button>
+        </div>
+
+        <div
+          className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
+          role="group"
+          aria-label="전체 권역 / 열린 대륙 전환"
+        >
+          <button
+            type="button"
+            onClick={() => handleSetOpenOnlyMode(false)}
+            aria-pressed={!openOnlyMode}
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap tabular-nums ${
+              !openOnlyMode
+                ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
+                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
+            }`}
+          >
+            <Compass className="h-3.5 w-3.5 text-[#f0c97a]" />
+            <span>전체 권역 ({realmStates.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSetOpenOnlyMode(true)}
+            aria-pressed={openOnlyMode}
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap tabular-nums ${
+              openOnlyMode
+                ? "bg-[#48a894]/30 text-[#dffff7] border border-[#7ee3ca]/70"
+                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#7ee3ca]" />
+            <span>열린 대륙 ({openRealmStates.length})</span>
           </button>
         </div>
 
@@ -1560,7 +1641,7 @@ export function PortalDashboard({
       {/* 2.5 Left Interactive 3D Globe Widget (shown alongside 2D Atlas; clicking expand switches to 3D Globe view) */}
       {mapViewMode === "atlas2d" && (
         <PortalLeftGlobe
-          realmStates={realmStates}
+          realmStates={displayedRealmStates}
           selectedRealmKey={selectedRealmKey}
           onSelectRealm={(key) => handleSelectRealm(key, true)}
           onOpenFullGlobe={() => handleSetMapViewMode("globe3d")}
