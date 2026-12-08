@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
 import { PythoniaWorkbench } from "@/components/pythonia-workbench";
+import { TabulaWorkbench } from "@/components/tabula-workbench";
 import {
   CONTINENT_RECOMMENDATIONS,
   EMPTY_NEARFIELD_STATE,
@@ -30,6 +31,7 @@ import {
   type PythonMissionId,
   type RecommendedTrackKey,
 } from "@/lib/nearfield-expedition";
+import { TABULA_SQL_MISSIONS, type TabulaMissionId } from "@/lib/tabula-sql";
 
 import {
   resolveNearfieldContent,
@@ -41,7 +43,8 @@ interface NearfieldExpeditionClientProps {
   manifest?: EffectiveRealmManifest | null;
 }
 
-const WALK_PATH_POINTS = "M 28 49 Q 23 35 24 21 Q 38 22 53 29 Q 61 31 68 36 Q 73 45 76 56";
+const WALK_PATH_POINTS =
+  "M 28 49 Q 23 35 24 21 Q 38 22 53 29 Q 61 31 68 36 Q 62 50 56 62 Q 66 61 76 56";
 
 export function NearfieldExpeditionClient({
   userEmail,
@@ -100,6 +103,7 @@ export function NearfieldExpeditionClient({
       const nextState: NearfieldProgressState = {
         completedSpots: nextSpots,
         completedPythonMissions: prev.completedPythonMissions ?? [],
+        completedSqlMissions: prev.completedSqlMissions ?? [],
         recommendedTrack: recommended ?? prev.recommendedTrack,
         updatedAt: new Date().toISOString(),
       };
@@ -164,6 +168,7 @@ export function NearfieldExpeditionClient({
       const nextState: NearfieldProgressState = {
         completedSpots: nextSpots,
         completedPythonMissions: nextMissions,
+        completedSqlMissions: prev.completedSqlMissions ?? [],
         recommendedTrack: prev.recommendedTrack,
         updatedAt: new Date().toISOString(),
       };
@@ -174,6 +179,42 @@ export function NearfieldExpeditionClient({
       const spot = NEARFIELD_SPOTS.find((s) => s.id === "pythonia");
       if (spot) {
         showToast(`✓ 「${spot.name}」 Python 3 미션 모두 통과! [${spot.rewardBadge}] 획득`);
+      }
+    }
+  }
+
+  function markSqlMissionPassed(missionId: TabulaMissionId) {
+    let completedTabulaNow = false;
+    setProgress((prev) => {
+      const prevMissions = prev.completedSqlMissions ?? [];
+      const nextMissions = prevMissions.includes(missionId)
+        ? prevMissions
+        : [...prevMissions, missionId];
+      const allSqlDone =
+        TABULA_SQL_MISSIONS.length > 0 &&
+        TABULA_SQL_MISSIONS.every((m) => nextMissions.includes(m.id));
+      const hadTabula = prev.completedSpots.includes("tabula");
+      const nextSpots =
+        allSqlDone && !hadTabula
+          ? [...prev.completedSpots, "tabula" as NearfieldSpotId]
+          : prev.completedSpots;
+      if (allSqlDone && !hadTabula) {
+        completedTabulaNow = true;
+      }
+      const nextState: NearfieldProgressState = {
+        completedSpots: nextSpots,
+        completedPythonMissions: prev.completedPythonMissions ?? [],
+        completedSqlMissions: nextMissions,
+        recommendedTrack: prev.recommendedTrack,
+        updatedAt: new Date().toISOString(),
+      };
+      saveNearfieldState(nextState);
+      return nextState;
+    });
+    if (completedTabulaNow) {
+      const spot = NEARFIELD_SPOTS.find((s) => s.id === "tabula");
+      if (spot) {
+        showToast(`✓ 「${spot.name}」 SQL 기초 미션 모두 통과! [${spot.rewardBadge}] 획득`);
       }
     }
   }
@@ -192,6 +233,7 @@ export function NearfieldExpeditionClient({
   const isBeaconDone = progress.completedSpots.includes("beacon-hill");
   const isWorkshopDone = progress.completedSpots.includes("workshop");
   const isPythoniaDone = progress.completedSpots.includes("pythonia");
+  const isTabulaDone = progress.completedSpots.includes("tabula");
   const isPierDone = progress.completedSpots.includes("dawn-pier");
 
   const nextSpot =
@@ -332,18 +374,19 @@ export function NearfieldExpeditionClient({
           </div>
         </div>
 
-        {/* 4 Readiness Meters */}
-        <div className="hidden lg:flex items-center gap-2" aria-label="초보 탐험가 준비도 지표">
+        {/* Readiness Meters */}
+        <div className="hidden lg:flex items-center gap-1.5" aria-label="초보 탐험가 준비도 지표">
           {[
             { label: "기초 감각", done: isPlazaDone, color: "#d4a657" },
-            { label: "터미널 손맛", done: isBeaconDone, color: "#48a894" },
-            { label: "설계 · 분석", done: isWorkshopDone, color: "#e29d47" },
-            { label: "파이썬 실습", done: isPythoniaDone, color: "#c9a24b" },
+            { label: "터미널", done: isBeaconDone, color: "#48a894" },
+            { label: "설계·분석", done: isWorkshopDone, color: "#e29d47" },
+            { label: "파이썬", done: isPythoniaDone, color: "#c9a24b" },
+            { label: "SQL 서고", done: isTabulaDone, color: "#7ee3ca" },
             { label: "원정 준비", done: isPierDone, color: "#6db8d4" },
           ].map((m) => (
             <div
               key={m.label}
-              className="min-w-[86px] rounded-lg border border-[#d4a657]/25 bg-[#0e0a07]/70 px-2.5 py-1"
+              className="min-w-[74px] rounded-lg border border-[#d4a657]/25 bg-[#0e0a07]/70 px-2 py-1"
             >
               <div className="flex items-center justify-between gap-2 text-[10px]">
                 <span className="text-[#b8a58b] font-semibold">{m.label}</span>
@@ -784,6 +827,13 @@ export function NearfieldExpeditionClient({
                   </a>
                 </div>
               </div>
+            )}
+
+            {activeSpotId === "tabula" && (
+              <TabulaWorkbench
+                completedMissions={progress.completedSqlMissions ?? []}
+                onMissionPassed={markSqlMissionPassed}
+              />
             )}
 
             {activeSpotId === "dawn-pier" && (

@@ -12,15 +12,18 @@
 | 스토리보드 항목 | 구현 상태 | 경로 / 앱 | 관리자 통제 | 비고 / 다음 목표 |
 | :--- | :---: | :--- | :--- | :--- |
 | **아스트롤라베 환성** (세계 지도 · 3D 지구본 · 2D 지도) | `운영 중` | `apps/portal` (`/`) | `/admin/realms` 실시간 반영 | 16대 대륙 숨김·잠금·URL/공지 오버라이드 지원 |
-| **근교 답사** (도보 입문 5거점 + 피토니아 공방) | `운영 중` | `apps/portal` (`/expedition/nearfield`) · `apps/python` (`www.compazplay.com/python` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/nearfield` · `/admin/realms/python` | 5거점 + 피토니아 공방 `/python` 6거점 SLG·심화 도감 6종 완료 (Pyodide Python 3 실행·자동 채점 포함), `타불라 서고(SQL)` 예정 |
+| **근교 답사** (도보 입문 6거점 · 피토니아·타불라 완성) | `운영 중` | `apps/portal` (`/expedition/nearfield`) · `apps/python` (`www.compazplay.com/python` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/nearfield` · `/admin/realms/python` | 도보 입문 6거점 100% 완료 (`피토니아 공방` Python 3 Pyodide + `/python` 심화 6거점, `타불라 서고` 브라우저 SQL 실행·3미션 자동 채점) |
 | **컴파즈 쉘터** (성좌의 틈 · 3단계 힌트) | `운영 중` | `apps/portal` (`/shelter`) | `/admin/realms/shelter` | 귀환 포털(`?from=...&return=...`) 연동 |
-| **생츄어리** (마스터 ★1~★3 · 그랜드마스터) | `부분 구현` | `apps/portal` (`/admin/roadmaps` 인증 발급) | `/admin/roadmaps` | 내부 지도 UI 및 오프라인 심사 전용 화면 확장 예정 |
-| **길드 전당 · 개인/길드 랭킹** | `운영 중` | `apps/portal` (`/`, `/admin/ranking`) | `/admin/ranking` | 5대 길드 랭킹·활동 집계 (`008_ranking_system_additive.sql`) |
+| **생츄어리** (마스터 ★1~★3 · 그랜드마스터) | `운영 중` | `apps/portal` (`/sanctuary` 내부 지도 · `/admin/roadmaps` 인증 발급) | `/admin/roadmaps` | 3구역 인터랙티브 내부 지도(`마스터 인증실` · `별의 회랑` · `그랜드마스터 전당`) 구현 완료 |
+| **워프게이트 · 랑글리아 행성** (AI 길드 별도 행성) | `운영 중` | `apps/portal` (`/langlia` 고대 석조 워프게이트 & 행성 지도) | `/admin/realms/ml` · `/admin/realms/agent` | 아스트롤라베 환성 하층 고대 석조 워프게이트 진입, 랑글리아 별도 행성(그라디엔트 고원·오라클 그래프 성채) 및 쉘터 소환·지구 귀환 연동 완료 |
+| **원정대 · 아스트롤라베 집결소** (반 · Class) | `운영 중` | `apps/portal` (`/muster` 집결소 · `/admin/classes` 원정대 콘솔) | `/admin/classes` | 집결 코드 합류(`join_expedition_by_code`), 원정대 깃발·문장·모토·공동 목표 문장(`여명의 문장` 등), 원정 일지 순위 구현 완료 (`014_expedition_banners_and_muster_additive.sql`) |
+| **정찰대 · 원정대 내부 리그** (3~6인 · 용병단 비활성) | `운영 중` | `apps/portal` (`/muster` 정찰대·개척 기록판 · `/admin/classes` 정찰대 운영) | `/admin/classes` | 3~6인 편성, `정찰조→정찰대→선봉대`, 1인 평균 순위, 해역 개척전, 1:1 정찰 대결, 정찰 기록(답변 +5 조각), 용병단 비활성 안내 (`015_scout_parties_and_league_additive.sql`) |
+| **길드 전당 · 개인/길드 랭킹** | `운영 중` | `apps/portal` (`/`, `/admin/ranking`) | `/admin/ranking` | 6대 길드(`data` 로지카 해 · `ai` 랑글리아 행성 분리) 랭킹·활동 집계 (`008_ranking_system_additive.sql`) |
 | **통합 관리자 & 사용자 모드 테스트** | `운영 중` | `apps/portal` (`/admin/*`) | 총괄 관리자 전용 (`is_admin()`) | `compaz_view_mode=user` 쿠키로 학생 시점 실시간 검증 + Ping9 관리자 통합 완료 |
 
 ---
 
-## 2. 5대 해역 · 16대 기술 대륙 구현 현황
+## 2. 5대 해역 · 랑글리아 행성 · 16대 기술 대륙 구현 현황
 
 | 해역 (길드) | 대륙 (`realm_key`) | 구현 상태 | 앱 / 도메인 | 관리자 콘텐츠 통제 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -37,9 +40,9 @@
 | **불리아 해** (풀스택) | **청사진 군도** (`sweng`) | `운영 중` | `apps/sw` (`www.compazplay.com/sw`) | `/admin/realms/sweng` (6개 영지 숨김·권역 잠금·공지 게이트) |
 | **불리아 해** (풀스택) | **톱니바퀴 조선소** (`cicd`) | `예정` | — | `/admin/realms/cicd` |
 | **불리아 해** (풀스택) | **세르바 대륙** (`serva`) | `예정` | — | `/admin/realms/serva` |
-| **랑글리아 해** (데이터·AI) | **메트리카 평원** (`data`) | `운영 중` | `apps/data` (`www.compazplay.com/data`) | `/admin/realms/data` (6개 영지 숨김·권역 잠금·공지 게이트) |
-| **랑글리아 해** (데이터·AI) | **그라디엔트 고원** (`ml`) | `예정` | — | `/admin/realms/ml` |
-| **랑글리아 해** (데이터·AI) | **오라클 그래프 성채** (`agent`) | `예정` | — | `/admin/realms/agent` |
+| **로지카 해** (데이터) | **메트리카 평원** (`data`) | `운영 중` | `apps/data` (`www.compazplay.com/data`) | `/admin/realms/data` (6개 영지 숨김·권역 잠금·공지 게이트) |
+| **랑글리아 행성** (AI) | **그라디엔트 고원** (`ml`) | `예정` | — | `/admin/realms/ml` |
+| **랑글리아 행성** (AI) | **오라클 그래프 성채** (`agent`) | `예정` | — | `/admin/realms/agent` |
 
 ---
 
@@ -53,6 +56,8 @@
 - `011_seed_git_site_additive.sql`: 북극 Git 보관소 정식 개방 시드(`portal_sites` `git-academy`, `portal_realm_configs` `git=open`, `portal_realm_units` 6거점 · [`SPEC-002`](../../../docs/specs/SPEC-002-north-pole-git-academy.md))
 - `012_unify_static_academy_paths_additive.sql`: 정적 SLG 아카데미 3종(`git-academy`, `sw`, `data`) URL을 단일 포털 경로형(`https://www.compazplay.com/{git,sw,data}`)으로 통합 (`scripts/sync-static-academies.mjs` + `apps/portal/next.config.ts` rewrites)
 - `013_seed_python_site_additive.sql`: 피토니아 공방 Python 아카데미 정식 개방 시드(`portal_sites` `python-academy` → `https://www.compazplay.com/python`, `portal_realm_configs` `python=open`, `portal_realm_units` 6거점 SLG + 심화 도감 6종)
+- `014_expedition_banners_and_muster_additive.sql`: 원정대 깃발·문장·모토(`portal_expedition_profiles`) 및 집결소 합류·조회 RPC(`join_expedition_by_code`, `get_my_expeditions`) 추가
+- `015_scout_parties_and_league_additive.sql`: 정찰대 5개 테이블(`portal_scout_parties`, `portal_scout_members`, `portal_scout_notes`, `portal_scout_fragments`, `portal_scout_duels`) 및 3~6인 편성·답변 자동 적립·1인 평균 내부 리그 집계 RPC 5종 추가
 
 ---
 

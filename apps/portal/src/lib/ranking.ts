@@ -37,6 +37,24 @@ export interface GuildMemberRankEntry {
   readonly memberScore: number;
 }
 
+const VALID_GUILD_KEYS = new Set<GuildKey>([
+  "infra",
+  "security",
+  "frontend",
+  "fullstack",
+  "data",
+  "ai",
+]);
+
+/** 구 DB 레코드("data-ai")를 포함해 안전하게 6대 길드 키로 정규화합니다. */
+export function normalizeGuildKey(raw: unknown): GuildKey | null {
+  if (raw == null) return null;
+  const s = String(raw).trim();
+  if (!s) return null;
+  if (s === "data-ai") return "data";
+  return VALID_GUILD_KEYS.has(s as GuildKey) ? (s as GuildKey) : null;
+}
+
 export const RANK_CODE_LABELS: Record<string, string> = {
   wanderer: "나그네",
   traveler: "여행자",
@@ -77,7 +95,7 @@ export async function fetchIndividualLeaderboard(limit = 50): Promise<{
     userId: String(r.user_id),
     displayName: String(r.display_name ?? "탐험가"),
     rankCode: String(r.rank_code ?? "wanderer"),
-    primaryGuild: r.primary_guild ? (String(r.primary_guild) as GuildKey) : null,
+    primaryGuild: normalizeGuildKey(r.primary_guild),
     sanctuaryTier: String(r.sanctuary_tier ?? "novice"),
     sanctuaryStars: Number(r.sanctuary_stars ?? 0),
     isGrandmaster: Boolean(r.is_grandmaster),
@@ -97,15 +115,21 @@ export async function fetchGuildLeaderboard(): Promise<{
   if (error) {
     return { items: [], error: error.message };
   }
-  const items = ((data as Array<Record<string, unknown>> | null) ?? []).map((r) => ({
-    rankPosition: Number(r.rank_position ?? 0),
-    guildKey: String(r.guild_key) as GuildKey,
-    memberCount: Number(r.member_count ?? 0),
-    certifiedCount: Number(r.certified_count ?? 0),
-    totalScore: Number(r.total_score ?? 0),
-    avgScore: Number(r.avg_score ?? 0),
-    topMemberName: r.top_member_name ? String(r.top_member_name) : null,
-  }));
+  const items = ((data as Array<Record<string, unknown>> | null) ?? [])
+    .map((r) => {
+      const guildKey = normalizeGuildKey(r.guild_key);
+      if (!guildKey) return null;
+      return {
+        rankPosition: Number(r.rank_position ?? 0),
+        guildKey,
+        memberCount: Number(r.member_count ?? 0),
+        certifiedCount: Number(r.certified_count ?? 0),
+        totalScore: Number(r.total_score ?? 0),
+        avgScore: Number(r.avg_score ?? 0),
+        topMemberName: r.top_member_name ? String(r.top_member_name) : null,
+      };
+    })
+    .filter((item): item is GuildRankEntry => item !== null);
   return { items, error: null };
 }
 

@@ -1,6 +1,14 @@
+import { TABULA_SQL_MISSIONS, type TabulaMissionId } from "./tabula-sql.ts";
+
 export const NEARFIELD_STORAGE_KEY = "compazplay-nearfield-v1";
 
-export type NearfieldSpotId = "plaza" | "beacon-hill" | "workshop" | "pythonia" | "dawn-pier";
+export type NearfieldSpotId =
+  | "plaza"
+  | "beacon-hill"
+  | "workshop"
+  | "pythonia"
+  | "tabula"
+  | "dawn-pier";
 export type RecommendedTrackKey = "network" | "linux" | "sweng" | "data";
 
 export interface NearfieldSpot {
@@ -70,10 +78,23 @@ export const NEARFIELD_SPOTS: readonly NearfieldSpot[] = [
       "실제 Python 3 코드를 브라우저에서 바로 실행해 보는 공방입니다. 출력·합계·이상치 필터 3가지 기초 미션을 통과하거나 자유 실행 탭에서 코드를 실험해 보세요.",
   },
   {
-    id: "dawn-pier",
+    id: "tabula",
     order: 5,
+    name: "타불라 서고",
+    shortLabel: "05 타불라 서고",
+    terrainLabel: "석조 색인 서고 · SQL 실습",
+    x: 56,
+    y: 62,
+    rewardBadge: "타불라 황동 색인표",
+    headline: "타불라 서고 · 브라우저 SQL 기초 실습 (안내: 셀렉타)",
+    summary:
+      "셀렉타 설계관이 지키는 석조 색인 서고입니다. SELECT 조회·WHERE 조건 정렬·GROUP BY 집계 3가지 기초 SQL 미션을 브라우저에서 바로 실행하거나 자유 SQL 탭에서 서고 테이블을 탐색해 보세요.",
+  },
+  {
+    id: "dawn-pier",
+    order: 6,
     name: "여명 출항 부두",
-    shortLabel: "05 여명 부두",
+    shortLabel: "06 여명 부두",
     terrainLabel: "잔잔한 모래만 · 연안",
     x: 76,
     y: 56,
@@ -175,6 +196,7 @@ export function evaluatePythonMission(
 export interface NearfieldProgressState {
   completedSpots: NearfieldSpotId[];
   completedPythonMissions?: PythonMissionId[];
+  completedSqlMissions?: TabulaMissionId[];
   recommendedTrack: RecommendedTrackKey | null;
   updatedAt: string | null;
 }
@@ -182,6 +204,7 @@ export interface NearfieldProgressState {
 export const EMPTY_NEARFIELD_STATE: NearfieldProgressState = {
   completedSpots: [],
   completedPythonMissions: [],
+  completedSqlMissions: [],
   recommendedTrack: null,
   updatedAt: null,
 };
@@ -320,6 +343,10 @@ export function loadNearfieldState(): NearfieldProgressState {
     const completedPythonMissions = Array.isArray(parsed.completedPythonMissions)
       ? parsed.completedPythonMissions.filter((id): id is PythonMissionId => validPythonIds.has(String(id)))
       : [];
+    const validSqlIds = new Set<string>(TABULA_SQL_MISSIONS.map((m) => m.id));
+    const completedSqlMissions = Array.isArray(parsed.completedSqlMissions)
+      ? parsed.completedSqlMissions.filter((id): id is TabulaMissionId => validSqlIds.has(String(id)))
+      : [];
     const recommendedTrack =
       parsed.recommendedTrack && parsed.recommendedTrack in CONTINENT_RECOMMENDATIONS
         ? parsed.recommendedTrack
@@ -327,6 +354,7 @@ export function loadNearfieldState(): NearfieldProgressState {
     return {
       completedSpots: Array.from(new Set(completedSpots)),
       completedPythonMissions: Array.from(new Set(completedPythonMissions)),
+      completedSqlMissions: Array.from(new Set(completedSqlMissions)),
       recommendedTrack,
       updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : null,
     };

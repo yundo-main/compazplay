@@ -10,6 +10,7 @@ import {
   Clock,
   Compass,
   Eye,
+  Flag,
   Footprints,
   Globe2,
   LampDesk,
@@ -35,6 +36,7 @@ import {
   COMPAZ_NEARFIELD,
   COMPAZ_SANCTUARY,
   COMPAZ_SHELTER,
+  COMPAZ_WARP_GATE,
   EXPLORATION_RANKS,
   GUILD_CERT_TIERS,
   SANCTUARY_CERT_TIERS,
@@ -269,7 +271,8 @@ const GUILD_STYLE_BY_KEY: Record<GuildKey, { shortLabel: string; color: string }
   security: { shortLabel: "보안", color: "#7bd3f6" },
   frontend: { shortLabel: "프론트", color: "#8ad7f5" },
   fullstack: { shortLabel: "풀스택", color: "#f0c97a" },
-  "data-ai": { shortLabel: "데이터·AI", color: "#7ee3ca" },
+  data: { shortLabel: "데이터", color: "#7ee3ca" },
+  ai: { shortLabel: "AI", color: "#e6b86a" },
 };
 
 const NEARFIELD_RING_BADGES = [
@@ -686,6 +689,7 @@ export function PortalDashboard({
       hexaris: 0,
       asciia: 0,
       boolia: 0,
+      logica: 0,
       langlia: 0,
     };
     for (const st of displayedRealmStates) {
@@ -989,7 +993,7 @@ export function PortalDashboard({
                 { label: "아스키아 해", sub: "Asciia Sea · 프론트", x: 60, y: 15 },
                 { label: "불리아 해", sub: "Boolia Sea · 풀스택", x: 35, y: 33 },
                 { label: "헥사리스 해", sub: "Hexaris Sea · 인프라", x: 33, y: 66 },
-                { label: "랑글리아 해", sub: "Langlia Sea · 데이터·AI", x: 72, y: 38 },
+                { label: "로지카 해", sub: "Logica Sea · 데이터", x: 72, y: 38 },
                 { label: "시큐라 해", sub: "Secura Sea · 보안", x: 62, y: 86 },
                 { label: "프로토콜라 해협", sub: "Protocola Strait", x: 50, y: 71 },
               ].map((sea) => (
@@ -2002,6 +2006,63 @@ export function PortalDashboard({
                 </span>
               </Link>
               <Link
+                href="/langlia"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#d4a657]/45 bg-gradient-to-r from-[#251a2b]/90 to-[#17121b]/90 px-2.5 py-2 text-left transition hover:border-[#e6b86a] hover:brightness-110"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Sparkles className="h-3.5 w-3.5 text-[#e6b86a] shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-bold text-[#f5efe3]">
+                      워프게이트 · 랑글리아
+                    </span>
+                    <span className="block truncate text-[10px] text-[#cbb695]">
+                      AI 길드 행성 · ML &amp; LangGraph
+                    </span>
+                  </span>
+                </span>
+                <span className="shrink-0 rounded bg-[#d4a657]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f0c97a]">
+                  관문 →
+                </span>
+              </Link>
+              <Link
+                href="/sanctuary"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#d4a657]/40 bg-gradient-to-r from-[#221a12]/90 to-[#16110c]/90 px-2.5 py-2 text-left transition hover:border-[#f0c97a] hover:brightness-110"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-bold text-[#f5efe3]">
+                      생츄어리
+                    </span>
+                    <span className="block truncate text-[10px] text-[#cbb695]">
+                      최상위 인증 · 마스터 &amp; 그랜드마스터
+                    </span>
+                  </span>
+                </span>
+                <span className="shrink-0 rounded bg-[#d4a657]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f0c97a]">
+                  입장 →
+                </span>
+              </Link>
+              <Link
+                href="/muster"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#d4a657]/40 bg-gradient-to-r from-[#241b11]/90 to-[#16110c]/90 px-2.5 py-2 text-left transition hover:border-[#f0c97a] hover:brightness-110"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Flag className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-bold text-[#f5efe3]">
+                      집결소 · 원정대
+                    </span>
+                    <span className="block truncate text-[10px] text-[#cbb695]">
+                      집결 코드 합류 · 원정대 깃발 &amp; 일지
+                    </span>
+                  </span>
+                </span>
+                <span className="shrink-0 rounded bg-[#d4a657]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f0c97a]">
+                  집결 →
+                </span>
+              </Link>
+              <Link
                 href="/north-pole"
                 className="flex items-center justify-between gap-2 rounded-lg border border-[#7ee3ca]/50 bg-gradient-to-r from-[#132c2b]/90 to-[#141a1a]/90 px-2.5 py-2 text-left transition hover:border-[#7ee3ca] hover:brightness-110"
               >
@@ -2338,6 +2399,30 @@ export function PortalDashboard({
                   <span>근교 답사 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
                 </Link>
 
+                <Link
+                  href="/langlia"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#231928]/90 px-3 py-1.5 text-xs font-semibold text-[#f0d8a8] transition hover:border-[#f0c97a]"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#e6b86a]" />
+                  <span>워프게이트 · 랑글리아</span>
+                </Link>
+
+                <Link
+                  href="/sanctuary"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/40 bg-[#231a12]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>생츄어리</span>
+                </Link>
+
+                <Link
+                  href="/muster"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#251b11]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                >
+                  <Flag className="h-3.5 w-3.5" />
+                  <span>집결소 · 원정대</span>
+                </Link>
+
                 {selectedRealmState.bundle && (
                   <button
                     type="button"
@@ -2546,8 +2631,8 @@ export function PortalDashboard({
                 <h2 className="font-display text-base sm:text-lg font-bold">
                   {activeModal === "hq" && `${COMPAZ_HQ.name} · ${COMPAZ_SANCTUARY.name} & 근교 답사`}
                   {activeModal === "shelter" && `${COMPAZ_SHELTER.dimensionName} · ${COMPAZ_SHELTER.name}`}
-                  {activeModal === "ranking" && "컴파즈 개인별 · 5대 길드별 종합 랭킹"}
-                  {activeModal === "guilds" && "5대 길드 전당 · 탐험 & 길드 & 생츄어리 인증 등급"}
+                  {activeModal === "ranking" && "컴파즈 개인별 · 6대 길드별 종합 랭킹"}
+                  {activeModal === "guilds" && "6대 길드 전당 · 탐험 & 길드 & 생츄어리 인증 등급"}
                   {activeModal === "globe" && "3D 지구본 · 컴파즈 세계 지도"}
                   {activeModal === "study" && "나의 서재 · 성장 기록 및 공인인증"}
                   {activeModal === "sites" && `연결된 교육 사이트 (${activeSites.length})`}
@@ -2579,7 +2664,7 @@ export function PortalDashboard({
               {activeModal === "guilds" && (
                 <div className="space-y-5">
                   <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                    컴파즈 세계에는 학습 순서(Act)가 없습니다. 탐험가는 원하는 <strong>5대 길드(직업군)</strong>에 등록해 관리 대륙의 의뢰를 자유롭게 수행하며, 다른 길드의 대륙도 언제든 방문할 수 있습니다.
+                    컴파즈 세계에는 학습 순서(Act)가 없습니다. 탐험가는 원하는 <strong>6대 길드(직업군)</strong>에 등록해 관리 대륙의 의뢰를 자유롭게 수행하며, 다른 길드의 대륙도 언제든 방문할 수 있습니다.
                   </p>
 
                   <div className="space-y-3">
@@ -2721,14 +2806,24 @@ export function PortalDashboard({
                         <h3 className="mt-1.5 font-display text-base font-bold">{COMPAZ_SANCTUARY.name}</h3>
                         <p className="text-xs text-[var(--fg-muted)]">{COMPAZ_SANCTUARY.tagline}</p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveModal("guilds")}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 cursor-pointer"
-                      >
-                        <ScrollText className="h-3.5 w-3.5" />
-                        <span>길드 전당 열기</span>
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href="/sanctuary"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 transition"
+                        >
+                          <ShieldCheck className="h-3.5 w-3.5" />
+                          <span>생츄어리 입장</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setActiveModal("guilds")}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-bold text-[var(--fg)] hover:border-[var(--primary)] cursor-pointer"
+                        >
+                          <ScrollText className="h-3.5 w-3.5" />
+                          <span>길드 전당 열기</span>
+                        </button>
+                      </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       {COMPAZ_SANCTUARY.zones.map((zone) => (
@@ -2742,6 +2837,55 @@ export function PortalDashboard({
                           <p className="mt-1 text-[11px] text-[var(--fg-muted)]">{zone.summary}</p>
                         </button>
                       ))}
+                    </div>
+                  </div>
+
+                  {/* 아스트롤라베 집결소 (원정대 · 반) */}
+                  <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d4a657]/15 px-2.5 py-0.5 text-[11px] font-bold text-[var(--primary)]">
+                          <Flag className="h-3.5 w-3.5" />
+                          <span>Muster Hall · 아스트롤라베 환성 원정대 집결소</span>
+                        </span>
+                        <h3 className="mt-1.5 font-display text-base font-bold">
+                          아스트롤라베 집결소 · 원정대
+                        </h3>
+                        <p className="text-xs text-[var(--fg-muted)]">
+                          원정대장(강사)이 발급한 집결 코드로 공식 학습 원정대(반)에 합류하고 원정대 깃발·공동 목표 문장을 확인합니다.
+                        </p>
+                      </div>
+                      <Link
+                        href="/muster"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 transition"
+                      >
+                        <Flag className="h-3.5 w-3.5" />
+                        <span>집결소 입장</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* 워프게이트 · 랑글리아 행성 (아스트롤라베 환성 지하 고대 천문 유적) */}
+                  <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d4a657]/15 px-2.5 py-0.5 text-[11px] font-bold text-[var(--primary)]">
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>{COMPAZ_WARP_GATE.englishName} · {COMPAZ_WARP_GATE.location}</span>
+                        </span>
+                        <h3 className="mt-1.5 font-display text-base font-bold">
+                          {COMPAZ_WARP_GATE.name} · 랑글리아 행성 (AI 길드)
+                        </h3>
+                        <p className="text-xs text-[var(--fg-muted)]">{COMPAZ_WARP_GATE.tagline}</p>
+                      </div>
+                      <Link
+                        href={COMPAZ_WARP_GATE.path}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 transition"
+                      >
+                        <span>워프게이트 이동</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
                     </div>
                   </div>
 

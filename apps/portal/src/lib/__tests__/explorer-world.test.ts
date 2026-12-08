@@ -15,7 +15,13 @@ import {
   matchBundleToRealmKey,
   type PortalCertification,
 } from "../explorer-world.ts";
-import { REALM_GEO_SPECS } from "../globe-projection.ts";
+import {
+  COMPAZ_GUILDS,
+  COMPAZ_LANGLIA,
+  COMPAZ_SEAS,
+  COMPAZ_WARP_GATE,
+} from "@compazplay/registry";
+import { REALM_GEO_SPECS, WORLD_SEA_GEO_LABELS } from "../globe-projection.ts";
 import { DRAFT_ROADMAP, DRAFT_ROADMAP_STEPS, type StudentRoadmapBundle } from "../roadmap-types.ts";
 import { calculateRoadmapStats, mergeRoadmapSteps } from "../roadmap-utils.ts";
 
@@ -200,9 +206,12 @@ test("buildExplorerPreviewData includes Antarctica Ping9, Arctic Git milestones,
   assert.ok(summary.capstones.some((c) => c.realmKey === "git"));
 });
 
-test("16 realms cover 5 guild seas + integrated LangChain/LangGraph AI and 3D globe specs", () => {
+test("16 realms cover 5 guild seas + Langlia planet (AI guild) and 3D globe specs", () => {
   assert.equal(REALM_ORDER.length, 16);
-  assert.equal(REALM_REGIONS.length, 6); // all (Binaria Ocean) + 5 guild seas
+  assert.equal(REALM_REGIONS.length, 7); // all (Binaria Ocean) + 5 guild seas + Langlia planet
+  assert.equal(REALM_REGION_BY_KEY.data, "logica");
+  assert.equal(REALM_REGION_BY_KEY.ml, "langlia");
+  assert.equal(REALM_REGION_BY_KEY.agent, "langlia");
   for (const key of REALM_ORDER) {
     assert.ok(EXPLORER_REALMS[key], `Missing EXPLORER_REALMS.${key}`);
     assert.ok(REALM_REGION_BY_KEY[key], `Missing REALM_REGION_BY_KEY.${key}`);
@@ -249,4 +258,26 @@ test("every realm has a landform and peninsulas point to a continent parent", ()
   assert.equal(getRealmLandform("docker").label, "섬");
   assert.equal(getRealmLandform("sweng").label, "군도");
   assert.equal(getRealmLandform("agent").label, "신대륙");
+});
+
+test("6 guilds, Logica Sea, Warp Gate, and Langlia Planet registry match storyboard SSOT", () => {
+  assert.equal(COMPAZ_GUILDS.length, 6);
+  const dataGuild = COMPAZ_GUILDS.find((g) => g.key === "data");
+  const aiGuild = COMPAZ_GUILDS.find((g) => g.key === "ai");
+  assert.ok(dataGuild);
+  assert.ok(aiGuild);
+  assert.deepEqual(dataGuild.realmKeys, ["data"]);
+  assert.deepEqual(aiGuild.realmKeys, ["ml", "agent"]);
+
+  const logicaSea = COMPAZ_SEAS.find((s) => s.key === "logica");
+  assert.ok(logicaSea);
+  assert.equal(logicaSea.guildKey, "data");
+  assert.equal(COMPAZ_SEAS.some((s) => s.key === "langlia"), false);
+
+  assert.equal(COMPAZ_WARP_GATE.path, "/langlia");
+  assert.equal(COMPAZ_LANGLIA.guildKey, "ai");
+  assert.deepEqual(COMPAZ_LANGLIA.realmKeys, ["ml", "agent"]);
+
+  assert.ok(WORLD_SEA_GEO_LABELS.some((s) => s.id === "logica" && s.label === "로지카 해"));
+  assert.equal(WORLD_SEA_GEO_LABELS.some((s) => s.id === "langlia"), false);
 });

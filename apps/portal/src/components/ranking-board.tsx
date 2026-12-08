@@ -113,7 +113,7 @@ export function RankingBoard({ supabaseConfigured }: RankingBoardProps) {
             }`}
           >
             <Shield className="w-3.5 h-3.5" />
-            <span>5대 길드 · 해역 랭킹</span>
+            <span>6대 길드 · 해역 랭킹</span>
           </button>
         </div>
 
@@ -275,7 +275,11 @@ export function RankingBoard({ supabaseConfigured }: RankingBoardProps) {
                         </span>
                       </div>
                       <div className="text-[11px] text-[var(--fg-muted)]">
-                        {sea?.name ?? ""} ({sea?.englishName ?? ""})
+                        {sea
+                          ? `${sea.name} (${sea.englishName})`
+                          : g.guildKey === "ai"
+                            ? "랑글리아 행성 (Langlia Planet)"
+                            : ""}
                       </div>
                     </button>
                     <button

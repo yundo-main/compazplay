@@ -38,7 +38,8 @@ const MINI_REGION_PALETTE: Record<
   hexaris: { base: "#6c522c", active: "#b7833d", stroke: "#e6b86a" },
   asciia: { base: "#2a5772", active: "#4594be", stroke: "#8ad7f5" },
   boolia: { base: "#5e4a29", active: "#a67f3c", stroke: "#f0c97a" },
-  langlia: { base: "#265d53", active: "#3b9180", stroke: "#7ee3ca" },
+  logica: { base: "#265d53", active: "#3b9180", stroke: "#7ee3ca" },
+  langlia: { base: "#4f3a5c", active: "#78588d", stroke: "#d9b3ff" },
 };
 
 function formatCoord(lon: number, lat: number): string {

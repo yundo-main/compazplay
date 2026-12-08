@@ -17,7 +17,7 @@ test("CONTROLLED_REALMS includes nearfield, shelter, and all 16 world realms", (
 });
 
 test("DEFAULT_REALM_UNITS provides chapters and missions for nearfield, linux, sweng, and data", () => {
-  assert.equal(DEFAULT_REALM_UNITS.nearfield.length, 8);
+  assert.equal(DEFAULT_REALM_UNITS.nearfield.length, 9);
   assert.equal(DEFAULT_REALM_UNITS.linux.length, 10);
   assert.equal(DEFAULT_REALM_UNITS.sweng.length, 6);
   assert.equal(DEFAULT_REALM_UNITS.data.length, 6);

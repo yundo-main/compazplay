@@ -23,7 +23,7 @@ export type RealmKey =
   | "ml"
   | "agent";
 export type LegacyRealmKey = RealmKey | "python" | "sql";
-export type RealmRegionId = "all" | "secura" | "hexaris" | "asciia" | "boolia" | "langlia";
+export type RealmRegionId = "all" | "secura" | "hexaris" | "asciia" | "boolia" | "logica" | "langlia";
 export type RealmRing = "inner" | "outer";
 export type RealmVisibilityState = "assigned" | "completed" | "gated" | "shrouded";
 
@@ -91,7 +91,7 @@ export const REALM_REGIONS: readonly RealmRegionMeta[] = [
     label: "전체 해역 · 비나리아 대양",
     shortLabel: "전체",
     accentColor: "#f0c97a",
-    description: "비나리아 대양(아스트롤라베 환성)과 5대 해역 · 16대 기술 대륙 전체 조망",
+    description: "비나리아 대양(아스트롤라베 환성)과 5대 해역 · 랑글리아 행성 · 16대 기술 대륙 전체 조망",
     globeFocus: { rotLon: 0, rotLat: 6 },
     mapFocus: { x: 50, y: 46, zoom: 1 },
   },
@@ -132,13 +132,22 @@ export const REALM_REGIONS: readonly RealmRegionMeta[] = [
     mapFocus: { x: 34, y: 30, zoom: 1.42 },
   },
   {
-    id: "langlia",
-    label: "랑글리아 해 · 데이터·AI",
-    shortLabel: "랑글리아",
+    id: "logica",
+    label: "로지카 해 · 데이터 길드",
+    shortLabel: "로지카",
     accentColor: "#7ee3ca",
-    description: "메트리카 평원 · 그라디엔트 고원 · 오라클 그래프 성채 (데이터·AI 길드)",
+    description: "메트리카 평원 (데이터 길드)",
     globeFocus: { rotLon: 112, rotLat: 4 },
-    mapFocus: { x: 76, y: 42, zoom: 1.42 },
+    mapFocus: { x: 76, y: 30, zoom: 1.42 },
+  },
+  {
+    id: "langlia",
+    label: "랑글리아 행성 · AI 길드 (워프게이트)",
+    shortLabel: "랑글리아",
+    accentColor: "#d9b3ff",
+    description: "그라디엔트 고원 · 오라클 그래프 성채 (AI 길드 · 워프게이트)",
+    globeFocus: { rotLon: 138, rotLat: -16 },
+    mapFocus: { x: 86, y: 50, zoom: 1.42 },
   },
 ] as const;
 
@@ -156,7 +165,7 @@ export const REALM_REGION_BY_KEY: Record<RealmKey, Exclude<RealmRegionId, "all">
   sweng: "boolia",
   cicd: "boolia",
   serva: "boolia",
-  data: "langlia",
+  data: "logica",
   ml: "langlia",
   agent: "langlia",
 };
@@ -647,11 +656,11 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
   data: {
     key: "data",
     ring: "outer",
-    ringLabel: "랑글리아 해 · 데이터·AI",
+    ringLabel: "로지카 해 · 데이터",
     name: "메트리카 평원",
     subject: "데이터 분석",
     englishName: "METRICA PLAINS",
-    direction: "랑글리아 해",
+    direction: "로지카 해",
     needleDeg: 45,
     prereqs: [],
     prereqText: "근교 답사(피토니아 공방 · 타불라 서고) 후 바로 출항 가능",

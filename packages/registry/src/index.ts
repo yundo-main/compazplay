@@ -350,7 +350,7 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
   },
 ] as const;
 
-export type GuildKey = "infra" | "security" | "frontend" | "fullstack" | "data-ai";
+export type GuildKey = "infra" | "security" | "frontend" | "fullstack" | "data" | "ai";
 
 export interface CompazGuild {
   readonly key: GuildKey;
@@ -360,7 +360,7 @@ export interface CompazGuild {
   readonly summary: string;
 }
 
-/** 직업군 길드 — 길드별 관리 해역과 대륙 (03-guilds.md · 08-seas.md 정본) */
+/** 6대 길드 — 길드별 관리 해역/행성과 대륙 (03-guilds.md · 08-seas.md · 12-langlia.md 정본) */
 export const COMPAZ_GUILDS: readonly CompazGuild[] = [
   {
     key: "security",
@@ -391,11 +391,18 @@ export const COMPAZ_GUILDS: readonly CompazGuild[] = [
     summary: "불리아 해 — 요구사항 → 설계 → 서버/API 구현 → CI/CD 배포 의뢰",
   },
   {
-    key: "data-ai",
-    name: "데이터·AI 길드",
-    englishName: "Data & AI Guild",
-    realmKeys: ["data", "ml", "agent"],
-    summary: "랑글리아 해 — 데이터 분석 · ML 모델 · LangChain/LangGraph 에이전트 의뢰",
+    key: "data",
+    name: "데이터 길드",
+    englishName: "Data Guild",
+    realmKeys: ["data"],
+    summary: "로지카 해 — EDA · 통계 · 가설검정 · 회귀 · 대시보드 의뢰",
+  },
+  {
+    key: "ai",
+    name: "AI 길드",
+    englishName: "AI Guild",
+    realmKeys: ["ml", "agent"],
+    summary: "랑글리아 행성 (워프게이트) — ML 모델 · LangChain/LangGraph 에이전트 의뢰",
   },
 ] as const;
 
@@ -457,9 +464,30 @@ export const COMPAZ_SEAS: readonly CompazSea[] = [
   { key: "hexaris", name: "헥사리스 해", englishName: "Hexaris Sea", guildKey: "infra", accentColor: "#e6b86a" },
   { key: "asciia", name: "아스키아 해", englishName: "Asciia Sea", guildKey: "frontend", accentColor: "#8ad7f5" },
   { key: "boolia", name: "불리아 해", englishName: "Boolia Sea", guildKey: "fullstack", accentColor: "#f0c97a" },
-  { key: "langlia", name: "랑글리아 해", englishName: "Langlia Sea", guildKey: "data-ai", accentColor: "#7ee3ca" },
+  { key: "logica", name: "로지카 해", englishName: "Logica Sea", guildKey: "data", accentColor: "#7ee3ca" },
   { key: "protocola", name: "프로토콜라 해협", englishName: "Protocola Strait", guildKey: null, accentColor: "#b8a58b" },
 ] as const;
+
+/** 아스트롤라베 환성 지하 고대 천문 유적 워프게이트 (12-langlia.md 정본) */
+export const COMPAZ_WARP_GATE = {
+  id: "compaz-warp-gate",
+  name: "워프게이트",
+  englishName: "Warp Gate",
+  path: "/langlia",
+  location: "아스트롤라베 환성 지하 고대 천문 유적",
+  tagline:
+    "별자리 문양이 새겨진 고대 석조 관문. 랑글리아의 별자리를 맞추면 AI 길드의 별도 행성으로 열립니다.",
+} as const;
+
+/** AI 길드 관리 별도 행성 — 랑글리아 행성 (12-langlia.md 정본) */
+export const COMPAZ_LANGLIA = {
+  id: "langlia",
+  name: "랑글리아 행성",
+  englishName: "Langlia Planet",
+  guildKey: "ai" as GuildKey,
+  path: "/langlia",
+  realmKeys: ["ml", "agent"] as readonly StoryRealmKey[],
+} as const;
 
 export function getGuildByKey(key: GuildKey): CompazGuild | undefined {
   return COMPAZ_GUILDS.find((g) => g.key === key);
