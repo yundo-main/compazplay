@@ -57,7 +57,7 @@ export const SHELTER_REALMS: readonly ShelterRealmMeta[] = [
     terrain: "sea",
     mentorName: "한결 & 핑구",
     mentorRole: "남극 기지 통신 지휘관",
-    accentColor: "#7bd3f6",
+    accentColor: "#5dbda8",
     directUrl: "https://ping9.compazplay.com",
     summary: "IP, 서브넷, 라우팅, DNS, 방화벽까지 패킷의 길을 따라가는 네트워크 실습 기지",
   },

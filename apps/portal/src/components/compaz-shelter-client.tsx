@@ -42,9 +42,9 @@ interface CompazShelterClientProps {
 }
 
 const STEP_LABELS = [
-  { level: 1, title: "1단계 · 방향 잡기", tone: "text-[#f0c97a] border-[#f0c97a]/35 bg-[#d4a657]/12" },
-  { level: 2, title: "2단계 · 핵심 원리", tone: "text-[#7ee3ca] border-[#7ee3ca]/35 bg-[#48a894]/12" },
-  { level: 3, title: "3단계 · 결정적 실마리", tone: "text-[#9fd8ff] border-[#7bd3f6]/35 bg-[#7bd3f6]/12" },
+  { level: 1, title: "1단계 · 방향 잡기", tone: "text-[#f0c97a] border-[#d4a657]/45 bg-[#d4a657]/14" },
+  { level: 2, title: "2단계 · 핵심 원리", tone: "text-[#7ee3ca] border-[#48a894]/45 bg-[#48a894]/14" },
+  { level: 3, title: "3단계 · 결정적 실마리", tone: "text-[#f5c27a] border-[#e29d47]/45 bg-[#e29d47]/16" },
 ] as const;
 
 export function CompazShelterClient({
@@ -142,33 +142,42 @@ export function CompazShelterClient({
   }
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#0f0c09] text-[#f5efe3]">
-      {/* Background Atlas Atmosphere */}
+    <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#122021] text-[#f5efe3]">
+      {/* Background Nautical Atlas Atmosphere (2D World Map Unified) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 opacity-20"
+        className="pointer-events-none fixed inset-0 z-0 opacity-30"
         style={{
-          backgroundImage: "url('/images/portal-world-map.webp')",
+          backgroundImage: "url('/images/portal-world-map-v2.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
-          filter: "saturate(0.75) brightness(0.55)",
+          filter: "saturate(0.9) brightness(0.75) blur(1px)",
         }}
+      />
+      <div
+        aria-hidden="true"
+        className="portal-slg-grid pointer-events-none fixed inset-0 z-0 opacity-75"
+      />
+      <div
+        aria-hidden="true"
+        className="portal-slg-vignette pointer-events-none fixed inset-0 z-0"
       />
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 0%, rgba(212,166,87,0.16), transparent 46%), linear-gradient(180deg, rgba(15,12,9,0.78) 0%, rgba(15,12,9,0.95) 55%, rgba(12,9,7,0.99) 100%)",
+            "radial-gradient(circle at 50% 0%, rgba(212,166,87,0.14), transparent 48%), linear-gradient(180deg, rgba(16,25,26,0.72) 0%, rgba(16,13,10,0.88) 55%, rgba(13,10,8,0.95) 100%)",
         }}
       />
 
-      {/* Top Navigation HUD */}
-      <header className="sticky top-0 z-30 border-b border-[#d4a657]/30 bg-[#120d0a]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      {/* Top Navigation HUD (Unified with 2D World Map & Nearfield SLG HUD) */}
+      <header className="sticky top-0 z-30 border-b border-[#d4a657]/40 bg-gradient-to-b from-[#110c08]/95 to-[#18120d]/88 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href="/"
+              title="컴파즈 세계 지도로 돌아가기"
               className="inline-flex items-center gap-2 rounded-full border border-[#d4a657]/45 bg-[#221a13]/90 py-0.5 pl-0.5 pr-3 transition hover:border-[#f0c97a]"
             >
               <CompassLogo className="h-8 w-8" />
@@ -176,13 +185,13 @@ export function CompazShelterClient({
                 <span className="font-display text-[13px] font-bold text-[#f0c97a]">
                   컴파즈 쉘터
                 </span>
-                <span className="text-[10px] text-[#b8a58b]">
-                  별도 차원 · 쉼터 &amp; 3단계 힌트 공간
+                <span className="text-[10px] text-[#7ee3ca]">
+                  성좌의 틈 · 3단계 힌트 서재
                 </span>
               </span>
             </Link>
 
-            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#d4a657]/25 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-[#d9c8ae]">
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#d4a657]/30 bg-[#1e1712]/85 px-2.5 py-1 font-mono text-[11px] text-[#e6dac3]">
               <Compass className="h-3.5 w-3.5 text-[#f0c97a]" />
               <span className="max-w-[180px] truncate">{userEmail}</span>
             </span>
@@ -203,17 +212,17 @@ export function CompazShelterClient({
             )}
             <Link
               href="/expedition/nearfield"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/35 bg-[#d4a657]/12 px-2.5 py-1.5 text-xs font-semibold text-[#f5e3ba] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/40 bg-[#2a1f14]/85 px-2.5 py-1.5 text-xs font-semibold text-[#f5e3ba] transition hover:border-[#f0c97a] hover:bg-[#3a2a19]"
             >
               <Footprints className="h-3.5 w-3.5 text-[#f0c97a]" />
               <span>근교 답사</span>
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-[#efe6d6] transition hover:border-[#d4a657]/55 hover:bg-white/[0.1]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#48a894]/55 bg-[#16342e]/90 px-2.5 py-1.5 text-xs font-bold text-[#7ee3ca] transition hover:border-[#7ee3ca] hover:bg-[#1c423a]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>대륙 지도</span>
+              <span>세계 지도</span>
             </Link>
           </div>
         </div>
@@ -222,7 +231,11 @@ export function CompazShelterClient({
       <main className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
         {/* Summon Context Banner when invoked mid-expedition */}
         {summonedMeta && (
-          <section className="flex flex-col gap-3 rounded-2xl border border-[#f0c97a]/45 bg-gradient-to-r from-[#241a10]/95 via-[#1a130d]/95 to-[#14191b]/95 p-4 shadow-[0_14px_36px_rgba(0,0,0,0.45)] sm:flex-row sm:items-center sm:justify-between">
+          <section className="relative flex flex-col gap-3 overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#18120d]/94 via-[#140f0b]/92 to-[#101819]/90 p-4 shadow-[0_14px_36px_rgba(0,0,0,0.58)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#f0c97a]/85 to-transparent"
+            />
             <div className="flex items-start gap-3">
               <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#f0c97a]/50 bg-[#d4a657]/18 text-[#f0c97a]">
                 <Sparkles className="h-5 w-5" />
@@ -231,13 +244,13 @@ export function CompazShelterClient({
                 <p className="text-[11px] font-bold tracking-wider uppercase text-[#f0c97a]">
                   PORTAL SUMMON · 탐험 중 쉘터 소환됨
                 </p>
-                <h2 className="mt-0.5 font-display text-base font-bold text-[#fff5df] sm:text-lg">
+                <h2 className="mt-0.5 font-display text-base font-bold text-[#f5efe3] sm:text-lg">
                   <span style={{ color: summonedMeta.accentColor }}>
                     {summonedMeta.name}
                   </span>
                   에서 힌트를 찾으러 오셨군요.
                 </h2>
-                <p className="mt-0.5 text-xs text-[#cbb89b]">
+                <p className="mt-0.5 text-xs text-[#b8a58b]">
                   아래 단계별 힌트를 확인하고 준비되면 버튼 하나로 직전 탐험지로 돌아가실 수 있습니다.
                 </p>
               </div>
@@ -247,7 +260,7 @@ export function CompazShelterClient({
               <button
                 type="button"
                 onClick={handleReturnToExpedition}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#f0c97a]/70 bg-[#d4a657]/20 px-4 py-2.5 text-xs font-bold text-[#fff3d2] transition hover:bg-[#d4a657]/35 cursor-pointer"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#f0c97a]/70 bg-[#d4a657]/20 px-4 py-2.5 text-xs font-bold text-[#f5efe3] transition hover:bg-[#d4a657]/35 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>{summonedMeta.shortName}로 바로 복귀</span>
@@ -257,18 +270,22 @@ export function CompazShelterClient({
         )}
 
         {/* Sanctuary Hero + Orion Guide + Search */}
-        <section className="grid gap-4 rounded-2xl border border-[#d4a657]/35 bg-[#16110d]/92 p-5 shadow-[0_18px_48px_rgba(0,0,0,0.5)] lg:grid-cols-[1.25fr_0.95fr]">
+        <section className="relative grid gap-4 overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#18120d]/94 via-[#140f0b]/92 to-[#101819]/90 p-5 shadow-[0_14px_36px_rgba(0,0,0,0.58)] backdrop-blur-md lg:grid-cols-[1.25fr_0.95fr]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d4a657]/80 to-transparent"
+          />
           <div className="flex flex-col justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a657]/40 bg-[#d4a657]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a657]/45 bg-[#d4a657]/14 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a]">
                 <LampDesk className="h-3.5 w-3.5" />
-                <span>COMPAZ SHELTER · 세계 밖 별도 차원의 안식처</span>
+                <span>COMPAZ SHELTER · 성좌의 틈 관측 서재</span>
               </div>
-              <h1 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-[#fff6e3] sm:text-3xl">
+              <h1 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-[#f5efe3] sm:text-3xl">
                 탐험 중 막혔을 때 소환하는{" "}
                 <span className="text-[#f0c97a]">컴파즈 쉘터</span>
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#cbb99e]">
+              <p className="mt-2 text-sm leading-relaxed text-[#e6dac3]">
                 정답을 바로 스포일러하지 않고{" "}
                 <strong className="text-[#f5efe3]">1단계 방향 → 2단계 핵심 원리 → 3단계 결정적 실마리</strong>{" "}
                 순서로 필요한 만큼만 힌트를 열어볼 수 있습니다.
@@ -284,13 +301,13 @@ export function CompazShelterClient({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="막힌 명령어·증상 검색 (예: ping, DNS, chmod, grep, 중앙값, ACL...)"
-                  className="w-full rounded-xl border border-[#d4a657]/35 bg-[#0e0a07]/90 py-2.5 pl-10 pr-20 text-sm text-[#f5efe3] placeholder:text-[#8f7c64] focus:border-[#f0c97a] focus:outline-none"
+                  className="w-full rounded-xl border border-[#d4a657]/40 bg-[#0e0a07]/85 py-2.5 pl-10 pr-20 text-sm text-[#f5efe3] placeholder:text-[#8f7c64] focus:border-[#f0c97a] focus:outline-none"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-[#d5c3a7] hover:bg-white/10 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-[#d4a657]/35 bg-[#221a13]/90 px-2 py-1 text-[11px] text-[#e6dac3] hover:border-[#f0c97a] hover:bg-[#2d2218] cursor-pointer"
                   >
                     지우기
                   </button>
@@ -299,7 +316,7 @@ export function CompazShelterClient({
 
               {/* Symptom Quick Chips */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-[11px] font-semibold text-[#a59177]">
+                <span className="mr-1 text-[11px] font-semibold text-[#b8a58b]">
                   상황별 빠른 찾기:
                 </span>
                 {SHELTER_SYMPTOMS.map((chip) => {
@@ -314,8 +331,8 @@ export function CompazShelterClient({
                       title={chip.description}
                       className={
                         active
-                          ? "rounded-full border border-[#f0c97a] bg-[#d4a657]/25 px-2.5 py-1 text-[11.5px] font-bold text-[#fff4d6] transition cursor-pointer"
-                          : "rounded-full border border-[#d4a657]/25 bg-white/[0.04] px-2.5 py-1 text-[11.5px] font-medium text-[#d4c2a7] transition hover:border-[#d4a657]/55 hover:bg-white/[0.08] cursor-pointer"
+                          ? "rounded-full border border-[#f0c97a] bg-[#d4a657]/25 px-2.5 py-1 text-[11.5px] font-bold text-[#f5efe3] transition cursor-pointer"
+                          : "rounded-full border border-[#d4a657]/30 bg-[#1b140e]/85 px-2.5 py-1 text-[11.5px] font-medium text-[#e6dac3] transition hover:border-[#d4a657]/60 hover:bg-[#261c13] cursor-pointer"
                       }
                     >
                       {chip.label}
@@ -327,33 +344,37 @@ export function CompazShelterClient({
           </div>
 
           {/* Orion Chief Guide Card */}
-          <div className="relative flex items-end gap-3 overflow-hidden rounded-xl border border-[#d4a657]/30 bg-gradient-to-br from-[#231911]/95 via-[#18120d]/95 to-[#120e0a]/95 p-4">
+          <div className="relative flex items-end gap-3 overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#211811]/95 via-[#17110c]/94 to-[#101819]/92 p-4 shadow-[inset_0_1px_0_rgba(240,201,122,0.12)]">
             <img
               src="/images/guide-orion.png"
               alt="오리온 컴파즈 쉘터 수석 안내관"
-              className="h-36 w-28 shrink-0 object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.7)] sm:h-40 sm:w-32"
+              className="h-36 w-28 shrink-0 object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.78)] sm:h-40 sm:w-32"
+              style={{
+                WebkitMaskImage: "linear-gradient(to bottom, #000 84%, transparent 100%)",
+                maskImage: "linear-gradient(to bottom, #000 84%, transparent 100%)",
+              }}
             />
             <div className="flex flex-col justify-between gap-2 pb-1">
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="rounded bg-[#d4a657]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f0c97a]">
+                  <span className="rounded border border-[#d4a657]/35 bg-[#d4a657]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f0c97a]">
                     수석 안내관
                   </span>
-                  <strong className="font-display text-sm text-[#fff6e3]">
+                  <strong className="font-display text-sm text-[#f5efe3]">
                     오리온 (Orion)
                   </strong>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-[#e6dac6]">
+                <p className="mt-2 text-xs leading-relaxed text-[#e6dac3]">
                   {activeRealmMeta
-                    ? `“${activeRealmMeta.name}에서 잠시 숨을 고르러 오셨군요. ${activeRealmMeta.mentorName} 교관이 남겨둔 힌트 두루마리를 단계별로 펼쳐보세요.”`
+                    ? `“${activeRealmMeta.name}에서 잠시 숨을 고르러 오셨군요. ${activeRealmMeta.mentorName} 교관이 남겨둔 힌트 두루마리를 단계별로 펼쳐 보세요.”`
                     : "“탐험 중 막히는 것은 자연스러운 일입니다. 쉘터에서 방향 힌트 하나만 얻어 다시 현장으로 돌아가면 실력이 가장 빠르게 자랍니다.”"}
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
-                <span className="rounded-md border border-[#d4a657]/25 bg-black/30 px-2 py-0.5 text-[10.5px] text-[#cbb99e]">
+                <span className="rounded-md border border-[#d4a657]/35 bg-[#0e0a07]/70 px-2 py-0.5 text-[10.5px] tabular-nums text-[#e6dac3]">
                   총 {SHELTER_HINTS.length}개 현장 힌트
                 </span>
-                <span className="rounded-md border border-[#48a894]/35 bg-[#48a894]/12 px-2 py-0.5 text-[10.5px] text-[#7ee3ca]">
+                <span className="rounded-md border border-[#48a894]/45 bg-[#16342e]/85 px-2 py-0.5 text-[10.5px] text-[#7ee3ca]">
                   3단계 스포일러 보호
                 </span>
               </div>
@@ -368,12 +389,12 @@ export function CompazShelterClient({
             onClick={() => setSelectedRealm("all")}
             className={
               selectedRealm === "all"
-                ? "inline-flex items-center gap-2 rounded-xl border border-[#f0c97a] bg-[#d4a657]/25 px-3.5 py-2 text-xs font-bold text-[#fff4d6] shadow-sm transition cursor-pointer"
-                : "inline-flex items-center gap-2 rounded-xl border border-[#d4a657]/25 bg-[#16110d]/90 px-3.5 py-2 text-xs font-semibold text-[#cbb99e] transition hover:border-[#d4a657]/55 hover:text-[#f5efe3] cursor-pointer"
+                ? "inline-flex items-center gap-2 rounded-xl border border-[#f0c97a] bg-[#d4a657]/25 px-3.5 py-2 text-xs font-bold text-[#f5efe3] shadow-sm transition cursor-pointer"
+                : "inline-flex items-center gap-2 rounded-xl border border-[#d4a657]/35 bg-[#16110d]/90 px-3.5 py-2 text-xs font-semibold text-[#e6dac3] transition hover:border-[#f0c97a]/65 hover:text-[#f5efe3] cursor-pointer"
             }
           >
             <span>전체 서가</span>
-            <span className="rounded-full bg-black/35 px-1.5 py-0.5 font-mono text-[10px]">
+            <span className="rounded-full bg-[#0e0a07]/75 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#f0c97a]">
               {realmCounts.all}
             </span>
           </button>
@@ -387,8 +408,8 @@ export function CompazShelterClient({
                 onClick={() => setSelectedRealm(realm.id)}
                 className={
                   active
-                    ? "inline-flex items-center gap-2 rounded-xl border border-[#f0c97a] bg-[#d4a657]/25 px-3.5 py-2 text-xs font-bold text-[#fff4d6] shadow-sm transition cursor-pointer"
-                    : "inline-flex items-center gap-2 rounded-xl border border-[#d4a657]/25 bg-[#16110d]/90 px-3.5 py-2 text-xs font-semibold text-[#cbb99e] transition hover:border-[#d4a657]/55 hover:text-[#f5efe3] cursor-pointer"
+                    ? "inline-flex items-center gap-2 rounded-xl border border-[#f0c97a] bg-[#d4a657]/25 px-3.5 py-2 text-xs font-bold text-[#f5efe3] shadow-sm transition cursor-pointer"
+                    : "inline-flex items-center gap-2 rounded-xl border border-[#d4a657]/35 bg-[#16110d]/90 px-3.5 py-2 text-xs font-semibold text-[#e6dac3] transition hover:border-[#f0c97a]/65 hover:text-[#f5efe3] cursor-pointer"
                 }
               >
                 <span
@@ -396,7 +417,7 @@ export function CompazShelterClient({
                   style={{ backgroundColor: realm.accentColor }}
                 />
                 <span>{realm.shortName}</span>
-                <span className="rounded-full bg-black/35 px-1.5 py-0.5 font-mono text-[10px]">
+                <span className="rounded-full bg-[#0e0a07]/75 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#e6dac3]">
                   {realmCounts[realm.id]}
                 </span>
               </button>
@@ -406,14 +427,18 @@ export function CompazShelterClient({
 
         {/* Active Realm Header Bar */}
         {activeRealmMeta && (
-          <div className="flex flex-col gap-2 rounded-xl border border-[#d4a657]/25 bg-[#15100c]/85 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex flex-col gap-2 overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#18120d]/94 via-[#140f0b]/92 to-[#101819]/90 px-4 py-3 shadow-[0_14px_36px_rgba(0,0,0,0.48)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d4a657]/75 to-transparent"
+            />
             <div className="flex items-center gap-2.5">
               <span
                 className="h-2.5 w-2.5 rounded-full"
                 style={{ backgroundColor: activeRealmMeta.accentColor }}
               />
               <div>
-                <strong className="text-sm text-[#fff4d6]">
+                <strong className="text-sm text-[#f5efe3]">
                   {activeRealmMeta.name}
                 </strong>
                 <span className="ml-2 text-xs text-[#b8a58b]">
@@ -424,14 +449,14 @@ export function CompazShelterClient({
             {activeRealmMeta.directUrl.startsWith("/") ? (
               <Link
                 href={activeRealmMeta.directUrl}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d4a657]/40 bg-[#d4a657]/12 px-3 py-1.5 text-xs font-bold text-[#f0c97a] hover:bg-[#d4a657]/25"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d4a657]/45 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/25"
               >
                 <span>{activeRealmMeta.shortName} 바로가기</span>
               </Link>
             ) : (
               <a
                 href={activeRealmMeta.directUrl}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d4a657]/40 bg-[#d4a657]/12 px-3 py-1.5 text-xs font-bold text-[#f0c97a] hover:bg-[#d4a657]/25"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d4a657]/45 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/25"
               >
                 <span>{activeRealmMeta.shortName} 바로가기 ↗</span>
               </a>
@@ -441,7 +466,11 @@ export function CompazShelterClient({
 
         {/* Hint Cards Grid */}
         {filteredHints.length === 0 ? (
-          <div className="rounded-2xl border border-[#d4a657]/25 bg-[#16110d]/90 p-10 text-center">
+          <div className="relative overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#18120d]/94 via-[#140f0b]/92 to-[#101819]/90 p-10 text-center shadow-[0_14px_36px_rgba(0,0,0,0.58)] backdrop-blur-md">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d4a657]/75 to-transparent"
+            />
             <p className="font-display text-base font-bold text-[#f0c97a]">
               조건에 맞는 힌트 두루마리를 찾지 못했습니다.
             </p>
@@ -455,7 +484,7 @@ export function CompazShelterClient({
                 setSelectedSymptom("");
                 setQuery("");
               }}
-              className="mt-4 rounded-lg border border-[#d4a657]/50 bg-[#d4a657]/18 px-3.5 py-2 text-xs font-bold text-[#fff3d2] hover:bg-[#d4a657]/30 cursor-pointer"
+              className="mt-4 rounded-lg border border-[#d4a657]/50 bg-[#d4a657]/18 px-3.5 py-2 text-xs font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/30 cursor-pointer"
             >
               필터 초기화
             </button>
@@ -473,8 +502,12 @@ export function CompazShelterClient({
               return (
                 <article
                   key={card.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-[#d4a657]/30 bg-[#17120e]/94 p-5 shadow-[0_12px_32px_rgba(0,0,0,0.4)] transition hover:border-[#d4a657]/55"
+                  className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#18120d]/94 via-[#140f0b]/92 to-[#101819]/90 p-5 shadow-[0_14px_36px_rgba(0,0,0,0.58)] backdrop-blur-md transition hover:border-[#f0c97a]/70"
                 >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d4a657]/75 to-transparent"
+                  />
                   <div className="space-y-3">
                     {/* Card Header */}
                     <div className="flex items-start justify-between gap-2">
@@ -491,7 +524,7 @@ export function CompazShelterClient({
                             {meta.shortName}
                           </span>
                         )}
-                        <span className="rounded-md border border-white/15 bg-white/[0.05] px-2 py-0.5 text-[10.5px] font-semibold text-[#d6c4a8]">
+                        <span className="rounded-md border border-[#d4a657]/28 bg-[#221a13]/80 px-2 py-0.5 text-[10.5px] font-semibold text-[#e6dac3]">
                           {card.badge}
                         </span>
                       </div>
@@ -499,7 +532,7 @@ export function CompazShelterClient({
                       <button
                         type="button"
                         onClick={() => toggleAllSteps(card.id)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/[0.04] px-2 py-1 text-[10.5px] font-semibold text-[#cbb99e] transition hover:border-[#d4a657]/50 hover:text-[#fff3d2] cursor-pointer"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#d4a657]/30 bg-[#1e1712]/85 px-2 py-1 text-[10.5px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-[#f5efe3] cursor-pointer"
                       >
                         {allOpen ? (
                           <>
@@ -516,7 +549,7 @@ export function CompazShelterClient({
                     </div>
 
                     <div>
-                      <h3 className="font-display text-base font-bold leading-snug text-[#fff6e3]">
+                      <h3 className="font-display text-base font-bold leading-snug text-[#f5efe3]">
                         {card.title}
                       </h3>
                       <p className="mt-1 text-xs text-[#b8a58b]">
@@ -533,8 +566,8 @@ export function CompazShelterClient({
                             key={stepMeta.level}
                             className={
                               isRevealed
-                                ? "rounded-xl border border-[#d4a657]/22 bg-[#0e0a07]/85 p-3"
-                                : "rounded-xl border border-dashed border-white/12 bg-black/25 px-3 py-2.5"
+                                ? "rounded-xl border border-[#d4a657]/28 bg-[#0e0a07]/85 p-3"
+                                : "rounded-xl border border-dashed border-[#d4a657]/22 bg-[#0e0a07]/45 px-3 py-2.5"
                             }
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -548,7 +581,7 @@ export function CompazShelterClient({
                                 <button
                                   type="button"
                                   onClick={() => revealNextStep(card.id)}
-                                  className="rounded-md border border-[#d4a657]/45 bg-[#d4a657]/18 px-2.5 py-0.5 text-[11px] font-bold text-[#fff3d2] transition hover:bg-[#d4a657]/32 cursor-pointer"
+                                  className="rounded-md border border-[#d4a657]/45 bg-[#d4a657]/18 px-2.5 py-0.5 text-[11px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/32 cursor-pointer"
                                 >
                                   힌트 열기
                                 </button>
@@ -556,13 +589,13 @@ export function CompazShelterClient({
                             </div>
 
                             {isRevealed ? (
-                              <p className="mt-2 text-xs leading-relaxed text-[#ece1cf]">
+                              <p className="mt-2 text-xs leading-relaxed text-[#e6dac3]">
                                 {card.steps[idx]}
                               </p>
                             ) : (
-                              <p className="mt-1.5 text-[11px] text-[#7c6c58]">
+                              <p className="mt-1.5 text-[11px] text-[#8d7a63]">
                                 {stepMeta.level === level + 1
-                                  ? "필요할 때 버튼을 눌러 다음 단계 실마리를 확인하세요."
+                                  ? "필요할 때 버튼을 눌러 다음 단계 실마리를 확인해 보세요."
                                   : "이전 단계 힌트를 먼저 확인하면 열 수 있습니다."}
                               </p>
                             )}
@@ -573,17 +606,17 @@ export function CompazShelterClient({
 
                     {/* Quick Command & Mentor Note when Step 3 unlocked */}
                     {level >= 3 && card.quickCommand && (
-                      <div className="flex items-center justify-between gap-2 rounded-xl border border-[#7ee3ca]/30 bg-[#0b1412]/90 px-3 py-2">
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-[#48a894]/45 bg-[#0e1f1c]/90 px-3 py-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <Terminal className="h-3.5 w-3.5 shrink-0 text-[#7ee3ca]" />
-                          <code className="truncate font-mono text-[11.5px] text-[#bdf5e5]">
+                          <code className="truncate font-mono text-[11.5px] text-[#7ee3ca]">
                             {card.quickCommand}
                           </code>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleCopyCommand(card)}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#7ee3ca]/35 bg-[#48a894]/15 px-2 py-1 text-[10.5px] font-semibold text-[#7ee3ca] hover:bg-[#48a894]/30 cursor-pointer"
+                          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#48a894]/50 bg-[#16342e]/90 px-2 py-1 text-[10.5px] font-semibold text-[#7ee3ca] transition hover:border-[#7ee3ca] hover:bg-[#1c423a] cursor-pointer"
                         >
                           {copiedId === card.id ? (
                             <>
@@ -602,8 +635,8 @@ export function CompazShelterClient({
                   </div>
 
                   {/* Mentor Footnote */}
-                  <div className="flex items-center justify-between gap-2 border-t border-[#d4a657]/18 pt-3 text-[11.5px]">
-                    <p className="text-[#c5b296]">
+                  <div className="flex items-center justify-between gap-2 border-t border-[#d4a657]/22 pt-3 text-[11.5px]">
+                    <p className="text-[#b8a58b]">
                       <strong className="text-[#f0c97a]">{card.mentorName}</strong>:{" "}
                       “{card.mentorNote}”
                     </p>
@@ -611,7 +644,7 @@ export function CompazShelterClient({
                       <button
                         type="button"
                         onClick={() => revealNextStep(card.id)}
-                        className="shrink-0 rounded-lg border border-[#d4a657]/45 bg-[#d4a657]/15 px-2.5 py-1 text-[11px] font-bold text-[#f0c97a] hover:bg-[#d4a657]/28 cursor-pointer"
+                        className="shrink-0 rounded-lg border border-[#d4a657]/45 bg-[#d4a657]/15 px-2.5 py-1 text-[11px] font-bold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/28 cursor-pointer"
                       >
                         {level + 1}단계 보기
                       </button>
@@ -627,15 +660,15 @@ export function CompazShelterClient({
         {adminGuides.length > 0 && (
           <section
             aria-label="관리자 추가 힌트 및 안내"
-            className="space-y-4 border-t border-[#d4a657]/25 pt-5"
+            className="space-y-4 border-t border-[#d4a657]/30 pt-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#7ee3ca]/40 bg-[#48a894]/18 text-[#7ee3ca]">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#48a894]/55 bg-[#16342e]/90 text-[#7ee3ca]">
                   <Sparkles className="h-4 w-4" />
                 </span>
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[#fff4d6]">
+                  <h2 className="font-display text-lg font-bold text-[#f5efe3]">
                     관리자 추가 힌트 · 안내
                   </h2>
                   <p className="text-xs text-[#b8a58b]">
@@ -643,7 +676,7 @@ export function CompazShelterClient({
                   </p>
                 </div>
               </div>
-              <span className="rounded-full border border-[#7ee3ca]/35 bg-[#48a894]/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#7ee3ca]">
+              <span className="rounded-full border border-[#48a894]/50 bg-[#16342e]/90 px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#7ee3ca]">
                 {adminGuides.length}건
               </span>
             </div>
@@ -675,11 +708,15 @@ export function CompazShelterClient({
                 return (
                   <article
                     key={unit.unit_key}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-[#7ee3ca]/30 bg-[#15120e]/94 p-5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+                    className="relative flex flex-col justify-between gap-3 overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#18120d]/94 via-[#140f0b]/92 to-[#101819]/90 p-5 shadow-[0_14px_36px_rgba(0,0,0,0.58)] backdrop-blur-md"
                   >
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#7ee3ca]/75 to-transparent"
+                    />
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-md border border-[#7ee3ca]/35 bg-[#48a894]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#7ee3ca]">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-[#48a894]/50 bg-[#16342e]/85 px-2 py-0.5 text-[10.5px] font-bold text-[#7ee3ca]">
                           <BookOpen className="h-3 w-3" />
                           <span>추가 안내</span>
                         </span>
@@ -687,7 +724,7 @@ export function CompazShelterClient({
                           <button
                             type="button"
                             onClick={() => toggleAllSteps(cardKey)}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#d4a657]/30 bg-white/[0.04] px-2 py-0.5 text-[10.5px] font-semibold text-[#d6c6ae] hover:border-[#f0c97a] hover:text-[#fff3d2] cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#d4a657]/30 bg-[#1e1712]/85 px-2 py-0.5 text-[10.5px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-[#f5efe3] cursor-pointer"
                           >
                             {level >= 3 ? (
                               <>
@@ -705,16 +742,16 @@ export function CompazShelterClient({
                       </div>
 
                       <div>
-                        <h3 className="font-display text-base font-bold leading-snug text-[#fff6e3]">
+                        <h3 className="font-display text-base font-bold leading-snug text-[#f5efe3]">
                           {unit.title}
                         </h3>
                         {unit.summary && (
-                          <p className="mt-1 text-xs text-[#cbb695]">{unit.summary}</p>
+                          <p className="mt-1 text-xs text-[#b8a58b]">{unit.summary}</p>
                         )}
                       </div>
 
                       {bodyText && (
-                        <p className="whitespace-pre-line rounded-xl border border-[#d4a657]/18 bg-[#0e0a07]/80 p-3 text-xs leading-relaxed text-[#ece1cf]">
+                        <p className="whitespace-pre-line rounded-xl border border-[#d4a657]/25 bg-[#0e0a07]/85 p-3 text-xs leading-relaxed text-[#e6dac3]">
                           {bodyText}
                         </p>
                       )}
@@ -730,8 +767,8 @@ export function CompazShelterClient({
                                 key={stepMeta.level}
                                 className={
                                   isRevealed
-                                    ? "rounded-xl border border-[#d4a657]/22 bg-[#0e0a07]/85 p-3"
-                                    : "rounded-xl border border-dashed border-white/12 bg-black/25 px-3 py-2.5"
+                                    ? "rounded-xl border border-[#d4a657]/28 bg-[#0e0a07]/85 p-3"
+                                    : "rounded-xl border border-dashed border-[#d4a657]/22 bg-[#0e0a07]/45 px-3 py-2.5"
                                 }
                               >
                                 <div className="flex items-center justify-between gap-2">
@@ -745,20 +782,20 @@ export function CompazShelterClient({
                                     <button
                                       type="button"
                                       onClick={() => revealNextStep(cardKey)}
-                                      className="rounded-md border border-[#d4a657]/45 bg-[#d4a657]/18 px-2.5 py-0.5 text-[11px] font-bold text-[#fff3d2] transition hover:bg-[#d4a657]/32 cursor-pointer"
+                                      className="rounded-md border border-[#d4a657]/45 bg-[#d4a657]/18 px-2.5 py-0.5 text-[11px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/32 cursor-pointer"
                                     >
                                       힌트 열기
                                     </button>
                                   )}
                                 </div>
                                 {isRevealed ? (
-                                  <p className="mt-2 text-xs leading-relaxed text-[#ece1cf]">
+                                  <p className="mt-2 text-xs leading-relaxed text-[#e6dac3]">
                                     {stepText}
                                   </p>
                                 ) : (
-                                  <p className="mt-1.5 text-[11px] text-[#7c6c58]">
+                                  <p className="mt-1.5 text-[11px] text-[#8d7a63]">
                                     {stepMeta.level === level + 1
-                                      ? "필요할 때 버튼을 눌러 다음 단계 실마리를 확인하세요."
+                                      ? "필요할 때 버튼을 눌러 다음 단계 실마리를 확인해 보세요."
                                       : "이전 단계 힌트를 먼저 확인하면 열 수 있습니다."}
                                   </p>
                                 )}
@@ -770,11 +807,11 @@ export function CompazShelterClient({
                     </div>
 
                     {(isSafeInternal || isSafeExternal || (hasSteps && level < 3)) && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d4a657]/18 pt-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d4a657]/22 pt-3">
                         {isSafeInternal ? (
                           <Link
                             href={rawUrl}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#7ee3ca]/45 bg-[#48a894]/18 px-3 py-1.5 text-xs font-bold text-[#bdf5e5] transition hover:border-[#7ee3ca] hover:bg-[#48a894]/30"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#48a894]/55 bg-[#16342e]/90 px-3 py-1.5 text-xs font-bold text-[#7ee3ca] transition hover:border-[#7ee3ca] hover:bg-[#1c423a]"
                           >
                             <span>{resourceLabel}</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -784,7 +821,7 @@ export function CompazShelterClient({
                             href={rawUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#7ee3ca]/45 bg-[#48a894]/18 px-3 py-1.5 text-xs font-bold text-[#bdf5e5] transition hover:border-[#7ee3ca] hover:bg-[#48a894]/30"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#48a894]/55 bg-[#16342e]/90 px-3 py-1.5 text-xs font-bold text-[#7ee3ca] transition hover:border-[#7ee3ca] hover:bg-[#1c423a]"
                           >
                             <span>{resourceLabel}</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -797,7 +834,7 @@ export function CompazShelterClient({
                           <button
                             type="button"
                             onClick={() => revealNextStep(cardKey)}
-                            className="shrink-0 rounded-lg border border-[#d4a657]/45 bg-[#d4a657]/15 px-2.5 py-1 text-[11px] font-bold text-[#f0c97a] hover:bg-[#d4a657]/28 cursor-pointer"
+                            className="shrink-0 rounded-lg border border-[#d4a657]/45 bg-[#d4a657]/15 px-2.5 py-1 text-[11px] font-bold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/28 cursor-pointer"
                           >
                             {level + 1}단계 보기
                           </button>
@@ -814,17 +851,21 @@ export function CompazShelterClient({
         {/* Basecamp Services Footer Cards */}
         <section
           aria-label="컴파즈 쉘터 정비 시설"
-          className="grid gap-3 border-t border-[#d4a657]/20 pt-5 sm:grid-cols-3"
+          className="grid gap-3 border-t border-[#d4a657]/30 pt-5 sm:grid-cols-3"
         >
           <Link
             href="/expedition/nearfield"
-            className="group flex items-start gap-3 rounded-xl border border-[#d4a657]/28 bg-[#16110d]/90 p-4 transition hover:border-[#f0c97a]/65"
+            className="group relative flex items-start gap-3 overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#18120d]/94 via-[#140f0b]/92 to-[#101819]/90 p-4 shadow-[0_14px_36px_rgba(0,0,0,0.48)] backdrop-blur-md transition hover:border-[#f0c97a]/75"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#f0c97a]/40 bg-[#d4a657]/15 text-[#f0c97a]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d4a657]/70 to-transparent"
+            />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#d4a657]/45 bg-[#d4a657]/16 text-[#f0c97a]">
               <Footprints className="h-4 w-4" />
             </span>
             <div>
-              <strong className="text-sm text-[#fff4d6] group-hover:text-[#f0c97a]">
+              <strong className="text-sm text-[#f5efe3] group-hover:text-[#f0c97a]">
                 1단계 근교 답사
               </strong>
               <p className="mt-0.5 text-xs text-[#b8a58b]">
@@ -835,13 +876,17 @@ export function CompazShelterClient({
 
           <Link
             href="/roadmap"
-            className="group flex items-start gap-3 rounded-xl border border-[#d4a657]/28 bg-[#16110d]/90 p-4 transition hover:border-[#7ee3ca]/65"
+            className="group relative flex items-start gap-3 overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#18120d]/94 via-[#140f0b]/92 to-[#101819]/90 p-4 shadow-[0_14px_36px_rgba(0,0,0,0.48)] backdrop-blur-md transition hover:border-[#7ee3ca]/75"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#7ee3ca]/40 bg-[#48a894]/15 text-[#7ee3ca]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#7ee3ca]/70 to-transparent"
+            />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#48a894]/50 bg-[#16342e]/85 text-[#7ee3ca]">
               <BookOpen className="h-4 w-4" />
             </span>
             <div>
-              <strong className="text-sm text-[#fff4d6] group-hover:text-[#7ee3ca]">
+              <strong className="text-sm text-[#f5efe3] group-hover:text-[#7ee3ca]">
                 나의 서재 · 기록실
               </strong>
               <p className="mt-0.5 text-xs text-[#b8a58b]">
@@ -852,13 +897,17 @@ export function CompazShelterClient({
 
           <Link
             href="/"
-            className="group flex items-start gap-3 rounded-xl border border-[#d4a657]/28 bg-[#16110d]/90 p-4 transition hover:border-[#f0c97a]/65"
+            className="group relative flex items-start gap-3 overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#18120d]/94 via-[#140f0b]/92 to-[#101819]/90 p-4 shadow-[0_14px_36px_rgba(0,0,0,0.48)] backdrop-blur-md transition hover:border-[#f0c97a]/75"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#d4a657]/40 bg-white/[0.06] text-[#f0c97a]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d4a657]/70 to-transparent"
+            />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#d4a657]/45 bg-[#221a13]/90 text-[#f0c97a]">
               <Map className="h-4 w-4" />
             </span>
             <div>
-              <strong className="text-sm text-[#fff4d6] group-hover:text-[#f0c97a]">
+              <strong className="text-sm text-[#f5efe3] group-hover:text-[#f0c97a]">
                 컴파즈 대륙 지도실
               </strong>
               <p className="mt-0.5 text-xs text-[#b8a58b]">
