@@ -4,16 +4,23 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
+  BookOpen,
   CheckCircle2,
   Code2,
   Eye,
   EyeOff,
+  HelpCircle,
+  Layers,
   Loader2,
+  Pencil,
   Play,
   Plus,
   Save,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   deleteRealmUnitAction,
@@ -62,6 +69,62 @@ interface EditableUnit {
   payload: Record<string, unknown>;
   classIds: string[];
   isCustom: boolean;
+}
+
+interface QuizOption {
+  label: string;
+  isCorrect: boolean;
+}
+
+const UNIT_TYPE_LABELS: Record<RealmUnitType, string> = {
+  guide: "가이드",
+  quiz: "퀴즈",
+  mission: "미션",
+  chapter: "챕터",
+  spot: "거점",
+};
+
+function getGuideSteps(payload: Record<string, unknown>): [string, string, string] {
+  const raw = Array.isArray(payload.steps) ? payload.steps : [];
+  return [
+    typeof raw[0] === "string" ? raw[0] : "",
+    typeof raw[1] === "string" ? raw[1] : "",
+    typeof raw[2] === "string" ? raw[2] : "",
+  ];
+}
+
+function getQuizOptions(payload: Record<string, unknown>): QuizOption[] {
+  if (Array.isArray(payload.options) && payload.options.length > 0) {
+    return payload.options.map((opt) => {
+      if (opt && typeof opt === "object") {
+        const rec = opt as Record<string, unknown>;
+        return {
+          label: typeof rec.label === "string" ? rec.label : "",
+          isCorrect: Boolean(rec.isCorrect),
+        };
+      }
+      return { label: "", isCorrect: false };
+    });
+  }
+  return [
+    { label: "", isCorrect: true },
+    { label: "", isCorrect: false },
+  ];
+}
+
+function normalizeUnitPayloadForSave(unit: EditableUnit): Record<string, unknown> {
+  if (unit.unitType === "guide") {
+    const steps = getGuideSteps(unit.payload).map((s) => s.trim());
+    const hasSteps = steps.some((s) => s.length > 0);
+    const next: Record<string, unknown> = { ...unit.payload };
+    if (hasSteps) {
+      next.steps = steps;
+    } else {
+      delete next.steps;
+    }
+    return next;
+  }
+  return unit.payload;
 }
 
 export function AdminRealmDetailConsole({
@@ -136,8 +199,8 @@ export function AdminRealmDetailConsole({
     return list.sort((a, b) => a.sortOrder - b.sortOrder);
   });
 
-  // Pythonia mission editor modal/drawer state
-  const [editingPythonKey, setEditingPythonKey] = useState<string | null>(null);
+  // Inline content editor state (all unit types)
+  const [editingUnitKey, setEditingUnitKey] = useState<string | null>(null);
   const [pyTestOutput, setPyTestOutput] = useState<string | null>(null);
   const [pyTesting, setPyTesting] = useState(false);
 
@@ -169,6 +232,7 @@ export function AdminRealmDetailConsole({
   }
 
   function handleSaveUnit(unit: EditableUnit) {
+    const normalizedPayload = normalizeUnitPayloadForSave(unit);
     startTransition(async () => {
       const res = await upsertRealmUnitAction({
         realmKey: meta.realmKey,
@@ -179,7 +243,7 @@ export function AdminRealmDetailConsole({
         sortOrder: unit.sortOrder,
         isVisible: unit.isVisible,
         accessPolicy: unit.accessPolicy,
-        payload: unit.payload,
+        payload: normalizedPayload,
         classIds: unit.classIds,
       });
       if (res.ok) {
@@ -190,12 +254,73 @@ export function AdminRealmDetailConsole({
     });
   }
 
+  function handleMoveUnit(index: number, direction: -1 | 1) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= units.length) return;
+
+    const current = units[index];
+    const neighbor = units[targetIndex];
+    let nextCurrentOrder = neighbor.sortOrder;
+    let nextNeighborOrder = current.sortOrder;
+    if (nextCurrentOrder === nextNeighborOrder) {
+      nextCurrentOrder = targetIndex + 1;
+      nextNeighborOrder = index + 1;
+    }
+
+    const updatedCurrent: EditableUnit = { ...current, sortOrder: nextCurrentOrder };
+    const updatedNeighbor: EditableUnit = { ...neighbor, sortOrder: nextNeighborOrder };
+
+    const nextUnits = [...units];
+    nextUnits[index] = updatedNeighbor;
+    nextUnits[targetIndex] = updatedCurrent;
+    setUnits(nextUnits);
+
+    if (!migrationReady) return;
+
+    startTransition(async () => {
+      const [resA, resB] = await Promise.all([
+        upsertRealmUnitAction({
+          realmKey: meta.realmKey,
+          unitKey: updatedCurrent.unitKey,
+          unitType: updatedCurrent.unitType,
+          title: updatedCurrent.title,
+          summary: updatedCurrent.summary,
+          sortOrder: updatedCurrent.sortOrder,
+          isVisible: updatedCurrent.isVisible,
+          accessPolicy: updatedCurrent.accessPolicy,
+          payload: normalizeUnitPayloadForSave(updatedCurrent),
+          classIds: updatedCurrent.classIds,
+        }),
+        upsertRealmUnitAction({
+          realmKey: meta.realmKey,
+          unitKey: updatedNeighbor.unitKey,
+          unitType: updatedNeighbor.unitType,
+          title: updatedNeighbor.title,
+          summary: updatedNeighbor.summary,
+          sortOrder: updatedNeighbor.sortOrder,
+          isVisible: updatedNeighbor.isVisible,
+          accessPolicy: updatedNeighbor.accessPolicy,
+          payload: normalizeUnitPayloadForSave(updatedNeighbor),
+          classIds: updatedNeighbor.classIds,
+        }),
+      ]);
+      if (resA.ok && resB.ok) {
+        setMessage({ kind: "ok", text: `콘텐츠 [${updatedCurrent.title}] 순서를 변경했습니다.` });
+      } else {
+        setMessage({
+          kind: "err",
+          text: resA.error ?? resB.error ?? "순서 저장에 실패했습니다.",
+        });
+      }
+    });
+  }
+
   function handleDeleteUnit(unitKey: string) {
     startTransition(async () => {
       const res = await deleteRealmUnitAction({ realmKey: meta.realmKey, unitKey });
       if (res.ok) {
         setUnits((prev) => prev.filter((u) => u.unitKey !== unitKey));
-        if (editingPythonKey === unitKey) setEditingPythonKey(null);
+        if (editingUnitKey === unitKey) setEditingUnitKey(null);
         setMessage({ kind: "ok", text: `커스텀 콘텐츠(${unitKey})를 삭제했습니다.` });
       } else {
         setMessage({ kind: "err", text: res.error ?? "삭제 실패" });
@@ -203,31 +328,101 @@ export function AdminRealmDetailConsole({
     });
   }
 
-  function handleAddCustomPythonMission() {
-    const nextNum =
-      units.filter((u) => u.unitKey.startsWith("pythonia:")).length + 1;
-    const newKey = `pythonia:custom-${Date.now().toString(36).slice(-4)}`;
-    const newUnit: EditableUnit = {
-      unitKey: newKey,
-      unitType: "mission",
-      title: `미션 ${nextNum} · 새 Python 실습`,
-      summary: "기대 출력에 맞게 코드를 작성해 보세요.",
-      sortOrder: 100 + nextNum,
-      isVisible: true,
-      accessPolicy: "inherit",
-      payload: {
-        shortLabel: `M${nextNum} 커스텀`,
-        instruction: "기대 출력에 맞게 print() 코드를 작성해 보세요.",
-        hint: 'print("Hello Python")',
-        starterCode: "# 여기에 코드를 작성해 보세요\n",
-        solutionCode: 'print("Hello Python")\n',
-        expectedOutput: "Hello Python",
-      },
-      classIds: [],
-      isCustom: true,
-    };
+  function handleAddContent(unitType: "guide" | "quiz" | "mission" | "chapter") {
+    const shortId = `${Date.now().toString(36).slice(-4)}${Math.random().toString(36).slice(2, 4)}`;
+    const maxSort = units.reduce((acc, u) => Math.max(acc, u.sortOrder), 0);
+
+    let newUnit: EditableUnit;
+    if (unitType === "mission") {
+      const nextNum =
+        units.filter((u) => u.unitType === "mission").length + 1;
+      const newKey =
+        meta.realmKey === "nearfield"
+          ? `pythonia:custom-${shortId}`
+          : `mission-${shortId}`;
+      newUnit = {
+        unitKey: newKey,
+        unitType: "mission",
+        title: `미션 ${nextNum} · 새 Python 실습`,
+        summary: "기대 출력에 맞게 코드를 작성해 보세요.",
+        sortOrder: meta.realmKey === "nearfield" ? Math.max(100, maxSort) + 1 : maxSort + 1,
+        isVisible: true,
+        accessPolicy: "inherit",
+        payload: {
+          shortLabel: `M${nextNum} 커스텀`,
+          instruction: "기대 출력에 맞게 print() 코드를 작성해 보세요.",
+          hint: 'print("Hello Python")',
+          starterCode: "# 여기에 코드를 작성해 보세요\n",
+          solutionCode: 'print("Hello Python")\n',
+          expectedOutput: "Hello Python",
+        },
+        classIds: [],
+        isCustom: true,
+      };
+    } else if (unitType === "guide") {
+      const nextNum = units.filter((u) => u.unitType === "guide").length + 1;
+      newUnit = {
+        unitKey: `guide-${shortId}`,
+        unitType: "guide",
+        title: `학습 가이드 ${nextNum}`,
+        summary: "핵심 개념과 참고 자료를 정리한 안내입니다.",
+        sortOrder: maxSort + 1,
+        isVisible: true,
+        accessPolicy: "inherit",
+        payload: {
+          body: "",
+          resourceUrl: "",
+          resourceLabel: "참고 자료 열기",
+          steps: ["", "", ""],
+        },
+        classIds: [],
+        isCustom: true,
+      };
+    } else if (unitType === "quiz") {
+      const nextNum = units.filter((u) => u.unitType === "quiz").length + 1;
+      newUnit = {
+        unitKey: `quiz-${shortId}`,
+        unitType: "quiz",
+        title: `확인 퀴즈 ${nextNum}`,
+        summary: "학습 내용을 점검하는 객관식 문항입니다.",
+        sortOrder: maxSort + 1,
+        isVisible: true,
+        accessPolicy: "inherit",
+        payload: {
+          question: "",
+          options: [
+            { label: "선택지 1", isCorrect: true },
+            { label: "선택지 2", isCorrect: false },
+            { label: "선택지 3", isCorrect: false },
+            { label: "선택지 4", isCorrect: false },
+          ],
+          explanation: "",
+        },
+        classIds: [],
+        isCustom: true,
+      };
+    } else {
+      const nextNum = units.filter((u) => u.unitType === "chapter" || u.unitType === "spot").length + 1;
+      newUnit = {
+        unitKey: `chapter-${shortId}`,
+        unitType: "chapter",
+        title: `새 챕터 · 거점 ${nextNum}`,
+        summary: "이 챕터에서 다루는 핵심 학습 목표를 입력하세요.",
+        sortOrder: maxSort + 1,
+        isVisible: true,
+        accessPolicy: "inherit",
+        payload: {
+          resourceUrl: "",
+          notice: "",
+        },
+        classIds: [],
+        isCustom: true,
+      };
+    }
+
     setUnits((prev) => [...prev, newUnit]);
-    setEditingPythonKey(newKey);
+    setEditingUnitKey(newUnit.unitKey);
+    setPyTestOutput(null);
   }
 
   async function handleTestSolution(solutionCode: string, expectedOutput: string) {
@@ -248,10 +443,6 @@ export function AdminRealmDetailConsole({
       setPyTesting(false);
     }
   }
-
-  const editingPythonUnit = editingPythonKey
-    ? units.find((u) => u.unitKey === editingPythonKey) ?? null
-    : null;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
@@ -420,46 +611,95 @@ export function AdminRealmDetailConsole({
         )}
       </section>
 
-      {/* Section 2: Realm Units (Spots / Chapters / Python Missions) */}
+      {/* Section 2: Realm Units (Universal CMS: Guide / Quiz / Mission / Chapter / Spot) */}
       <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold">
               2. 권역 내부 콘텐츠 · 챕터 · 미션 통제 ({units.length})
             </h2>
             <p className="text-xs text-[var(--fg-muted)]">
-              개별 거점·챕터·미션의 공개 여부와 반별 접근을 제어합니다.
+              전 권역에서 학습 가이드·객관식 퀴즈·Python 미션·챕터/거점을 추가하고 공개 여부·순서·반별 접근을 제어합니다.
             </p>
           </div>
-          {meta.realmKey === "nearfield" && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-[var(--fg-muted)] mr-0.5">
+              + 콘텐츠 추가:
+            </span>
             <button
               type="button"
-              onClick={handleAddCustomPythonMission}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--patina)] bg-[var(--patina)]/15 px-3 py-1.5 text-xs font-bold text-[var(--patina)] hover:bg-[var(--patina)]/25 cursor-pointer"
+              onClick={() => handleAddContent("guide")}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--patina)]/60 bg-[var(--patina)]/12 px-2.5 py-1.5 text-xs font-bold text-[var(--patina)] hover:bg-[var(--patina)]/22 cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5" />
-              <span>피토니아 Python 미션 추가</span>
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>가이드 / 자료</span>
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => handleAddContent("quiz")}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--primary)]/55 bg-[var(--primary)]/12 px-2.5 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[var(--primary)]/22 cursor-pointer"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              <span>객관식 퀴즈</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAddContent("mission")}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--patina)]/60 bg-[var(--patina)]/12 px-2.5 py-1.5 text-xs font-bold text-[var(--patina)] hover:bg-[var(--patina)]/22 cursor-pointer"
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              <span>Python 미션</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAddContent("chapter")}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs font-bold text-[var(--fg)] hover:border-[var(--primary)] cursor-pointer"
+            >
+              <Layers className="h-3.5 w-3.5" />
+              <span>챕터 / 거점</span>
+            </button>
+          </div>
         </div>
 
         {units.length === 0 ? (
           <div className="rounded-lg border border-dashed border-[var(--border-strong)] p-6 text-center text-xs text-[var(--fg-muted)]">
-            이 권역에 등록된 세부 콘텐츠가 아직 없습니다. 권역 기본 설정에서 상태와 연결 URL을
-            관리할 수 있습니다.
+            이 권역에 등록된 세부 콘텐츠가 아직 없습니다. 상단의 &ldquo;+ 콘텐츠 추가&rdquo; 버튼으로 학습 가이드·퀴즈·실습 미션·챕터를 바로 등록해 보세요.
           </div>
         ) : (
           <div className="space-y-2.5">
-            {units.map((unit) => {
-              const isPythonMission =
-                meta.realmKey === "nearfield" && unit.unitKey.startsWith("pythonia:");
+            {units.map((unit, index) => {
+              const isEditing = editingUnitKey === unit.unitKey;
+              const isMission = unit.unitType === "mission";
               return (
                 <div
                   key={unit.unitKey}
                   className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 flex flex-col gap-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                      <div className="inline-flex items-center rounded border border-[var(--border)] bg-[var(--surface)]">
+                        <button
+                          type="button"
+                          disabled={index === 0 || isPending}
+                          onClick={() => handleMoveUnit(index, -1)}
+                          title="위로 이동"
+                          aria-label={`${unit.title} 위로 이동`}
+                          className="p-1 text-[var(--fg-muted)] hover:text-[var(--primary)] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          <ArrowUp className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={index === units.length - 1 || isPending}
+                          onClick={() => handleMoveUnit(index, 1)}
+                          title="아래로 이동"
+                          aria-label={`${unit.title} 아래로 이동`}
+                          className="p-1 border-l border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--primary)] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          <ArrowDown className="h-3 w-3" />
+                        </button>
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => patchUnit(unit.unitKey, { isVisible: !unit.isVisible })}
@@ -478,7 +718,11 @@ export function AdminRealmDetailConsole({
                         <span>{unit.isVisible ? "공개" : "숨김"}</span>
                       </button>
 
-                      <span className="font-mono text-[10.5px] rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[var(--fg-muted)]">
+                      <span className="rounded border border-[var(--primary)]/35 bg-[var(--primary)]/10 px-1.5 py-0.5 text-[10.5px] font-bold text-[var(--primary)] shrink-0">
+                        {UNIT_TYPE_LABELS[unit.unitType]}
+                      </span>
+
+                      <span className="font-mono text-[10.5px] rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[var(--fg-muted)] hidden sm:inline">
                         {unit.unitKey}
                       </span>
 
@@ -486,7 +730,7 @@ export function AdminRealmDetailConsole({
                         type="text"
                         value={unit.title}
                         onChange={(e) => patchUnit(unit.unitKey, { title: e.target.value })}
-                        className="flex-1 min-w-[180px] rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs font-bold"
+                        className="flex-1 min-w-[160px] rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs font-bold"
                       />
                     </div>
 
@@ -507,21 +751,25 @@ export function AdminRealmDetailConsole({
                         ))}
                       </select>
 
-                      {isPythonMission && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingPythonKey(
-                              editingPythonKey === unit.unitKey ? null : unit.unitKey,
-                            );
-                            setPyTestOutput(null);
-                          }}
-                          className="inline-flex items-center gap-1 rounded border border-[var(--primary)]/50 bg-[var(--primary)]/10 px-2 py-1 text-[11px] font-bold text-[var(--primary)] cursor-pointer"
-                        >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingUnitKey(isEditing ? null : unit.unitKey);
+                          setPyTestOutput(null);
+                        }}
+                        className={`inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-bold cursor-pointer ${
+                          isEditing
+                            ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                            : "border-[var(--primary)]/50 bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)]/20"
+                        }`}
+                      >
+                        {isMission ? (
                           <Code2 className="h-3.5 w-3.5" />
-                          <span>코드 편집</span>
-                        </button>
-                      )}
+                        ) : (
+                          <Pencil className="h-3 w-3" />
+                        )}
+                        <span>{isMission ? "코드 편집" : "내용 편집"}</span>
+                      </button>
 
                       <button
                         type="button"
@@ -539,7 +787,7 @@ export function AdminRealmDetailConsole({
                           disabled={isPending || !migrationReady}
                           onClick={() => handleDeleteUnit(unit.unitKey)}
                           className="inline-flex items-center rounded border border-red-500/40 p-1 text-red-500 hover:bg-red-500/10 cursor-pointer"
-                          title="커스텀 미션 삭제"
+                          title="커스텀 콘텐츠 삭제"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -577,8 +825,8 @@ export function AdminRealmDetailConsole({
                     </div>
                   )}
 
-                  {/* Inline Python Mission Payload Editor */}
-                  {editingPythonUnit && editingPythonUnit.unitKey === unit.unitKey && (
+                  {/* Type-Specific Inline Content Editor */}
+                  {isEditing && unit.unitType === "mission" && (
                     <div className="rounded-lg border border-[var(--primary)]/40 bg-[var(--surface)] p-3 space-y-2.5">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                         <label className="text-xs space-y-1">
@@ -678,27 +926,365 @@ export function AdminRealmDetailConsole({
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={pyTesting}
+                            onClick={() =>
+                              void handleTestSolution(
+                                String(unit.payload.solutionCode ?? ""),
+                                String(unit.payload.expectedOutput ?? ""),
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--patina)] bg-[var(--patina)]/15 px-3 py-1 text-xs font-bold text-[var(--patina)] cursor-pointer"
+                          >
+                            {pyTesting ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Play className="h-3.5 w-3.5" />
+                            )}
+                            <span>Pyodide로 정답 코드 즉시 검증</span>
+                          </button>
+                          {pyTestOutput && (
+                            <span className="font-mono text-xs text-[var(--fg)]">{pyTestOutput}</span>
+                          )}
+                        </div>
                         <button
                           type="button"
-                          disabled={pyTesting}
-                          onClick={() =>
-                            void handleTestSolution(
-                              String(unit.payload.solutionCode ?? ""),
-                              String(unit.payload.expectedOutput ?? ""),
-                            )
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--patina)] bg-[var(--patina)]/15 px-3 py-1 text-xs font-bold text-[var(--patina)] cursor-pointer"
+                          disabled={isPending || !migrationReady}
+                          onClick={() => handleSaveUnit(unit)}
+                          className="inline-flex items-center gap-1 rounded bg-[var(--primary)] px-3 py-1 text-xs font-bold text-white hover:bg-[var(--primary-hover)] disabled:opacity-50 cursor-pointer"
                         >
-                          {pyTesting ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Play className="h-3.5 w-3.5" />
-                          )}
-                          <span>Pyodide로 정답 코드 즉시 검증</span>
+                          <Save className="h-3.5 w-3.5" />
+                          <span>이 콘텐츠 저장</span>
                         </button>
-                        {pyTestOutput && (
-                          <span className="font-mono text-xs text-[var(--fg)]">{pyTestOutput}</span>
-                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {isEditing && unit.unitType === "guide" && (() => {
+                    const steps = getGuideSteps(unit.payload);
+                    return (
+                      <div className="rounded-lg border border-[var(--patina)]/45 bg-[var(--surface)] p-3 space-y-2.5">
+                        <label className="text-xs space-y-1 block">
+                          <span className="font-semibold text-[var(--fg-muted)] block">
+                            한 줄 요약
+                          </span>
+                          <input
+                            type="text"
+                            value={unit.summary}
+                            onChange={(e) => patchUnit(unit.unitKey, { summary: e.target.value })}
+                            placeholder="예: 핵심 개념 정리 및 참고 링크 안내"
+                            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs"
+                          />
+                        </label>
+
+                        <label className="text-xs space-y-1 block">
+                          <span className="font-semibold text-[var(--fg-muted)] block">
+                            본문 / 학습 안내 (body)
+                          </span>
+                          <textarea
+                            rows={4}
+                            value={String(unit.payload.body ?? "")}
+                            onChange={(e) =>
+                              patchUnit(unit.unitKey, {
+                                payload: { ...unit.payload, body: e.target.value },
+                              })
+                            }
+                            placeholder="학생에게 보여줄 설명, 실습 전 확인 사항, 학습 팁을 입력하세요."
+                            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] p-2 text-xs"
+                          />
+                        </label>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                          <label className="text-xs space-y-1 block">
+                            <span className="font-semibold text-[var(--fg-muted)] block">
+                              참고 자료 URL (resourceUrl)
+                            </span>
+                            <input
+                              type="text"
+                              value={String(unit.payload.resourceUrl ?? "")}
+                              onChange={(e) =>
+                                patchUnit(unit.unitKey, {
+                                  payload: { ...unit.payload, resourceUrl: e.target.value },
+                                })
+                              }
+                              placeholder="https://... 또는 /roadmap"
+                              className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs font-mono"
+                            />
+                          </label>
+                          <label className="text-xs space-y-1 block">
+                            <span className="font-semibold text-[var(--fg-muted)] block">
+                              자료 버튼 라벨 (resourceLabel)
+                            </span>
+                            <input
+                              type="text"
+                              value={String(unit.payload.resourceLabel ?? "")}
+                              onChange={(e) =>
+                                patchUnit(unit.unitKey, {
+                                  payload: { ...unit.payload, resourceLabel: e.target.value },
+                                })
+                              }
+                              placeholder="예: 학습 문서 열기"
+                              className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs"
+                            />
+                          </label>
+                        </div>
+
+                        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-2.5 space-y-2">
+                          <div className="text-[11px] font-semibold text-[var(--fg-muted)]">
+                            선택 · 3단계 점진적 힌트 (쉘터/단계별 안내에 표시)
+                          </div>
+                          {[
+                            "1단계 · 방향 잡기",
+                            "2단계 · 핵심 원리",
+                            "3단계 · 결정적 실마리",
+                          ].map((label, stepIdx) => (
+                            <label key={label} className="text-xs space-y-1 block">
+                              <span className="text-[11px] font-semibold text-[var(--fg-muted)] block">
+                                {label}
+                              </span>
+                              <input
+                                type="text"
+                                value={steps[stepIdx]}
+                                onChange={(e) => {
+                                  const nextSteps: [string, string, string] = [...steps] as [
+                                    string,
+                                    string,
+                                    string,
+                                  ];
+                                  nextSteps[stepIdx] = e.target.value;
+                                  patchUnit(unit.unitKey, {
+                                    payload: { ...unit.payload, steps: nextSteps },
+                                  });
+                                }}
+                                placeholder="비워두면 3단계 힌트를 숨깁니다"
+                                className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs"
+                              />
+                            </label>
+                          ))}
+                        </div>
+
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            disabled={isPending || !migrationReady}
+                            onClick={() => handleSaveUnit(unit)}
+                            className="inline-flex items-center gap-1 rounded bg-[var(--primary)] px-3 py-1 text-xs font-bold text-white hover:bg-[var(--primary-hover)] disabled:opacity-50 cursor-pointer"
+                          >
+                            <Save className="h-3.5 w-3.5" />
+                            <span>이 콘텐츠 저장</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {isEditing && unit.unitType === "quiz" && (() => {
+                    const options = getQuizOptions(unit.payload);
+                    return (
+                      <div className="rounded-lg border border-[var(--primary)]/45 bg-[var(--surface)] p-3 space-y-2.5">
+                        <label className="text-xs space-y-1 block">
+                          <span className="font-semibold text-[var(--fg-muted)] block">
+                            퀴즈 요약
+                          </span>
+                          <input
+                            type="text"
+                            value={unit.summary}
+                            onChange={(e) => patchUnit(unit.unitKey, { summary: e.target.value })}
+                            placeholder="예: 핵심 개념 이해도 점검"
+                            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs"
+                          />
+                        </label>
+
+                        <label className="text-xs space-y-1 block">
+                          <span className="font-semibold text-[var(--fg-muted)] block">
+                            질문 (question)
+                          </span>
+                          <textarea
+                            rows={2}
+                            value={String(unit.payload.question ?? "")}
+                            onChange={(e) =>
+                              patchUnit(unit.unitKey, {
+                                payload: { ...unit.payload, question: e.target.value },
+                              })
+                            }
+                            placeholder="학생에게 출제할 객관식 질문을 입력하세요."
+                            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] p-2 text-xs"
+                          />
+                        </label>
+
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-semibold text-[var(--fg-muted)]">
+                              선택지 및 정답 체크
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                patchUnit(unit.unitKey, {
+                                  payload: {
+                                    ...unit.payload,
+                                    options: [
+                                      ...options,
+                                      { label: `선택지 ${options.length + 1}`, isCorrect: false },
+                                    ],
+                                  },
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--fg)] hover:border-[var(--primary)] cursor-pointer"
+                            >
+                              <Plus className="h-3 w-3" />
+                              <span>선택지 추가</span>
+                            </button>
+                          </div>
+
+                          {options.map((opt, optIdx) => (
+                            <div key={optIdx} className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = options.map((o, i) => ({
+                                    ...o,
+                                    isCorrect: i === optIdx,
+                                  }));
+                                  patchUnit(unit.unitKey, {
+                                    payload: { ...unit.payload, options: next },
+                                  });
+                                }}
+                                className={`shrink-0 rounded border px-2 py-1 text-[11px] font-bold cursor-pointer ${
+                                  opt.isCorrect
+                                    ? "border-[var(--patina)] bg-[var(--patina)]/18 text-[var(--patina)]"
+                                    : "border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]"
+                                }`}
+                              >
+                                {opt.isCorrect ? "✓ 정답" : "오답"}
+                              </button>
+                              <input
+                                type="text"
+                                value={opt.label}
+                                onChange={(e) => {
+                                  const next = options.map((o, i) =>
+                                    i === optIdx ? { ...o, label: e.target.value } : o,
+                                  );
+                                  patchUnit(unit.unitKey, {
+                                    payload: { ...unit.payload, options: next },
+                                  });
+                                }}
+                                placeholder={`선택지 ${optIdx + 1}`}
+                                className="flex-1 rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs"
+                              />
+                              {options.length > 2 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const next = options.filter((_, i) => i !== optIdx);
+                                    patchUnit(unit.unitKey, {
+                                      payload: { ...unit.payload, options: next },
+                                    });
+                                  }}
+                                  title="선택지 삭제"
+                                  className="rounded border border-[var(--border)] p-1 text-[var(--fg-muted)] hover:text-red-500 cursor-pointer"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+
+                        <label className="text-xs space-y-1 block">
+                          <span className="font-semibold text-[var(--fg-muted)] block">
+                            정답 해설 (explanation)
+                          </span>
+                          <textarea
+                            rows={2}
+                            value={String(unit.payload.explanation ?? "")}
+                            onChange={(e) =>
+                              patchUnit(unit.unitKey, {
+                                payload: { ...unit.payload, explanation: e.target.value },
+                              })
+                            }
+                            placeholder="정답 이유와 보충 설명을 입력하세요."
+                            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] p-2 text-xs"
+                          />
+                        </label>
+
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            disabled={isPending || !migrationReady}
+                            onClick={() => handleSaveUnit(unit)}
+                            className="inline-flex items-center gap-1 rounded bg-[var(--primary)] px-3 py-1 text-xs font-bold text-white hover:bg-[var(--primary-hover)] disabled:opacity-50 cursor-pointer"
+                          >
+                            <Save className="h-3.5 w-3.5" />
+                            <span>이 콘텐츠 저장</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {isEditing && (unit.unitType === "chapter" || unit.unitType === "spot") && (
+                    <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-3 space-y-2.5">
+                      <label className="text-xs space-y-1 block">
+                        <span className="font-semibold text-[var(--fg-muted)] block">
+                          챕터 · 거점 요약 설명
+                        </span>
+                        <input
+                          type="text"
+                          value={unit.summary}
+                          onChange={(e) => patchUnit(unit.unitKey, { summary: e.target.value })}
+                          placeholder="학습 목표나 핵심 명령어/주제를 요약해 주세요."
+                          className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs"
+                        />
+                      </label>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <label className="text-xs space-y-1 block">
+                          <span className="font-semibold text-[var(--fg-muted)] block">
+                            연결 학습 자료 URL (resourceUrl)
+                          </span>
+                          <input
+                            type="text"
+                            value={String(unit.payload.resourceUrl ?? "")}
+                            onChange={(e) =>
+                              patchUnit(unit.unitKey, {
+                                payload: { ...unit.payload, resourceUrl: e.target.value },
+                              })
+                            }
+                            placeholder="https://... 또는 /..."
+                            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs font-mono"
+                          />
+                        </label>
+                        <label className="text-xs space-y-1 block">
+                          <span className="font-semibold text-[var(--fg-muted)] block">
+                            안내 / 공지 메모 (notice)
+                          </span>
+                          <input
+                            type="text"
+                            value={String(unit.payload.notice ?? "")}
+                            onChange={(e) =>
+                              patchUnit(unit.unitKey, {
+                                payload: { ...unit.payload, notice: e.target.value },
+                              })
+                            }
+                            placeholder="예: 실습 전 환경 점검 필수"
+                            className="w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs"
+                          />
+                        </label>
+                      </div>
+
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          disabled={isPending || !migrationReady}
+                          onClick={() => handleSaveUnit(unit)}
+                          className="inline-flex items-center gap-1 rounded bg-[var(--primary)] px-3 py-1 text-xs font-bold text-white hover:bg-[var(--primary-hover)] disabled:opacity-50 cursor-pointer"
+                        >
+                          <Save className="h-3.5 w-3.5" />
+                          <span>이 콘텐츠 저장</span>
+                        </button>
                       </div>
                     </div>
                   )}

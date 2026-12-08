@@ -296,6 +296,12 @@ function renderTacticalPanel() {
   }
 }
 
+const chapterResourceOverrides = new Map();
+
+function isSafeResourceUrl(url) {
+  return typeof url === "string" && /^(https?:\/\/|\/)/i.test(url.trim());
+}
+
 function renderDialogue() {
   el.dialogueLayer.classList.toggle("hidden", !state.dialogueVisible);
 
@@ -322,7 +328,7 @@ function renderDialogue() {
   el.speakerName.textContent = mentor.name;
   el.speakerRole.textContent = mentor.title;
   el.territoryCrumb.textContent = `${territory.name} · ${safeIdx + 1}/${totalSteps}`;
-  el.guideShortcut.href = territory.guideUrl;
+  el.guideShortcut.href = chapterResourceOverrides.get(territory.id) || territory.guideUrl;
 
   if (afterChoice) {
     el.dialogueText.innerHTML = formatDialogueHtml(afterChoice.response);
@@ -747,12 +753,68 @@ renderAll();
       style.textContent = css;
       document.head.appendChild(style);
     }
-    if (data?.noticeBanner) {
-      const bar = document.createElement("div");
-      bar.style.cssText =
-        "position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(51,35,18,0.95);border:1px solid rgba(240,201,122,0.6);color:#ffe8b3;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;";
-      bar.textContent = `공지: ${data.noticeBanner}`;
-      document.body.appendChild(bar);
+    const guideUnits = [];
+    if (Array.isArray(data?.units)) {
+      for (const unit of data.units) {
+        if (!unit || typeof unit !== "object" || unit.effective_visible === false) continue;
+        const resourceUrl = unit.payload && isSafeResourceUrl(unit.payload.resourceUrl)
+          ? unit.payload.resourceUrl.trim()
+          : null;
+        if (!resourceUrl) continue;
+        if (unit.unit_type === "chapter" && typeof unit.unit_key === "string") {
+          chapterResourceOverrides.set(unit.unit_key, resourceUrl);
+        } else if (unit.unit_type === "guide") {
+          guideUnits.push({
+            title: typeof unit.title === "string" && unit.title.trim() ? unit.title.trim() : unit.unit_key,
+            summary: typeof unit.summary === "string" ? unit.summary : "",
+            resourceUrl,
+          });
+        }
+      }
+      const activeOverride = chapterResourceOverrides.get(state.activeTerritoryId);
+      if (activeOverride) {
+        const shortcut = document.getElementById("guideShortcut");
+        if (shortcut) shortcut.setAttribute("href", activeOverride);
+      }
+    }
+
+    if (data?.noticeBanner || guideUnits.length > 0) {
+      const stack = document.createElement("div");
+      stack.style.cssText =
+        "position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:calc(100vw - 320px);pointer-events:none;";
+
+      if (data?.noticeBanner) {
+        const bar = document.createElement("div");
+        bar.style.cssText =
+          "pointer-events:auto;background:rgba(51,35,18,0.95);border:1px solid rgba(240,201,122,0.6);color:#ffe8b3;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,0.35);";
+        bar.textContent = `공지: ${data.noticeBanner}`;
+        stack.appendChild(bar);
+      }
+
+      if (guideUnits.length > 0) {
+        const guideBar = document.createElement("div");
+        guideBar.style.cssText =
+          "pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;background:rgba(20,15,11,0.90);backdrop-filter:blur(8px);border:1px solid rgba(212,166,87,0.55);color:#f5efe3;padding:4px 12px;border-radius:999px;font-size:11.5px;box-shadow:0 4px 14px rgba(0,0,0,0.35);";
+        const label = document.createElement("span");
+        label.style.cssText = "color:#d4a657;font-weight:700;";
+        label.textContent = "학습 자료:";
+        guideBar.appendChild(label);
+
+        for (const g of guideUnits) {
+          const link = document.createElement("a");
+          link.href = g.resourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          if (g.summary) link.title = g.summary;
+          link.style.cssText =
+            "display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:999px;border:1px solid rgba(240,201,122,0.5);background:rgba(139,94,36,0.28);color:#f5d58c;font-weight:600;text-decoration:none;white-space:nowrap;";
+          link.textContent = `${g.title} ↗`;
+          guideBar.appendChild(link);
+        }
+        stack.appendChild(guideBar);
+      }
+
+      document.body.appendChild(stack);
     }
   } catch {
     // Fallback-first: ignore network errors when offline

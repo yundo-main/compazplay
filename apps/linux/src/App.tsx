@@ -19,7 +19,11 @@ import { executeLine } from './engine/shell';
 import { EditorSession, Mission, ShellState } from './engine/types';
 import { writeFileAt } from './engine/vfs';
 import { useCompazplayAuth } from './hooks/useCompazplayAuth';
-import { fetchLinuxRealmPolicy, type SubdomainRealmPolicy } from './lib/realm-gate';
+import {
+  fetchLinuxRealmPolicy,
+  isSafeResourceUrl,
+  type SubdomainRealmPolicy,
+} from './lib/realm-gate';
 import { CompassLogo } from './components/CompassLogo';
 import { PortalSsoGate } from './components/PortalSsoGate';
 import { CurriculumSidebar } from './components/CurriculumSidebar';
@@ -85,6 +89,7 @@ export function App() {
     accessible: true,
     noticeBanner: null,
     hiddenUnitKeys: [],
+    units: [],
   });
 
   useEffect(() => {
@@ -136,6 +141,50 @@ export function App() {
   const activeChapter = useMemo(
     () => CURRICULUM.find((c) => c.id === activeMission.chapterId) ?? CURRICULUM[0],
     [activeMission.chapterId],
+  );
+
+  const activeChapterOverride = useMemo(() => {
+    const unit = realmPolicy.units.find(
+      (u) => u.unit_key === activeChapter.id && u.effective_visible !== false,
+    );
+    const payload = unit?.payload;
+    const notice =
+      typeof payload?.notice === 'string' && payload.notice.trim().length > 0
+        ? payload.notice.trim()
+        : null;
+    const resourceUrl = isSafeResourceUrl(payload?.resourceUrl)
+      ? payload.resourceUrl.trim()
+      : null;
+    const resourceLabel =
+      typeof payload?.resourceLabel === 'string' && payload.resourceLabel.trim().length > 0
+        ? payload.resourceLabel.trim()
+        : `${activeChapter.region} 참고 자료`;
+    return { notice, resourceUrl, resourceLabel };
+  }, [realmPolicy.units, activeChapter.id, activeChapter.region]);
+
+  const visibleGuideUnits = useMemo(
+    () =>
+      realmPolicy.units
+        .filter(
+          (u) =>
+            u.unit_type === 'guide' &&
+            u.effective_visible !== false &&
+            isSafeResourceUrl(u.payload?.resourceUrl),
+        )
+        .map((u) => ({
+          unitKey: u.unit_key,
+          title: u.title,
+          summary: u.summary ?? null,
+          resourceUrl: (u.payload?.resourceUrl as string).trim(),
+        })),
+    [realmPolicy.units],
+  );
+
+  const hasRealmNoticeBar = Boolean(
+    realmPolicy.noticeBanner ||
+      activeChapterOverride.notice ||
+      activeChapterOverride.resourceUrl ||
+      visibleGuideUnits.length > 0,
   );
 
   // Lab terminal state
@@ -580,6 +629,70 @@ export function App() {
           )}
         </div>
       </header>
+
+      {/* Antique-brass Admin Notice & Guide Resource Bar */}
+      {hasRealmNoticeBar && (
+        <div
+          role="region"
+          aria-label="권역 공지 및 학습 자료"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#d4a657]/35 bg-[#d4a657]/12 px-4 py-1.5 text-xs text-[var(--fg)] dark:bg-[#221911]/95 dark:text-[#f5efe3]"
+        >
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {realmPolicy.noticeBanner && (
+              <div className="flex items-center gap-1.5">
+                <span className="shrink-0 rounded-full border border-[#d4a657]/55 bg-[#d4a657]/20 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#8c5a14] dark:text-[#f0c97a]">
+                  공지
+                </span>
+                <span className="font-medium text-[var(--fg)] dark:text-[#f5e7cb]">
+                  {realmPolicy.noticeBanner}
+                </span>
+              </div>
+            )}
+            {activeChapterOverride.notice && (
+              <div className="flex items-center gap-1.5">
+                <span className="shrink-0 rounded-full border border-[var(--patina)]/50 bg-[var(--patina)]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[var(--patina)]">
+                  거점 안내
+                </span>
+                <span className="text-[var(--fg)] dark:text-[#e8dac2]">
+                  {activeChapterOverride.notice}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {(activeChapterOverride.resourceUrl || visibleGuideUnits.length > 0) && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-[#8c5a14] dark:text-[#d4a657]">
+                학습 자료:
+              </span>
+              {activeChapterOverride.resourceUrl && (
+                <a
+                  href={activeChapterOverride.resourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/55 bg-[#d4a657]/16 px-2.5 py-0.5 text-[11px] font-semibold text-[#7a4d0e] transition hover:border-[#d4a657] hover:bg-[#d4a657]/28 dark:bg-[#2d2013] dark:text-[#f5d58c] dark:hover:bg-[#3a2a19]"
+                >
+                  <span>{activeChapterOverride.resourceLabel}</span>
+                  <ArrowUpRight className="h-3 w-3 shrink-0" strokeWidth={2} />
+                </a>
+              )}
+              {visibleGuideUnits.map((guide) => (
+                <a
+                  key={guide.unitKey}
+                  href={guide.resourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={guide.summary || guide.title}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/50 bg-[var(--surface)]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#7a4d0e] transition hover:border-[#d4a657] hover:bg-[#d4a657]/18 dark:bg-[#1a130d] dark:text-[#f0c97a] dark:hover:bg-[#2a1f14]"
+                >
+                  <span>{guide.title}</span>
+                  <ArrowUpRight className="h-3 w-3 shrink-0" strokeWidth={2} />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Main Content Area */}
       <main className="relative flex-1 overflow-hidden">

@@ -79,6 +79,7 @@ export async function saveRealmConfigAction(input: {
     revalidatePath("/admin/realms");
     revalidatePath(`/admin/realms/${input.realmKey}`);
     revalidatePath("/expedition/nearfield");
+    revalidatePath("/shelter");
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
@@ -109,6 +110,7 @@ export async function bulkSetRealmStatusAction(input: {
     revalidatePath("/");
     revalidatePath("/admin/realms");
     revalidatePath("/expedition/nearfield");
+    revalidatePath("/shelter");
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
@@ -178,6 +180,7 @@ export async function upsertRealmUnitAction(input: {
     revalidatePath("/admin/realms");
     revalidatePath(`/admin/realms/${input.realmKey}`);
     revalidatePath("/expedition/nearfield");
+    revalidatePath("/shelter");
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
@@ -197,9 +200,11 @@ export async function deleteRealmUnitAction(input: {
       .eq("unit_key", input.unitKey);
     if (error) return { ok: false, error: error.message };
 
+    revalidatePath("/");
     revalidatePath("/admin/realms");
     revalidatePath(`/admin/realms/${input.realmKey}`);
     revalidatePath("/expedition/nearfield");
+    revalidatePath("/shelter");
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };

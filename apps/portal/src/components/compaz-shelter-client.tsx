@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   ArrowLeft,
+  ArrowUpRight,
   BookOpen,
   Check,
   Compass,
@@ -20,6 +21,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
+import type { RealmUnitRow } from "@/lib/realm-control";
 import {
   SHELTER_HINTS,
   SHELTER_REALMS,
@@ -36,6 +38,7 @@ interface CompazShelterClientProps {
   summonedFromRealm: ShelterRealmId;
   initialQuery: string;
   returnUrl: string | null;
+  customUnits?: readonly RealmUnitRow[];
 }
 
 const STEP_LABELS = [
@@ -50,6 +53,7 @@ export function CompazShelterClient({
   summonedFromRealm,
   initialQuery,
   returnUrl,
+  customUnits = [],
 }: CompazShelterClientProps) {
   const [selectedRealm, setSelectedRealm] = useState<ShelterRealmId>(initialRealm);
   const [selectedSymptom, setSelectedSymptom] = useState<string>("");
@@ -69,6 +73,12 @@ export function CompazShelterClient({
       }),
     [selectedRealm, selectedSymptom, query]
   );
+
+  const adminGuides = useMemo(() => {
+    return customUnits
+      .filter((u) => u.unit_type === "guide" && (u.effective_visible ?? u.is_visible))
+      .sort((a, b) => a.sort_order - b.sort_order);
+  }, [customUnits]);
 
   const realmCounts = useMemo(() => {
     const map: Record<ShelterRealmId, number> = {
@@ -610,6 +620,194 @@ export function CompazShelterClient({
                 </article>
               );
             })}
+          </section>
+        )}
+
+        {/* Admin-Authored Shelter Hints & Guides (from portal_realm_units) */}
+        {adminGuides.length > 0 && (
+          <section
+            aria-label="관리자 추가 힌트 및 안내"
+            className="space-y-4 border-t border-[#d4a657]/25 pt-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#7ee3ca]/40 bg-[#48a894]/18 text-[#7ee3ca]">
+                  <Sparkles className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="font-display text-lg font-bold text-[#fff4d6]">
+                    관리자 추가 힌트 · 안내
+                  </h2>
+                  <p className="text-xs text-[#b8a58b]">
+                    운영진이 현재 학습 과정에 맞춰 등록한 보충 힌트와 참고 자료입니다.
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full border border-[#7ee3ca]/35 bg-[#48a894]/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#7ee3ca]">
+                {adminGuides.length}건
+              </span>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {adminGuides.map((unit) => {
+                const payload = unit.payload ?? {};
+                const bodyText =
+                  typeof payload.body === "string" ? payload.body.trim() : "";
+                const rawUrl =
+                  typeof payload.resourceUrl === "string"
+                    ? payload.resourceUrl.trim()
+                    : "";
+                const isSafeInternal =
+                  rawUrl.startsWith("/") && !rawUrl.startsWith("//");
+                const isSafeExternal = /^https?:\/\//i.test(rawUrl);
+                const resourceLabel =
+                  typeof payload.resourceLabel === "string" &&
+                  payload.resourceLabel.trim()
+                    ? payload.resourceLabel.trim()
+                    : "참고 자료 열기";
+                const rawSteps = Array.isArray(payload.steps)
+                  ? payload.steps.map((s) => (typeof s === "string" ? s.trim() : ""))
+                  : [];
+                const hasSteps = rawSteps.some((s) => s.length > 0);
+                const cardKey = `custom:${unit.unit_key}`;
+                const level = getCardRevealLevel(cardKey);
+
+                return (
+                  <article
+                    key={unit.unit_key}
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-[#7ee3ca]/30 bg-[#15120e]/94 p-5 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-[#7ee3ca]/35 bg-[#48a894]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#7ee3ca]">
+                          <BookOpen className="h-3 w-3" />
+                          <span>추가 안내</span>
+                        </span>
+                        {hasSteps && (
+                          <button
+                            type="button"
+                            onClick={() => toggleAllSteps(cardKey)}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#d4a657]/30 bg-white/[0.04] px-2 py-0.5 text-[10.5px] font-semibold text-[#d6c6ae] hover:border-[#f0c97a] hover:text-[#fff3d2] cursor-pointer"
+                          >
+                            {level >= 3 ? (
+                              <>
+                                <EyeOff className="h-3 w-3" />
+                                <span>접기</span>
+                              </>
+                            ) : (
+                              <>
+                                <Eye className="h-3 w-3" />
+                                <span>전체 열기</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
+
+                      <div>
+                        <h3 className="font-display text-base font-bold leading-snug text-[#fff6e3]">
+                          {unit.title}
+                        </h3>
+                        {unit.summary && (
+                          <p className="mt-1 text-xs text-[#cbb695]">{unit.summary}</p>
+                        )}
+                      </div>
+
+                      {bodyText && (
+                        <p className="whitespace-pre-line rounded-xl border border-[#d4a657]/18 bg-[#0e0a07]/80 p-3 text-xs leading-relaxed text-[#ece1cf]">
+                          {bodyText}
+                        </p>
+                      )}
+
+                      {hasSteps && (
+                        <div className="space-y-2 pt-1">
+                          {STEP_LABELS.map((stepMeta, idx) => {
+                            const stepText = rawSteps[idx] ?? "";
+                            if (!stepText) return null;
+                            const isRevealed = level >= stepMeta.level;
+                            return (
+                              <div
+                                key={stepMeta.level}
+                                className={
+                                  isRevealed
+                                    ? "rounded-xl border border-[#d4a657]/22 bg-[#0e0a07]/85 p-3"
+                                    : "rounded-xl border border-dashed border-white/12 bg-black/25 px-3 py-2.5"
+                                }
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span
+                                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-bold ${stepMeta.tone}`}
+                                  >
+                                    <KeyRound className="h-3 w-3" />
+                                    <span>{stepMeta.title}</span>
+                                  </span>
+                                  {!isRevealed && stepMeta.level === level + 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => revealNextStep(cardKey)}
+                                      className="rounded-md border border-[#d4a657]/45 bg-[#d4a657]/18 px-2.5 py-0.5 text-[11px] font-bold text-[#fff3d2] transition hover:bg-[#d4a657]/32 cursor-pointer"
+                                    >
+                                      힌트 열기
+                                    </button>
+                                  )}
+                                </div>
+                                {isRevealed ? (
+                                  <p className="mt-2 text-xs leading-relaxed text-[#ece1cf]">
+                                    {stepText}
+                                  </p>
+                                ) : (
+                                  <p className="mt-1.5 text-[11px] text-[#7c6c58]">
+                                    {stepMeta.level === level + 1
+                                      ? "필요할 때 버튼을 눌러 다음 단계 실마리를 확인하세요."
+                                      : "이전 단계 힌트를 먼저 확인하면 열 수 있습니다."}
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {(isSafeInternal || isSafeExternal || (hasSteps && level < 3)) && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d4a657]/18 pt-3">
+                        {isSafeInternal ? (
+                          <Link
+                            href={rawUrl}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#7ee3ca]/45 bg-[#48a894]/18 px-3 py-1.5 text-xs font-bold text-[#bdf5e5] transition hover:border-[#7ee3ca] hover:bg-[#48a894]/30"
+                          >
+                            <span>{resourceLabel}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </Link>
+                        ) : isSafeExternal ? (
+                          <a
+                            href={rawUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#7ee3ca]/45 bg-[#48a894]/18 px-3 py-1.5 text-xs font-bold text-[#bdf5e5] transition hover:border-[#7ee3ca] hover:bg-[#48a894]/30"
+                          >
+                            <span>{resourceLabel}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        ) : (
+                          <span />
+                        )}
+
+                        {hasSteps && level < 3 && (
+                          <button
+                            type="button"
+                            onClick={() => revealNextStep(cardKey)}
+                            className="shrink-0 rounded-lg border border-[#d4a657]/45 bg-[#d4a657]/15 px-2.5 py-1 text-[11px] font-bold text-[#f0c97a] hover:bg-[#d4a657]/28 cursor-pointer"
+                          >
+                            {level + 1}단계 보기
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
           </section>
         )}
 

@@ -1,10 +1,13 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { CompazShelterClient } from "@/components/compaz-shelter-client";
+import { enforcePortalApproval } from "@/lib/approval-guard";
+import { loadEffectiveRealmManifest } from "@/lib/realm-control-server";
 import { normalizeShelterRealm } from "@/lib/shelter-hints";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { enforcePortalApproval } from "@/lib/approval-guard";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeRedirectPath } from "@/lib/validators";
+import { isUserTestModeCookie, VIEW_MODE_COOKIE_NAME } from "@/lib/view-mode";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +62,12 @@ export default async function CompazShelterPage({ searchParams }: ShelterPagePro
 
   await enforcePortalApproval(supabase);
 
+  const cookieStore = await cookies();
+  const isUserTestMode = isUserTestModeCookie(
+    cookieStore.get(VIEW_MODE_COOKIE_NAME)?.value,
+  );
+  const manifest = await loadEffectiveRealmManifest(supabase, "shelter", isUserTestMode);
+
   return (
     <CompazShelterClient
       userEmail={user.email ?? "explorer@compazplay.com"}
@@ -66,6 +75,7 @@ export default async function CompazShelterPage({ searchParams }: ShelterPagePro
       summonedFromRealm={summonedFromRealm}
       initialQuery={rawTopic}
       returnUrl={safeReturnUrl}
+      customUnits={manifest?.units ?? []}
     />
   );
 }

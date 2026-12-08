@@ -633,6 +633,23 @@ export function PortalDashboard({
     [selectedRealmKey]
   );
 
+  const selectedRealmResources = useMemo(() => {
+    const units = realmManifest?.units ?? [];
+    return units
+      .filter((u) => {
+        if (u.realm_key !== selectedRealmKey) return false;
+        if (!(u.effective_visible ?? u.is_visible)) return false;
+        if (u.unit_type !== "guide" && u.unit_type !== "chapter") return false;
+        const payload = u.payload ?? {};
+        const hasUrl =
+          typeof payload.resourceUrl === "string" && payload.resourceUrl.trim().length > 0;
+        const hasBody =
+          typeof payload.body === "string" && payload.body.trim().length > 0;
+        return hasUrl || hasBody;
+      })
+      .sort((a, b) => a.sort_order - b.sort_order);
+  }, [realmManifest, selectedRealmKey]);
+
   const primarySite = activeSites[0] ?? null;
   const openLaunchUrl =
     selectedRealmState.realm.directSiteUrl ?? primarySite?.url ?? "https://ping9.compazplay.com";
@@ -1812,6 +1829,81 @@ export function PortalDashboard({
                   <span className="text-[#cbb695] italic">
                     “{selectedRealmCharacters[0].quote}”
                   </span>
+                </div>
+              )}
+              {selectedRealmResources.length > 0 && (
+                <div className="mt-2 rounded-lg border border-[#7ee3ca]/30 bg-[#0e1a17]/80 px-2.5 py-2 text-[11.5px]">
+                  <div className="flex items-center gap-1.5 font-bold text-[#7ee3ca] mb-1.5">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                    <span>관리자 등록 학습 자료 ({selectedRealmResources.length})</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 max-h-[68px] overflow-y-auto portal-slg-scroll">
+                    {selectedRealmResources.map((u) => {
+                      const payload = u.payload ?? {};
+                      const rawUrl =
+                        typeof payload.resourceUrl === "string"
+                          ? payload.resourceUrl.trim()
+                          : "";
+                      const isSafeInternal =
+                        rawUrl.startsWith("/") && !rawUrl.startsWith("//");
+                      const isSafeExternal = /^https?:\/\//i.test(rawUrl);
+                      const rawLabel =
+                        typeof payload.resourceLabel === "string" &&
+                        payload.resourceLabel.trim()
+                          ? payload.resourceLabel.trim()
+                          : "";
+                      const bodySnippet =
+                        typeof payload.body === "string" && payload.body.trim()
+                          ? payload.body.trim()
+                          : u.summary ?? "";
+                      const chipLabel = rawLabel ? `${u.title} · ${rawLabel}` : u.title;
+
+                      if (isSafeInternal) {
+                        return (
+                          <Link
+                            key={u.unit_key}
+                            href={rawUrl}
+                            title={bodySnippet || u.title}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#7ee3ca]/40 bg-[#1c3932]/75 px-2 py-0.5 text-[11px] font-semibold text-[#d9fbf2] transition hover:border-[#7ee3ca] hover:bg-[#245b50]"
+                          >
+                            <span className="truncate max-w-[220px]">{chipLabel}</span>
+                            <ArrowUpRight className="h-3 w-3 shrink-0 text-[#7ee3ca]" />
+                          </Link>
+                        );
+                      }
+                      if (isSafeExternal) {
+                        return (
+                          <a
+                            key={u.unit_key}
+                            href={rawUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={bodySnippet || u.title}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#7ee3ca]/40 bg-[#1c3932]/75 px-2 py-0.5 text-[11px] font-semibold text-[#d9fbf2] transition hover:border-[#7ee3ca] hover:bg-[#245b50]"
+                          >
+                            <span className="truncate max-w-[220px]">{chipLabel}</span>
+                            <ArrowUpRight className="h-3 w-3 shrink-0 text-[#7ee3ca]" />
+                          </a>
+                        );
+                      }
+                      return (
+                        <span
+                          key={u.unit_key}
+                          title={bodySnippet}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/30 bg-[#1d150e]/85 px-2 py-0.5 text-[11px] text-[#e6dac3]"
+                        >
+                          <strong className="font-semibold text-[#f0c97a] shrink-0">
+                            {u.title}
+                          </strong>
+                          {bodySnippet && (
+                            <span className="truncate max-w-[240px] text-[#cbb695]">
+                              {bodySnippet}
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
