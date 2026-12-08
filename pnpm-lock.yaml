@@ -480,13 +480,21 @@ importers:
 
   apps/sw: {}
 
-  packages/registry: {}
+  packages/registry:
+    devDependencies:
+      typescript:
+        specifier: ^5.8.3
+        version: 5.9.3
 
   packages/sso:
     dependencies:
       '@compazplay/registry':
         specifier: workspace:*
         version: link:../registry
+    devDependencies:
+      typescript:
+        specifier: ^5.8.3
+        version: 5.9.3
 
 packages:
 

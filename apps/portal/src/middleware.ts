@@ -13,7 +13,13 @@ import { resolvePostAuthRedirectUrl } from "@/lib/validators";
 
 const AUTH_ROUTES = ["/login", "/signup"];
 const BYPASS_AUTH_MIDDLEWARE_ROUTES = ["/auth/callback", "/auth/signout"];
-const PUBLIC_ROUTES = ["/login", "/signup", "/auth/callback", "/auth/signout"];
+const PUBLIC_ROUTES = [
+  "/login",
+  "/signup",
+  "/auth/callback",
+  "/auth/signout",
+  "/api/realms/manifest",
+];
 const SHARED_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 400;
 
 function isSessionCookieName(name: string): boolean {
@@ -88,6 +94,11 @@ function clearBrokenSessionCookies(
 }
 
 export async function middleware(request: NextRequest) {
+  // 크로스오리진 CORS 프리플라이트(OPTIONS)는 인증 리다이렉트 없이 즉시 통과
+  if (request.method === "OPTIONS") {
+    return NextResponse.next();
+  }
+
   // Supabase 미연결 상태에서는 초안 미리보기를 위해 통과
   if (!isSupabaseConfigured()) {
     return NextResponse.next();
@@ -150,7 +161,20 @@ export async function middleware(request: NextRequest) {
   const forceReauth = request.nextUrl.searchParams.get("reauth") === "1";
   const hasAnySessionCookies = canonicalCookies.some((c) => isSessionCookieName(c.name));
 
+  const isApiRoute = pathname === "/api" || pathname.startsWith("/api/");
+
   if (!user && !isPublicRoute) {
+    if (isApiRoute) {
+      const unauthorizedResponse = NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+      if (hasAnySessionCookies || userError || refreshedCookies.length > 0) {
+        clearBrokenSessionCookies(request, unauthorizedResponse, refreshedCookies, hostname, true);
+      }
+      return unauthorizedResponse;
+    }
+
     const loginUrl = request.nextUrl.clone();
     const originalTarget = `${pathname}${request.nextUrl.search}`;
     loginUrl.pathname = "/login";

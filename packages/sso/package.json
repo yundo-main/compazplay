@@ -10,6 +10,9 @@
     "@compazplay/registry": "workspace:*"
   },
   "scripts": {
-    "typecheck": "node -e \"console.log('@compazplay/sso ok')\""
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
   }
 }
