@@ -22,6 +22,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Snowflake,
   Sparkles,
   Trophy,
   X,
@@ -159,6 +160,86 @@ function toMapSvgX(pctX: number): number {
 function toMapSvgY(pctY: number): number {
   return (pctY * WORLD_MAP_HEIGHT) / 100;
 }
+
+// Astral Fold (성좌의 틈) Celestial Orbit Geometry — Upper-Right Elliptical Arc
+const CELESTIAL_ORBIT_P0 = { x: 160, y: 235 };
+const CELESTIAL_ORBIT_PC = { x: 785, y: -72 };
+const CELESTIAL_ORBIT_P1 = { x: 1376, y: 168 };
+const CELESTIAL_SATELLITE_T = 0.62;
+
+function evalCelestialOrbitPoint(t: number): { x: number; y: number } {
+  const u = 1 - t;
+  return {
+    x:
+      u * u * CELESTIAL_ORBIT_P0.x +
+      2 * u * t * CELESTIAL_ORBIT_PC.x +
+      t * t * CELESTIAL_ORBIT_P1.x,
+    y:
+      u * u * CELESTIAL_ORBIT_P0.y +
+      2 * u * t * CELESTIAL_ORBIT_PC.y +
+      t * t * CELESTIAL_ORBIT_P1.y,
+  };
+}
+
+function evalCelestialOrbitTangent(t: number): { dx: number; dy: number } {
+  const u = 1 - t;
+  return {
+    dx:
+      2 * u * (CELESTIAL_ORBIT_PC.x - CELESTIAL_ORBIT_P0.x) +
+      2 * t * (CELESTIAL_ORBIT_P1.x - CELESTIAL_ORBIT_PC.x),
+    dy:
+      2 * u * (CELESTIAL_ORBIT_PC.y - CELESTIAL_ORBIT_P0.y) +
+      2 * t * (CELESTIAL_ORBIT_P1.y - CELESTIAL_ORBIT_PC.y),
+  };
+}
+
+const CELESTIAL_SATELLITE_SVG = evalCelestialOrbitPoint(CELESTIAL_SATELLITE_T);
+const CELESTIAL_SATELLITE_PCT = {
+  x: (CELESTIAL_SATELLITE_SVG.x / WORLD_MAP_WIDTH) * 100,
+  y: (CELESTIAL_SATELLITE_SVG.y / WORLD_MAP_HEIGHT) * 100,
+};
+
+const CELESTIAL_ORBIT_TICKS = Array.from({ length: 23 }, (_, idx) => {
+  const t = 0.08 + idx * 0.038;
+  const pt = evalCelestialOrbitPoint(t);
+  const tan = evalCelestialOrbitTangent(t);
+  const len = Math.hypot(tan.dx, tan.dy) || 1;
+  const nx = -tan.dy / len;
+  const ny = tan.dx / len;
+  const isMajor = idx % 4 === 0;
+  const halfLen = isMajor ? 7.5 : 3.6;
+  return {
+    key: `orbit-tick-${idx}`,
+    x1: pt.x - nx * halfLen,
+    y1: pt.y - ny * halfLen,
+    x2: pt.x + nx * halfLen,
+    y2: pt.y + ny * halfLen,
+    isMajor,
+  };
+});
+
+const CELESTIAL_STAR_POINTS = [
+  { t: 0.19, offset: -16, r: 1.7, opacity: 0.72 },
+  { t: 0.31, offset: 14, r: 1.4, opacity: 0.6 },
+  { t: 0.44, offset: -18, r: 2.0, opacity: 0.85 },
+  { t: 0.53, offset: 16, r: 1.5, opacity: 0.68 },
+  { t: 0.71, offset: -17, r: 1.9, opacity: 0.88 },
+  { t: 0.81, offset: 15, r: 1.5, opacity: 0.7 },
+  { t: 0.9, offset: -14, r: 1.4, opacity: 0.56 },
+].map((star, idx) => {
+  const pt = evalCelestialOrbitPoint(star.t);
+  const tan = evalCelestialOrbitTangent(star.t);
+  const len = Math.hypot(tan.dx, tan.dy) || 1;
+  const nx = -tan.dy / len;
+  const ny = tan.dx / len;
+  return {
+    key: `orbit-star-${idx}`,
+    cx: pt.x + nx * star.offset,
+    cy: pt.y + ny * star.offset,
+    r: star.r,
+    opacity: star.opacity,
+  };
+});
 
 const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
 const MAP_VIEW_STORAGE_KEY = "compazplay-portal-map-view-v1";
@@ -1128,6 +1209,114 @@ export function PortalDashboard({
                   </g>
                 );
               })}
+
+              {/* Astral Fold (성좌의 틈) Celestial Orbit Arc — Antique Armillary Sphere Layer */}
+              <defs>
+                <linearGradient id="celestial-orbit-grad" x1="12%" y1="30%" x2="100%" y2="20%">
+                  <stop offset="0%" stopColor="#f0c97a" stopOpacity="0.06" />
+                  <stop offset="28%" stopColor="#f0c97a" stopOpacity="0.46" />
+                  <stop offset="62%" stopColor="#fff3cc" stopOpacity="0.95" />
+                  <stop offset="86%" stopColor="#f0c97a" stopOpacity="0.52" />
+                  <stop offset="100%" stopColor="#f0c97a" stopOpacity="0.08" />
+                </linearGradient>
+                <linearGradient id="celestial-orbit-rail-grad" x1="12%" y1="32%" x2="100%" y2="22%">
+                  <stop offset="0%" stopColor="#f0c97a" stopOpacity="0.03" />
+                  <stop offset="35%" stopColor="#f0c97a" stopOpacity="0.28" />
+                  <stop offset="62%" stopColor="#fff3cc" stopOpacity="0.62" />
+                  <stop offset="100%" stopColor="#f0c97a" stopOpacity="0.04" />
+                </linearGradient>
+                <radialGradient id="celestial-satellite-halo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#fff3cc" stopOpacity="0.34" />
+                  <stop offset="52%" stopColor="#f0c97a" stopOpacity="0.1" />
+                  <stop offset="100%" stopColor="#0e1526" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
+              <g aria-hidden="true">
+                {/* Soft celestial glow behind the orbiting satellite */}
+                <circle
+                  cx={CELESTIAL_SATELLITE_SVG.x}
+                  cy={CELESTIAL_SATELLITE_SVG.y}
+                  r={64}
+                  fill="url(#celestial-satellite-halo)"
+                />
+
+                {/* Outer fine hairline celestial arc */}
+                <path
+                  d={`M ${CELESTIAL_ORBIT_P0.x - 4} ${CELESTIAL_ORBIT_P0.y - 7} Q ${CELESTIAL_ORBIT_PC.x} ${CELESTIAL_ORBIT_PC.y - 7} ${CELESTIAL_ORBIT_P1.x} ${CELESTIAL_ORBIT_P1.y - 7}`}
+                  fill="none"
+                  stroke="url(#celestial-orbit-rail-grad)"
+                  strokeWidth={1}
+                  strokeDasharray="2 7"
+                  vectorEffect="non-scaling-stroke"
+                />
+
+                {/* Primary moonlight-brass elliptical orbit arc */}
+                <path
+                  d={`M ${CELESTIAL_ORBIT_P0.x} ${CELESTIAL_ORBIT_P0.y} Q ${CELESTIAL_ORBIT_PC.x} ${CELESTIAL_ORBIT_PC.y} ${CELESTIAL_ORBIT_P1.x} ${CELESTIAL_ORBIT_P1.y}`}
+                  fill="none"
+                  stroke="url(#celestial-orbit-grad)"
+                  strokeWidth={1.75}
+                  strokeDasharray="8 5 2 5"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  style={{ filter: "drop-shadow(0 0 5px rgba(255, 243, 204, 0.42))" }}
+                />
+
+                {/* Parallel inner companion orbit rail */}
+                <path
+                  d={`M ${CELESTIAL_ORBIT_P0.x + 5} ${CELESTIAL_ORBIT_P0.y + 9} Q ${CELESTIAL_ORBIT_PC.x} ${CELESTIAL_ORBIT_PC.y + 10} ${CELESTIAL_ORBIT_P1.x} ${CELESTIAL_ORBIT_P1.y + 9}`}
+                  fill="none"
+                  stroke="url(#celestial-orbit-rail-grad)"
+                  strokeWidth={1.1}
+                  strokeDasharray="3 6"
+                  vectorEffect="non-scaling-stroke"
+                />
+
+                {/* Astronomical degree ticks perpendicular to the orbit curve */}
+                {CELESTIAL_ORBIT_TICKS.map((tick) => (
+                  <line
+                    key={tick.key}
+                    x1={tick.x1}
+                    y1={tick.y1}
+                    x2={tick.x2}
+                    y2={tick.y2}
+                    stroke={tick.isMajor ? "rgba(255, 243, 204, 0.72)" : "rgba(240, 201, 122, 0.36)"}
+                    strokeWidth={tick.isMajor ? 1.25 : 0.9}
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+
+                {/* Subtle celestial starlight dots along the orbital corridor */}
+                {CELESTIAL_STAR_POINTS.map((star) => (
+                  <g key={star.key} opacity={star.opacity}>
+                    <circle cx={star.cx} cy={star.cy} r={star.r} fill="#fff3cc" />
+                    {star.r >= 1.8 && (
+                      <>
+                        <line
+                          x1={star.cx - 4.5}
+                          y1={star.cy}
+                          x2={star.cx + 4.5}
+                          y2={star.cy}
+                          stroke="#fff3cc"
+                          strokeWidth={0.75}
+                          opacity={0.75}
+                        />
+                        <line
+                          x1={star.cx}
+                          y1={star.cy - 4.5}
+                          x2={star.cx}
+                          y2={star.cy + 4.5}
+                          stroke="#fff3cc"
+                          strokeWidth={0.75}
+                          opacity={0.75}
+                        />
+                      </>
+                    )}
+                  </g>
+                ))}
+              </g>
             </svg>
 
             {/* Central CompaZ HQ (Astrolabe Ring Center) Marker */}
@@ -1154,7 +1343,7 @@ export function PortalDashboard({
               </span>
             </button>
 
-            {/* Orbiting Shelter Satellite Marker (성좌의 틈) */}
+            {/* Orbiting Shelter Satellite Marker (성좌의 틈 · 이면 차원 궤도 위성) */}
             <button
               type="button"
               onClick={() => {
@@ -1162,22 +1351,116 @@ export function PortalDashboard({
                 setActiveModal("shelter");
               }}
               style={{
-                left: "38%",
-                top: "14%",
+                left: `${CELESTIAL_SATELLITE_PCT.x.toFixed(2)}%`,
+                top: `${CELESTIAL_SATELLITE_PCT.y.toFixed(2)}%`,
                 transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
               }}
-              title="쉘터 위성 · 성좌의 틈 (지구본 궤도를 도는 달 · 3단계 힌트 · 나의 서재)"
-              className="absolute z-20 flex flex-col items-center gap-1.5 cursor-pointer group"
+              aria-label="성좌의 틈 · 이면 차원 궤도 위성 (쉘터) 열기"
+              title="성좌의 틈 · 이면 차원 궤도 위성 (지구본 궤도를 도는 달 · 3단계 힌트 · 나의 서재)"
+              className="absolute z-20 cursor-pointer group rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#fff3cc]/85"
             >
-              <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-[#f0c97a]/75 bg-[#f0c97a]/10 shadow-[0_0_28px_rgba(255,243,204,0.45)] transition group-hover:scale-110">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#fff3cc] bg-gradient-to-br from-[#fff5d6] via-[#f0c97a] to-[#a97832] shadow-[0_0_14px_rgba(255,243,204,0.85)]">
-                  <Moon className="h-4 w-4 text-[#231911]" />
+              <span className="compaz-satellite-float relative flex flex-col items-center">
+                {/* Celestial Armillary Medallion (centered directly on the celestial orbit curve) */}
+                <span className="relative flex h-14 w-14 items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                  {/* Tilted Antique Brass Armillary Double Orbit Rings */}
+                  <svg
+                    className="pointer-events-none absolute -inset-2 h-[calc(100%+16px)] w-[calc(100%+16px)] overflow-visible"
+                    viewBox="0 0 72 72"
+                    aria-hidden="true"
+                  >
+                    <g transform="rotate(-24 36 36)">
+                      <ellipse
+                        cx="36"
+                        cy="36"
+                        rx="33"
+                        ry="12.5"
+                        fill="none"
+                        stroke="#f0c97a"
+                        strokeWidth="1.35"
+                        strokeOpacity="0.88"
+                      />
+                      <ellipse
+                        cx="36"
+                        cy="36"
+                        rx="28.5"
+                        ry="9.5"
+                        fill="none"
+                        stroke="#fff3cc"
+                        strokeWidth="0.85"
+                        strokeDasharray="2 3"
+                        strokeOpacity="0.6"
+                      />
+                    </g>
+                    <g transform="rotate(18 36 36)">
+                      <ellipse
+                        cx="36"
+                        cy="36"
+                        rx="29"
+                        ry="10.5"
+                        fill="none"
+                        stroke="#d4a657"
+                        strokeWidth="0.95"
+                        strokeDasharray="4 3"
+                        strokeOpacity="0.65"
+                      />
+                    </g>
+                    {/* Slowly orbiting tiny brass celestial node */}
+                    <g className="compaz-armillary-orbit">
+                      <circle cx="36" cy="5.5" r="2.1" fill="#fff3cc" />
+                      <circle cx="36" cy="5.5" r="3.6" fill="#f0c97a" fillOpacity="0.28" />
+                    </g>
+                  </svg>
+
+                  {/* Surrounding Small Stars (✦) */}
+                  <span
+                    aria-hidden="true"
+                    className="compaz-star-twinkle pointer-events-none absolute -top-1.5 -left-2 text-[9px] leading-none text-[#fff3cc] drop-shadow-[0_0_5px_rgba(255,243,204,0.85)]"
+                  >
+                    ✦
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    style={{ animationDelay: "1.1s" }}
+                    className="compaz-star-twinkle pointer-events-none absolute -top-0.5 -right-2.5 text-[7.5px] leading-none text-[#f0c97a] drop-shadow-[0_0_4px_rgba(240,201,122,0.8)]"
+                  >
+                    ✦
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    style={{ animationDelay: "2.1s" }}
+                    className="compaz-star-twinkle pointer-events-none absolute bottom-0 -left-2.5 text-[7px] leading-none text-[#f0c97a]/90"
+                  >
+                    ✦
+                  </span>
+
+                  {/* Deep Midnight Celestial Sphere Disc */}
+                  <span
+                    className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#f0c97a]/85 bg-[#0e1526] shadow-[0_12px_26px_rgba(5,9,18,0.82),0_0_24px_rgba(255,243,204,0.34)]"
+                    style={{
+                      backgroundImage:
+                        "radial-gradient(circle at 32% 28%, rgba(255, 243, 204, 0.24), rgba(14, 21, 38, 0.96) 66%)",
+                    }}
+                  >
+                    {/* Glowing Crescent Moon Core */}
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#fff3cc] bg-gradient-to-br from-[#fff9e2] via-[#f0c97a] to-[#a6762e] shadow-[0_0_16px_rgba(255,243,204,0.85)]">
+                      <Moon className="h-4 w-4 text-[#0e1526] fill-[#0e1526]/15" />
+                    </span>
+                  </span>
                 </span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#f0c97a] bg-[#140f0b]/95 px-2.5 py-0.5 text-[11px] font-bold text-[#fff5d6] shadow-[0_6px_18px_rgba(0,0,0,0.75)] whitespace-nowrap">
-                <span>성좌의 틈</span>
-                <span className="rounded bg-[#f0c97a]/25 px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#f0c97a]">
-                  쉘터 위성
+
+                {/* Celestial Ribbon / Capsule Badge (differentiated from rectangular continent plates) */}
+                <span className="absolute top-full left-1/2 mt-1.5 -translate-x-1/2 flex flex-col items-center rounded-full border border-[#f0c97a]/80 bg-gradient-to-b from-[#131d35]/96 to-[#0b1120]/96 px-3 py-1 shadow-[0_10px_24px_rgba(5,9,18,0.85),0_0_14px_rgba(240,201,122,0.22)] ring-1 ring-[#fff3cc]/20 whitespace-nowrap transition-colors group-hover:border-[#fff3cc]">
+                  <span className="text-[8.5px] font-semibold tracking-[0.12em] text-[#f0c97a]/90 leading-none">
+                    ✦ 이면 차원 · 궤도 위성
+                  </span>
+                  <span className="mt-0.5 inline-flex items-center gap-1.5 leading-tight">
+                    <span className="font-display text-[11px] font-bold tracking-tight text-[#fff8e1]">
+                      성좌의 틈
+                    </span>
+                    <span className="rounded-full border border-[#f0c97a]/55 bg-[#f0c97a]/18 px-1.5 py-0 text-[9px] font-bold text-[#ffeab3]">
+                      쉘터
+                    </span>
+                  </span>
                 </span>
               </span>
             </button>
@@ -1217,24 +1500,30 @@ export function PortalDashboard({
                 : isOpen;
               const isBeta = realmCfg?.status === "beta" && cfgAccessible;
               const isLocked = realmCfg?.status === "locked" && !cfgAccessible;
+              const isNorthPoleTestUi =
+                st.realm.key === "git" && !isOpen && !isLocked;
               const badgeLabel = isBeta
                 ? "베타"
                 : isLocked
                   ? "잠금"
                   : isOpen || (realmCfg?.status === "open" && cfgAccessible)
                     ? "입장"
-                    : st.bundle
-                      ? `${st.progressPercent}%`
-                      : "예정";
+                    : isNorthPoleTestUi
+                      ? "테스트 UI"
+                      : st.bundle
+                        ? `${st.progressPercent}%`
+                        : "예정";
               const badgeClassName = isBeta
                 ? "bg-[#e29d47]/28 text-[#ffe3a8] border border-[#f0c97a]/35"
                 : isLocked
                   ? "bg-[#631812]/75 text-[#e8a89e] border border-[#9f2d24]/45"
                   : isOpen || (realmCfg?.status === "open" && cfgAccessible)
                     ? "bg-[#48a894]/30 text-[#7ee3ca] border border-[#7ee3ca]/25"
-                    : st.bundle
-                      ? "bg-[#e29d47]/28 text-[#ffe3a8] border border-[#f0c97a]/25"
-                      : "bg-[#d4a657]/18 text-[#d4a657] border border-[#d4a657]/20";
+                    : isNorthPoleTestUi
+                      ? "bg-[#2f7c6c]/45 text-[#b5f8e5] border border-[#7ee3ca]/55"
+                      : st.bundle
+                        ? "bg-[#e29d47]/28 text-[#ffe3a8] border border-[#f0c97a]/25"
+                        : "bg-[#d4a657]/18 text-[#d4a657] border border-[#d4a657]/20";
               return (
                 <button
                   key={st.realm.key}
@@ -1692,25 +1981,46 @@ export function PortalDashboard({
 
         <div className="portal-slg-scroll max-h-[268px] overflow-y-auto p-2 flex flex-col gap-1.5">
           {rightTab === "open" && (
-            <Link
-              href="/shelter"
-              className="flex items-center justify-between gap-2 rounded-lg border border-[#f0c97a]/55 bg-gradient-to-r from-[#2c1f11]/90 to-[#1a130c]/90 px-2.5 py-2 text-left transition hover:border-[#f0c97a] hover:brightness-110"
-            >
-              <span className="flex items-center gap-2 min-w-0">
-                <LampDesk className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
-                <span className="min-w-0">
-                  <span className="block truncate text-xs font-bold text-[#fff3d2]">
-                    컴파즈 쉘터
-                  </span>
-                  <span className="block truncate text-[10px] text-[#cbb695]">
-                    별도 차원 · 쉼터 &amp; 3단계 힌트
+            <>
+              <Link
+                href="/shelter"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#f0c97a]/55 bg-gradient-to-r from-[#2c1f11]/90 to-[#1a130c]/90 px-2.5 py-2 text-left transition hover:border-[#f0c97a] hover:brightness-110"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <LampDesk className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-bold text-[#fff3d2]">
+                      컴파즈 쉘터
+                    </span>
+                    <span className="block truncate text-[10px] text-[#cbb695]">
+                      별도 차원 · 쉼터 &amp; 3단계 힌트
+                    </span>
                   </span>
                 </span>
-              </span>
-              <span className="shrink-0 rounded bg-[#d4a657]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#f0c97a]">
-                힌트실 →
-              </span>
-            </Link>
+                <span className="shrink-0 rounded bg-[#d4a657]/25 px-1.5 py-0.5 text-[10px] font-bold text-[#f0c97a]">
+                  힌트실 →
+                </span>
+              </Link>
+              <Link
+                href="/north-pole"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#7ee3ca]/50 bg-gradient-to-r from-[#132c2b]/90 to-[#141a1a]/90 px-2.5 py-2 text-left transition hover:border-[#7ee3ca] hover:brightness-110"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Snowflake className="h-3.5 w-3.5 text-[#7ee3ca] shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-bold text-[#e6fff7]">
+                      북극 Git 보관소 · 테스트 UI
+                    </span>
+                    <span className="block truncate text-[10px] text-[#9ecbc1]">
+                      아스키아 해 · 빙하 항로 시뮬레이터
+                    </span>
+                  </span>
+                </span>
+                <span className="shrink-0 rounded border border-[#7ee3ca]/45 bg-[#2f7c6c]/45 px-1.5 py-0.5 text-[10px] font-bold text-[#b5f8e5]">
+                  테스트 UI →
+                </span>
+              </Link>
+            </>
           )}
           {rightTab === "open"
             ? activeSites.map((site) => {
@@ -2049,6 +2359,15 @@ export function PortalDashboard({
                     <span>{getRealmLaunchLabel(selectedRealmState.realm.key, selectedRealmState.realm.name)}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
+                ) : selectedRealmState.realm.key === "git" ? (
+                  <Link
+                    href="/north-pole"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#2f7c6c] to-[#1e5248] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110"
+                  >
+                    <Snowflake className="h-3.5 w-3.5 text-[#b5f8e5]" />
+                    <span>북극 테스트 UI 열기</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
                 ) : (
                   <button
                     type="button"

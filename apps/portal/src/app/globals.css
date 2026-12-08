@@ -579,3 +579,59 @@ body {
 .slg-metric-delta {
   animation: slgMetricFloat 1.4s ease-out forwards;
 }
+
+/* ============================================================
+   Astral Fold (성좌의 틈) Celestial Satellite Animations
+   ============================================================ */
+@keyframes compaz-satellite-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4.5px);
+  }
+}
+
+@keyframes compaz-armillary-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes compaz-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.compaz-satellite-float {
+  animation: compaz-satellite-float 4.4s ease-in-out infinite;
+}
+
+.compaz-armillary-orbit {
+  animation: compaz-armillary-orbit 28s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.compaz-star-twinkle {
+  animation: compaz-star-twinkle 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compaz-satellite-float,
+  .compaz-armillary-orbit,
+  .compaz-star-twinkle {
+    animation: none;
+  }
+}
