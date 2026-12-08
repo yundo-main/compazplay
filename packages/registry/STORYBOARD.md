@@ -75,7 +75,7 @@
 | **아스키아 행성** (Asciia) | 프론트엔드 (마르카) | 히페리아 대륙 · 컴포넨타 군도 | `marka` · `kit` |
 | **불리아 행성** (Boolia) | 풀스택 (아르킴) | 청사진 군도 · 톱니바퀴 조선소 · 세르바 대륙 | `archim` · `sera` · `marcus` · `lin` · `cog` · `porta` |
 | **로지카 행성** (Logica) | 데이터 (케플러) | 메트리카 평원 | `kepler` · `yuna` · `theo` · `clara` |
-| **랑글리아 행성** (Langlia) | AI (아리아) | 그라디엔트 고원 · 오라클 그래프 성채 | `aria` · `descen` |
+| **랑글리아 행성** (Langlia) | AI (아리아) | 그라디엔트 고원 · 오라클 그래프 성채 | `aria` · `descen` · `gemmius` · `qianwong` · `clodi` · `codes` · `llama` |
 | *(이면 차원)* | — | 쉘터 (성좌의 틈) | `orion` |
 
 - 이동: 행성 사이는 **리카호**가 **워프게이트**를 지나 **성간 항로(프로토콜라)**로 항해합니다.
@@ -110,7 +110,7 @@
 | 4 | [생츄어리](storyboard/04-sanctuary.md) | 최상위 인증 기관 · 내부 지도 |
 | 5 | [등급 체계](storyboard/05-ranks.md) | 탐험 등급 · 길드 인증 · 생츄어리 인증 |
 | 6 | [지구 탐사](storyboard/06-earth.md) | 공통 기초 · 입문 거점 · Python · SQL · 북극 Git · 남극 Ping9 |
-| 7 | [캐릭터 레지스트리](storyboard/07-characters.md) | 25인 + 2파트너 |
+| 7 | [캐릭터 레지스트리](storyboard/07-characters.md) | 29인 + 3파트너 |
 | 8 | [성해와 행성](storyboard/08-planets.md) | 지구 · 6대 행성 · 성간 항로 · 행성 이름 어원 |
 | 9 | [구현 기준 매트릭스](storyboard/09-implementation-matrix.md) | 스토리보드 항목별 구현 현황 · 앱 · 관리자 통제 (행성 구조 반영 완료) |
 | 10 | [원정대](storyboard/10-expeditions.md) | 반(Class) · 원정대장 · 집결 코드 · 원정 일지 |

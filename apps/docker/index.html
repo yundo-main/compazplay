@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>컨테이너 자유항 (Container Free Port) · 헥사리스 행성 · compazplay Docker 전략 아카데미</title>
+<meta name="description" content="compazplay 헥사리스 행성 컨테이너 자유항(www.compazplay.com/docker) — 항만 하역감독관 도크(Doke)와 함께 컨테이너 수명주기, Dockerfile, 레이어 캐시·멀티스테이지, 볼륨 영속성, 브리지 네트워크, Docker Compose까지 정복하는 인터랙티브 Docker 전략 아카데미입니다.">
+<link rel="icon" type="image/png" href="./assets/compaz-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="./assets/docker-slg.css">
+</head>
+<body>
+
+<main class="slg-stage" aria-label="컨테이너 자유항 Docker 전략 캠페인">
+
+  <!-- 1. 배경 전술 영지 지도 -->
+  <section class="map-viewport" aria-label="컨테이너 자유항 항만 전술 지도">
+    <div class="map-canvas" id="mapCanvas">
+      <img class="map-bg" src="./assets/docker-tactical-map.jpg" alt="헥사리스 행성 컨테이너 자유항 전략 영지 지도" />
+      <div class="map-grid-overlay" aria-hidden="true"></div>
+      <div class="map-vignette" aria-hidden="true"></div>
+      <svg class="map-routes" id="mapRoutes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="mapMarkers"></div>
+    </div>
+  </section>
+
+  <!-- 2. 상단 자원 & 지휘관 HUD 바 -->
+  <header class="hud-top">
+    <div class="hud-left">
+      <a
+        class="portal-emblem-btn"
+        href="/"
+        title="compazplay 성해 지도로 돌아가기"
+        aria-label="compazplay 성해 지도로 돌아가기"
+      >
+        <img src="./assets/compaz-icon.png" alt="compazplay" />
+        <span class="portal-emblem-text">
+          <span class="portal-emblem-brand">compazplay</span>
+          <span class="portal-emblem-sub">컨테이너 자유항 · DOCKER</span>
+        </span>
+      </a>
+
+      <div class="commander-meta">
+        <div class="commander-rank">
+          <strong id="commanderRank">견습 하역원</strong>
+          <span id="commanderLevel">Lv.1 · 헥사리스 행성</span>
+        </div>
+        <div class="commander-pills">
+          <span class="meta-pill">명성 <b id="xpValue">0</b></span>
+          <span class="meta-pill">부두 <b id="conqueredValue">0/6</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-resources" aria-label="컨테이너 자유항 4대 지표">
+      <div class="res-chip" data-res="isolation" title="네임스페이스·최소권한·네트워크 격리 수준">
+        <div class="res-head"><span class="res-label">격리성</span><span class="res-val">60/100</span></div>
+        <div class="res-track"><div class="res-fill" style="width:60%"></div></div>
+      </div>
+      <div class="res-chip" data-res="lightweight" title="이미지 크기 최적화·레이어 캐시·멀티스테이지 효율">
+        <div class="res-head"><span class="res-label">경량화</span><span class="res-val">60/100</span></div>
+        <div class="res-track"><div class="res-fill" style="width:60%"></div></div>
+      </div>
+      <div class="res-chip" data-res="reliability" title="헬스체크·재시작 정책·영속 볼륨·무중단 안정성">
+        <div class="res-head"><span class="res-label">안정성</span><span class="res-val">60/100</span></div>
+        <div class="res-track"><div class="res-fill" style="width:60%"></div></div>
+      </div>
+      <div class="res-chip" data-res="reproducibility" title="버전 고정·선언적 Dockerfile/Compose 재현성">
+        <div class="res-head"><span class="res-label">재현성</span><span class="res-val">65/100</span></div>
+        <div class="res-track"><div class="res-fill" style="width:65%"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <a class="hud-icon-btn shelter" href="/shelter?from=docker&return=/docker" title="막혔을 때 성좌의 틈 쉘터 소환">✦ 쉘터 소환</a>
+      <a class="hud-icon-btn" href="/planets/hexaris" title="헥사리스 행성 지도로 귀환">헥사리스 행성</a>
+      <a class="hud-icon-btn" href="/" title="compazplay 성해 지도로 귀환">성해 지도</a>
+      <button type="button" class="hud-icon-btn" id="toggleDialogueBtn">지도 크게 보기</button>
+    </div>
+  </header>
+
+  <!-- 3. 우측 전술 패널 (거점 / 이웃 해역) -->
+  <aside class="tactical-panel" aria-label="부두 거점 및 이웃 해역 패널">
+    <div class="tactical-tabs" role="tablist">
+      <button type="button" class="tactical-tab active" data-tab="territories" role="tab">부두 (6)</button>
+      <button type="button" class="tactical-tab" data-tab="neighbors" role="tab">이웃 해역</button>
+    </div>
+    <div class="tactical-body" id="tacticalBody"></div>
+  </aside>
+
+  <!-- 4. 거점 점령 토스트 배너 -->
+  <div class="capture-toast" id="captureToast" role="status" aria-live="polite"></div>
+
+  <!-- 5. 좌하단 멘토 캐릭터 + 대화·의사결정 창 -->
+  <section class="dialogue-layer" id="dialogueLayer" aria-label="컨테이너 자유항 대화형 브리핑">
+    <div class="dialogue-shell">
+      <div class="mentor-stage" aria-hidden="true">
+        <img
+          id="mentorPortrait"
+          class="mentor-portrait"
+          src="./assets/mentor-doke.png"
+          alt="도크 항만 하역감독관"
+        />
+      </div>
+
+      <div class="dialogue-box">
+        <div class="dialogue-header">
+          <div class="speaker-wrap">
+            <span class="speaker-name" id="speakerName">도크</span>
+            <span class="speaker-role" id="speakerRole">항만 하역감독관 · 헥사리스 행성 컨테이너 자유항</span>
+          </div>
+          <div class="dialogue-meta">
+            <span class="territory-crumb" id="territoryCrumb">제1부두 · 규격 화물 검수장 · 1/3</span>
+            <a class="guide-shortcut" id="guideShortcut" href="./01_containers/index.html">심화 도감 ↗</a>
+            <button type="button" class="dialogue-close-btn" id="closeDialogueBtn" title="대화창 잠시 접기" aria-label="대화창 잠시 접기">✕</button>
+          </div>
+        </div>
+
+        <div class="dialogue-text" id="dialogueText"></div>
+        <div class="outcome-strip" id="outcomeStrip" hidden></div>
+        <div class="choice-list" id="choiceList"></div>
+
+        <div class="dialogue-footer">
+          <span class="dialogue-hint" id="dialogueHint"></span>
+          <button type="button" class="dialogue-next-btn" id="dialogueNextBtn">계속 ▸</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 하단 전략 액션 독 -->
+  <nav class="hud-dock" aria-label="전략 메뉴">
+    <div class="dock-inner">
+      <button type="button" class="dock-orb" id="dockMissionBtn" title="현재 임무 브리핑 열기">
+        <span class="dock-orb-icon" aria-hidden="true">⚑</span>
+        <span>임무</span>
+      </button>
+
+      <div class="dock-bar">
+        <button type="button" class="dock-btn" id="dockMentorsBtn">조언자</button>
+        <button type="button" class="dock-btn" id="dockCodexBtn">
+          <span>전법 · 도감</span>
+          <span class="dock-count" id="codexCount">0/6</span>
+        </button>
+        <button type="button" class="dock-btn" id="dockHqBtn">관제실</button>
+        <button type="button" class="dock-btn" id="dockHelpBtn">안내</button>
+      </div>
+
+      <button type="button" class="dock-orb patina" id="dockDeployBtn" title="다음 미점령 부두로 출정">
+        <span class="dock-orb-icon" aria-hidden="true">✦</span>
+        <span>출정</span>
+      </button>
+    </div>
+  </nav>
+
+</main>
+
+<!-- 모달: 조언자 / 전법·심화도감 / 관제실 / 안내 -->
+<div class="slg-modal-backdrop" id="slgModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="slgModalTitle">
+  <div class="slg-modal">
+    <div class="slg-modal-head">
+      <h2 id="slgModalTitle">제목</h2>
+      <button type="button" class="slg-modal-close" id="slgModalClose">닫기 ✕</button>
+    </div>
+    <div class="slg-modal-body" id="slgModalBody"></div>
+  </div>
+</div>
+
+<!-- compazplay 공용 통합 인증 어댑터 -->
+<script type="module" src="./assets/compazplay-sso.js"></script>
+<script type="module" src="./assets/docker-slg-app.js"></script>
+</body>
+</html>

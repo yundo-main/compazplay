@@ -821,6 +821,8 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     stageCertTitle: "Docker 컨테이너 탐험 자격",
     offlineCertTitle: "컴파즈플레이 Docker 실전 공인인증",
     bookSpineColor: "#2d6480",
+    directSiteUrl: "/docker",
+    directSiteLabel: "컨테이너 자유항 열기",
   },
   cicd: {
     key: "cicd",

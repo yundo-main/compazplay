@@ -36,6 +36,7 @@ import {
   type RecommendedTrackKey,
 } from "@/lib/nearfield-expedition";
 import { TABULA_SQL_MISSIONS, type TabulaMissionId } from "@/lib/tabula-sql";
+import { syncExplorerRank } from "@/lib/guild-hall";
 import type { VoyagePlanetKey } from "@/lib/voyage";
 
 import {
@@ -88,12 +89,17 @@ export function NearfieldExpeditionClient({
   useEffect(() => {
     const saved = loadNearfieldState();
     setProgress(saved);
+    if (saved.completedSpots.length > 0) {
+      const allDone =
+        spots.length > 0 && spots.every((s) => saved.completedSpots.includes(s.id));
+      void syncExplorerRank(saved.completedSpots, allDone);
+    }
     // Focus first uncompleted spot if any
     const nextUncompleted = NEARFIELD_SPOTS.find((s) => !saved.completedSpots.includes(s.id));
     if (nextUncompleted) {
       setActiveSpotId(nextUncompleted.id);
     }
-  }, []);
+  }, [spots]);
 
   function showToast(msg: string) {
     setToastMsg(msg);
@@ -115,6 +121,9 @@ export function NearfieldExpeditionClient({
         updatedAt: new Date().toISOString(),
       };
       saveNearfieldState(nextState);
+      const allDone =
+        spots.length > 0 && spots.every((s) => nextSpots.includes(s.id));
+      void syncExplorerRank(nextSpots, allDone);
       return nextState;
     });
     const spot = NEARFIELD_SPOTS.find((s) => s.id === spotId);
@@ -180,6 +189,11 @@ export function NearfieldExpeditionClient({
         updatedAt: new Date().toISOString(),
       };
       saveNearfieldState(nextState);
+      if (allPythonDone && !hadPythonia) {
+        const allDone =
+          spots.length > 0 && spots.every((s) => nextSpots.includes(s.id));
+        void syncExplorerRank(nextSpots, allDone);
+      }
       return nextState;
     });
     if (completedPythoniaNow) {
@@ -216,6 +230,11 @@ export function NearfieldExpeditionClient({
         updatedAt: new Date().toISOString(),
       };
       saveNearfieldState(nextState);
+      if (allSqlDone && !hadTabula) {
+        const allDone =
+          spots.length > 0 && spots.every((s) => nextSpots.includes(s.id));
+        void syncExplorerRank(nextSpots, allDone);
+      }
       return nextState;
     });
     if (completedTabulaNow) {

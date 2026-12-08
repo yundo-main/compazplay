@@ -6,8 +6,11 @@ import {
   Anchor,
   ArrowUpRight,
   Compass,
+  Footprints,
+  GitBranch,
   Globe2,
   Orbit,
+  Radio,
   Sailboat,
   Sparkles,
   Users,
@@ -135,7 +138,8 @@ export const STAR_SEA_PLANETS: readonly StarSeaPlanetMeta[] = [
         name: "컨테이너 자유항",
         terrain: "섬",
         subject: "Docker · 컨테이너 패키징",
-        status: "planned",
+        status: "open",
+        href: "/docker",
       },
       {
         key: "kubernetes",
@@ -380,7 +384,7 @@ export function StarSeaMap({
   selectedPlanetKey,
 }: StarSeaMapProps) {
   const [internalSelected, setInternalSelected] = useState<string>(
-    selectedPlanetKey ?? "secura"
+    selectedPlanetKey ?? "earth"
   );
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 
@@ -721,6 +725,23 @@ export function StarSeaMap({
               <circle cx={0} cy={0} r={2.5} fill="#fff3cc" />
             </g>
 
+            {/* Earth Operational Status Badge */}
+            <g transform="translate(38, -36)" pointerEvents="none">
+              <rect
+                x={-22}
+                y={-9}
+                width={44}
+                height={18}
+                rx={9}
+                fill="#14352e"
+                stroke="#7ee3ca"
+                strokeWidth="1.2"
+              />
+              <text textAnchor="middle" y={3} fill="#d8fff4" fontSize="8.5" fontWeight="700">
+                운영 중
+              </text>
+            </g>
+
             {/* Earth Nameplate */}
             <g transform="translate(0, 64)">
               <rect
@@ -975,15 +996,31 @@ export function StarSeaMap({
                   strokeWidth={highlight ? 1.8 : 1.35}
                 />
 
-                {/* Open Continents Indicator Dot */}
-                {openCount > 0 && (
-                  <g transform={`translate(${planet.radius - 4}, ${-planet.radius + 4})`}>
-                    <circle r={6.5} fill="#14352e" stroke="#7ee3ca" strokeWidth="1.2" />
-                    <text textAnchor="middle" y={2.5} fill="#d8fff4" fontSize="7.5" fontWeight="700">
-                      {openCount}
-                    </text>
-                  </g>
-                )}
+                {/* Operational Continent Count / Planned Status Badge */}
+                <g
+                  transform={`translate(${planet.radius + 4}, ${-planet.radius - 2})`}
+                  pointerEvents="none"
+                >
+                  <rect
+                    x={-17}
+                    y={-8.5}
+                    width={34}
+                    height={17}
+                    rx={8.5}
+                    fill={openCount > 0 ? "#14352e" : "rgba(26, 20, 14, 0.94)"}
+                    stroke={openCount > 0 ? "#7ee3ca" : "rgba(212, 166, 87, 0.65)"}
+                    strokeWidth="1.15"
+                  />
+                  <text
+                    textAnchor="middle"
+                    y={3}
+                    fill={openCount > 0 ? "#d8fff4" : "#d8c5a3"}
+                    fontSize="8.5"
+                    fontWeight="700"
+                  >
+                    {openCount > 0 ? `${openCount}/${planet.continents.length}` : "예정"}
+                  </text>
+                </g>
 
                 {/* Planet Nameplate */}
                 <g transform={`translate(0, ${planet.radius + 24})`}>
@@ -1051,27 +1088,63 @@ export function StarSeaMap({
 
               {/* Belonging Continents List */}
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                {activePlanet.continents.map((c) => (
-                  <span
-                    key={c.key}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
-                      c.status === "open"
-                        ? "border-[#48a894]/55 bg-[#132d28] text-[#9ff0dc]"
-                        : "border-[#d4a657]/25 bg-[#1f1812] text-[#cab99c]"
-                    }`}
-                  >
-                    <Compass className="h-3 w-3 shrink-0" />
-                    <span>{c.name}</span>
-                    <span className="text-[10px] opacity-80">
-                      · {c.status === "open" ? "운영 중" : "예정"}
+                {activePlanet.continents.map((c) => {
+                  const chipClass = `inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    c.status === "open"
+                      ? "border-[#48a894]/55 bg-[#132d28] text-[#9ff0dc] hover:border-[#7ee3ca]"
+                      : "border-[#d4a657]/25 bg-[#1f1812] text-[#cab99c]"
+                  }`;
+                  const content = (
+                    <>
+                      <Compass className="h-3 w-3 shrink-0" />
+                      <span>{c.name}</span>
+                      <span className="text-[10px] opacity-80">
+                        · {c.status === "open" ? "운영 중" : "예정"}
+                      </span>
+                    </>
+                  );
+                  if (c.status === "open" && c.href) {
+                    return c.external ? (
+                      <a
+                        key={c.key}
+                        href={c.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={chipClass}
+                      >
+                        {content}
+                        <ArrowUpRight className="h-3 w-3 shrink-0" />
+                      </a>
+                    ) : (
+                      <Link key={c.key} href={c.href} className={chipClass}>
+                        {content}
+                        <ArrowUpRight className="h-3 w-3 shrink-0" />
+                      </Link>
+                    );
+                  }
+                  return (
+                    <span key={c.key} className={chipClass}>
+                      {content}
                     </span>
-                  </span>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
             {/* Action Buttons */}
             <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-stretch xl:flex-row">
+              <Link
+                href={
+                  activePlanet.key === "langlia"
+                    ? "/langlia"
+                    : `/planets/${activePlanet.key}`
+                }
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#48a894]/60 bg-[#15322d] px-4 py-2 text-xs font-bold text-[#9ff0dc] transition hover:border-[#7ee3ca] hover:bg-[#1c423b]"
+              >
+                <Globe2 className="h-4 w-4" />
+                <span>행성 지구본 열기</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
               <button
                 type="button"
                 onClick={() => handleVoyageClick(activePlanet.key)}
@@ -1080,14 +1153,6 @@ export function StarSeaMap({
                 <Sailboat className="h-4 w-4" />
                 <span>리카호로 출항</span>
               </button>
-              <Link
-                href={`/planets/${activePlanet.key}`}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#48a894]/60 bg-[#15322d] px-4 py-2 text-xs font-bold text-[#9ff0dc] transition hover:border-[#7ee3ca] hover:bg-[#1c423b]"
-              >
-                <Globe2 className="h-4 w-4" />
-                <span>행성 지구본 열기</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
             </div>
           </div>
         ) : (
@@ -1096,14 +1161,14 @@ export function StarSeaMap({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#48a894]/50 bg-[#142c28] px-2.5 py-0.5 text-[11px] font-bold text-[#7ee3ca]">
                   <Anchor className="h-3 w-3" />
-                  공통 기초 행성
+                  공통 기초 행성 · 운영 중
                 </span>
                 <h3 className="font-display text-base font-bold text-[#f5efe3] sm:text-lg">
                   지구 · Earth (비나리아 대양 · 아스트롤라베 환성)
                 </h3>
               </div>
               <p className="text-xs leading-relaxed text-[#d9cbb3] sm:text-[13px]">
-                모든 탐험가가 처음 탐험하는 공통 기초 행성입니다. 근교 답사(피토니아 공방·타불라 서고), 북극 Git 보관소, 남극 Ping9 기지를 마치고 환성 앞바다 석조 워프게이트에서 리카호로 6대 길드 행성으로 출항합니다.
+                모든 탐험가가 처음 탐험하는 공통 기초 행성입니다. 지구 탐사(피토니아 공방·타불라 서고), 북극 Git 보관소, 남극 Ping9 기지를 마치고 환성 앞바다 석조 워프게이트에서 리카호로 6대 길드 행성으로 출항합니다.
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -1114,24 +1179,34 @@ export function StarSeaMap({
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[#48a894]/60 bg-[#15322d] px-3.5 py-2 text-xs font-bold text-[#9ff0dc] transition hover:border-[#7ee3ca] hover:bg-[#1c423b] cursor-pointer"
                 >
                   <Globe2 className="h-3.5 w-3.5" />
-                  <span>지구 지구본 열기</span>
+                  <span>지구 3D 지구본 열기</span>
                 </button>
               )}
               <Link
                 href="/expedition/nearfield"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#f0c97a]/70 bg-[#8d6129] px-3.5 py-2 text-xs font-bold text-[#fff8e6] transition hover:bg-[#a37231]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#f0c97a]/70 bg-gradient-to-b from-[#9a6b2f] to-[#7c5321] px-3.5 py-2 text-xs font-bold text-[#fff8e6] transition hover:from-[#b07c38] hover:to-[#8e6026]"
               >
-                <Compass className="h-3.5 w-3.5" />
-                <span>지구 근교 답사</span>
+                <Footprints className="h-3.5 w-3.5" />
+                <span>지구 탐사 시작</span>
               </Link>
-              <button
-                type="button"
-                onClick={handleShelterClick}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#d4a657]/45 bg-[#231b12] px-3.5 py-2 text-xs font-bold text-[#f0c97a] transition hover:border-[#f0c97a] cursor-pointer"
+              <Link
+                href="/git"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#d4a657]/45 bg-[#231b12] px-3 py-2 text-xs font-bold text-[#f0c97a] transition hover:border-[#f0c97a]"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>쉘터 소환</span>
-              </button>
+                <GitBranch className="h-3.5 w-3.5" />
+                <span>북극 Git</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </Link>
+              <a
+                href="https://ping9.compazplay.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#48a894]/50 bg-[#132925] px-3 py-2 text-xs font-bold text-[#9ff0dc] transition hover:border-[#7ee3ca]"
+              >
+                <Radio className="h-3.5 w-3.5" />
+                <span>남극 Ping9</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
             </div>
           </div>
         )}

@@ -215,7 +215,9 @@ const PLANET_OBSERVATORY_SPECS: Record<StarSeaPlanetKey, PlanetObservatorySpec> 
         englishName: "Cratehaven Port",
         terrain: "섬",
         subject: "Docker · 컨테이너 패키징 · Compose",
-        status: "planned",
+        status: "open",
+        href: "/docker",
+        ctaLabel: "컨테이너 자유항 (/docker) 출항",
         coordinateLabel: "E-28° N · CRATEHAVEN",
         alignmentAngle: 26,
         summary:

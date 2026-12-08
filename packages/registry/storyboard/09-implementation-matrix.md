@@ -32,7 +32,7 @@
 | **시큐라 행성** (보안) | **쉘리아 대륙** (`linux`) | `운영 중` | `apps/linux` (`linux.compazplay.com`) | `/admin/realms/linux` (10개 챕터별 숨김·권역 잠금 게이트) |
 | **시큐라 행성** (보안) | **크립토스 요새섬** (`crypto`) | `예정` | — | `/admin/realms/crypto` (상태·티저·URL 오버라이드) |
 | **헥사리스 행성** (인프라) | **미러포지 계곡** (`virtualization`) | `예정` | — | `/admin/realms/virtualization` |
-| **헥사리스 행성** (인프라) | **컨테이너 자유항** (`docker`) | `예정` | — | `/admin/realms/docker` |
+| **헥사리스 행성** (인프라) | **컨테이너 자유항** (`docker`) | `정식 운영` | `apps/docker` (`www.compazplay.com/docker` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/docker` (6개 거점 숨김·권역 잠금·공지 게이트) |
 | **헥사리스 행성** (인프라) | **헬름스피어 군도** (`kubernetes`) | `예정` | — | `/admin/realms/kubernetes` |
 | **헥사리스 행성** (인프라) | **스트라투스 고원** (`cloud`) | `예정` | — | `/admin/realms/cloud` |
 | **아스키아 행성** (프론트엔드) | **히페리아 대륙** (`hyperia`) | `예정` | — | `/admin/realms/hyperia` |
@@ -58,11 +58,12 @@
 - `013_seed_python_site_additive.sql`: 피토니아 공방 Python 아카데미 정식 개방 시드(`portal_sites` `python-academy` → `https://www.compazplay.com/python`, `portal_realm_configs` `python=open`, `portal_realm_units` 6거점 SLG + 심화 도감 6종)
 - `014_expedition_banners_and_muster_additive.sql`: 원정대 깃발·문장·모토(`portal_expedition_profiles`) 및 집결소 합류·조회 RPC(`join_expedition_by_code`, `get_my_expeditions`) 추가
 - `015_scout_parties_and_league_additive.sql`: 정찰대 5개 테이블(`portal_scout_parties`, `portal_scout_members`, `portal_scout_notes`, `portal_scout_fragments`, `portal_scout_duels`) 및 3~6인 편성·답변 자동 적립·1인 평균 내부 리그 집계 RPC 5종 추가
+- `017_seed_docker_site_additive.sql`: 컨테이너 자유항 Docker 아카데미 정식 개방 시드(`portal_sites` `docker-academy` → `https://www.compazplay.com/docker`, `portal_realm_configs` `docker=open`, `portal_realm_units` 6거점 SLG + 심화 도감 6종)
 
 ---
 
 ## 4. 다음 개발 우선순위 (스토리보드 기준)
 
-1. **예정 대륙 순차 개방**: 헥사리스 행성 `컨테이너 자유항(docker)` · 랑글리아 행성 `그라디엔트 고원(ml)` · 아스키아 행성 `히페리아 대륙(hyperia)` 순차 개방
-2. **정적 아카데미 공용 SSO 단일 번들화 & `esm.sh` 제거**: `apps/{git,sw,data,python}` 공용 SSO 스크립트를 단일 번들로 통합하고 외부 CDN(`esm.sh`) 런타임 의존 제거
+1. **예정 대륙 순차 개방**: 랑글리아 행성 `그라디엔트 고원(ml)` · 아스키아 행성 `히페리아 대륙(hyperia)` · 시큐라 행성 `크립토스 요새섬(crypto)` 순차 개방
+2. **정적 아카데미 공용 SSO 단일 번들화 & `esm.sh` 제거**: `apps/{git,sw,data,python,docker}` 공용 SSO 스크립트를 단일 번들로 통합하고 외부 CDN(`esm.sh`) 런타임 의존 제거
 3. **정찰대 시즌 자동 마감·정산 & CI/E2E 스모크 구축**: 정찰대 시즌 종료 자동 정산 파이프라인 및 PR/배포 전 자동 CI·E2E 스모크 검증 체계 구축

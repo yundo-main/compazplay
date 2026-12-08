@@ -250,8 +250,9 @@ const CELESTIAL_STAR_POINTS = [
 });
 
 const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
-const MAP_VIEW_STORAGE_KEY = "compazplay-portal-map-view-v1";
+const MAP_VIEW_STORAGE_KEY = "compaz_map_view_mode_v2";
 const OPEN_ONLY_STORAGE_KEY = "compazplay-portal-open-only-v1";
+const EARTH_ONLY_REALM_KEYS = new Set<RealmKey>(["git", "network"]);
 
 const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
   git: { x: 50, y: 11, shortLabel: "북극 Git" },
@@ -303,23 +304,23 @@ const REALM_BRIEFINGS: Record<RealmKey, { headline: string; body: string }> = {
     body: "브라우저 속 가상 리눅스 터미널에서 파일시스템·권한·프로세스·네트워크 명령어를 10개 거점 항로로 단계별 실습할 수 있습니다.",
   },
   sweng: {
-    headline: "청사진 군도 · SW 공학 전략 아카데미 (불리아 해)",
+    headline: "청사진 군도 · SW 공학 전략 아카데미 (불리아 행성)",
     body: "풀스택 길드 전략가 4인과 대화·의사결정을 거치며 요구사항(SRS), SDLC, UML 2.5, 디자인 패턴, QA 배포까지 정복하는 대화형 SW 공학 군도입니다.",
   },
   crypto: {
-    headline: "크립토스 요새섬 · 웹 보안 · 암호화 (시큐라 해)",
-    body: "인증·암호화·웹 보안 취약점 점검과 침투 방어 실전을 익히는 시큐라 해의 요새섬입니다. (수비대장 배정 예정)",
+    headline: "크립토스 요새섬 · 웹 보안 · 암호화 (시큐라 행성)",
+    body: "인증·암호화·웹 보안 취약점 점검과 침투 방어 실전을 익히는 시큐라 행성의 요새섬입니다. (수비대장 배정 예정)",
   },
   hyperia: {
-    headline: "히페리아 대륙 · HTML · CSS · JavaScript (아스키아 해)",
-    body: "웹 표준 시맨틱 마크업, 레이아웃 스타일링, JavaScript DOM·비동기 인터랙션을 다지는 아스키아 해의 기초 대륙입니다.",
+    headline: "히페리아 대륙 · HTML · CSS · JavaScript (아스키아 행성)",
+    body: "웹 표준 시맨틱 마크업, 레이아웃 스타일링, JavaScript DOM·비동기 인터랙션을 다지는 아스키아 행성의 기초 대륙입니다.",
   },
   componenta: {
-    headline: "컴포넨타 군도 · React 컴포넌트 · 상태 관리 (아스키아 해)",
+    headline: "컴포넨타 군도 · React 컴포넌트 · 상태 관리 (아스키아 행성)",
     body: "모듈형 React 컴포넌트 설계와 상태 관리·SPA 아키텍처를 섬마다 상륙하며 익히는 프론트엔드 군도입니다.",
   },
   serva: {
-    headline: "세르바 대륙 · 서버 · REST API · DB 연동 (불리아 해)",
+    headline: "세르바 대륙 · 서버 · REST API · DB 연동 (불리아 행성)",
     body: "백엔드 서버 관문 설계, RESTful API, 데이터베이스 연동과 트랜잭션을 다루는 풀스택 길드의 서버 대륙입니다.",
   },
   data: {
@@ -395,7 +396,8 @@ export function PortalDashboard({
   );
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
   const [selectedRegion, setSelectedRegion] = useState<RealmRegionId>("all");
-  const [mapViewMode, setMapViewMode] = useState<MapViewMode>("atlas2d");
+  const [mapViewMode, setMapViewMode] = useState<MapViewMode>("starsea");
+  const [earthOnlyMode, setEarthOnlyMode] = useState<boolean>(true);
   const [openOnlyMode, setOpenOnlyMode] = useState(false);
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
@@ -404,7 +406,7 @@ export function PortalDashboard({
   const [introOpen, setIntroOpen] = useState(false);
   const [voyageModalOpen, setVoyageModalOpen] = useState(false);
   const [voyagePlanetKey, setVoyagePlanetKey] = useState<VoyagePlanetKey | null>(null);
-  const [selectedStarSeaPlanet, setSelectedStarSeaPlanet] = useState<string>("secura");
+  const [selectedStarSeaPlanet, setSelectedStarSeaPlanet] = useState<string>("earth");
   const [nearfieldDoneCount, setNearfieldDoneCount] = useState(0);
 
   useEffect(() => {
@@ -677,9 +679,27 @@ export function PortalDashboard({
     return openRealmStates.length > 0 ? openRealmStates : realmStates;
   }, [openOnlyMode, openRealmStates, realmStates]);
 
+  const atlasDisplayedRealmStates = useMemo(() => {
+    if (!earthOnlyMode) return displayedRealmStates;
+    return realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key));
+  }, [earthOnlyMode, displayedRealmStates, realmStates]);
+
   const displayedRealmKeySet = useMemo(
-    () => new Set(displayedRealmStates.map((st) => st.realm.key)),
-    [displayedRealmStates]
+    () => new Set(atlasDisplayedRealmStates.map((st) => st.realm.key)),
+    [atlasDisplayedRealmStates]
+  );
+
+  const handleToggleEarthOnlyMode = useCallback(
+    (nextEarthOnly: boolean) => {
+      setEarthOnlyMode(nextEarthOnly);
+      if (nextEarthOnly) {
+        setSelectedRegion("all");
+        if (!EARTH_ONLY_REALM_KEYS.has(selectedRealmKey)) {
+          setSelectedRealmKey("network");
+        }
+      }
+    },
+    [selectedRealmKey]
   );
 
   useEffect(() => {
@@ -916,7 +936,7 @@ export function PortalDashboard({
   const offlinePct = Math.min(100, studySummary.offlineCertCount * 25);
 
   return (
-    <main className="portal-slg-stage" aria-label="컴파즈 세계 지도 · 아스트롤라베 환성">
+    <main className="portal-slg-stage" aria-label="컴파즈 성해 지도 · 아스트롤라베 환성">
       {userTestMode && (
         <div
           role="status"
@@ -993,17 +1013,23 @@ export function PortalDashboard({
       ) : mapViewMode === "globe3d" ? (
         <section
           className="absolute inset-0 overflow-hidden bg-[#0a0d12]"
-          aria-label="compazplay 3D 인터랙티브 지구본"
+          aria-label="compazplay 지구 3D 지구본"
         >
           <PortalMainGlobe
             realmStates={displayedRealmStates}
             selectedRealmKey={selectedRealmKey}
-            selectedRegion={selectedRegion}
+            selectedRegion={earthOnlyMode ? "all" : selectedRegion}
             shortLabels={REALM_SHORT_LABELS}
+            earthOnly={earthOnlyMode}
             onSelectRealm={(key) => handleSelectRealm(key, true)}
             onOpenAstrolabe={() => setActiveModal("hq")}
             onOpenShelter={() => router.push("/shelter")}
             onOpenLanglia={() => router.push("/langlia")}
+            onOpenStarSea={() => handleSetMapViewMode("starsea")}
+            onOpenVoyage={() => {
+              setVoyagePlanetKey(null);
+              setVoyageModalOpen(true);
+            }}
             onSwitchTo2D={handleSwitchTo2D}
           />
         </section>
@@ -1048,17 +1074,20 @@ export function PortalDashboard({
             />
             <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
 
-            {/* Ocean & 5 Guild Seas Watermark Labels (비나리아 대양 · 5대 해역 · 프로토콜라 해협) */}
+            {/* Ocean Watermark Labels (비나리아 대양 · Earth-Only / 6대 길드 행성 해역 · Full 16) */}
             <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
-              {[
-                { label: "비나리아 대양", sub: "Binaria Ocean", x: 50, y: 62 },
-                { label: "아스키아 해", sub: "Asciia Sea · 프론트", x: 60, y: 15 },
-                { label: "불리아 해", sub: "Boolia Sea · 풀스택", x: 35, y: 33 },
-                { label: "헥사리스 해", sub: "Hexaris Sea · 인프라", x: 33, y: 66 },
-                { label: "로지카 해", sub: "Logica Sea · 데이터", x: 72, y: 38 },
-                { label: "시큐라 해", sub: "Secura Sea · 보안", x: 62, y: 86 },
-                { label: "프로토콜라 해협", sub: "Protocola Strait", x: 50, y: 71 },
-              ].map((sea) => (
+              {(earthOnlyMode
+                ? [{ label: "비나리아 대양", sub: "Binaria Ocean · 지구 공통 기초", x: 50, y: 63 }]
+                : [
+                    { label: "비나리아 대양", sub: "Binaria Ocean", x: 50, y: 62 },
+                    { label: "아스키아 권역", sub: "Asciia · 프론트", x: 60, y: 15 },
+                    { label: "불리아 권역", sub: "Boolia · 풀스택", x: 35, y: 33 },
+                    { label: "헥사리스 권역", sub: "Hexaris · 인프라", x: 33, y: 66 },
+                    { label: "로지카 권역", sub: "Logica · 데이터", x: 72, y: 38 },
+                    { label: "시큐라 권역", sub: "Secura · 보안", x: 62, y: 86 },
+                    { label: "프로토콜라 항로", sub: "Protocola Route", x: 50, y: 71 },
+                  ]
+              ).map((sea) => (
                 <div
                   key={sea.label}
                   style={{ left: `${sea.x}%`, top: `${sea.y}%`, transform: "translate(-50%, -50%)" }}
@@ -1118,7 +1147,7 @@ export function PortalDashboard({
               })}
 
               {/* Hub Nautical Routes (Astrolabe -> Displayed Realms) */}
-              {displayedRealmStates.map((st) => {
+              {atlasDisplayedRealmStates.map((st) => {
                 const key = st.realm.key;
                 const pt = REALM_MAP_COORDS[key];
                 const sx = toMapSvgX(pt.x);
@@ -1142,7 +1171,7 @@ export function PortalDashboard({
               })}
 
               {/* Inter-Continent Prerequisite Routes (st.realm.prereqs) */}
-              {displayedRealmStates.map((st) => {
+              {atlasDisplayedRealmStates.map((st) => {
                 const targetKey = st.realm.key;
                 const targetPt = REALM_MAP_COORDS[targetKey];
                 const parentKey = REALM_LANDFORM_BY_KEY[targetKey].parent;
@@ -1189,7 +1218,7 @@ export function PortalDashboard({
               })}
 
               {/* Peninsula Overland Connectors (e.g., virtualization <-> linux) */}
-              {displayedRealmStates.map((st) => {
+              {atlasDisplayedRealmStates.map((st) => {
                 const key = st.realm.key;
                 const landformAssign = REALM_LANDFORM_BY_KEY[key];
                 if (landformAssign.landform !== "peninsula" || !landformAssign.parent) return null;
@@ -1231,7 +1260,7 @@ export function PortalDashboard({
               })}
 
               {/* Planned / Unopen Continent Coastal Silhouette Halos */}
-              {displayedRealmStates.map((st, idx) => {
+              {atlasDisplayedRealmStates.map((st, idx) => {
                 const key = st.realm.key;
                 const isOpen = Boolean(st.realm.directSiteUrl);
                 if (isOpen) return null;
@@ -1397,7 +1426,7 @@ export function PortalDashboard({
                 top: "50%",
                 transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
               }}
-              title="아스트롤라베 환성 · 세계의 중심 거점 (길드 전당 · 생츄어리 · 근교 답사)"
+              title="아스트롤라베 환성 · 세계의 중심 거점 (길드 전당 · 생츄어리 · 지구 탐사)"
               className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
             >
               <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
@@ -1531,7 +1560,55 @@ export function PortalDashboard({
               </span>
             </button>
 
-            {/* Zoom-In Stage 1 Nearfield Expedition 5-Spot Badges around Astrolabe Ring */}
+            {/* Earth-Only Quick Landmarks on 2D Atlas: 지구 탐사 (피토니아·타불라) & 앞바다 석조 워프게이트 */}
+            {earthOnlyMode && (
+              <>
+                <Link
+                  href="/expedition/nearfield"
+                  style={{
+                    left: "34%",
+                    top: "50%",
+                    transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
+                  }}
+                  title="지구 탐사 · 입문 거점 · 피토니아 공방(Python) · 타불라 서고(SQL)"
+                  className="absolute z-15 flex flex-col items-center gap-1 group"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#7ee3ca] bg-[#13322c]/95 text-[#7ee3ca] shadow-lg transition group-hover:scale-105">
+                    <Footprints className="h-4 w-4" />
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#7ee3ca]/65 bg-[#0e1917]/95 px-2 py-0.5 text-[10.5px] font-bold text-[#dffef6] shadow-lg whitespace-nowrap">
+                    <span>지구 탐사</span>
+                    <span className="text-[9px] text-[#9ee8d5]">피토니아 · 타불라</span>
+                  </span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (panDragRef.current.moved) return;
+                    setVoyagePlanetKey(null);
+                    setVoyageModalOpen(true);
+                  }}
+                  style={{
+                    left: "66%",
+                    top: "50%",
+                    transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
+                  }}
+                  title="환성 앞바다 고대 석조 워프게이트 · 리카호 출항 및 6대 길드 행성 이동"
+                  className="absolute z-15 flex flex-col items-center gap-1 cursor-pointer group"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#f0c97a] bg-[#21180f]/95 text-[#f0c97a] shadow-lg transition group-hover:scale-105">
+                    <Orbit className="h-4 w-4" />
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#f0c97a]/70 bg-[#140f0b]/95 px-2 py-0.5 text-[10.5px] font-bold text-[#fff3d2] shadow-lg whitespace-nowrap">
+                    <span>석조 워프게이트</span>
+                    <span className="text-[9px] text-[#f0c97a]">리카호 출항</span>
+                  </span>
+                </button>
+              </>
+            )}
+
+            {/* Zoom-In Stage 1 Earth Expedition 5-Spot Badges around Astrolabe Ring */}
             {mapZoom >= 1.35 &&
               NEARFIELD_RING_BADGES.map((spot) => (
                 <Link
@@ -1550,7 +1627,7 @@ export function PortalDashboard({
               ))}
 
             {/* Realm Territory Markers */}
-            {displayedRealmStates.map((st) => {
+            {atlasDisplayedRealmStates.map((st) => {
               const pt = REALM_MAP_COORDS[st.realm.key];
               const isOpen = Boolean(st.realm.directSiteUrl);
               const isSelected = selectedRealmKey === st.realm.key;
@@ -1678,7 +1755,7 @@ export function PortalDashboard({
       </section>
       )}
 
-      {/* Map View Mode Toggle (성해 지도 ⇄ 3D 지구본 ⇄ 2D 고지도) + 6대 행성 권역 필터 */}
+      {/* Map View Mode Toggle (성해 지도 ⇄ 지구 3D ⇄ 지구 2D) + 지구만 보기/전체 16대륙 토글 + 6대 길드 행성 권역 필터 */}
       <div
         className="absolute left-1/2 top-[60px] z-25 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-2 max-w-[calc(100vw-24px)] pointer-events-none"
         aria-label="지도 뷰 모드 및 권역 필터"
@@ -1686,7 +1763,7 @@ export function PortalDashboard({
         <div
           className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
           role="group"
-          aria-label="성해 지도 / 3D 지구본 / 2D 고지도 전환"
+          aria-label="성해 지도 / 지구 3D / 지구 2D 전환"
         >
           <button
             type="button"
@@ -1710,7 +1787,7 @@ export function PortalDashboard({
             }`}
           >
             <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
-            <span>3D 지구본</span>
+            <span>지구 3D</span>
           </button>
           <button
             type="button"
@@ -1722,11 +1799,46 @@ export function PortalDashboard({
             }`}
           >
             <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
-            <span>2D 고지도</span>
+            <span>지구 2D</span>
           </button>
         </div>
 
         {mapViewMode !== "starsea" && (
+        <div
+          className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
+          role="group"
+          aria-label="지구만 보기 / 전체 16대륙 보기 전환"
+        >
+          <button
+            type="button"
+            onClick={() => handleToggleEarthOnlyMode(true)}
+            aria-pressed={earthOnlyMode}
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+              earthOnlyMode
+                ? "bg-[#48a894]/30 text-[#dffff7] border border-[#7ee3ca]/70"
+                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
+            }`}
+          >
+            <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
+            <span>지구만 보기</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleToggleEarthOnlyMode(false)}
+            aria-pressed={!earthOnlyMode}
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+              !earthOnlyMode
+                ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
+                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
+            }`}
+          >
+            <Compass className="h-3.5 w-3.5 text-[#f0c97a]" />
+            <span>전체 16대륙 보기</span>
+          </button>
+        </div>
+        )}
+
+        {mapViewMode !== "starsea" && !earthOnlyMode && (
         <div
           className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
           role="group"
@@ -1761,11 +1873,11 @@ export function PortalDashboard({
         </div>
         )}
 
-        {mapViewMode !== "starsea" && (
+        {mapViewMode !== "starsea" && !earthOnlyMode && (
         <div
           className="pointer-events-auto inline-flex items-center gap-1 rounded-xl border border-[#d4a657]/38 bg-[#120d0a]/90 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur-md"
           role="group"
-          aria-label="6대 행성 권역 필터"
+          aria-label="6대 길드 행성 권역 필터"
         >
           {REALM_REGIONS.map((region) => {
             const active = selectedRegion === region.id;
@@ -1857,6 +1969,8 @@ export function PortalDashboard({
               setActiveModal(null);
               setDialogueVisible(true);
               setSelectedRealmKey("network");
+              setSelectedStarSeaPlanet("earth");
+              handleSetMapViewMode("starsea");
             }}
             title="compazplay 메인 지도실로 돌아가기"
             aria-label="compazplay 메인 지도실로 돌아가기"
@@ -1865,7 +1979,7 @@ export function PortalDashboard({
             <CompassLogo className="w-8 h-8" />
             <span className="flex flex-col leading-tight">
               <span className="font-display text-[13px] font-bold text-[#f0c97a]">컴파즈 (CompaZ)</span>
-              <span className="text-[10px] text-[#b8a58b]">아스트롤라베 환성 · 세계 지도</span>
+              <span className="text-[10px] text-[#b8a58b]">컴파즈 성해 · 아스트롤라베 환성</span>
             </span>
           </Link>
 
@@ -2014,11 +2128,13 @@ export function PortalDashboard({
         <PortalLeftGlobe
           realmStates={displayedRealmStates}
           selectedRealmKey={selectedRealmKey}
-          selectedRegion={selectedRegion}
+          selectedRegion={earthOnlyMode ? "all" : selectedRegion}
+          earthOnly={earthOnlyMode}
           onSelectRealm={(key) => handleSelectRealm(key, true)}
           onOpenFullGlobe={() => handleSetMapViewMode("globe3d")}
           onOpenShelter={() => router.push("/shelter")}
           onOpenLanglia={() => router.push("/langlia")}
+          onOpenStarSea={() => handleSetMapViewMode("starsea")}
         />
       )}
 
@@ -2106,6 +2222,25 @@ export function PortalDashboard({
                 </span>
               </Link>
               <Link
+                href="/guilds"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#d4a657]/45 bg-gradient-to-r from-[#241b12]/90 to-[#15181c]/90 px-2.5 py-2 text-left transition hover:border-[#f0c97a] hover:brightness-110"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <ScrollText className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-bold text-[#f5efe3]">
+                      길드 전당 · 장인 시험장
+                    </span>
+                    <span className="block truncate text-[10px] text-[#cbb695]">
+                      6대 길드 등록 · 실무 의뢰 · 장인 인증
+                    </span>
+                  </span>
+                </span>
+                <span className="shrink-0 rounded bg-[#d4a657]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#f0c97a]">
+                  전당 →
+                </span>
+              </Link>
+              <Link
                 href="/sanctuary"
                 className="flex items-center justify-between gap-2 rounded-lg border border-[#d4a657]/40 bg-gradient-to-r from-[#221a12]/90 to-[#16110c]/90 px-2.5 py-2 text-left transition hover:border-[#f0c97a] hover:brightness-110"
               >
@@ -2154,7 +2289,7 @@ export function PortalDashboard({
                       북극 Git 보관소 · 테스트 UI
                     </span>
                     <span className="block truncate text-[10px] text-[#9ecbc1]">
-                      아스키아 해 · 빙하 항로 시뮬레이터
+                      지구 북극 · 빙하 항로 시뮬레이터
                     </span>
                   </span>
                 </span>
@@ -2478,7 +2613,7 @@ export function PortalDashboard({
                   className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/50 bg-[#2a1d11]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
                 >
                   <Footprints className="h-3.5 w-3.5" />
-                  <span>근교 답사 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
+                  <span>지구 탐사 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
                 </Link>
 
                 <Link
@@ -2487,6 +2622,14 @@ export function PortalDashboard({
                 >
                   <Sparkles className="h-3.5 w-3.5 text-[#e6b86a]" />
                   <span>워프게이트 · 랑글리아</span>
+                </Link>
+
+                <Link
+                  href="/guilds"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#231b12]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                >
+                  <ScrollText className="h-3.5 w-3.5" />
+                  <span>길드 전당 · 장인 시험장</span>
                 </Link>
 
                 <Link
@@ -2601,7 +2744,7 @@ export function PortalDashboard({
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a]/45 bg-[#9a6b2f]/25 px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#fff2cc] transition hover:border-[#f0c97a] hover:bg-[#9a6b2f]/40 whitespace-nowrap"
             >
               <Footprints className="h-3.5 w-3.5 text-[#f0c97a]" />
-              <span>근교 답사</span>
+              <span>지구 탐사</span>
               <span className="hidden sm:inline rounded-full bg-[#48a894]/30 px-1.5 py-0.5 font-mono text-[10px] text-[#7ee3ca]">
                 {nearfieldDoneCount}/{NEARFIELD_SPOTS.length}
               </span>
@@ -2625,29 +2768,29 @@ export function PortalDashboard({
               type="button"
               onClick={() =>
                 handleSetMapViewMode(
-                  mapViewMode === "atlas2d"
+                  mapViewMode === "starsea"
                     ? "globe3d"
                     : mapViewMode === "globe3d"
-                      ? "starsea"
-                      : "atlas2d"
+                      ? "atlas2d"
+                      : "starsea"
                 )
               }
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
-              {mapViewMode === "atlas2d" ? (
+              {mapViewMode === "starsea" ? (
                 <>
                   <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
-                  <span>3D 지구본</span>
+                  <span>지구 3D</span>
                 </>
               ) : mapViewMode === "globe3d" ? (
                 <>
-                  <Orbit className="h-3.5 w-3.5 text-[#f0c97a]" />
-                  <span>성해 지도</span>
+                  <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <span>지구 2D</span>
                 </>
               ) : (
                 <>
-                  <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
-                  <span>2D 고지도</span>
+                  <Orbit className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <span>성해 지도</span>
                 </>
               )}
             </button>
@@ -2744,11 +2887,11 @@ export function PortalDashboard({
               <div className="flex items-center gap-2.5">
                 <CompassLogo className="w-7 h-7" />
                 <h2 className="font-display text-base sm:text-lg font-bold">
-                  {activeModal === "hq" && `${COMPAZ_HQ.name} · ${COMPAZ_SANCTUARY.name} & 근교 답사`}
+                  {activeModal === "hq" && `${COMPAZ_HQ.name} · ${COMPAZ_SANCTUARY.name} & 지구 탐사`}
                   {activeModal === "shelter" && `${COMPAZ_SHELTER.dimensionName} · ${COMPAZ_SHELTER.name}`}
                   {activeModal === "ranking" && "컴파즈 개인별 · 6대 길드별 종합 랭킹"}
-                  {activeModal === "guilds" && "6대 길드 전당 · 탐험 & 길드 & 생츄어리 인증 등급"}
-                  {activeModal === "globe" && "3D 지구본 · 컴파즈 세계 지도"}
+                  {activeModal === "guilds" && "6대 길드 행성 · 탐험 & 길드 & 생츄어리 인증 등급"}
+                  {activeModal === "globe" && "지구 3D 지구본 · 컴파즈 성해"}
                   {activeModal === "study" && "나의 서재 · 성장 기록 및 공인인증"}
                   {activeModal === "sites" && `연결된 교육 사이트 (${activeSites.length})`}
                   {activeModal === "roadmap" && "대륙 탐사 로드맵 & 단계 기록"}
@@ -2930,14 +3073,14 @@ export function PortalDashboard({
                           <span>생츄어리 입장</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </Link>
-                        <button
-                          type="button"
-                          onClick={() => setActiveModal("guilds")}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-bold text-[var(--fg)] hover:border-[var(--primary)] cursor-pointer"
+                        <Link
+                          href="/guilds"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 transition"
                         >
                           <ScrollText className="h-3.5 w-3.5" />
-                          <span>길드 전당 열기</span>
-                        </button>
+                          <span>길드 전당 · 장인 시험장</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
                       </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -2952,6 +3095,32 @@ export function PortalDashboard({
                           <p className="mt-1 text-[11px] text-[var(--fg-muted)]">{zone.summary}</p>
                         </button>
                       ))}
+                    </div>
+                  </div>
+
+                  {/* 아스트롤라베 길드 전당 · 장인 시험장 */}
+                  <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d4a657]/15 px-2.5 py-0.5 text-[11px] font-bold text-[var(--primary)]">
+                          <ScrollText className="h-3.5 w-3.5" />
+                          <span>Guild Hall &amp; Artisan Trial · 6대 길드</span>
+                        </span>
+                        <h3 className="mt-1.5 font-display text-base font-bold">
+                          길드 전당 · 장인 시험장
+                        </h3>
+                        <p className="text-xs text-[var(--fg-muted)]">
+                          6대 길드 등록(견습), 실무 의뢰 완수(기능공), 온라인 장인 시험(80% 이상 합격 시 장인 인증)과 5단계 개인 탐험 등급을 관리합니다.
+                        </p>
+                      </div>
+                      <Link
+                        href="/guilds"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 transition"
+                      >
+                        <ScrollText className="h-3.5 w-3.5" />
+                        <span>길드 전당 입장</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
                     </div>
                   </div>
 
@@ -3018,21 +3187,21 @@ export function PortalDashboard({
                     </div>
                   </div>
 
-                  {/* 근교 답사 (환성 출발 도보 구역) */}
+                  {/* 지구 탐사 (환성 출발 공통 기초 구역) */}
                   <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--patina-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--patina)]">
                           <Footprints className="h-3.5 w-3.5" />
-                          <span>{COMPAZ_NEARFIELD.name} ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
+                          <span>지구 탐사 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
                         </span>
-                        <h3 className="mt-1.5 font-display text-base font-bold">아스트롤라베 환성 외곽 도보 입문</h3>
+                        <h3 className="mt-1.5 font-display text-base font-bold">아스트롤라베 환성 · 지구 탐사 입문</h3>
                       </div>
                       <Link
                         href="/expedition/nearfield"
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 transition"
                       >
-                        <span>근교 답사 출발하기</span>
+                        <span>지구 탐사 출발하기</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
@@ -3069,8 +3238,8 @@ export function PortalDashboard({
               {activeModal === "shelter" && (
                 <div className="space-y-4">
                   <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                    컴파즈 세계 밖 <strong>별도 차원</strong>에 떠 있는 <strong>컴파즈 쉘터</strong>입니다.
-                    공부 중 막히거나 지칠 때 포털로 소환해 잠시 숨을 고르고 <strong>단계별 힌트</strong>를 얻거나, 세계 중앙 <strong>아스트롤라베 환성</strong>의 근교 답사·나의 서재로 이동할 수 있습니다.
+                    컴파즈 성해 밖 <strong>이면 차원</strong>에 떠 있는 <strong>컴파즈 쉘터</strong>입니다.
+                    공부 중 막히거나 지칠 때 귀환 포털로 소환해 잠시 숨을 고르고 <strong>3단계 힌트</strong>를 얻거나, 지구 중앙 <strong>아스트롤라베 환성</strong>의 지구 탐사·나의 서재로 이동할 수 있습니다.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <Link
@@ -3084,7 +3253,7 @@ export function PortalDashboard({
                         </div>
                         <h3 className="font-display text-lg font-bold">컴파즈 쉘터 힌트실</h3>
                         <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                          Ping9·리눅스·SW·데이터·근교 답사 중 막혔을 때 정답 스포일러 없이 1→2→3단계 실마리를 확인하고 바로 복귀합니다.
+                          Ping9·리눅스·SW·데이터·지구 탐사 중 막혔을 때 정답 스포일러 없이 1→2→3단계 실마리를 확인하고 바로 복귀합니다.
                         </p>
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]">
@@ -3100,15 +3269,15 @@ export function PortalDashboard({
                       <div className="space-y-1.5">
                         <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--patina-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--patina)]">
                           <Footprints className="h-3.5 w-3.5" />
-                          <span>1단계 · 도보 육상 입문 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
+                          <span>지구 공통 기초 입문 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
                         </div>
-                        <h3 className="font-display text-lg font-bold">근교 답사 떠나기</h3>
+                        <h3 className="font-display text-lg font-bold">지구 탐사 떠나기</h3>
                         <p className="text-xs text-[var(--fg-muted)] leading-relaxed">
-                          석조 다리를 건너 나침반 광장, 봉화 등대 언덕(미니 터미널), 장인의 공방 터, 여명 출항 부두 4곳을 걸으며 3~5분 만에 체험해 보세요.
+                          나침반 광장, 봉화 등대 언덕(미니 터미널), 장인의 공방 터, 여명 출항 부두, 피토니아 공방·타불라 서고에서 공통 기초를 체험해 보세요.
                         </p>
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)]">
-                        <span>근교 답사 지도로 이동</span>
+                        <span>지구 탐사 지도로 이동</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
                     </Link>

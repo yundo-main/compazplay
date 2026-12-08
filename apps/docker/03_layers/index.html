@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · 다층 화물 적재탑 — 레이어 캐시 &amp; 멀티스테이지 빌드 · 컨테이너 자유항</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/docker-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/" title="compazplay 성해 지도로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/hexaris">헥사리스 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/docker">← 컨테이너 자유항</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">03 · 다층 화물 적재탑</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=docker&return=/docker">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/docker">자유항 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">DOCKER 03 · LAYER CACHING &amp; MULTI-STAGE BUILDS</div>
+  <h1>03 · 다층 화물 적재탑 — 레이어 캐시 &amp; 멀티스테이지 경량 빌드</h1>
+  <p>읽기 전용 레이어 스택의 캐시 무효화 규칙을 이해하고, 멀티스테이지 빌드로 컴파일 도구와 개발 의존성을 털어내어 이미지 크기와 보안 공격 표면을 극적으로 줄입니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 레이어 캐시 적중 규칙 — 변경 빈도가 낮은 것을 위로</h2>
+    <p>Dockerfile의 각 <code>RUN</code>, <code>COPY</code>, <code>ADD</code> 지시어는 하나의 레이어를 생성합니다. <strong>특정 레이어가 변경되면 그 아래 모든 레이어의 캐시가 무효화</strong>됩니다.</p>
+    <div class="callout brass">
+      <strong>황금 적재 순서:</strong>
+      1) 베이스 이미지(<code>FROM</code>) → 2) OS 시스템 패키지 설치 → 3) 의존성 명세(<code>package-lock.json</code> / <code>requirements.txt</code>) 복사 &amp; 설치 → 4) 가장 자주 바뀌는 애플리케이션 소스 코드 복사
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 멀티스테이지 빌드(Multi-stage Build) 실전 Dockerfile</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>Dockerfile (TypeScript/Node 멀티스테이지 — 980MB → ~140MB)</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># ── Stage 1: Builder (컴파일 도구 &amp; devDependencies 포함) ──
+FROM node:20.18-slim AS builder
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY tsconfig.json ./
+COPY src/ ./src/
+RUN npm run build
+
+# ── Stage 2: Production Dependencies만 별도 추출 ──
+FROM node:20.18-slim AS prod-deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+# ── Stage 3: Final Runtime (최소 런타임 + 빌드 산출물만 복사) ──
+FROM node:20.18-slim AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+
+COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --chown=node:node package.json ./
+
+USER node
+EXPOSE 3000
+CMD ["node", "dist/main.js"]</code></pre>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>BuildKit 캐시 마운트 활용 (Python pip / apt 고속화)</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># syntax=docker/dockerfile:1.7
+FROM python:3.12-slim AS runtime
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --no-cache-dir -r requirements.txt
+
+COPY app/ ./app/
+CMD ["python", "-m", "app.main"]</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 이미지 용량 분석 &amp; BuildKit CLI</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>레이어별 크기 추적 · 특정 스테이지만 빌드 · 캐시 관리</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># 레이어별 크기와 생성 명령 전체 출력 (--no-trunc)
+docker history --human --format "table {{.Size}}\t{{.CreatedBy}}" harbor-api:slim
+
+# 멀티스테이지 중 테스트용 builder 스테이지만 빌드
+docker build --target builder -t harbor-api:test .
+
+# 캐시 없이 클린 빌드 (보안 패치 반영 등)
+docker build --no-cache -t harbor-api:clean .
+
+# BuildKit 빌드 캐시 사용량 확인 및 정리
+docker builder du
+docker builder prune --keep-storage 2GB</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. 흔한 함정 &amp; 트러블슈팅 체크리스트</h2>
+    <div class="callout warn">
+      <strong>별도 <code>RUN rm</code> 함정:</strong> 첫 번째 <code>RUN</code>에서 300MB 압축 파일을 받고, 두 번째 <code>RUN rm archive.tar.gz</code>로 지워도 <strong>이미지 전체 용량은 1바이트도 줄지 않습니다</strong>. 다운로드·압축 해제·삭제는 반드시 같은 <code>RUN</code> 체인(<code>&amp;&amp;</code>)이나 멀티스테이지로 처리하세요.
+    </div>
+    <ul class="checklist">
+      <li><strong>[<code>apt-get update</code>만 단독 <code>RUN</code>으로 분리]</strong> 캐시된 오래된 패키지 인덱스로 인해 이후 <code>apt-get install</code>이 404 실패할 수 있습니다. 항상 <code>RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends ... &amp;&amp; rm -rf /var/lib/apt/lists/*</code>로 묶으세요.</li>
+      <li><strong>[Alpine(musl) 호환성 이슈]</strong> Python C 확장(numpy/cryptography)이나 Node 네이티브 모듈은 Alpine에서 컴파일 시간이 길어지거나 오류가 날 수 있습니다. 무작정 <code>alpine</code> 대신 <code>-slim</code>(Debian glibc)이 더 안전할 때가 많습니다.</li>
+      <li><strong>[캐시가 매번 깨짐]</strong> <code>COPY . .</code>이 <code>npm ci</code> / <code>pip install</code>보다 위에 있는지 확인하세요.</li>
+      <li><strong>[최종 스테이지 파일 누락]</strong> <code>COPY --from=builder</code> 경로 오타로 <code>MODULE_NOT_FOUND</code>가 나면 <code>docker run --rm --entrypoint ls harbor-api:slim -la /app</code>으로 산출물 구조를 확인합니다.</li>
+    </ul>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../02_dockerfile/index.html">
+      <small>← PREV DOCKER 02</small>
+      <strong>02 · 청사진 선적창 (Dockerfile)</strong>
+    </a>
+    <a class="next" href="../04_volumes/index.html">
+      <small>NEXT DOCKER 04 →</small>
+      <strong>04 · 영구 보세 창고 (볼륨 &amp; 마운트)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

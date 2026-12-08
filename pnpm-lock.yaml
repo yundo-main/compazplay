@@ -224,6 +224,8 @@ importers:
 
   apps/data: {}
 
+  apps/docker: {}
+
   apps/git: {}
 
   apps/linux:

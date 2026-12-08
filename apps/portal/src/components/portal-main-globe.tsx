@@ -26,12 +26,18 @@ interface PortalMainGlobeProps {
   selectedRealmKey: RealmKey;
   selectedRegion: RealmRegionId;
   shortLabels: Record<RealmKey, string>;
+  earthOnly?: boolean;
   onSelectRealm: (realmKey: RealmKey) => void;
   onOpenAstrolabe: () => void;
   onOpenShelter?: () => void;
   onOpenLanglia?: () => void;
+  onOpenStarSea?: () => void;
+  onOpenVoyage?: () => void;
   onSwitchTo2D: (realmKey?: RealmKey) => void;
 }
+
+const EARTH_ONLY_REALM_KEYS = new Set<RealmKey>(["git", "network"]);
+const EARTH_WARP_COAST_GEO: GeoPoint = { lon: 17, lat: -8 };
 
 const VIEW_W = 960;
 const VIEW_H = 600;
@@ -69,26 +75,39 @@ export function PortalMainGlobe({
   selectedRealmKey,
   selectedRegion,
   shortLabels,
+  earthOnly = false,
   onSelectRealm,
   onOpenAstrolabe,
   onOpenShelter,
   onOpenLanglia,
+  onOpenStarSea,
+  onOpenVoyage,
   onSwitchTo2D,
 }: PortalMainGlobeProps) {
   const initialFocus =
-    REALM_REGION_BY_KEY[selectedRealmKey] === "langlia"
+    earthOnly && !EARTH_ONLY_REALM_KEYS.has(selectedRealmKey)
       ? { rotLon: 0, rotLat: 6 }
-      : (REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 0, rotLat: 8 });
+      : REALM_REGION_BY_KEY[selectedRealmKey] === "langlia"
+        ? { rotLon: 0, rotLat: 6 }
+        : (REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 0, rotLat: 8 });
   const [rotLon, setRotLon] = useState<number>(initialFocus.rotLon);
   const [rotLat, setRotLat] = useState<number>(initialFocus.rotLat);
   const [zoomScale, setZoomScale] = useState<number>(1);
   const [autoSpin, setAutoSpin] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [hoveredCelestial, setHoveredCelestial] = useState<null | "shelter" | "langlia">(null);
+  const [hoveredCelestial, setHoveredCelestial] = useState<null | "shelter" | "langlia" | "starsea">(null);
 
   const earthRealmStates = useMemo(
-    () => realmStates.filter((st) => REALM_REGION_BY_KEY[st.realm.key] !== "langlia"),
-    [realmStates]
+    () =>
+      earthOnly
+        ? realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key))
+        : realmStates.filter((st) => REALM_REGION_BY_KEY[st.realm.key] !== "langlia"),
+    [earthOnly, realmStates]
+  );
+
+  const visibleSeaLabels = useMemo(
+    () => (earthOnly ? WORLD_SEA_GEO_LABELS.filter((s) => s.primary) : WORLD_SEA_GEO_LABELS),
+    [earthOnly]
   );
 
   const isLangliaActive =
@@ -270,6 +289,15 @@ export function PortalMainGlobe({
   }, []);
 
   const hubProj = projectOrthographic(HUB_GEO.lon, HUB_GEO.lat, rotLon, rotLat, CX, CY, radius);
+  const warpCoastProj = projectOrthographic(
+    EARTH_WARP_COAST_GEO.lon,
+    EARTH_WARP_COAST_GEO.lat,
+    rotLon,
+    rotLat,
+    CX,
+    CY,
+    radius
+  );
 
   // Ancient Stone Warp Gate route anchor from Earth (Astrolabe Ring or rim toward Langlia)
   const warpAngle = Math.atan2(LANGLIA_Y - CY, LANGLIA_X - CX);
@@ -476,9 +504,9 @@ export function PortalMainGlobe({
             })}
           </g>
 
-          {/* Binaria Ocean & 5 Guild Seas Watermark Labels on Sphere */}
+          {/* Binaria Ocean (& 5 Guild Seas in full 16-continent mode) Watermark Labels on Sphere */}
           <g pointerEvents="none">
-            {WORLD_SEA_GEO_LABELS.map((sea) => {
+            {visibleSeaLabels.map((sea) => {
               const p = projectOrthographic(
                 sea.lon,
                 sea.lat,
@@ -621,7 +649,65 @@ export function PortalMainGlobe({
             </g>
           )}
 
-          {/* Front-Hemisphere Realm Pins & Labels (14 Earth Continents) */}
+          {/* Offshore Ancient Stone Warp Gate Marker on Earth Sphere (Earth-Only mode) */}
+          {earthOnly && warpCoastProj.visible && warpCoastProj.z > 0.08 && (
+            <g
+              data-globe-interactive="true"
+              role="button"
+              tabIndex={0}
+              aria-label="앞바다 석조 워프게이트 · 성해 지도 및 리카호 출항"
+              onClick={() => {
+                if (dragRef.current.moved) return;
+                if (onOpenVoyage) onOpenVoyage();
+                else if (onOpenStarSea) onOpenStarSea();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  if (onOpenVoyage) onOpenVoyage();
+                  else if (onOpenStarSea) onOpenStarSea();
+                }
+              }}
+              className="cursor-pointer outline-none"
+            >
+              <title>환성 앞바다 고대 석조 워프게이트 (클릭하여 리카호 출항)</title>
+              <circle
+                cx={warpCoastProj.x}
+                cy={warpCoastProj.y}
+                r={9.5}
+                fill="rgba(20, 15, 11, 0.88)"
+                stroke="#9a896c"
+                strokeWidth="3"
+              />
+              <circle
+                cx={warpCoastProj.x}
+                cy={warpCoastProj.y}
+                r={9.5}
+                fill="none"
+                stroke="#f0c97a"
+                strokeWidth="1.1"
+                strokeDasharray="2.5 2.5"
+              />
+              <circle cx={warpCoastProj.x} cy={warpCoastProj.y} r={3} fill="#fff3cc" />
+              <g transform={`translate(${warpCoastProj.x + 14}, ${warpCoastProj.y + 18})`}>
+                <rect
+                  x={-44}
+                  y={-9}
+                  width={88}
+                  height={17}
+                  rx={5}
+                  fill="rgba(18, 13, 9, 0.92)"
+                  stroke="rgba(240, 201, 122, 0.72)"
+                  strokeWidth="0.9"
+                />
+                <text textAnchor="middle" y={3} fill="#f0c97a" fontSize="8.5" fontWeight="700">
+                  석조 워프게이트
+                </text>
+              </g>
+            </g>
+          )}
+
+          {/* Front-Hemisphere Realm Pins & Labels */}
           {earthRealmStates.map((st) => {
             const spec = REALM_GEO_SPECS[st.realm.key];
             if (!spec) return null;
@@ -848,27 +934,53 @@ export function PortalMainGlobe({
           </g>
         </g>
 
-        {/* 2) Ancient Stone Warp Gate Dotted Route (지구 아스트롤라베 환성 ↔ 랑글리아 행성) */}
+        {/* 2) Ancient Stone Warp Gate Dotted Route */}
         <g pointerEvents="none">
           <path
             d={warpRouteD}
             fill="none"
-            stroke={isLangliaActive || hoveredCelestial === "langlia" ? "rgba(240, 201, 122, 0.32)" : "rgba(120, 88, 141, 0.25)"}
-            strokeWidth={isLangliaActive || hoveredCelestial === "langlia" ? 5 : 3}
+            stroke={
+              (earthOnly ? hoveredCelestial === "starsea" : isLangliaActive || hoveredCelestial === "langlia")
+                ? "rgba(240, 201, 122, 0.34)"
+                : "rgba(201, 162, 82, 0.22)"
+            }
+            strokeWidth={
+              (earthOnly ? hoveredCelestial === "starsea" : isLangliaActive || hoveredCelestial === "langlia")
+                ? 5
+                : 3
+            }
           />
           <path
             d={warpRouteD}
             fill="none"
-            stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
-            strokeOpacity={isLangliaActive || hoveredCelestial === "langlia" ? 0.96 : 0.72}
-            strokeWidth={isLangliaActive || hoveredCelestial === "langlia" ? 2 : 1.45}
+            stroke={
+              (earthOnly ? hoveredCelestial === "starsea" : isLangliaActive || hoveredCelestial === "langlia")
+                ? "#f0c97a"
+                : "#c9a252"
+            }
+            strokeOpacity={
+              (earthOnly ? hoveredCelestial === "starsea" : isLangliaActive || hoveredCelestial === "langlia")
+                ? 0.96
+                : 0.72
+            }
+            strokeWidth={
+              (earthOnly ? hoveredCelestial === "starsea" : isLangliaActive || hoveredCelestial === "langlia")
+                ? 2
+                : 1.45
+            }
             strokeDasharray="6 5"
           />
           {warpWaypoints.map((pt, idx) => (
             <g key={`warp-wp-${idx}`} transform={`translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`}>
               <polygon
                 points="0,-3.5 3.5,0 0,3.5 -3.5,0"
-                fill={isLangliaActive || hoveredCelestial === "langlia" ? "#fff3cc" : "#d9b3ff"}
+                fill={
+                  (earthOnly ? hoveredCelestial === "starsea" : isLangliaActive || hoveredCelestial === "langlia")
+                    ? "#fff3cc"
+                    : earthOnly
+                      ? "#7ee3ca"
+                      : "#d9b3ff"
+                }
                 stroke="#b8873c"
                 strokeWidth="0.7"
               />
@@ -877,28 +989,143 @@ export function PortalMainGlobe({
           {/* Subtle ancient stone gate badge along route */}
           <g transform={`translate(${warpMidPt.x.toFixed(1)}, ${(warpMidPt.y - 14).toFixed(1)})`}>
             <rect
-              x={-48}
+              x={-52}
               y={-9}
-              width={96}
+              width={104}
               height={17}
               rx={5}
-              fill="rgba(22, 15, 26, 0.88)"
-              stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "rgba(201, 162, 82, 0.55)"}
+              fill="rgba(18, 14, 11, 0.9)"
+              stroke={
+                (earthOnly ? hoveredCelestial === "starsea" : isLangliaActive || hoveredCelestial === "langlia")
+                  ? "#f0c97a"
+                  : "rgba(201, 162, 82, 0.55)"
+              }
               strokeWidth="0.9"
             />
             <text
               textAnchor="middle"
               y={2.8}
-              fill={isLangliaActive || hoveredCelestial === "langlia" ? "#fff3cc" : "#d9b3ff"}
+              fill={
+                (earthOnly ? hoveredCelestial === "starsea" : isLangliaActive || hoveredCelestial === "langlia")
+                  ? "#fff3cc"
+                  : earthOnly
+                    ? "#f0c97a"
+                    : "#d9b3ff"
+              }
               fontSize="8.5"
               fontWeight="600"
             >
-              고대 석조 워프게이트
+              {earthOnly ? "프로토콜라 성간 항로" : "고대 석조 워프게이트"}
             </text>
           </g>
         </g>
 
-        {/* 2b) 랑글리아 행성 (AI 길드 · 별도 행성) */}
+        {/* 2b) Upper-Right Celestial Object: 성해 워프게이트 (Earth-Only) OR 랑글리아 행성 (Full 16-Continent) */}
+        {earthOnly ? (
+          <g
+            data-globe-interactive="true"
+            role="button"
+            tabIndex={0}
+            aria-label="성해 워프게이트 · 컴파즈 성해 지도 또는 리카호 출항"
+            onMouseEnter={() => setHoveredCelestial("starsea")}
+            onMouseLeave={() => setHoveredCelestial((prev) => (prev === "starsea" ? null : prev))}
+            onClick={() => {
+              if (dragRef.current.moved) return;
+              if (onOpenStarSea) onOpenStarSea();
+              else if (onOpenVoyage) onOpenVoyage();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                if (onOpenStarSea) onOpenStarSea();
+                else if (onOpenVoyage) onOpenVoyage();
+              }
+            }}
+            transform={`translate(${LANGLIA_X}, ${LANGLIA_Y})`}
+            className="cursor-pointer outline-none"
+          >
+            <title>성해 워프게이트 · 클릭하여 컴파즈 성해 지도(6대 길드 행성)로 이동</title>
+
+            <circle
+              r={hoveredCelestial === "starsea" ? 72 : 62}
+              fill="url(#shelterHaloGrad)"
+              opacity={hoveredCelestial === "starsea" ? 1 : 0.72}
+            />
+            {/* Ancient Stone & Brass Warp Gate Concentric Rings */}
+            <circle
+              r={42}
+              fill="rgba(16, 22, 26, 0.9)"
+              stroke="#9a896c"
+              strokeWidth="7"
+            />
+            <circle
+              r={42}
+              fill="none"
+              stroke={hoveredCelestial === "starsea" ? "#fff3cc" : "#f0c97a"}
+              strokeWidth="1.6"
+              strokeDasharray="6 5"
+            />
+            <circle
+              r={31}
+              fill="none"
+              stroke="#7ee3ca"
+              strokeOpacity={hoveredCelestial === "starsea" ? 0.95 : 0.62}
+              strokeWidth="1.2"
+              strokeDasharray="3 4"
+            />
+            {/* 6 Guild Planet Mini-Dots inside the Star Sea Gate */}
+            {[
+              { x: -16, y: 12, c: "#7bd3f6" },
+              { x: -18, y: -6, c: "#e6b86a" },
+              { x: -6, y: -18, c: "#8ad7f5" },
+              { x: 10, y: -16, c: "#f0c97a" },
+              { x: 18, y: -2, c: "#7ee3ca" },
+              { x: 13, y: 14, c: "#d9b3ff" },
+            ].map((dot, idx) => (
+              <circle key={idx} cx={dot.x} cy={dot.y} r={3} fill={dot.c} stroke="#0d161b" strokeWidth="0.7" />
+            ))}
+            <circle r={5.5} fill="rgba(240,201,122,0.28)" stroke="#f0c97a" strokeWidth="1.2" />
+            <circle r={2.2} fill="#fff4d2" />
+
+            {hoveredCelestial === "starsea" && (
+              <g transform="translate(0, -64)" pointerEvents="none">
+                <rect
+                  x={-84}
+                  y={-11}
+                  width={168}
+                  height={20}
+                  rx={6}
+                  fill="rgba(16, 12, 9, 0.95)"
+                  stroke="#f0c97a"
+                  strokeWidth="1"
+                />
+                <text textAnchor="middle" y={3} fill="#fff4d2" fontSize="9.5" fontWeight="600">
+                  클릭하여 컴파즈 성해 지도 열기
+                </text>
+              </g>
+            )}
+
+            {/* Nameplate */}
+            <g transform="translate(0, 68)">
+              <rect
+                x={-86}
+                y={-15}
+                width={172}
+                height={34}
+                rx={8}
+                fill="rgba(16, 13, 10, 0.95)"
+                stroke={hoveredCelestial === "starsea" ? "#fff0be" : "#c9a252"}
+                strokeWidth={hoveredCelestial === "starsea" ? 1.6 : 1.2}
+              />
+              <text textAnchor="middle" y={-1} fill="#fff4d2" fontSize="11" fontWeight="700">
+                성해 워프게이트
+              </text>
+              <text textAnchor="middle" y={12} fill="#7ee3ca" fontSize="9" fontWeight="600">
+                6대 길드 행성 · 리카호 출항
+              </text>
+            </g>
+          </g>
+        ) : (
         <g
           data-globe-interactive="true"
           role="button"
@@ -1118,6 +1345,7 @@ export function PortalMainGlobe({
             </text>
           </g>
         </g>
+        )}
       </svg>
 
       {/* Left-side Compact Globe Controls */}

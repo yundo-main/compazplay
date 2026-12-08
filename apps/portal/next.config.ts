@@ -41,6 +41,12 @@ const nextConfig: NextConfig = {
             "/python/:stage(01_basics|02_collections_control|03_functions_io_modules|04_exceptions_regex|05_oop_classes|06_projects)",
           destination: "/python/:stage/index.html",
         },
+        { source: "/docker", destination: "/docker/index.html" },
+        {
+          source:
+            "/docker/:stage(01_containers|02_dockerfile|03_layers|04_volumes|05_network|06_compose)",
+          destination: "/docker/:stage/index.html",
+        },
       ],
     };
   },

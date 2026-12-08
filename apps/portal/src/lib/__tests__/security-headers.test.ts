@@ -32,4 +32,5 @@ test("next.config.ts preserves beforeFiles rewrites for static academies", async
   assert.ok(sources.includes("/sw"));
   assert.ok(sources.includes("/data"));
   assert.ok(sources.includes("/python"));
+  assert.ok(sources.includes("/docker"));
 });

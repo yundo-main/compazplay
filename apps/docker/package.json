@@ -1,0 +1,10 @@
+{
+  "name": "@compazplay/docker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node --check assets/docker-campaign-data.js && node --check assets/docker-slg-app.js && node --check assets/compazplay-sso.js",
+    "typecheck": "node --check assets/docker-campaign-data.js && node --check assets/docker-slg-app.js && node --check assets/compazplay-sso.js",
+    "test": "node --check assets/docker-campaign-data.js && node --check assets/docker-slg-app.js && node --check assets/compazplay-sso.js"
+  }
+}

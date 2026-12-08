@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · 규격 화물 검수장 — 컨테이너 기초 &amp; 수명주기 CLI · 컨테이너 자유항</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/docker-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/" title="compazplay 성해 지도로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/hexaris">헥사리스 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/docker">← 컨테이너 자유항</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">01 · 규격 화물 검수장</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=docker&return=/docker">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/docker">자유항 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">DOCKER 01 · CONTAINERS &amp; LIFECYCLE CLI</div>
+  <h1>01 · 규격 화물 검수장 — 컨테이너 기초 &amp; 수명주기 CLI</h1>
+  <p>가상머신(VM)과 컨테이너의 아키텍처 차이를 이해하고, 실무에서 매일 쓰는 <code>docker run · ps · logs · exec · stop · rm</code> 명령어로 컨테이너를 기동·진단·정리합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 컨테이너 vs 가상머신(VM), 이미지 vs 컨테이너</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>구분</th><th>가상머신 (VM)</th><th>컨테이너 (Docker)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>격리 계층</td><td>하이퍼바이저 위 별도 게스트 OS 커널 부팅</td><td>호스트 리눅스 커널 공유 + Namespace/cgroups 격리</td></tr>
+          <tr><td>기동 속도</td><td>수십 초 ~ 수 분</td><td>밀리초 ~ 1~2초</td></tr>
+          <tr><td>용량 / 밀도</td><td>GB 단위, 호스트당 소수 인스턴스</td><td>수십~수백 MB, 호스트당 수십~수백 컨테이너</td></tr>
+          <tr><td>비유</td><td>독립된 주택 한 채</td><td>표준 규격 해상 화물 컨테이너</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout brass">
+      <strong>도크 감독관의 노트:</strong>
+      <strong>이미지(Image)</strong>는 읽기 전용 설계도(클래스), <strong>컨테이너(Container)</strong>는 그 설계도로 띄운 실행 중인 프로세스(인스턴스)입니다. 하나의 이미지로 수십 개의 독립 컨테이너를 동시에 띄울 수 있습니다.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 실무 필수 컨테이너 수명주기 CLI</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>기동 · 상태 조회 · 로그 추적 · 내부 접속 · 안전 정리</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># 1) 버전 고정 이미지를 백그라운드(-d) + 이름(--name) + 포트 매핑(-p)으로 기동
+docker run -d --name harbor-web -p 8080:80 nginx:1.27-alpine
+
+# 2) 실행 중 / 중지 포함 전체 컨테이너 확인
+docker ps
+docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+# 3) 실시간 로그 확인 (최근 100줄 + 타임스탬프)
+docker logs -f --tail 100 -t harbor-web
+
+# 4) 실행 중인 컨테이너 내부 쉘 진입 및 단발 진단 명령 실행
+docker exec -it harbor-web sh
+docker exec harbor-web nginx -t
+
+# 5) 리소스 사용량(CPU/MEM) 실시간 모니터링 & 상세 메타데이터 확인
+docker stats --no-stream harbor-web
+docker inspect harbor-web --format '{{.State.Status}} / IP={{.NetworkSettings.IPAddress}}'
+
+# 6) 정상 종료(SIGTERM) 후 삭제 & 일회성 테스트 컨테이너(--rm)
+docker stop harbor-web
+docker rm harbor-web
+docker run --rm alpine:3.20 sh -c "echo '일회성 점검 완료 후 자동 삭제'"</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 최소 실행 확인용 Dockerfile &amp; 로컬 테스트</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>Dockerfile (최소 정적 Nginx 점검 화물)</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>FROM nginx:1.27-alpine
+COPY ./index.html /usr/share/nginx/html/index.html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]</code></pre>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>빌드 후 헬스 응답 검증</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>docker build -t harbor-hello:1.0 .
+docker run -d --name hello-check -p 8081:80 harbor-hello:1.0
+curl -i http://localhost:8081
+docker rm -f hello-check</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. 흔한 함정 &amp; 트러블슈팅 체크리스트</h2>
+    <div class="callout warn">
+      <strong>주의:</strong> 컨테이너의 메인 프로세스(PID 1)가 종료되면 컨테이너도 즉시 <code>Exited</code> 상태가 됩니다. Nginx를 데몬 모드(백그라운드)로 실행하면 PID 1이 곧바로 종료되어 컨테이너가 죽으므로 반드시 <code>daemon off;</code>로 포그라운드 실행해야 합니다.
+    </div>
+    <ul class="checklist">
+      <li><strong>[포트 충돌 <code>address already in use</code>]</strong> 호스트의 8080 포트가 이미 점유된 경우 <code>-p 8082:80</code>처럼 호스트 포트만 바꿔 바인딩합니다.</li>
+      <li><strong>[컨테이너가 뜨자마자 <code>Exited (1)</code>]</strong> <code>docker logs &lt;컨테이너명&gt;</code>으로 표준에러(stderr) 원인을 먼저 확인하고, <code>docker inspect</code>에서 <code>ExitCode</code>(137=OOM Kill, 127=명령 없음)를 점검합니다.</li>
+      <li><strong>[디스크 용량 고갈]</strong> 중지된 컨테이너와 미사용 이미지는 <code>docker system df</code>로 용량을 확인한 뒤 <code>docker container prune</code> / <code>docker image prune</code>으로 정리합니다.</li>
+      <li><strong>[과도한 권한 금지]</strong> 디버깅이 안 된다는 이유로 <code>--privileged</code>를 붙이지 말고 필요한 최소 capability만 검토합니다.</li>
+    </ul>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="/docker">
+      <small>← STRATEGY MAP</small>
+      <strong>컨테이너 자유항 전략 지도 (/docker)</strong>
+    </a>
+    <a class="next" href="../02_dockerfile/index.html">
+      <small>NEXT DOCKER 02 →</small>
+      <strong>02 · 청사진 선적창 (Dockerfile &amp; 이미지 빌드)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

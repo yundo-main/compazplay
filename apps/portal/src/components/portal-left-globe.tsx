@@ -23,11 +23,16 @@ interface PortalLeftGlobeProps {
   realmStates: WorldRealmState[];
   selectedRealmKey: RealmKey;
   selectedRegion?: RealmRegionId;
+  earthOnly?: boolean;
   onSelectRealm: (realmKey: RealmKey) => void;
   onOpenFullGlobe: () => void;
   onOpenShelter?: () => void;
   onOpenLanglia?: () => void;
+  onOpenStarSea?: () => void;
 }
+
+const MINI_EARTH_ONLY_KEYS = new Set<RealmKey>(["git", "network"]);
+const MINI_WARP_COAST_GEO: GeoPoint = { lon: 17, lat: -8 };
 
 const CX = 108;
 const CY = 128;
@@ -62,25 +67,32 @@ export function PortalLeftGlobe({
   realmStates,
   selectedRealmKey,
   selectedRegion = "all",
+  earthOnly = false,
   onSelectRealm,
   onOpenFullGlobe,
   onOpenShelter,
   onOpenLanglia,
+  onOpenStarSea,
 }: PortalLeftGlobeProps) {
   const initialFocus =
-    REALM_REGION_BY_KEY[selectedRealmKey] === "langlia"
+    earthOnly && !MINI_EARTH_ONLY_KEYS.has(selectedRealmKey)
       ? { rotLon: 0, rotLat: 6 }
-      : (REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 8, rotLat: -8 });
+      : REALM_REGION_BY_KEY[selectedRealmKey] === "langlia"
+        ? { rotLon: 0, rotLat: 6 }
+        : (REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 8, rotLat: -8 });
   const [rotLon, setRotLon] = useState<number>(initialFocus.rotLon);
   const [rotLat, setRotLat] = useState<number>(initialFocus.rotLat);
   const [autoSpin, setAutoSpin] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [minimized, setMinimized] = useState<boolean>(false);
-  const [hoveredCelestial, setHoveredCelestial] = useState<null | "shelter" | "langlia">(null);
+  const [hoveredCelestial, setHoveredCelestial] = useState<null | "shelter" | "langlia" | "starsea">(null);
 
   const earthRealmStates = useMemo(
-    () => realmStates.filter((st) => REALM_REGION_BY_KEY[st.realm.key] !== "langlia"),
-    [realmStates]
+    () =>
+      earthOnly
+        ? realmStates.filter((st) => MINI_EARTH_ONLY_KEYS.has(st.realm.key))
+        : realmStates.filter((st) => REALM_REGION_BY_KEY[st.realm.key] !== "langlia"),
+    [earthOnly, realmStates]
   );
 
   const isLangliaActive =
@@ -268,6 +280,15 @@ export function PortalLeftGlobe({
   }
 
   const hubProj = projectOrthographic(HUB_GEO.lon, HUB_GEO.lat, rotLon, rotLat, CX, CY, R);
+  const warpCoastProj = projectOrthographic(
+    MINI_WARP_COAST_GEO.lon,
+    MINI_WARP_COAST_GEO.lat,
+    rotLon,
+    rotLat,
+    CX,
+    CY,
+    R
+  );
 
   const projectedRealms = earthRealmStates.map((st) => {
     const spec = REALM_GEO_SPECS[st.realm.key];
@@ -543,6 +564,22 @@ export function PortalLeftGlobe({
               </g>
             )}
 
+            {/* Offshore Ancient Stone Warp Gate Beacon (Earth-Only mode) */}
+            {earthOnly && warpCoastProj.visible && (
+              <g>
+                <title>앞바다 석조 워프게이트 · 성간 항로 출항</title>
+                <circle
+                  cx={warpCoastProj.x}
+                  cy={warpCoastProj.y}
+                  r="3.2"
+                  fill="rgba(18, 13, 9, 0.9)"
+                  stroke="#9a896c"
+                  strokeWidth="1.2"
+                />
+                <circle cx={warpCoastProj.x} cy={warpCoastProj.y} r="1.2" fill="#f0c97a" />
+              </g>
+            )}
+
             {/* Realm Markers */}
             {projectedRealms.map(({ st, centerProj }) => {
               if (!centerProj.visible) return null;
@@ -662,7 +699,60 @@ export function PortalLeftGlobe({
             </g>
           </g>
 
-          {/* Compact Upper-Right: 랑글리아 행성 (작은 웜 플럼 행성 구체) */}
+          {/* Compact Upper-Right: 성해 워프게이트 (Earth-Only) OR 랑글리아 행성 (Full 16-Continent) */}
+          {earthOnly ? (
+            <g
+              data-globe-interactive="true"
+              role="button"
+              tabIndex={0}
+              aria-label="성해 워프게이트 · 컴파즈 성해 지도 열기"
+              transform={`translate(${MINI_LANGLIA_X}, ${MINI_LANGLIA_Y})`}
+              className="cursor-pointer outline-none"
+              onMouseEnter={() => setHoveredCelestial("starsea")}
+              onMouseLeave={() => setHoveredCelestial((prev) => (prev === "starsea" ? null : prev))}
+              onClick={() => {
+                if (onOpenStarSea) onOpenStarSea();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  if (onOpenStarSea) onOpenStarSea();
+                }
+              }}
+            >
+              <title>성해 워프게이트 · 클릭하여 컴파즈 성해 지도로 이동</title>
+              <circle
+                r={13}
+                fill="rgba(16, 22, 26, 0.9)"
+                stroke="#9a896c"
+                strokeWidth="2.8"
+              />
+              <circle
+                r={13}
+                fill="none"
+                stroke={hoveredCelestial === "starsea" ? "#fff3cc" : "#f0c97a"}
+                strokeWidth="0.9"
+                strokeDasharray="2.5 2.5"
+              />
+              <circle r={5} fill="rgba(126, 227, 202, 0.24)" stroke="#7ee3ca" strokeWidth="0.8" />
+              <circle r={1.8} fill="#fff4d2" />
+              <g transform="translate(0, 23)">
+                <rect
+                  x={-28}
+                  y={-6.5}
+                  width={56}
+                  height={13}
+                  rx={4}
+                  fill="rgba(16,12,9,0.94)"
+                  stroke={hoveredCelestial === "starsea" ? "#f0c97a" : "#c9a252"}
+                  strokeWidth="0.8"
+                />
+                <text textAnchor="middle" y={2.5} fill="#fff4d2" fontSize="7.5" fontWeight="700">
+                  성해 관문
+                </text>
+              </g>
+            </g>
+          ) : (
           <g
             data-globe-interactive="true"
             role="button"
@@ -750,6 +840,7 @@ export function PortalLeftGlobe({
               </text>
             </g>
           </g>
+          )}
         </svg>
       </div>
 

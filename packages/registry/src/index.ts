@@ -280,7 +280,7 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
     specialty: "Dockerfile · 이미지 레이어 · 볼륨 · Docker Compose",
     quote: "어느 항구에 내려도 똑같이 굴러가게 봉인하는 것, 그게 규격 화물의 힘입니다.",
     bio: "실행 환경의 불일치를 끝내기 위해 모든 앱과 의존성을 컨테이너 규격으로 선적하는 자유항 감독관입니다.",
-    portraitPath: "/images/guide-orion.png",
+    portraitPath: "/docker/assets/mentor-doke.png",
     accentColor: "#53a4c9",
   },
   {
@@ -781,6 +781,20 @@ export const BUILTIN_SSO_SITES: PortalSite[] = [
     is_active: true,
   },
   {
+    id: "builtin-docker-academy",
+    slug: "docker-academy",
+    title: "컨테이너 자유항 · Docker 아카데미",
+    description:
+      "컨테이너 실행, Dockerfile 설계, 이미지 레이어 최적화, 볼륨 영속성, 브리지 네트워크, Docker Compose 스택까지 전략 대화형으로 익히는 Docker 아카데미입니다.",
+    url: "https://www.compazplay.com/docker",
+    category: "course",
+    badge: "Docker",
+    visibility: "authenticated",
+    auth_mode: "supabase_sso",
+    sort_order: 35,
+    is_active: true,
+  },
+  {
     id: "builtin-data",
     slug: "data",
     title: "데이터 분석 아카데미 · 메트리카 평원",
@@ -808,6 +822,7 @@ export const UNIFIED_STATIC_ACADEMY_HOSTS: Record<string, string> = {
   "sw.compazplay.com": "/sw",
   "data.compazplay.com": "/data",
   "python.compazplay.com": "/python",
+  "docker.compazplay.com": "/docker",
 };
 
 /**

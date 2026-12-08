@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · 청사진 선적창 — Dockerfile &amp; 이미지 빌드 · 컨테이너 자유항</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/docker-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/" title="compazplay 성해 지도로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/hexaris">헥사리스 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/docker">← 컨테이너 자유항</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">02 · 청사진 선적창</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=docker&return=/docker">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/docker">자유항 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">DOCKER 02 · DOCKERFILE &amp; IMAGE SECURITY</div>
+  <h1>02 · 청사진 선적창 — Dockerfile &amp; 재현 가능한 이미지 빌드</h1>
+  <p><code>FROM · WORKDIR · COPY · RUN · ENV · USER · CMD</code> 핵심 지시어와 <code>.dockerignore</code>, 비루트 사용자 전환으로 안전하고 일관된 이미지를 설계합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. Dockerfile 핵심 지시어 비교표</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>지시어</th><th>역할</th><th>실무 베스트 프랙티스</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>FROM</code></td><td>베이스 이미지 지정</td><td><code>:latest</code> 금지 → <code>node:20.18-slim</code>, <code>python:3.12-slim</code>처럼 버전 고정</td></tr>
+          <tr><td><code>WORKDIR</code></td><td>작업 디렉터리 설정</td><td><code>RUN cd /app</code> 대신 반드시 <code>WORKDIR /app</code> 사용</td></tr>
+          <tr><td><code>COPY</code> vs <code>ADD</code></td><td>호스트 파일을 이미지로 복사</td><td>자동 압축 해제 등 의도치 않은 동작을 피하기 위해 항상 <code>COPY</code> 우선</td></tr>
+          <tr><td><code>RUN</code></td><td>빌드 시점 명령 실행</td><td>패키지 설치와 캐시 정리(<code>rm -rf /var/lib/apt/lists/*</code>)를 같은 <code>RUN</code>에 묶기</td></tr>
+          <tr><td><code>USER</code></td><td>실행 계정 전환</td><td>기본 <code>root</code> 대신 전용 비루트 사용자(<code>USER node</code> / <code>USER appuser</code>) 사용</td></tr>
+          <tr><td><code>CMD</code> vs <code>ENTRYPOINT</code></td><td>컨테이너 시작 명령</td><td><code>["node", "server.js"]</code> exec 배열 형식으로 작성해 <code>SIGTERM</code> 시그널 보존</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 실무 표준 Dockerfile &amp; .dockerignore 예제</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>Dockerfile (Node.js API 비루트 보안 표준)</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>FROM node:20.18-slim
+
+ENV NODE_ENV=production
+WORKDIR /app
+
+# 의존성 파일만 먼저 복사해 빌드 캐시 유지
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+# 애플리케이션 소스 복사 및 소유권 부여
+COPY --chown=node:node src/ ./src/
+
+# 비루트 계정으로 전환
+USER node
+EXPOSE 3000
+
+# exec 형식으로 PID 1 시그널(SIGTERM) 직접 수신
+CMD ["node", "src/server.js"]</code></pre>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>.dockerignore (민감 파일 및 불필요 아티팩트 차단)</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>.git
+.gitignore
+.env
+.env.*
+node_modules
+npm-debug.log
+dist
+coverage
+*.md
+Dockerfile
+compose.yml</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 이미지 빌드 · 태그 · 히스토리 검증 CLI</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>빌드 · 태그 · 레이어 점검 명령어</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># 시맨틱 버전 + Git 커밋 해시로 이미지 빌드
+docker build -t harbor-api:1.2.0 -t harbor-api:$(git rev-parse --short HEAD) .
+
+# 특정 Dockerfile 경로 및 빌드 인자(--build-arg) 지정
+docker build -f Dockerfile.prod --build-arg APP_VERSION=1.2.0 -t harbor-api:prod .
+
+# 이미지 크기·레이어 히스토리 및 실행 유저 확인
+docker images harbor-api
+docker history harbor-api:1.2.0
+docker run --rm harbor-api:1.2.0 id</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. 흔한 함정 &amp; 트러블슈팅 체크리스트</h2>
+    <div class="callout warn">
+      <strong>비밀키 잔존 함정:</strong> <code>COPY . .</code>으로 <code>.env</code>를 복사한 뒤 다음 줄에서 <code>RUN rm .env</code>를 해도 <strong>이전 레이어에 비밀 파일이 영구 보존</strong>됩니다. 반드시 <code>.dockerignore</code>로 애초에 빌드 컨텍스트에서 제외하고, 런타임 환경변수나 Docker Secrets로 주입하세요.
+    </div>
+    <ul class="checklist">
+      <li><strong>[<code>docker stop</code>이 10초 동안 멈췄다가 강제 종료됨]</strong> <code>CMD node server.js</code>(shell 형식)는 <code>/bin/sh -c</code>가 PID 1이 되어 <code>SIGTERM</code>을 앱에 전달하지 못합니다. <code>CMD ["node", "server.js"]</code> exec 형식으로 바꾸세요.</li>
+      <li><strong>[<code>EACCES: permission denied</code> 오류]</strong> <code>USER node</code> 전환 후 쓰기 경로 권한이 없으면 <code>COPY --chown=node:node</code> 또는 <code>chown</code>으로 소유권을 맞춥니다.</li>
+      <li><strong>[빌드 컨텍스트 전송이 수 GB로 느림]</strong> 프로젝트 루트에 <code>.dockerignore</code>가 없거나 <code>node_modules</code>/데이터셋 폴더가 누락된 경우입니다.</li>
+      <li><strong>[<code>ARG</code> vs <code>ENV</code> 혼동]</strong> <code>ARG</code>는 빌드 시점에만 존재하고 <code>ENV</code>는 최종 컨테이너 런타임에도 남습니다. 비밀 토큰을 <code>ENV</code>나 <code>ARG</code>에 하드코딩하지 마세요.</li>
+    </ul>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../01_containers/index.html">
+      <small>← PREV DOCKER 01</small>
+      <strong>01 · 규격 화물 검수장 (컨테이너 기초)</strong>
+    </a>
+    <a class="next" href="../03_layers/index.html">
+      <small>NEXT DOCKER 03 →</small>
+      <strong>03 · 다층 화물 적재탑 (레이어 &amp; 멀티스테이지)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>
