@@ -121,21 +121,36 @@ function getLandformRingSizeClass(landform: RealmLandform): string {
   switch (landform) {
     case "continent":
     case "polar":
-      return "h-9 w-9";
+      return "h-7 w-7";
     case "archipelago":
     case "highland":
     case "newworld":
-      return "h-8 w-8";
+      return "h-6 w-6";
     case "island":
     case "peninsula":
-      return "h-7 w-7";
+      return "h-5 w-5";
+  }
+}
+
+function getLandformSilhouetteRadii(landform: RealmLandform): { rx: number; ry: number } {
+  switch (landform) {
+    case "continent":
+    case "polar":
+      return { rx: 46, ry: 27 };
+    case "archipelago":
+    case "highland":
+    case "newworld":
+      return { rx: 38, ry: 23 };
+    case "island":
+    case "peninsula":
+      return { rx: 30, ry: 19 };
   }
 }
 
 const WORLD_MAP_WIDTH = 1376;
 const WORLD_MAP_HEIGHT = 768;
 const ASTROLABE_CX = 50 * (WORLD_MAP_WIDTH / 100);
-const ASTROLABE_CY = 46 * (WORLD_MAP_HEIGHT / 100);
+const ASTROLABE_CY = 50 * (WORLD_MAP_HEIGHT / 100);
 
 function toMapSvgX(pctX: number): number {
   return (pctX * WORLD_MAP_WIDTH) / 100;
@@ -149,22 +164,22 @@ const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
 const MAP_VIEW_STORAGE_KEY = "compazplay-portal-map-view-v1";
 
 const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
-  git: { x: 45, y: 14, shortLabel: "북극 Git" },
-  hyperia: { x: 58, y: 22, shortLabel: "히페리아 웹" },
-  componenta: { x: 67, y: 16, shortLabel: "컴포넨타 React" },
-  cicd: { x: 37, y: 20, shortLabel: "톱니바퀴 CI/CD" },
-  sweng: { x: 25, y: 22, shortLabel: "청사진 군도" },
-  serva: { x: 34, y: 34, shortLabel: "세르바 서버" },
-  cloud: { x: 14, y: 34, shortLabel: "스트라투스 클라우드" },
-  linux: { x: 22, y: 48, shortLabel: "쉘리아 리눅스" },
-  virtualization: { x: 15, y: 62, shortLabel: "미러포지 가상화" },
-  docker: { x: 28, y: 69, shortLabel: "컨테이너 Docker" },
-  kubernetes: { x: 37, y: 80, shortLabel: "헬름스피어 K8s" },
-  crypto: { x: 61, y: 74, shortLabel: "크립토스 보안" },
-  data: { x: 70, y: 27, shortLabel: "메트리카 데이터" },
-  ml: { x: 74, y: 42, shortLabel: "그라디엔트 ML" },
-  agent: { x: 77, y: 56, shortLabel: "오라클 LangGraph" },
-  network: { x: 76, y: 74, shortLabel: "남극 Ping9" },
+  git: { x: 50, y: 11, shortLabel: "북극 Git" },
+  network: { x: 50, y: 89, shortLabel: "남극 Ping9" },
+  cloud: { x: 9, y: 15, shortLabel: "스트라투스 클라우드" },
+  sweng: { x: 16, y: 19, shortLabel: "청사진 군도" },
+  cicd: { x: 26, y: 19, shortLabel: "톱니바퀴 CI/CD" },
+  serva: { x: 20, y: 27, shortLabel: "세르바 서버" },
+  linux: { x: 12, y: 47, shortLabel: "쉘리아 리눅스" },
+  virtualization: { x: 16, y: 61, shortLabel: "미러포지 가상화" },
+  docker: { x: 21, y: 80, shortLabel: "컨테이너 Docker" },
+  kubernetes: { x: 31, y: 77, shortLabel: "헬름스피어 K8s" },
+  hyperia: { x: 66, y: 26, shortLabel: "히페리아 웹" },
+  data: { x: 78, y: 20, shortLabel: "메트리카 데이터" },
+  componenta: { x: 87, y: 25, shortLabel: "컴포넨타 React" },
+  ml: { x: 83, y: 49, shortLabel: "그라디엔트 ML" },
+  agent: { x: 92, y: 52, shortLabel: "오라클 LangGraph" },
+  crypto: { x: 75, y: 80, shortLabel: "크립토스 보안" },
 };
 
 const GUILD_STYLE_BY_KEY: Record<GuildKey, { shortLabel: string; color: string }> = {
@@ -816,7 +831,7 @@ export function PortalDashboard({
             }}
           >
             <img
-              src="/images/portal-world-map.webp"
+              src="/images/portal-world-map-v2.jpg"
               alt="compazplay 대항해 세계 지도"
               draggable={false}
               className="absolute inset-0 h-full w-full object-fill pointer-events-none"
@@ -826,13 +841,13 @@ export function PortalDashboard({
             {/* Ocean & 5 Guild Seas Watermark Labels (비나리아 대양 · 5대 해역 · 프로토콜라 해협) */}
             <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
               {[
-                { label: "비나리아 대양", sub: "Binaria Ocean", x: 50, y: 55 },
-                { label: "아스키아 해", sub: "Asciia Sea · 프론트", x: 56, y: 12 },
-                { label: "불리아 해", sub: "Boolia Sea · 풀스택", x: 31, y: 27 },
-                { label: "헥사리스 해", sub: "Hexaris Sea · 인프라", x: 22, y: 74 },
-                { label: "랑글리아 해", sub: "Langlia Sea · 데이터·AI", x: 75, y: 37 },
-                { label: "시큐라 해", sub: "Secura Sea · 보안", x: 73, y: 80 },
-                { label: "프로토콜라 해협", sub: "Protocola Strait", x: 50, y: 69 },
+                { label: "비나리아 대양", sub: "Binaria Ocean", x: 50, y: 62 },
+                { label: "아스키아 해", sub: "Asciia Sea · 프론트", x: 60, y: 15 },
+                { label: "불리아 해", sub: "Boolia Sea · 풀스택", x: 35, y: 33 },
+                { label: "헥사리스 해", sub: "Hexaris Sea · 인프라", x: 33, y: 66 },
+                { label: "랑글리아 해", sub: "Langlia Sea · 데이터·AI", x: 72, y: 38 },
+                { label: "시큐라 해", sub: "Secura Sea · 보안", x: 62, y: 86 },
+                { label: "프로토콜라 해협", sub: "Protocola Strait", x: 50, y: 71 },
               ].map((sea) => (
                 <div
                   key={sea.label}
@@ -856,7 +871,7 @@ export function PortalDashboard({
               preserveAspectRatio="xMidYMid meet"
               aria-hidden="true"
             >
-              {/* 8-Way Stone Arch Spokes & Astrolabe True Concentric Rings (cx=688, cy=353.28) */}
+              {/* 8-Way Stone Arch Spokes & Astrolabe True Concentric Rings (cx=688, cy=384) */}
               <circle
                 cx={ASTROLABE_CX}
                 cy={ASTROLABE_CY}
@@ -1002,6 +1017,52 @@ export function PortalDashboard({
                   />
                 );
               })}
+
+              {/* Planned / Unopen Continent Coastal Silhouette Halos */}
+              {realmStates.map((st, idx) => {
+                const key = st.realm.key;
+                const isOpen = Boolean(st.realm.directSiteUrl);
+                if (isOpen) return null;
+                const pt = REALM_MAP_COORDS[key];
+                const sx = toMapSvgX(pt.x);
+                const sy = toMapSvgY(pt.y);
+                const landformId = getRealmLandform(key).id;
+                const { rx, ry } = getLandformSilhouetteRadii(landformId);
+                const tiltDeg = ((idx * 17) % 25) - 12;
+                const isSelected = selectedRealmKey === key;
+                const inRegion =
+                  selectedRegion === "all" || REALM_REGION_BY_KEY[key] === selectedRegion;
+                return (
+                  <g
+                    key={`silhouette-${key}`}
+                    transform={`translate(${sx} ${sy}) rotate(${tiltDeg})`}
+                    opacity={inRegion ? (isSelected ? 1 : 0.88) : 0.16}
+                  >
+                    <ellipse
+                      cx={0}
+                      cy={0}
+                      rx={rx}
+                      ry={ry}
+                      fill={isSelected ? "rgba(240, 201, 122, 0.14)" : "rgba(240, 201, 122, 0.08)"}
+                      stroke={isSelected ? "rgba(255, 242, 198, 0.7)" : "rgba(240, 201, 122, 0.36)"}
+                      strokeWidth={isSelected ? 1.8 : 1.3}
+                      strokeDasharray="5 4"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    <ellipse
+                      cx={0}
+                      cy={0}
+                      rx={rx * 0.72}
+                      ry={ry * 0.68}
+                      fill="none"
+                      stroke="rgba(240, 201, 122, 0.22)"
+                      strokeWidth={1}
+                      strokeDasharray="2 4"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </g>
+                );
+              })}
             </svg>
 
             {/* Central CompaZ HQ (Astrolabe Ring Center) Marker */}
@@ -1013,7 +1074,7 @@ export function PortalDashboard({
               }}
               style={{
                 left: "50%",
-                top: "46%",
+                top: "50%",
                 transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
               }}
               title="아스트롤라베 환성 · 세계의 중심 거점 (길드 전당 · 생츄어리 · 근교 답사)"
@@ -1036,8 +1097,8 @@ export function PortalDashboard({
                 setActiveModal("shelter");
               }}
               style={{
-                left: "55%",
-                top: "8.5%",
+                left: "38%",
+                top: "14%",
                 transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
               }}
               title="쉘터 위성 · 성좌의 틈 (지구본 궤도를 도는 달 · 3단계 힌트 · 나의 서재)"
@@ -1064,7 +1125,7 @@ export function PortalDashboard({
                   href="/expedition/nearfield"
                   style={{
                     left: `${50 + spot.dx}%`,
-                    top: `${46 + spot.dy}%`,
+                    top: `${50 + spot.dy}%`,
                     transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
                   }}
                   className="absolute z-10 inline-flex items-center gap-1 rounded-full border border-[#48a894]/70 bg-[#102622]/92 px-2 py-0.5 text-[9.5px] font-semibold text-[#9af0da] shadow-md transition hover:border-[#7ee3ca] hover:bg-[#163630] whitespace-nowrap"
@@ -1124,7 +1185,7 @@ export function PortalDashboard({
                   }}
                   aria-label={`${st.realm.name} (${landformMeta.label} · ${st.realm.subject}) 선택`}
                   title={`${getLandformCaption(st.realm.key)} · ${st.realm.subject}`}
-                  className={`absolute flex flex-col items-center gap-1 cursor-pointer transition-opacity hover:brightness-110 ${
+                  className={`absolute flex flex-col items-center gap-0.5 cursor-pointer transition-opacity hover:brightness-110 ${
                     isSelected ? "z-20" : "z-10"
                   } ${inRegion ? "opacity-100" : "opacity-25 hover:opacity-80"}`}
                 >
@@ -1138,7 +1199,7 @@ export function PortalDashboard({
                     }`}
                   >
                     <span
-                      className={`relative z-10 flex ${ringSizeClass} items-center justify-center rounded-full border-2 text-[11px] font-mono font-extrabold tabular-nums shadow-lg ${
+                      className={`relative z-10 flex ${ringSizeClass} items-center justify-center rounded-full border-2 text-[9.5px] font-mono font-extrabold tabular-nums shadow-lg ${
                         isLocked
                           ? "border-[#9f2d24]/80 bg-[#231210]/92 text-[#d99b91]"
                           : isBeta
@@ -1149,41 +1210,42 @@ export function PortalDashboard({
                       }`}
                     >
                       {isOpen ? (
-                        <Compass className="h-4 w-4" />
+                        <Compass className="h-3.5 w-3.5" />
                       ) : st.bundle ? (
                         `${st.progressPercent}%`
                       ) : (
-                        <MapIcon className="h-3.5 w-3.5 opacity-80" />
+                        <MapIcon className="h-3 w-3 opacity-80" />
                       )}
                     </span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#f0c97a]/65 bg-[#0e0a07]/95 px-2.5 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.8)] whitespace-nowrap">
-                    {getGuildByRealm(st.realm.key as StoryRealmKey) && (
-                      <span className="rounded bg-[#d4a657]/16 px-1 py-0.5 text-[9px] font-bold text-[#e6c47e]">
-                        {
-                          GUILD_STYLE_BY_KEY[
-                            getGuildByRealm(st.realm.key as StoryRealmKey)!.key
-                          ].shortLabel
-                        }
-                      </span>
-                    )}
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#f0c97a]/65 bg-[#0e0a07]/95 px-1.5 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.8)] whitespace-nowrap">
+                    {(isSelected || mapZoom >= 1.35) &&
+                      getGuildByRealm(st.realm.key as StoryRealmKey) && (
+                        <span className="rounded bg-[#d4a657]/16 px-1 py-0 text-[8.5px] font-bold text-[#e6c47e]">
+                          {
+                            GUILD_STYLE_BY_KEY[
+                              getGuildByRealm(st.realm.key as StoryRealmKey)!.key
+                            ].shortLabel
+                          }
+                        </span>
+                      )}
                     <span
-                      className="text-[10px] leading-none text-[#e6c47e]/85"
+                      className="text-[9.5px] leading-none text-[#e6c47e]/85"
                       aria-hidden="true"
                       title={landformMeta.label}
                     >
                       {landformMeta.icon}
                     </span>
-                    <span className="font-display text-[12px] sm:text-[12.5px] font-bold tracking-tight text-[#fffdf6]">
+                    <span className="font-display text-[10.5px] sm:text-[11px] font-bold tracking-tight text-[#fffdf6]">
                       {st.realm.name}
                     </span>
                     {(isSelected || mapZoom >= 1.25) &&
                       getCharactersByRealm(st.realm.key as StoryRealmKey).length > 0 && (
-                        <span className="text-[9.5px] text-[#cbb89b]">
+                        <span className="text-[9px] text-[#cbb89b]">
                           · {getCharactersByRealm(st.realm.key as StoryRealmKey)[0].name}
                         </span>
                       )}
-                    <span className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold tabular-nums ${badgeClassName}`}>
+                    <span className={`rounded px-1 py-0 text-[8.5px] font-extrabold tabular-nums ${badgeClassName}`}>
                       {badgeLabel}
                     </span>
                   </span>
