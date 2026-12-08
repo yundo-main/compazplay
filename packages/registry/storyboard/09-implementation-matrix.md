@@ -31,7 +31,7 @@
 | **헥사리스 해** (인프라) | **컨테이너 자유항** (`docker`) | `예정` | — | `/admin/realms/docker` |
 | **헥사리스 해** (인프라) | **헬름스피어 군도** (`kubernetes`) | `예정` | — | `/admin/realms/kubernetes` |
 | **헥사리스 해** (인프라) | **스트라투스 고원** (`cloud`) | `예정` | — | `/admin/realms/cloud` |
-| **아스키아 해** (프론트엔드) | **북극 Git 보관소** (`git`) | `정식 운영` | `apps/git` (`git.compazplay.com` · 6거점 SLG + `/north-pole` 테스트 UI) | `/admin/realms/git` |
+| **아스키아 해** (프론트엔드) | **북극 Git 보관소** (`git`) | `정식 운영` | `apps/git` (`git.compazplay.com` · 6거점 SLG + 심화 도감 6종 + `/north-pole` 테스트 UI · [`SPEC-002`](../../../docs/specs/SPEC-002-north-pole-git-academy.md)) | `/admin/realms/git` (6개 거점 숨김·권역 잠금·도감 URL 오버라이드·공지 게이트) |
 | **아스키아 해** (프론트엔드) | **히페리아 대륙** (`hyperia`) | `예정` | — | `/admin/realms/hyperia` |
 | **아스키아 해** (프론트엔드) | **컴포넨타 군도** (`componenta`) | `예정` | — | `/admin/realms/componenta` |
 | **불리아 해** (풀스택) | **청사진 군도** (`sweng`) | `운영 중` | `apps/sw` (`sw.compazplay.com`) | `/admin/realms/sweng` (6개 영지 숨김·권역 잠금·공지 게이트) |
@@ -50,11 +50,12 @@
 - `008_ranking_system_additive.sql`: 개인·길드 랭킹 시스템
 - `009_signup_approval_toggle_additive.sql`: 전역 가입 승인제 토글(`portal_settings`)
 - `010_realm_control_additive.sql`: 전 권역 중앙 통제(`portal_realm_configs`, `portal_realm_class_access`, `portal_realm_units`, `portal_unit_class_rules`, `get_effective_realm_manifest`)
+- `011_seed_git_site_additive.sql`: 북극 Git 보관소 정식 개방 시드(`portal_sites` `git-academy`, `portal_realm_configs` `git=open`, `portal_realm_units` 6거점 · [`SPEC-002`](../../../docs/specs/SPEC-002-north-pole-git-academy.md))
 
 ---
 
 ## 4. 다음 개발 우선순위 (스토리보드 기준)
 
 1. **근교 답사 완성**: `타불라 서고 (SQL 기초)` 브라우저 SQLite(WASM) 실습 거점 추가 → 도보 입문 6거점 100% 완성
-2. **예정 대륙 순차 개방**: `북극 Git 보관소(git)` · `컨테이너 자유항(docker)` · `그라디엔트 고원(ml)` 중 우선 대륙 착수
+2. **예정 대륙 순차 개방**: `북극 Git 보관소(git)` 정식 개방 완료 → 다음 우선 대륙(`컨테이너 자유항(docker)` · `그라디엔트 고원(ml)` · `히페리아 대륙(hyperia)`) 착수
 3. **생츄어리 내부 지도**: 아스트롤라베 환성 내부 지도(`마스터 인증실`, `별의 회랑`, `그랜드마스터 전당`) UI 구현
