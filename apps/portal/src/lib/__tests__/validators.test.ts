@@ -136,7 +136,7 @@ test("resolveMetadataBase safely normalizes bare domains and invalid strings", (
   assert.equal(resolveMetadataBase(undefined).origin, "https://compazplay.com");
 });
 
-test("mergePortalSites includes linux, sw, and data direct SSO sites without duplicates", () => {
+test("mergePortalSites includes linux, git-academy, sw, and data direct SSO sites without duplicates", () => {
   const dbOnlyPing9: PortalSite[] = [
     {
       id: "db-ping9",
@@ -156,7 +156,7 @@ test("mergePortalSites includes linux, sw, and data direct SSO sites without dup
   const merged = mergePortalSites(dbOnlyPing9);
   assert.deepEqual(
     merged.map((s) => s.slug),
-    ["ping9-edu", "linux", "sw", "data"]
+    ["ping9-edu", "linux", "git-academy", "sw", "data"]
   );
   assert.equal(merged.find((s) => s.slug === "ping9-edu")?.url, "https://ping9.compazplay.com");
   assert.equal(
@@ -164,6 +164,7 @@ test("mergePortalSites includes linux, sw, and data direct SSO sites without dup
     "Ping9 Edu · 남극 기지"
   );
   assert.equal(merged.find((s) => s.slug === "linux")?.url, "https://linux.compazplay.com");
+  assert.equal(merged.find((s) => s.slug === "git-academy")?.url, "https://git.compazplay.com");
   assert.equal(merged.find((s) => s.slug === "sw")?.url, "https://sw.compazplay.com");
   assert.equal(merged.find((s) => s.slug === "data")?.url, "https://data.compazplay.com");
 

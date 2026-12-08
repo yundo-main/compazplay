@@ -31,7 +31,7 @@
 | **헥사리스 해** (인프라) | **컨테이너 자유항** (`docker`) | `예정` | — | `/admin/realms/docker` |
 | **헥사리스 해** (인프라) | **헬름스피어 군도** (`kubernetes`) | `예정` | — | `/admin/realms/kubernetes` |
 | **헥사리스 해** (인프라) | **스트라투스 고원** (`cloud`) | `예정` | — | `/admin/realms/cloud` |
-| **아스키아 해** (프론트엔드) | **북극 Git 보관소** (`git`) | `예정` | — | `/admin/realms/git` |
+| **아스키아 해** (프론트엔드) | **북극 Git 보관소** (`git`) | `정식 운영` | `apps/git` (`git.compazplay.com` · 6거점 SLG + `/north-pole` 테스트 UI) | `/admin/realms/git` |
 | **아스키아 해** (프론트엔드) | **히페리아 대륙** (`hyperia`) | `예정` | — | `/admin/realms/hyperia` |
 | **아스키아 해** (프론트엔드) | **컴포넨타 군도** (`componenta`) | `예정` | — | `/admin/realms/componenta` |
 | **불리아 해** (풀스택) | **청사진 군도** (`sweng`) | `운영 중` | `apps/sw` (`sw.compazplay.com`) | `/admin/realms/sweng` (6개 영지 숨김·권역 잠금·공지 게이트) |

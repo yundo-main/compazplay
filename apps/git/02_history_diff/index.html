@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · 항해일지 열람실 — log -p · rm --cached · .gitignore · .git 내부 구조 · 북극 Git 보관소</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/git-guide.css">
+</head>
+<body>
+
+<div class="cp-git-strip">
+  <div class="cp-git-strip-inner">
+    <div class="cp-git-breadcrumb">
+      <a class="cp-git-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-git-sep">/</span>
+      <a class="cp-git-map-link" href="../index.html">← 북극 Git 보관소 지도</a>
+      <span class="cp-git-sep">/</span>
+      <span class="cp-git-current">02 · 항해일지 열람실</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 02 · HISTORY, .GITIGNORE &amp; .GIT INTERNALS</div>
+  <h1>02 · 항해일지 열람실 — 이력 추적, 추적 해제(.gitignore) &amp; .git 해부</h1>
+  <p>커밋 간 변경 차이(diff)를 정밀하게 감사하고, <code>.gitignore</code>와 <code>git rm --cached</code>로 불필요한 산출물을 배제하며 <code>.git/</code> 내부 구조를 파악합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 커밋 이력과 줄 단위 차이(Diff) 조회</h2>
+    <p><code>git log --oneline -p</code>는 커밋을 한 줄 요약으로 압축하면서도 각 커밋에서 추가(<code>+</code>)·삭제(<code>-</code>)된 패치(Patch)를 함께 보여줍니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# 이력 및 변경 차이 확인</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost work-01]# echo "second line: compass log" &gt;&gt; test1.txt
+[root@localhost work-01]# git diff
+diff --git a/test1.txt b/test1.txt
+index 9f4d21a..c31e80b 100644
+--- a/test1.txt
++++ b/test1.txt
+@@ -1 +1,2 @@
+ hello git archive
++second line: compass log
+
+[root@localhost work-01]# git add test1.txt &amp;&amp; git commit -m "add compass log line"
+[main 4f8e91a] add compass log line
+ 1 file changed, 1 insertion(+)
+
+[root@localhost work-01]# git log --oneline -p -n 2
+4f8e91a (HEAD -&gt; main) add compass log line
+diff --git a/test1.txt b/test1.txt
+...
++second line: compass log
+a1b2c3d first commit: add test1.txt
+...
++hello git archive</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. .gitignore 패턴과 <code>git rm --cached</code> 추적 해제</h2>
+    <p>컴파일된 바이너리(<code>*.exe</code>), 비밀키(<code>.env</code>), 의존성 폴더(<code>node_modules/</code>)는 저장소에 올라가지 않도록 <code>.gitignore</code>에 등록합니다.</p>
+    <div class="callout warn">
+      <strong>주의:</strong> 이미 한 번 <code>git add</code> / <code>git commit</code>으로 추적 중인 파일은 <code>.gitignore</code>에 패턴을 추가해도 계속 추적됩니다. 반드시 <code>git rm --cached &lt;파일&gt;</code>로 인덱스 추적만 해제해야 합니다(로컬 작업 파일은 그대로 보존).
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# .gitignore &amp; rm --cached 실습</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost work-01]# touch app.exe debug.log
+[root@localhost work-01]# git add app.exe &amp;&amp; git commit -m "oops: tracked binary"
+
+# 1) 무시 규칙 파일 작성
+[root@localhost work-01]# cat &lt;&lt;'EOF' &gt; .gitignore
+*.exe
+*.log
+.env
+node_modules/
+EOF
+
+# 2) 로컬 파일은 남기고 스테이지(인덱스) 추적만 해제
+[root@localhost work-01]# git rm --cached app.exe
+rm 'app.exe'
+
+[root@localhost work-01]# ls -l app.exe
+-rw-r--r-- 1 root root 0 Dec  8 15:10 app.exe   # 로컬 파일 유지됨!
+
+[root@localhost work-01]# git add .gitignore
+[root@localhost work-01]# git commit -m "chore: ignore *.exe and untrack app.exe"</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. <code>.git/</code> 내부 디렉터리 구조 해부</h2>
+    <p><code>ls -la .git</code>을 열어보면 Git이 어떻게 초고속으로 모든 스냅샷과 브랜치를 관리하는지 한눈에 보입니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# .git 내부 확인</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost work-01]# ls -la .git
+HEAD          # 현재 체크아웃된 브랜치 포인터 (예: ref: refs/heads/main)
+config        # 이 저장소 전용 설정 (원격 URL, 브랜치 추적 정보)
+index         # 스테이징 영역(Staging Area) 바이너리 인덱스 파일
+objects/      # 모든 Blob(파일)·Tree(폴더)·Commit 객체가 SHA-1 해시로 압축 저장
+refs/         # heads/(로컬 브랜치), remotes/(원격 추적 브랜치), tags/ 포인터
+
+[root@localhost work-01]# cat .git/HEAD
+ref: refs/heads/main
+[root@localhost work-01]# cat .git/refs/heads/main
+4f8e91a9c23b10...</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. STAGE 02 핵심 명령어 요약표</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>명령어 / 경로</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>git log --oneline --graph --all</code></td><td>전체 브랜치 이력을 한 줄 그래프로 시각화</td></tr>
+          <tr><td><code>git log --oneline -p</code></td><td>커밋 요약과 줄 단위 패치(diff) 동시 출력</td></tr>
+          <tr><td><code>git diff</code> / <code>git diff --staged</code></td><td>작업트리 변경 / 스테이징된 변경 비교</td></tr>
+          <tr><td><code>git rm --cached &lt;파일&gt;</code></td><td>로컬 파일은 유지하고 Git 추적(index)만 해제</td></tr>
+          <tr><td><code>.git/HEAD</code>, <code>index</code>, <code>objects</code>, <code>refs</code></td><td>현재 포인터 · 스테이지 · 객체 DB · 브랜치 참조</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../01_init_stage/index.html">
+      <small>← PREV STAGE 01</small>
+      <strong>01 · 빙하 서고 입구</strong>
+    </a>
+    <a class="next" href="../03_rollback/index.html">
+      <small>NEXT STAGE 03 →</small>
+      <strong>03 · 시간의 빙벽 (revert · restore · reset)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

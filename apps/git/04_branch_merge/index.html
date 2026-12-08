@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · 쌍갈래 쇄빙 수로 — branch · switch/checkout · merge · 충돌 해결 · 북극 Git 보관소</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/git-guide.css">
+</head>
+<body>
+
+<div class="cp-git-strip">
+  <div class="cp-git-strip-inner">
+    <div class="cp-git-breadcrumb">
+      <a class="cp-git-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-git-sep">/</span>
+      <a class="cp-git-map-link" href="../index.html">← 북극 Git 보관소 지도</a>
+      <span class="cp-git-sep">/</span>
+      <span class="cp-git-current">04 · 쌍갈래 쇄빙 수로</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 04 · BRANCHING, MERGE &amp; CONFLICT RESOLUTION</div>
+  <h1>04 · 쌍갈래 쇄빙 수로 — 브랜치 격리(v1.1)와 병합 충돌 해결</h1>
+  <p>안정된 본선(<code>main</code>)을 보호하면서 <code>v1.1</code> 기능 브랜치로 독립 개발을 진행하고, Fast-Forward · 3-Way 병합과 충돌(Conflict) 해결까지 실습합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 브랜치 생성과 전환 (<code>switch</code> vs <code>checkout</code>)</h2>
+    <p>브랜치는 커밋을 가리키는 가벼운 포인터입니다. 새 기능을 개발할 때는 항상 본선(<code>main</code>)에서 분기해 작업합니다.</p>
+    <div class="callout brass">
+      <strong>풀리의 팁 · 현대 명령어 병기:</strong>
+      기존 <code>git checkout v1.1</code> / <code>git checkout -b v1.1</code>은 여전히 동작하지만, Git 2.23+에서는 브랜치 전환 전용 명령인 <strong><code>git switch v1.1</code></strong> / <strong><code>git switch -c v1.1</code></strong>을 사용하는 것이 명확합니다.
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# v1.1 브랜치 생성 및 격리 작업</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost work-01]# git branch v1.1
+[root@localhost work-01]# git branch
+* main
+  v1.1
+
+# 현대 표준: git switch v1.1  (구 문법: git checkout v1.1)
+[root@localhost work-01]# git switch v1.1
+Switched to branch 'v1.1'
+
+[root@localhost work-01]# echo "feature v1.1 module" &gt; feature.txt
+[root@localhost work-01]# git add feature.txt
+[root@localhost work-01]# git commit -m "feat(v1.1): add feature module"
+[v1.1 7d3a921] feat(v1.1): add feature module
+
+# main으로 돌아오면 feature.txt는 보이지 않음 (완벽한 격리!)
+[root@localhost work-01]# git switch main
+[root@localhost work-01]# ls
+test1.txt</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. Fast-Forward 병합 vs 3-Way 병합</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>병합 방식</th><th>발생 조건</th><th>결과</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Fast-Forward</strong></td><td>분기 이후 <code>main</code>에 새 커밋이 없을 때</td><td>별도 병합 커밋 없이 <code>main</code> 포인터만 앞으로 이동</td></tr>
+          <tr><td><strong>3-Way Merge</strong></td><td><code>main</code>과 <code>v1.1</code> 양쪽 모두 새 커밋이 쌓였을 때</td><td>공통 조상 + 양쪽 끝점을 비교해 새 병합 커밋(부모 2개) 생성</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# main에서 v1.1 병합 및 브랜치 정리</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost work-01]# git switch main
+[root@localhost work-01]# git merge v1.1
+Updating 4f8e91a..7d3a921
+Fast-forward
+ feature.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+# 병합 완료된 브랜치 삭제 (-d: 병합된 브랜치만 안전 삭제)
+[root@localhost work-01]# git branch -d v1.1
+Deleted branch v1.1 (was 7d3a921).</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 병합 충돌(Merge Conflict) 발생과 수동 해결 절차</h2>
+    <p>두 브랜치가 <strong>같은 파일의 같은 줄</strong>을 서로 다르게 수정했다면 Git이 자동으로 합치지 않고 충돌 마커를 표시합니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# 충돌 해결 4단계</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost work-01]# git merge v1.1
+Auto-merging config.txt
+CONFLICT (content): Merge conflict in config.txt
+Automatic merge failed; fix conflicts and then commit the result.
+
+# 1) 충돌 파일 열기 — 세 마커(&lt;&lt;&lt;&lt;&lt;&lt;&lt;, =======, &gt;&gt;&gt;&gt;&gt;&gt;&gt;) 확인
+[root@localhost work-01]# cat config.txt
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+timeout=30
+=======
+timeout=60
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; v1.1
+
+# 2) 최종 의도대로 정리 (마커 3줄을 반드시 모두 제거!)
+[root@localhost work-01]# echo "timeout=60" &gt; config.txt
+
+# 3) 해결된 파일을 스테이징하고 병합 커밋 완료
+[root@localhost work-01]# git add config.txt
+[root@localhost work-01]# git commit -m "merge: resolve config.txt timeout conflict"
+
+# (참고) 병합을 일단 취소하고 싶을 때:
+# [root@localhost work-01]# git merge --abort</code></pre>
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../03_rollback/index.html">
+      <small>← PREV STAGE 03</small>
+      <strong>03 · 시간의 빙벽</strong>
+    </a>
+    <a class="next" href="../05_github_remote/index.html">
+      <small>NEXT STAGE 05 →</small>
+      <strong>05 · 원격 교신 등대 (GitHub · fetch/pull/push · PR)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

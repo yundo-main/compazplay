@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · 원격 교신 등대 — GitHub 원격 저장소 · clone · fetch/pull/push · PR · 북극 Git 보관소</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/git-guide.css">
+</head>
+<body>
+
+<div class="cp-git-strip">
+  <div class="cp-git-strip-inner">
+    <div class="cp-git-breadcrumb">
+      <a class="cp-git-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-git-sep">/</span>
+      <a class="cp-git-map-link" href="../index.html">← 북극 Git 보관소 지도</a>
+      <span class="cp-git-sep">/</span>
+      <span class="cp-git-current">05 · 원격 교신 등대</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 05 · GITHUB REMOTE &amp; PULL REQUEST</div>
+  <h1>05 · 원격 교신 등대 — GitHub 원격 저장소 연동과 PR 협업</h1>
+  <p>로컬 저장소를 GitHub 원격 저장소(<code>origin</code>)와 연결하고, <code>clone</code> · <code>fetch</code> · <code>pull</code> · <code>push</code>와 Pull Request(PR) 기반 팀 협업 흐름을 완성합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 원격 저장소 복제(<code>clone</code>) vs 기존 로컬 연결(<code>remote add</code>)</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost ~]# 방법 A: 원격 저장소 전체 복제</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost ~]# git clone https://github.com/&lt;org&gt;/arctic-archive.git
+Cloning into 'arctic-archive'...
+[root@localhost ~]# cd arctic-archive
+[root@localhost arctic-archive]# git remote -v
+origin  https://github.com/&lt;org&gt;/arctic-archive.git (fetch)
+origin  https://github.com/&lt;org&gt;/arctic-archive.git (push)</code></pre>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# 방법 B: 기존 로컬 저장소를 GitHub에 최초 연결</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost work-01]# git branch -M main
+[root@localhost work-01]# git remote add origin https://github.com/&lt;org&gt;/work-01.git
+[root@localhost work-01]# git push -u origin main
+Enumerating objects: 9, done.
+branch 'main' set up to track 'origin/main'.</code></pre>
+    </div>
+    <div class="callout">
+      <strong><code>-u</code> (<code>--set-upstream</code>)의 의미:</strong> 최초 1회만 <code>git push -u origin main</code>으로 추적 관계를 묶어두면 이후부터는 <code>git push</code>, <code>git pull</code>만 입력해도 자동으로 <code>origin/main</code>과 동기화됩니다.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. <code>git fetch</code> vs <code>git pull</code> 차이</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>명령어</th><th>동작 방식</th><th>안전성 · 실무 권장 상황</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>git fetch origin</code></td><td>원격 커밋을 <code>origin/main</code>에만 내려받고 내 작업트리는 건드리지 않음</td><td><strong>가장 안전</strong> — <code>git log HEAD..origin/main</code>으로 먼저 확인 후 수동 병합</td></tr>
+          <tr><td><code>git pull origin main</code></td><td><code>git fetch</code> + <code>git merge origin/main</code>을 한 번에 실행</td><td>내 작업트리가 깨끗할 때 빠르게 최신화</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# fetch로 원격 변경 검토 후 병합</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost work-01]# git fetch origin
+[root@localhost work-01]# git log --oneline HEAD..origin/main
+8a2c411 feat: add lighthouse beacon monitor
+[root@localhost work-01]# git merge origin/main</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 기능 브랜치 Push와 Pull Request(PR) 협업 흐름</h2>
+    <p>팀 프로젝트에서는 <code>main</code>에 직접 push하지 않고, 기능 브랜치를 원격에 올린 뒤 GitHub <strong>Pull Request(PR)</strong>로 코드 리뷰와 CI 검사를 통과해 병합합니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# Feature Branch → Push → PR 흐름</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># 1) 최신 main에서 기능 브랜치 생성
+[root@localhost work-01]# git switch main &amp;&amp; git pull origin main
+[root@localhost work-01]# git switch -c feat/login-audit
+
+# 2) 수정 후 커밋 &amp; 원격 기능 브랜치에 push
+[root@localhost work-01]# git add . &amp;&amp; git commit -m "feat: add login audit log"
+[root@localhost work-01]# git push -u origin feat/login-audit
+
+# 3) GitHub 웹에서 Pull Request 생성 → 팀원 리뷰 승인 → Merge
+# 4) 병합 완료 후 로컬 최신화 및 작업 브랜치 삭제
+[root@localhost work-01]# git switch main &amp;&amp; git pull origin main
+[root@localhost work-01]# git branch -d feat/login-audit</code></pre>
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../04_branch_merge/index.html">
+      <small>← PREV STAGE 04</small>
+      <strong>04 · 쌍갈래 쇄빙 수로</strong>
+    </a>
+    <a class="next" href="../06_gitlab_ops/index.html">
+      <small>NEXT STAGE 06 →</small>
+      <strong>06 · 자체 보관소 요새 (GitLab Docker · PAT)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

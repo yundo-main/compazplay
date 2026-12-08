@@ -520,6 +520,20 @@ export const BUILTIN_SSO_SITES: PortalSite[] = [
     is_active: true,
   },
   {
+    id: "builtin-git-academy",
+    slug: "git-academy",
+    title: "북극 Git 보관소 · Git 아카데미",
+    description:
+      "커밋, 브랜치 전략, 병합·충돌 해결, PR 협업과 원격 동기화까지 버전 관리·협업 실전을 전략 대화형으로 익히는 북극 Git 아카데미입니다.",
+    url: "https://git.compazplay.com",
+    category: "course",
+    badge: "Git",
+    visibility: "authenticated",
+    auth_mode: "supabase_sso",
+    sort_order: 25,
+    is_active: true,
+  },
+  {
     id: "builtin-sw",
     slug: "sw",
     title: "SW 공학 아카데미 · 청사진 군도",

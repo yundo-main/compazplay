@@ -2349,6 +2349,16 @@ export function PortalDashboard({
                   </button>
                 )}
 
+                {selectedRealmState.realm.key === "git" && selectedRealmState.realm.directSiteUrl && (
+                  <Link
+                    href="/north-pole"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#7ee3ca]/45 bg-[#132c2b]/85 px-3 py-1.5 text-xs font-semibold text-[#b5f8e5] transition hover:border-[#7ee3ca]"
+                  >
+                    <Snowflake className="h-3.5 w-3.5 text-[#7ee3ca]" />
+                    <span>테스트 UI</span>
+                  </Link>
+                )}
+
                 {selectedRealmState.realm.directSiteUrl ? (
                   <a
                     href={selectedRealmState.realm.directSiteUrl}
@@ -2356,7 +2366,11 @@ export function PortalDashboard({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110"
                   >
-                    <span>{getRealmLaunchLabel(selectedRealmState.realm.key, selectedRealmState.realm.name)}</span>
+                    <span>
+                      {selectedRealmState.realm.key === "git"
+                        ? "북극 Git 보관소 입장"
+                        : getRealmLaunchLabel(selectedRealmState.realm.key, selectedRealmState.realm.name)}
+                    </span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 ) : selectedRealmState.realm.key === "git" ? (

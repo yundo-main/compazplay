@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · 자체 보관소 요새 — GitLab Docker 구축 · PAT 인증 · rm -rf ./.git 운영 · 북극 Git 보관소</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/git-guide.css">
+</head>
+<body>
+
+<div class="cp-git-strip">
+  <div class="cp-git-strip-inner">
+    <div class="cp-git-breadcrumb">
+      <a class="cp-git-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-git-sep">/</span>
+      <a class="cp-git-map-link" href="../index.html">← 북극 Git 보관소 지도</a>
+      <span class="cp-git-sep">/</span>
+      <span class="cp-git-current">06 · 자체 보관소 요새</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 06 · SELF-HOSTED GITLAB, PAT &amp; REPO OPERATIONS</div>
+  <h1>06 · 자체 보관소 요새 — GitLab Docker 구축, PAT 인증 &amp; 실전 운영</h1>
+  <p>폐쇄망·사내 서버에 Docker Compose로 GitLab CE를 직접 구축하고, Personal Access Token(PAT) 보안 인증과 <code>rm -rf ./.git</code> 재초기화 운영 절차를 익힙니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. Docker Compose로 사내 GitLab CE 구축</h2>
+    <p>사내 GitLab을 운영할 때는 <code>/etc/gitlab</code>(설정), <code>/var/log/gitlab</code>(로그), <code>/var/opt/gitlab</code>(저장소 데이터) 3대 디렉터리를 반드시 호스트 볼륨으로 마운트합니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>docker-compose.yml (GitLab CE Self-Hosted)</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>services:
+  gitlab:
+    image: gitlab/gitlab-ce:latest
+    container_name: gitlab-fortress
+    restart: always
+    hostname: 'gitlab.internal.local'
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://gitlab.internal.local:8080'
+        gitlab_rails['gitlab_shell_ssh_port'] = 2222
+    ports:
+      - '8080:8080'
+      - '8443:443'
+      - '2222:22'
+    volumes:
+      - '/srv/gitlab/config:/etc/gitlab'
+      - '/srv/gitlab/logs:/var/log/gitlab'
+      - '/srv/gitlab/data:/var/opt/gitlab'
+    shm_size: '256m'</code></pre>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost gitlab]# 기동 및 초기 root 비밀번호 확인</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost gitlab]# docker compose up -d
+[root@localhost gitlab]# docker ps
+CONTAINER ID   IMAGE                    STATUS                    NAMES
+a9f10c3e8211   gitlab/gitlab-ce:latest  Up 3 minutes (healthy)    gitlab-fortress
+
+# 초기 root 임시 비밀번호 조회 (24시간 후 자동 삭제되므로 로그인 즉시 변경!)
+[root@localhost gitlab]# docker exec -it gitlab-fortress grep 'Password:' /etc/gitlab/initial_root_password</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. Personal Access Token (PAT) 발급 및 HTTP Push 인증</h2>
+    <p>GitLab/GitHub 모두 계정 비밀번호 직접 입력 대신, <strong>만료일과 최소 권한 스코프(<code>read_repository</code>, <code>write_repository</code>)</strong>가 제한된 Personal Access Token(PAT) 인증을 표준으로 삼습니다.</p>
+    <ol>
+      <li>GitLab 우측 상단 프로필 → <strong>Preferences → Access Tokens</strong> 이동</li>
+      <li>Token name 입력, 만료일 지정, 권한은 필요한 최소 범위(<code>read_repository</code>, <code>write_repository</code>)만 체크</li>
+      <li>발급된 토큰(<code>glpat-xxxx...</code>)을 복사해 <code>git push</code> 시 비밀번호 프롬프트에 입력(또는 <code>git config --global credential.helper store</code> / OS 키체인 연동)</li>
+    </ol>
+    <div class="callout warn">
+      <strong>보안 주의:</strong> 토큰을 <code>http://user:glpat-xxxx@gitlab...</code> 형태로 <code>.git/config</code>에 평문 저장하거나 문서에 붙여넣지 마세요. 유출 시 즉시 GitLab에서 해당 토큰을 Revoke(폐기)해야 합니다.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 저장소 이관과 <code>rm -rf ./.git</code> 재초기화 실전</h2>
+    <p>기존 프로젝트를 사내 GitLab으로 옮길 때는 <strong>이력을 유지할지, 완전히 새로 시작할지</strong>에 따라 절차가 달라집니다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>시나리오</th><th>명령 절차</th><th>특징</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>이력 보존 이관 (권장)</strong></td><td><code>git remote set-url origin &lt;새 GitLab URL&gt;</code> → <code>git push -u origin --all</code></td><td>모든 커밋·브랜치·태그 이력을 그대로 보존</td></tr>
+          <tr><td><strong>완전 재초기화 (신규 출발)</strong></td><td>백업 확인 후 <code>rm -rf ./.git</code> → <code>git init -b main</code> → <code>git add .</code> → <code>git commit</code> → 새 <code>origin</code> 연결</td><td>테스트용 지저분한 이력이나 민감 파일 흔적을 모두 비우고 깨끗한 1번 커밋으로 시작</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# 로컬 저장소 완전 재초기화 후 GitLab Push</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># ⚠️ 주의: 기존 .git 이력이 영구 삭제되므로 반드시 백업 후 실행!
+[root@localhost work-01]# rm -rf ./.git
+[root@localhost work-01]# git init -b main
+[root@localhost work-01]# git add .
+[root@localhost work-01]# git commit -m "init: migrate clean project to internal GitLab"
+[root@localhost work-01]# git remote add origin http://gitlab.internal.local:8080/team/work-01.git
+[root@localhost work-01]# git push -u origin main</code></pre>
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../05_github_remote/index.html">
+      <small>← PREV STAGE 05</small>
+      <strong>05 · 원격 교신 등대</strong>
+    </a>
+    <a class="next" href="../index.html">
+      <small>COMPLETE · RETURN TO MAP →</small>
+      <strong>북극 Git 보관소 전략 지도로 복귀</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

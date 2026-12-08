@@ -349,6 +349,8 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     stageCertTitle: "Git 버전 관리 탐험 자격",
     offlineCertTitle: "컴파즈플레이 Git 협업 실전 공인인증",
     bookSpineColor: "#466375",
+    directSiteUrl: "https://git.compazplay.com",
+    directSiteLabel: "북극 Git 보관소",
   },
   network: {
     key: "network",

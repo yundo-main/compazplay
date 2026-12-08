@@ -224,6 +224,8 @@ importers:
 
   apps/data: {}
 
+  apps/git: {}
+
   apps/linux:
     dependencies:
       '@compazplay/registry':

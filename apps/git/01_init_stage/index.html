@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · 빙하 서고 입구 — DVCS · 3대 영역 · init/add/commit · 북극 Git 보관소</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/git-guide.css">
+</head>
+<body>
+
+<div class="cp-git-strip">
+  <div class="cp-git-strip-inner">
+    <div class="cp-git-breadcrumb">
+      <a class="cp-git-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-git-sep">/</span>
+      <a class="cp-git-map-link" href="../index.html">← 북극 Git 보관소 지도</a>
+      <span class="cp-git-sep">/</span>
+      <span class="cp-git-current">01 · 빙하 서고 입구</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 01 · INIT &amp; THREE TREES</div>
+  <h1>01 · 빙하 서고 입구 — Git 설치·설정과 3대 영역 첫 커밋</h1>
+  <p>분산 버전 관리(DVCS)의 원리와 작업트리 · 스테이지 · 로컬 저장소 3대 영역을 이해하고, Linux CLI 환경에서 첫 저장소 초기화와 커밋을 완수합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 왜 분산 버전 관리(DVCS)인가?</h2>
+    <p>중앙 집중식(CVCS, 예: SVN)은 중앙 서버가 멈추면 이력 조회와 커밋이 불가능하지만, <strong>Git(DVCS)</strong>은 각 개발자의 로컬 PC가 완전한 저장소 사본과 전체 이력을 보유합니다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>영역</th><th>영문명</th><th>역할</th><th>주요 전환 명령</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>작업트리</strong></td><td>Working Tree</td><td>실제 파일을 생성·수정하는 작업 폴더</td><td>편집기 / <code>echo</code> / <code>vi</code></td></tr>
+          <tr><td><strong>스테이지</strong></td><td>Staging Area (Index)</td><td>다음 커밋에 포함할 변경분만 선별해 올려두는 대기실</td><td><code>git add &lt;파일&gt;</code> / <code>git add .</code></td></tr>
+          <tr><td><strong>로컬 저장소</strong></td><td>Local Repository (<code>.git</code>)</td><td>커밋 스냅샷과 해시 이력이 영구 기록되는 서고</td><td><code>git commit -m "메시지"</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout brass">
+      <strong>브랑카 보관관의 노트 · 기본 브랜치 명칭 병기:</strong>
+      오래된 Linux 패키지(Git 2.27 이하)에서는 <code>git init</code> 시 기본 브랜치가 <code>master</code>로 생성되지만, 현대 실무와 GitHub/GitLab 표준은 <code>main</code>을 사용합니다. <code>git config --global init.defaultBranch main</code> 또는 <code>git init -b main</code>으로 통일하는 것을 권장합니다.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. Git 설치 및 전역 작성자 서명 설정</h2>
+    <p>모든 커밋에는 작성자 이름과 이메일이 영구 각인됩니다. 실습 전 반드시 <code>--global</code> 설정을 등록합니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>Linux (Rocky / CentOS / Ubuntu) CLI</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost ~]# dnf install -y git          # Ubuntu: sudo apt install -y git
+[root@localhost ~]# git --version
+git version 2.43.5
+
+[root@localhost ~]# git config --global user.name "branca"
+[root@localhost ~]# git config --global user.email "branca@compazplay.com"
+[root@localhost ~]# git config --global init.defaultBranch main
+[root@localhost ~]# git config --list
+user.name=branca
+user.email=branca@compazplay.com
+init.defaultbranch=main</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 첫 로컬 저장소 초기화와 3단계 커밋 실습</h2>
+    <p>작업 디렉터리 <code>work-01</code>을 만들고 <code>git init</code> → 파일 생성 → <code>git status</code> → <code>git add .</code> → <code>git commit</code> → <code>git log</code> 흐름을 순서대로 확인합니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# 실습 로그</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost ~]# mkdir -p ~/work-01 &amp;&amp; cd ~/work-01
+[root@localhost work-01]# git init
+Initialized empty Git repository in /root/work-01/.git/
+
+[root@localhost work-01]# echo "hello git archive" &gt; test1.txt
+[root@localhost work-01]# git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+        test1.txt
+
+[root@localhost work-01]# git add .
+[root@localhost work-01]# git status
+On branch main
+Changes to be committed:
+  (use "git rm --cached &lt;file&gt;..." to unstage)
+        new file:   test1.txt
+
+[root@localhost work-01]# git commit -m "first commit: add test1.txt"
+[main (root-commit) a1b2c3d] first commit: add test1.txt
+ 1 file changed, 1 insertion(+)
+ create mode 100644 test1.txt
+
+[root@localhost work-01]# git log
+commit a1b2c3d4e5f678901234567890abcdef12345678 (HEAD -&gt; main)
+Author: branca &lt;branca@compazplay.com&gt;
+Date:   Mon Dec 8 15:00:00 2026 +0900
+
+    first commit: add test1.txt</code></pre>
+    </div>
+    <div class="callout">
+      <strong>핵심 점검:</strong> <code>git status</code>에서 빨간색(Untracked / Modified)이 <code>git add</code> 후 초록색(Changes to be committed)으로 바뀌고, <code>git commit</code> 후 <code>working tree clean</code>이 되면 3대 영역이 완전히 동기화된 상태입니다.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. STAGE 01 핵심 명령어 요약표</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>명령어</th><th>기능</th><th>실무 팁</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>git config --global user.name "..."</code></td><td>전역 작성자 이름 설정</td><td><code>~/.gitconfig</code>에 저장됨</td></tr>
+          <tr><td><code>git init</code> / <code>git init -b main</code></td><td>현재 폴더를 Git 저장소로 초기화</td><td>숨김 폴더 <code>.git/</code> 생성</td></tr>
+          <tr><td><code>git status</code> (<code>-s</code>)</td><td>작업트리·스테이지 상태 확인</td><td>모든 작업 전후 습관처럼 실행</td></tr>
+          <tr><td><code>git add &lt;파일&gt;</code> / <code>git add .</code></td><td>변경분을 스테이지에 적재</td><td>불필요한 임시 파일이 섞이지 않게 주의</td></tr>
+          <tr><td><code>git commit -m "메시지"</code></td><td>스테이지 스냅샷을 로컬 저장소에 확정</td><td>변경 이유(Why)가 드러나게 간결히 작성</td></tr>
+          <tr><td><code>git log</code></td><td>커밋 해시·작성자·시각·메시지 조회</td><td><code>q</code> 키로 페이저 종료</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../index.html">
+      <small>← STRATEGY MAP</small>
+      <strong>북극 Git 보관소 전략 지도</strong>
+    </a>
+    <a class="next" href="../02_history_diff/index.html">
+      <small>NEXT STAGE 02 →</small>
+      <strong>02 · 항해일지 열람실 (log · .gitignore · .git)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>

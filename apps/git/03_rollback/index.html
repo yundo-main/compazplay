@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · 시간의 빙벽 — revert · restore · reset 3모드 비교 · 북극 Git 보관소</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/git-guide.css">
+</head>
+<body>
+
+<div class="cp-git-strip">
+  <div class="cp-git-strip-inner">
+    <div class="cp-git-breadcrumb">
+      <a class="cp-git-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-git-sep">/</span>
+      <a class="cp-git-map-link" href="../index.html">← 북극 Git 보관소 지도</a>
+      <span class="cp-git-sep">/</span>
+      <span class="cp-git-current">03 · 시간의 빙벽</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 03 · REVERT, RESTORE &amp; RESET</div>
+  <h1>03 · 시간의 빙벽 — 안전한 되돌리기(revert · restore · reset 3모드)</h1>
+  <p>변경이 어느 영역(작업트리·스테이지·로컬 커밋·원격 공유 커밋)에 있는지에 따라 가장 안전한 복구 명령을 선택하는 실전 매트릭스를 익힙니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. <code>git restore</code> — 아직 커밋하지 않은 변경 정리 (현대 표준)</h2>
+    <p>과거에는 <code>git checkout -- &lt;파일&gt;</code>과 <code>git reset HEAD &lt;파일&gt;</code>을 혼용했으나, Git 2.23+부터는 목적을 분리한 <strong><code>git restore</code></strong>가 표준입니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# restore 작업트리 · 스테이지 복원</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># 1) 작업트리에서 잘못 수정한 내용을 마지막 커밋 상태로 되돌리기
+[root@localhost work-01]# echo "wrong edit" &gt;&gt; test1.txt
+[root@localhost work-01]# git restore test1.txt
+
+# 2) git add로 스테이지에 올린 파일을 작업트리로 내리기 (파일 수정 내용은 유지)
+[root@localhost work-01]# echo "keep edit" &gt;&gt; test1.txt
+[root@localhost work-01]# git add test1.txt
+[root@localhost work-01]# git restore --staged test1.txt
+[root@localhost work-01]# git status -s
+ M test1.txt</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. <code>git revert</code> — 공용 브랜치 이력을 보존하는 안전한 취소</h2>
+    <p>이미 원격에 push되어 팀원과 공유된 커밋은 과거를 지우면 안 됩니다. <strong><code>git revert</code></strong>는 지정한 커밋의 변경을 정반대로 되돌리는 <strong>새로운 커밋</strong>을 쌓아 이력을 안전하게 보존합니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# git revert HEAD / &lt;hash&gt;</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>[root@localhost work-01]# echo "buggy line" &gt;&gt; test1.txt
+[root@localhost work-01]# git commit -am "feat: introduce bug"
+[main 9c7a120] feat: introduce bug
+
+# 직전 커밋(HEAD)을 상쇄하는 새 커밋 생성 (에디터 없이 기본 메시지: --no-edit)
+[root@localhost work-01]# git revert --no-edit HEAD
+[main e41b552] Revert "feat: introduce bug"
+ 1 file changed, 1 deletion(-)
+
+[root@localhost work-01]# git log --oneline -n 3
+e41b552 (HEAD -&gt; main) Revert "feat: introduce bug"
+9c7a120 feat: introduce bug
+4f8e91a add compass log line</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. <code>git reset</code> 3가지 모드 비교 (로컬 전용 커밋 되감기)</h2>
+    <p>아직 원격에 올리지 않은 로컬 커밋을 되감을 때 사용합니다. 옵션에 따라 3대 영역 중 어디까지 되돌리는지가 결정됩니다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>모드</th><th>HEAD(저장소)</th><th>Staging Area</th><th>Working Tree</th><th>주요 용도</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>--soft</code></td><td>이동</td><td>유지</td><td>유지</td><td>방금 한 커밋 메시지만 고치거나 여러 커밋을 하나로 합칠 때</td></tr>
+          <tr><td><code>--mixed</code> (기본)</td><td>이동</td><td>초기화</td><td>유지</td><td>스테이징 구성을 다시 선별해서 커밋하고 싶을 때</td></tr>
+          <tr><td><code>--hard</code></td><td>이동</td><td>초기화</td><td><strong>완전 삭제</strong></td><td>로컬 실험 변경을 흔적 없이 통째로 폐기할 때 (주의!)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>[root@localhost work-01]# reset 3모드 실습</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># 1) --soft: 커밋만 취소하고 변경분은 스테이지(초록색)에 유지
+[root@localhost work-01]# git reset --soft HEAD~1
+
+# 2) --mixed (기본값): 커밋 + 스테이지 취소, 파일 수정 내용은 작업트리에 유지
+[root@localhost work-01]# git reset HEAD~1
+
+# 3) --hard: 커밋 + 스테이지 + 작업트리 변경까지 모두 삭제
+[root@localhost work-01]# git reset --hard 4f8e91a
+
+# 4) 실수로 --hard 했을 때 최후의 구명줄: reflog로 이전 해시 복구
+[root@localhost work-01]# git reflog
+4f8e91a HEAD@{0}: reset: moving to 4f8e91a
+e41b552 HEAD@{1}: revert: Revert "feat: introduce bug"</code></pre>
+    </div>
+    <div class="callout warn">
+      <strong>황금률:</strong> 원격(GitHub/GitLab)에 이미 <code>push</code>된 공용 브랜치에서는 절대 <code>git reset --hard</code> + <code>push --force</code>를 쓰지 말고 <strong><code>git revert</code></strong>를 사용하세요.
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../02_history_diff/index.html">
+      <small>← PREV STAGE 02</small>
+      <strong>02 · 항해일지 열람실</strong>
+    </a>
+    <a class="next" href="../04_branch_merge/index.html">
+      <small>NEXT STAGE 04 →</small>
+      <strong>04 · 쌍갈래 쇄빙 수로 (branch · merge · 충돌)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/assets/compazplay-sso.js"></script>
+</body>
+</html>
