@@ -19,6 +19,7 @@ import { executeLine } from './engine/shell';
 import { EditorSession, Mission, ShellState } from './engine/types';
 import { writeFileAt } from './engine/vfs';
 import { useCompazplayAuth } from './hooks/useCompazplayAuth';
+import { fetchLinuxRealmPolicy, type SubdomainRealmPolicy } from './lib/realm-gate';
 import { CompassLogo } from './components/CompassLogo';
 import { PortalSsoGate } from './components/PortalSsoGate';
 import { CurriculumSidebar } from './components/CurriculumSidebar';
@@ -80,6 +81,29 @@ export function App() {
   });
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [logoutSaving, setLogoutSaving] = useState(false);
+  const [realmPolicy, setRealmPolicy] = useState<SubdomainRealmPolicy>({
+    accessible: true,
+    noticeBanner: null,
+    hiddenUnitKeys: [],
+  });
+
+  useEffect(() => {
+    let active = true;
+    void fetchLinuxRealmPolicy().then((policy) => {
+      if (active) setRealmPolicy(policy);
+    });
+    return () => {
+      active = false;
+    };
+  }, [auth.user?.id]);
+
+  const visibleChapters = useMemo(() => {
+    if (realmPolicy.hiddenUnitKeys.length === 0) return CURRICULUM;
+    const filtered = CURRICULUM.filter(
+      (ch) => !realmPolicy.hiddenUnitKeys.includes(ch.id),
+    );
+    return filtered.length > 0 ? filtered : CURRICULUM;
+  }, [realmPolicy.hiddenUnitKeys]);
 
   useEffect(() => {
     try {
@@ -318,12 +342,58 @@ export function App() {
     auth.status === 'unauthenticated' ||
     auth.status === 'misconfigured'
   ) {
+    if (!realmPolicy.accessible) {
     return (
+      <div className="min-h-screen bg-[#15100c] text-[#f5efe3] flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-[#d4a657]/50 bg-[#1e1712] p-6 text-center space-y-4 shadow-2xl">
+          <CompassLogo className="w-12 h-12 mx-auto" />
+          <h1 className="text-xl font-bold text-[#f0c97a]">
+            쉘리아 리눅스 권역이 현재 제한되어 있습니다
+          </h1>
+          <p className="text-xs leading-relaxed text-[#c9bba5]">
+            {realmPolicy.noticeBanner ||
+              '총괄 관리자에 의해 이 권역의 접근이 잠금 또는 지정 반 전용으로 설정되어 있습니다.'}
+          </p>
+          <a
+            href="https://www.compazplay.com"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#f0c97a] bg-[#8b5e24]/60 px-4 py-2 text-xs font-bold text-[#fffaf0]"
+          >
+            컴파즈 세계 지도로 돌아가기
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  return (
       <PortalSsoGate
         status={auth.status}
         portalUrl={auth.portalUrl}
         portalLoginUrl={auth.portalLoginUrl}
       />
+    );
+  }
+
+  if (!realmPolicy.accessible) {
+    return (
+      <div className="min-h-screen bg-[#15100c] text-[#f5efe3] flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-[#d4a657]/50 bg-[#1e1712] p-6 text-center space-y-4 shadow-2xl">
+          <CompassLogo className="w-12 h-12 mx-auto" />
+          <h1 className="text-xl font-bold text-[#f0c97a]">
+            쉘리아 리눅스 권역이 현재 제한되어 있습니다
+          </h1>
+          <p className="text-xs leading-relaxed text-[#c9bba5]">
+            {realmPolicy.noticeBanner ||
+              '총괄 관리자에 의해 이 권역의 접근이 잠금 또는 지정 반 전용으로 설정되어 있습니다.'}
+          </p>
+          <a
+            href="https://www.compazplay.com"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#f0c97a] bg-[#8b5e24]/60 px-4 py-2 text-xs font-bold text-[#fffaf0]"
+          >
+            컴파즈 세계 지도로 돌아가기
+          </a>
+        </div>
+      </div>
     );
   }
 
@@ -379,7 +449,30 @@ export function App() {
           ].map((item) => {
             const Icon = item.icon;
             const active = mode === item.id;
-            return (
+            if (!realmPolicy.accessible) {
+    return (
+      <div className="min-h-screen bg-[#15100c] text-[#f5efe3] flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-[#d4a657]/50 bg-[#1e1712] p-6 text-center space-y-4 shadow-2xl">
+          <CompassLogo className="w-12 h-12 mx-auto" />
+          <h1 className="text-xl font-bold text-[#f0c97a]">
+            쉘리아 리눅스 권역이 현재 제한되어 있습니다
+          </h1>
+          <p className="text-xs leading-relaxed text-[#c9bba5]">
+            {realmPolicy.noticeBanner ||
+              '총괄 관리자에 의해 이 권역의 접근이 잠금 또는 지정 반 전용으로 설정되어 있습니다.'}
+          </p>
+          <a
+            href="https://www.compazplay.com"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#f0c97a] bg-[#8b5e24]/60 px-4 py-2 text-xs font-bold text-[#fffaf0]"
+          >
+            컴파즈 세계 지도로 돌아가기
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  return (
               <button
                 key={item.id}
                 type="button"
@@ -496,7 +589,7 @@ export function App() {
             {/* Desktop Sidebar */}
             <div className="hidden h-full w-64 shrink-0 lg:block">
               <CurriculumSidebar
-                chapters={CURRICULUM}
+                chapters={visibleChapters}
                 activeMissionId={activeMission.id}
                 completedIds={completedIds}
                 onSelectMission={loadMission}
@@ -509,7 +602,7 @@ export function App() {
               <div className="fixed inset-0 z-40 flex lg:hidden">
                 <div className="h-full w-72 shadow-xl">
                   <CurriculumSidebar
-                    chapters={CURRICULUM}
+                    chapters={visibleChapters}
                     activeMissionId={activeMission.id}
                     completedIds={completedIds}
                     onSelectMission={loadMission}
@@ -618,7 +711,7 @@ export function App() {
         {mode === 'tools' && (
           <div className="h-full overflow-y-auto">
             <VisualToolsView
-              chapters={CURRICULUM}
+              chapters={visibleChapters}
               completedIds={completedIds}
               activeChapterId={activeChapter.id}
               onSelectMission={loadMission}

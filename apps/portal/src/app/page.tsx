@@ -10,6 +10,7 @@ import {
   mergePortalSites,
   type PortalSite,
 } from "@/lib/portal-types";
+import { loadEffectiveRealmManifest } from "@/lib/realm-control-server";
 import { loadStudentExplorerData } from "@/lib/roadmap-server";
 import type { StudentRoadmapBundle } from "@/lib/roadmap-types";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -66,20 +67,24 @@ export default async function HomePage() {
     supabase.rpc("is_teacher"),
   ]);
 
-  const explorerData = await loadStudentExplorerData(supabase, user.id);
+  const canStaff = Boolean(adminFlag) || Boolean(teacherFlag);
+  const userTestMode = canStaff && isUserTestMode;
+
+  const [explorerData, realmManifest] = await Promise.all([
+    loadStudentExplorerData(supabase, user.id),
+    loadEffectiveRealmManifest(supabase, null, userTestMode),
+  ]);
   const bundles: StudentRoadmapBundle[] = explorerData.bundles;
   const certifications: PortalCertification[] = explorerData.certifications;
 
   const sites = mergePortalSites((sitesData ?? []) as PortalSite[]);
-
-  const canStaff = Boolean(adminFlag) || Boolean(teacherFlag);
-  const userTestMode = canStaff && isUserTestMode;
 
   return (
     <PortalDashboard
       sites={sites}
       initialBundles={bundles}
       initialCertifications={certifications}
+      realmManifest={realmManifest}
       userEmail={user.email ?? "explorer"}
       isAdmin={userTestMode ? false : Boolean(adminFlag)}
       isTeacher={userTestMode ? false : Boolean(teacherFlag)}

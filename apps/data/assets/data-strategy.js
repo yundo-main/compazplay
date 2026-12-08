@@ -715,3 +715,46 @@ window.addEventListener("keydown", (ev) => {
 });
 
 renderAll();
+
+// 통합 관리자 전 권역 콘텐츠 통제 게이트 연동
+(async function applyDataRealmControlGate() {
+  try {
+    const res = await fetch("https://www.compazplay.com/api/realms/manifest?realm=data", {
+      credentials: "include",
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.accessible === false) {
+      const overlay = document.createElement("div");
+      overlay.style.cssText =
+        "position:fixed;inset:0;z-index:9999;background:rgba(15,11,8,0.95);color:#f5efe3;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;";
+      overlay.innerHTML = `<div style="max-width:420px;border:1px solid rgba(212,166,87,0.5);background:#1e1712;border-radius:16px;padding:24px;">
+        <h2 style="color:#f0c97a;font-size:18px;margin:0 0 8px;">메트리카 평원 권역이 현재 제한되어 있습니다</h2>
+        <p style="color:#c9bba5;font-size:13px;line-height:1.6;margin:0 0 16px;">${escapeHtml(
+          data.noticeBanner || "총괄 관리자에 의해 이 권역의 접근이 잠금 또는 지정 반 전용으로 설정되어 있습니다.",
+        )}</p>
+        <a href="https://www.compazplay.com" style="display:inline-block;padding:8px 16px;border-radius:10px;border:1px solid #f0c97a;background:#8b5e24;color:#fffaf0;font-weight:700;font-size:12px;text-decoration:none;">컴파즈 세계 지도로 돌아가기</a>
+      </div>`;
+      document.body.appendChild(overlay);
+      return;
+    }
+    if (Array.isArray(data?.hiddenUnitKeys) && data.hiddenUnitKeys.length > 0) {
+      const hidden = new Set(data.hiddenUnitKeys);
+      const css = [...hidden]
+        .map((k) => `[data-territory="${k}"], [data-territory-id="${k}"] { display: none !important; }`)
+        .join("\n");
+      const style = document.createElement("style");
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+    if (data?.noticeBanner) {
+      const bar = document.createElement("div");
+      bar.style.cssText =
+        "position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:60;background:rgba(51,35,18,0.95);border:1px solid rgba(240,201,122,0.6);color:#ffe8b3;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;";
+      bar.textContent = `공지: ${data.noticeBanner}`;
+      document.body.appendChild(bar);
+    }
+  } catch {
+    // Fallback-first: ignore network errors when offline
+  }
+})();

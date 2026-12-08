@@ -23,7 +23,6 @@ import {
   EMPTY_NEARFIELD_STATE,
   loadNearfieldState,
   NEARFIELD_SPOTS,
-  PYTHONIA_MISSIONS,
   runNearfieldTerminalCommand,
   saveNearfieldState,
   type NearfieldProgressState,
@@ -32,13 +31,25 @@ import {
   type RecommendedTrackKey,
 } from "@/lib/nearfield-expedition";
 
+import {
+  resolveNearfieldContent,
+  type EffectiveRealmManifest,
+} from "@/lib/realm-control";
+
 interface NearfieldExpeditionClientProps {
   userEmail: string;
+  manifest?: EffectiveRealmManifest | null;
 }
 
 const WALK_PATH_POINTS = "M 28 49 Q 23 35 24 21 Q 38 22 53 29 Q 61 31 68 36 Q 73 45 76 56";
 
-export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClientProps) {
+export function NearfieldExpeditionClient({
+  userEmail,
+  manifest = null,
+}: NearfieldExpeditionClientProps) {
+  const resolved = resolveNearfieldContent(manifest);
+  const spots = resolved.spots;
+  const pythonMissions = resolved.pythonMissions;
   const displayName = userEmail.includes("@") ? userEmail.split("@")[0] : userEmail || "탐험가";
 
   const [progress, setProgress] = useState<NearfieldProgressState>(EMPTY_NEARFIELD_STATE);
@@ -139,7 +150,9 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
       const nextMissions = prevMissions.includes(missionId)
         ? prevMissions
         : [...prevMissions, missionId];
-      const allPythonDone = PYTHONIA_MISSIONS.every((m) => nextMissions.includes(m.id));
+      const allPythonDone =
+        pythonMissions.length > 0 &&
+        pythonMissions.every((m) => nextMissions.includes(m.id));
       const hadPythonia = prev.completedSpots.includes("pythonia");
       const nextSpots =
         allPythonDone && !hadPythonia
@@ -165,9 +178,11 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
     }
   }
 
-  const activeSpot = NEARFIELD_SPOTS.find((s) => s.id === activeSpotId) ?? NEARFIELD_SPOTS[0]!;
-  const completedCount = progress.completedSpots.length;
-  const totalSpotCount = NEARFIELD_SPOTS.length;
+  const activeSpot = spots.find((s) => s.id === activeSpotId) ?? spots[0]!;
+  const completedCount = progress.completedSpots.filter((id) =>
+    spots.some((s) => s.id === id),
+  ).length;
+  const totalSpotCount = spots.length;
   const allCleared = completedCount >= totalSpotCount;
   const recommendation = progress.recommendedTrack
     ? CONTINENT_RECOMMENDATIONS[progress.recommendedTrack]
@@ -180,8 +195,32 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
   const isPierDone = progress.completedSpots.includes("dawn-pier");
 
   const nextSpot =
-    NEARFIELD_SPOTS.find((s) => !progress.completedSpots.includes(s.id)) ??
-    NEARFIELD_SPOTS[totalSpotCount - 1]!;
+    spots.find((s) => !progress.completedSpots.includes(s.id)) ??
+    spots[totalSpotCount - 1]!;
+
+  if (!resolved.accessible) {
+    return (
+      <main className="min-h-screen bg-[#15100c] text-[#f5efe3] flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-[#d4a657]/50 bg-[#1e1712] p-6 text-center space-y-4 shadow-2xl">
+          <CompassLogo className="w-12 h-12 mx-auto" />
+          <h1 className="font-display text-xl font-bold text-[#f0c97a]">
+            근교 답사 권역이 현재 제한되어 있습니다
+          </h1>
+          <p className="text-xs leading-relaxed text-[#c9bba5]">
+            {resolved.noticeBanner ||
+              "총괄 관리자에 의해 이 권역의 접근이 잠금 또는 지정 반 전용으로 설정되어 있습니다."}
+          </p>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#f0c97a] bg-[#8b5e24]/60 px-4 py-2 text-xs font-bold text-[#fffaf0]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>컴파즈 세계 지도로 돌아가기</span>
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="portal-slg-stage" aria-label="컴파즈 세계 · 1단계 근교 답사 (육상 탐험)">
@@ -209,8 +248,8 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
           />
         </svg>
 
-        {/* 4 Walkable Overland Checkpoints */}
-        {NEARFIELD_SPOTS.map((spot) => {
+        {/* Walkable Overland Checkpoints */}
+        {spots.map((spot) => {
           const done = progress.completedSpots.includes(spot.id);
           const isActive = activeSpotId === spot.id;
           return (
@@ -389,7 +428,7 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
 
         <div className="portal-slg-scroll max-h-[290px] overflow-y-auto p-2 flex flex-col gap-1.5">
           {rightTab === "spots"
-            ? NEARFIELD_SPOTS.map((spot) => {
+            ? spots.map((spot) => {
                 const done = progress.completedSpots.includes(spot.id);
                 const active = activeSpotId === spot.id;
                 return (
@@ -426,7 +465,7 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
                   </button>
                 );
               })
-            : NEARFIELD_SPOTS.map((spot) => {
+            : spots.map((spot) => {
                 const earned = progress.completedSpots.includes(spot.id);
                 return (
                   <div
@@ -498,6 +537,12 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
                 </button>
               </div>
             </div>
+
+            {resolved.noticeBanner && (
+              <div className="rounded-lg border border-[#f0c97a]/45 bg-[#332312]/70 px-3 py-1.5 text-[11.5px] font-semibold text-[#ffe8b3]">
+                공지: {resolved.noticeBanner}
+              </div>
+            )}
 
             <div>
               <h1 className="font-display text-base sm:text-lg font-bold text-[#fdf7ea]">
@@ -717,6 +762,7 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
 
             {activeSpotId === "pythonia" && (
               <PythoniaWorkbench
+                missions={pythonMissions}
                 completedMissions={progress.completedPythonMissions ?? []}
                 onMissionPassed={markPythonMissionPassed}
               />
@@ -799,7 +845,7 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
                   <button
                     type="button"
                     onClick={() => {
-                      const next = NEARFIELD_SPOTS[activeSpot.order];
+                      const next = spots[activeSpot.order];
                       if (next) setActiveSpotId(next.id);
                     }}
                     className="inline-flex items-center gap-1 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-3.5 py-1 text-xs font-bold text-[#fffaf0] hover:brightness-110 cursor-pointer"
@@ -837,7 +883,7 @@ export function NearfieldExpeditionClient({ userEmail }: NearfieldExpeditionClie
           </Link>
 
           <div className="flex items-center gap-1 rounded-xl border border-[#d4a657]/40 bg-[#120d0a]/94 p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md">
-            {NEARFIELD_SPOTS.map((spot) => {
+            {spots.map((spot) => {
               const active = activeSpotId === spot.id;
               const done = progress.completedSpots.includes(spot.id);
               return (

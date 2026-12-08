@@ -11,9 +11,9 @@ import {
   Terminal,
 } from "lucide-react";
 import {
-  evaluatePythonMission,
   PYTHONIA_MISSIONS,
   PYTHONIA_PLAYGROUND_STARTER,
+  type PythoniaMission,
   type PythonMissionId,
 } from "@/lib/nearfield-expedition";
 import {
@@ -22,23 +22,28 @@ import {
   type PythonRunResult,
 } from "@/lib/pyodide-runner";
 
-type TabId = PythonMissionId | "playground";
+type TabId = string;
 
 interface PythoniaWorkbenchProps {
+  missions?: readonly PythoniaMission[];
   completedMissions: readonly PythonMissionId[];
   onMissionPassed: (missionId: PythonMissionId) => void;
 }
 
 export function PythoniaWorkbench({
+  missions = PYTHONIA_MISSIONS,
   completedMissions,
   onMissionPassed,
 }: PythoniaWorkbenchProps) {
-  const [activeTab, setActiveTab] = useState<TabId>("m1-hello");
-  const [codeByTab, setCodeByTab] = useState<Record<TabId, string>>({
-    "m1-hello": PYTHONIA_MISSIONS[0]!.starterCode,
-    "m2-sum": PYTHONIA_MISSIONS[1]!.starterCode,
-    "m3-filter": PYTHONIA_MISSIONS[2]!.starterCode,
-    playground: PYTHONIA_PLAYGROUND_STARTER,
+  const [activeTab, setActiveTab] = useState<TabId>(missions[0]?.id ?? "playground");
+  const [codeByTab, setCodeByTab] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = {
+      playground: PYTHONIA_PLAYGROUND_STARTER,
+    };
+    for (const m of missions) {
+      init[m.id] = m.starterCode;
+    }
+    return init;
   });
   const [showHint, setShowHint] = useState(false);
   const [running, setRunning] = useState(false);
@@ -52,8 +57,12 @@ export function PythoniaWorkbench({
   const activeMission =
     activeTab === "playground"
       ? null
-      : PYTHONIA_MISSIONS.find((m) => m.id === activeTab) ?? PYTHONIA_MISSIONS[0]!;
-  const currentCode = codeByTab[activeTab];
+      : missions.find((m) => m.id === activeTab) ?? missions[0] ?? null;
+  const currentCode =
+    codeByTab[activeTab] ??
+    (activeTab === "playground"
+      ? PYTHONIA_PLAYGROUND_STARTER
+      : activeMission?.starterCode ?? "");
 
   function handleSelectTab(tab: TabId) {
     setActiveTab(tab);
@@ -91,9 +100,19 @@ export function PythoniaWorkbench({
       setRunResult(result);
 
       if (activeMission) {
-        const graded = evaluatePythonMission(activeMission.id, result.stdout, result.ok);
-        setGradeFeedback(graded);
-        if (graded.passed) {
+        const normalized = result.stdout.trim().replace(/\r\n/g, "\n");
+        const lines = normalized.split("\n").map((line) => line.trim());
+        const expected = activeMission.expectedOutput.trim();
+        const passed =
+          result.ok &&
+          (normalized === expected || lines[lines.length - 1] === expected);
+        const feedback = !result.ok
+          ? "실행 중 오류가 발생했습니다. 아래 오류 메시지를 확인해 보세요."
+          : passed
+            ? `실습 통과! 기대 출력(${expected})과 정확히 일치합니다.`
+            : `출력 결과가 기대값(${expected})과 다릅니다. 현재 출력: ${normalized || "(없음)"}`;
+        setGradeFeedback({ passed, feedback });
+        if (passed) {
           onMissionPassed(activeMission.id);
         }
       }
@@ -127,7 +146,7 @@ export function PythoniaWorkbench({
       {/* Top Bar: Mission Tabs + Runtime Status */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-1">
-          {PYTHONIA_MISSIONS.map((mission) => {
+          {missions.map((mission) => {
             const done = completedMissions.includes(mission.id);
             const active = activeTab === mission.id;
             return (

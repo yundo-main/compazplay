@@ -84,12 +84,14 @@ import {
   type StepStatus,
   type StudentRoadmapBundle,
 } from "@/lib/roadmap-types";
+import type { EffectiveRealmManifest } from "@/lib/realm-control";
 import { disableUserTestMode } from "@/lib/view-mode";
 
 interface PortalDashboardProps {
   sites: PortalSite[];
   initialBundles: StudentRoadmapBundle[];
   initialCertifications?: PortalCertification[];
+  realmManifest?: EffectiveRealmManifest | null;
   userEmail: string;
   isAdmin: boolean;
   isTeacher?: boolean;
@@ -234,6 +236,7 @@ export function PortalDashboard({
   sites,
   initialBundles,
   initialCertifications = [],
+  realmManifest = null,
   userEmail,
   isAdmin,
   isTeacher = false,
@@ -445,10 +448,41 @@ export function PortalDashboard({
   const activeBundle =
     bundles.find((b) => b.assignment.id === selectedId) ?? bundles[0] ?? null;
 
-  const realmStates = useMemo(
-    () => computeWorldRealmStates(bundles, certifications, licensedRealms),
-    [bundles, certifications, licensedRealms]
-  );
+  const realmConfigByKey = useMemo(() => {
+    const map = new Map<string, EffectiveRealmManifest["realms"][number]>();
+    for (const row of realmManifest?.realms ?? []) {
+      map.set(row.realm_key, row);
+    }
+    return map;
+  }, [realmManifest]);
+
+  const realmStates = useMemo(() => {
+    const base = computeWorldRealmStates(bundles, certifications, licensedRealms);
+    if (realmConfigByKey.size === 0) return base;
+    return base
+      .filter((st) => {
+        const cfg = realmConfigByKey.get(st.realm.key);
+        if (!cfg) return true;
+        return !(cfg.status === "hidden" && !cfg.effective_accessible);
+      })
+      .map((st) => {
+        const cfg = realmConfigByKey.get(st.realm.key);
+        if (!cfg) return st;
+        const accessible =
+          cfg.effective_accessible ?? (cfg.status === "open" || cfg.status === "beta");
+        return {
+          ...st,
+          realm: {
+            ...st.realm,
+            name: cfg.display_name || st.realm.name,
+            subject: cfg.subtitle || st.realm.subject,
+            directSiteUrl: accessible
+              ? cfg.direct_site_url || st.realm.directSiteUrl
+              : undefined,
+          },
+        };
+      });
+  }, [bundles, certifications, licensedRealms, realmConfigByKey]);
 
   const studySummary = useMemo(
     () => computeStudySummary(bundles, certifications, licensedRealms),
@@ -582,7 +616,8 @@ export function PortalDashboard({
     if (matching) {
       setActiveModal("roadmap");
     } else {
-      const directUrl = EXPLORER_REALMS[realmKey].directSiteUrl;
+      const directUrl =
+        realmStates.find((st) => st.realm.key === realmKey)?.realm.directSiteUrl;
       if (directUrl && typeof window !== "undefined") {
         window.open(directUrl, "_blank", "noopener,noreferrer");
       }
