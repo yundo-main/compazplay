@@ -55,7 +55,6 @@ import { ExplorerStudyView } from "@/components/explorer-study-view";
 import { LogoutConfirmButton } from "@/components/logout-confirm-button";
 import { PortalIntroOverlay } from "@/components/portal-intro-overlay";
 import { PortalLeftGlobe } from "@/components/portal-left-globe";
-import { PortalMainGlobe } from "@/components/portal-main-globe";
 import { RekcahVoyageModal } from "@/components/rekcah-voyage-modal";
 import { RoadmapVoyageMap } from "@/components/roadmap-voyage-map";
 import { RoadmapWorldMap } from "@/components/roadmap-world-map";
@@ -111,7 +110,7 @@ interface PortalDashboardProps {
 
 type ModalKind = null | "hq" | "shelter" | "guilds" | "ranking" | "globe" | "study" | "sites" | "roadmap";
 type RightPanelTab = "open" | "realms";
-type MapViewMode = "starsea" | "globe3d" | "atlas2d";
+type MapViewMode = "starsea" | "atlas2d";
 
 function getRealmLaunchLabel(realmKey: RealmKey, realmName: string): string {
   return `${realmName} ${getRealmLandform(realmKey).travelVerb}`;
@@ -290,10 +289,6 @@ const NEARFIELD_RING_BADGES = [
   { id: "pythonia", label: "피토니아 공방 (Python)", dx: 0, dy: 9.5 },
 ] as const;
 
-const REALM_SHORT_LABELS: Record<RealmKey, string> = Object.fromEntries(
-  (Object.keys(REALM_MAP_COORDS) as RealmKey[]).map((k) => [k, REALM_MAP_COORDS[k].shortLabel])
-) as Record<RealmKey, string>;
-
 const REALM_BRIEFINGS: Record<RealmKey, { headline: string; body: string }> = {
   network: {
     headline: "남극 Ping9 기지 · 네트워크 패킷 실전 연구소",
@@ -413,8 +408,13 @@ export function PortalDashboard({
     setNearfieldDoneCount(loadNearfieldState().completedSpots.length);
     try {
       const savedView = window.localStorage.getItem(MAP_VIEW_STORAGE_KEY);
-      if (savedView === "atlas2d" || savedView === "globe3d" || savedView === "starsea") {
-        setMapViewMode(savedView);
+      if (savedView === "atlas2d") {
+        setMapViewMode("atlas2d");
+      } else if (savedView === "starsea" || savedView === "globe3d") {
+        setMapViewMode("starsea");
+        if (savedView === "globe3d") {
+          window.localStorage.setItem(MAP_VIEW_STORAGE_KEY, "starsea");
+        }
       }
       const savedOpenOnly = window.localStorage.getItem(OPEN_ONLY_STORAGE_KEY);
       if (savedOpenOnly === "true") {
@@ -770,18 +770,6 @@ export function PortalDashboard({
     }
   }
 
-  function handleSwitchTo2D(targetRealm?: RealmKey) {
-    const key = targetRealm ?? selectedRealmKey;
-    handleSelectRealm(key, true);
-    handleSetMapViewMode("atlas2d");
-    const pt = REALM_MAP_COORDS[key];
-    if (pt) {
-      window.setTimeout(() => {
-        focusMapPoint(pt.x, pt.y, 1.55);
-      }, 40);
-    }
-  }
-
   const selectedRealmState =
     realmStates.find((r) => r.realm.key === selectedRealmKey) ?? realmStates[0];
   const selectedBriefing = REALM_BRIEFINGS[selectedRealmKey];
@@ -958,10 +946,10 @@ export function PortalDashboard({
           </button>
         </div>
       )}
-      {/* 1. Full-Bleed Main World Canvas: Star Sea Map / 3D Globe / 2D Strategic Atlas */}
+      {/* 1. Full-Bleed Main World Canvas: Star Sea Atlas / 2D Earth Atlas */}
       {mapViewMode === "starsea" ? (
         <section
-          className="absolute inset-0 overflow-y-auto bg-[#0a0f14] pt-[112px] pb-[88px] px-3 sm:px-6 flex flex-col items-center"
+          className="absolute inset-0 overflow-y-auto bg-[#0d1b24] pt-[112px] pb-[88px] px-3 sm:px-6 flex flex-col items-center"
           aria-label="컴파즈 성해 지도"
         >
           <div className="w-full max-w-5xl my-auto">
@@ -990,7 +978,7 @@ export function PortalDashboard({
                 }
               }}
               onOpenShelter={() => router.push("/shelter")}
-              onOpenEarthGlobe={() => handleSetMapViewMode("globe3d")}
+              onOpenEarthMap={() => handleSetMapViewMode("atlas2d")}
               onOpenVoyage={(planetKey) => {
                 const validKeys: readonly string[] = [
                   "secura",
@@ -1009,29 +997,6 @@ export function PortalDashboard({
               }}
             />
           </div>
-        </section>
-      ) : mapViewMode === "globe3d" ? (
-        <section
-          className="absolute inset-0 overflow-hidden bg-[#0a0d12]"
-          aria-label="compazplay 지구 3D 지구본"
-        >
-          <PortalMainGlobe
-            realmStates={displayedRealmStates}
-            selectedRealmKey={selectedRealmKey}
-            selectedRegion={earthOnlyMode ? "all" : selectedRegion}
-            shortLabels={REALM_SHORT_LABELS}
-            earthOnly={earthOnlyMode}
-            onSelectRealm={(key) => handleSelectRealm(key, true)}
-            onOpenAstrolabe={() => setActiveModal("hq")}
-            onOpenShelter={() => router.push("/shelter")}
-            onOpenLanglia={() => router.push("/langlia")}
-            onOpenStarSea={() => handleSetMapViewMode("starsea")}
-            onOpenVoyage={() => {
-              setVoyagePlanetKey(null);
-              setVoyageModalOpen(true);
-            }}
-            onSwitchTo2D={handleSwitchTo2D}
-          />
         </section>
       ) : (
       <section
@@ -1755,7 +1720,7 @@ export function PortalDashboard({
       </section>
       )}
 
-      {/* Map View Mode Toggle (성해 지도 ⇄ 지구 3D ⇄ 지구 2D) + 지구만 보기/전체 16대륙 토글 + 6대 길드 행성 권역 필터 */}
+      {/* Map View Mode Toggle (성해 지도 ⇄ 지구 지도) + 지구만 보기/전체 16대륙 토글 + 6대 길드 행성 권역 필터 */}
       <div
         className="absolute left-1/2 top-[60px] z-25 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-2 max-w-[calc(100vw-24px)] pointer-events-none"
         aria-label="지도 뷰 모드 및 권역 필터"
@@ -1763,11 +1728,12 @@ export function PortalDashboard({
         <div
           className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
           role="group"
-          aria-label="성해 지도 / 지구 3D / 지구 2D 전환"
+          aria-label="성해 지도 / 지구 지도 전환"
         >
           <button
             type="button"
             onClick={() => handleSetMapViewMode("starsea")}
+            aria-pressed={mapViewMode === "starsea"}
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
               mapViewMode === "starsea"
                 ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
@@ -1779,19 +1745,8 @@ export function PortalDashboard({
           </button>
           <button
             type="button"
-            onClick={() => handleSetMapViewMode("globe3d")}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
-              mapViewMode === "globe3d"
-                ? "bg-[#48a894]/30 text-[#dffff7] border border-[#7ee3ca]/70"
-                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
-            }`}
-          >
-            <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
-            <span>지구 3D</span>
-          </button>
-          <button
-            type="button"
             onClick={() => handleSetMapViewMode("atlas2d")}
+            aria-pressed={mapViewMode === "atlas2d"}
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
               mapViewMode === "atlas2d"
                 ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
@@ -1799,7 +1754,7 @@ export function PortalDashboard({
             }`}
           >
             <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
-            <span>지구 2D</span>
+            <span>지구 지도</span>
           </button>
         </div>
 
@@ -2123,7 +2078,7 @@ export function PortalDashboard({
         </div>
       </header>
 
-      {/* 2.5 Left Interactive 3D Globe Widget (shown alongside 2D Atlas; clicking expand switches to 3D Globe view) */}
+      {/* 2.5 Left Interactive 2D Astrolabe Mini-Atlas Widget */}
       {mapViewMode === "atlas2d" && (
         <PortalLeftGlobe
           realmStates={displayedRealmStates}
@@ -2131,10 +2086,26 @@ export function PortalDashboard({
           selectedRegion={earthOnlyMode ? "all" : selectedRegion}
           earthOnly={earthOnlyMode}
           onSelectRealm={(key) => handleSelectRealm(key, true)}
-          onOpenFullGlobe={() => handleSetMapViewMode("globe3d")}
+          onOpenFullGlobe={() => setActiveModal("globe")}
           onOpenShelter={() => router.push("/shelter")}
           onOpenLanglia={() => router.push("/langlia")}
           onOpenStarSea={() => handleSetMapViewMode("starsea")}
+          onOpenVoyage={(planetKey) => {
+            const validKeys: readonly string[] = [
+              "secura",
+              "hexaris",
+              "asciia",
+              "boolia",
+              "logica",
+              "langlia",
+            ];
+            setVoyagePlanetKey(
+              planetKey && validKeys.includes(planetKey)
+                ? (planetKey as VoyagePlanetKey)
+                : null
+            );
+            setVoyageModalOpen(true);
+          }}
         />
       )}
 
@@ -2695,24 +2666,11 @@ export function PortalDashboard({
                 ) : (
                   <button
                     type="button"
-                    onClick={() =>
-                      mapViewMode === "globe3d"
-                        ? handleSwitchTo2D(selectedRealmKey)
-                        : handleSetMapViewMode("globe3d")
-                    }
+                    onClick={() => handleSetMapViewMode("starsea")}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110 cursor-pointer"
                   >
-                    {mapViewMode === "globe3d" ? (
-                      <>
-                        <MapIcon className="h-3.5 w-3.5" />
-                        <span>2D 고지도로 확대 보기</span>
-                      </>
-                    ) : (
-                      <>
-                        <Globe2 className="h-3.5 w-3.5" />
-                        <span>3D 지구본으로 보기</span>
-                      </>
-                    )}
+                    <Orbit className="h-3.5 w-3.5" />
+                    <span>성해 지도에서 보기</span>
                   </button>
                 )}
               </div>
@@ -2767,25 +2725,14 @@ export function PortalDashboard({
             <button
               type="button"
               onClick={() =>
-                handleSetMapViewMode(
-                  mapViewMode === "starsea"
-                    ? "globe3d"
-                    : mapViewMode === "globe3d"
-                      ? "atlas2d"
-                      : "starsea"
-                )
+                handleSetMapViewMode(mapViewMode === "starsea" ? "atlas2d" : "starsea")
               }
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
               {mapViewMode === "starsea" ? (
                 <>
-                  <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
-                  <span>지구 3D</span>
-                </>
-              ) : mapViewMode === "globe3d" ? (
-                <>
                   <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
-                  <span>지구 2D</span>
+                  <span>지구 지도</span>
                 </>
               ) : (
                 <>

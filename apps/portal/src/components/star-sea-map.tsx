@@ -9,6 +9,7 @@ import {
   Footprints,
   GitBranch,
   Globe2,
+  Map as MapIcon,
   Orbit,
   Radio,
   Sailboat,
@@ -37,6 +38,7 @@ export interface StarSeaContinentBrief {
 export interface StarSeaPlanetMeta {
   key: StarSeaPlanetKey;
   name: string;
+  shortName: string;
   englishName: string;
   etymology: string;
   guildName: string;
@@ -47,11 +49,14 @@ export interface StarSeaPlanetMeta {
   radius: number;
   ringTilt: number;
   routeCtrlOffset: { dx: number; dy: number };
+  landSeed: number;
   palette: {
     oceanLight: string;
     oceanMid: string;
     oceanDark: string;
     landFill: string;
+    landStroke: string;
+    cloudFill: string;
     accent: string;
     ringStroke: string;
     badgeBg: string;
@@ -63,25 +68,29 @@ export const STAR_SEA_PLANETS: readonly StarSeaPlanetMeta[] = [
   {
     key: "secura",
     name: "시큐라 행성",
+    shortName: "시큐라",
     englishName: "Secura",
     etymology: "Security (보안)",
     guildName: "보안 길드",
     guildMaster: "사이퍼",
     summary:
       "리눅스 시스템 권한 제어와 서버 하드닝, 암호화·웹 보안 방어를 수련하는 보안 길드의 요새 행성입니다.",
-    cx: 204,
-    cy: 396,
-    radius: 30,
+    cx: 294,
+    cy: 394,
+    radius: 29,
     ringTilt: -18,
-    routeCtrlOffset: { dx: -36, dy: 42 },
+    routeCtrlOffset: { dx: -26, dy: 52 },
+    landSeed: 0,
     palette: {
-      oceanLight: "#3b7088",
-      oceanMid: "#234a5c",
-      oceanDark: "#122731",
-      landFill: "#5c9ab3",
-      accent: "#7bd3f6",
-      ringStroke: "#84c7e0",
-      badgeBg: "rgba(18, 39, 49, 0.94)",
+      oceanLight: "#3b6c7d",
+      oceanMid: "#214654",
+      oceanDark: "#0e222b",
+      landFill: "#9eb89e",
+      landStroke: "#d9ccb0",
+      cloudFill: "#f4ebd9",
+      accent: "#8ccfd9",
+      ringStroke: "#c9a252",
+      badgeBg: "#0d1b24",
     },
     continents: [
       {
@@ -105,25 +114,29 @@ export const STAR_SEA_PLANETS: readonly StarSeaPlanetMeta[] = [
   {
     key: "hexaris",
     name: "헥사리스 행성",
+    shortName: "헥사리스",
     englishName: "Hexaris",
     etymology: "Hexadecimal (16진수)",
     guildName: "인프라 길드",
     guildMaster: "헬름",
     summary:
       "가상화, 컨테이너, 오케스트레이션, 클라우드 아키텍처까지 4대 인프라 대륙이 펼쳐진 산업·함대 행성입니다.",
-    cx: 148,
-    cy: 228,
-    radius: 33,
+    cx: 162,
+    cy: 204,
+    radius: 31,
     ringTilt: 16,
-    routeCtrlOffset: { dx: -24, dy: -46 },
+    routeCtrlOffset: { dx: -22, dy: -56 },
+    landSeed: 1,
     palette: {
-      oceanLight: "#8e6634",
-      oceanMid: "#5b3f1e",
-      oceanDark: "#2b1d0d",
-      landFill: "#c89551",
-      accent: "#e6b86a",
-      ringStroke: "#d4a657",
-      badgeBg: "rgba(38, 26, 13, 0.94)",
+      oceanLight: "#8a6233",
+      oceanMid: "#573c1c",
+      oceanDark: "#26190b",
+      landFill: "#d6b372",
+      landStroke: "#f4ebd9",
+      cloudFill: "#ede2cc",
+      accent: "#e8c074",
+      ringStroke: "#c9a252",
+      badgeBg: "#1b140d",
     },
     continents: [
       {
@@ -160,25 +173,29 @@ export const STAR_SEA_PLANETS: readonly StarSeaPlanetMeta[] = [
   {
     key: "asciia",
     name: "아스키아 행성",
+    shortName: "아스키아",
     englishName: "Asciia",
     etymology: "ASCII (문자 코드)",
     guildName: "프론트엔드 길드",
     guildMaster: "마르카",
     summary:
       "웹 표준(HTML·CSS·JS)과 React 컴포넌트 아키텍처를 조형하는 프론트엔드 길드의 해양 행성입니다.",
-    cx: 300,
-    cy: 102,
-    radius: 29,
+    cx: 318,
+    cy: 96,
+    radius: 28,
     ringTilt: -22,
-    routeCtrlOffset: { dx: -52, dy: -22 },
+    routeCtrlOffset: { dx: -44, dy: -26 },
+    landSeed: 2,
     palette: {
-      oceanLight: "#377294",
-      oceanMid: "#214b65",
-      oceanDark: "#102736",
-      landFill: "#5aa0c4",
-      accent: "#8ad7f5",
-      ringStroke: "#8ad7f5",
-      badgeBg: "rgba(16, 39, 54, 0.94)",
+      oceanLight: "#346982",
+      oceanMid: "#1e4559",
+      oceanDark: "#0d212d",
+      landFill: "#94bec2",
+      landStroke: "#e6dbc3",
+      cloudFill: "#f4ebd9",
+      accent: "#96d2de",
+      ringStroke: "#c9a252",
+      badgeBg: "#0d1b24",
     },
     continents: [
       {
@@ -200,25 +217,29 @@ export const STAR_SEA_PLANETS: readonly StarSeaPlanetMeta[] = [
   {
     key: "boolia",
     name: "불리아 행성",
+    shortName: "불리아",
     englishName: "Boolia",
     etymology: "Boolean (참/거짓)",
     guildName: "풀스택 길드",
     guildMaster: "아르킴",
     summary:
       "요구사항 설계부터 서버·API 구현, CI/CD 자동화 배포까지 제품 전 주기를 다루는 풀스택 길드의 행성입니다.",
-    cx: 660,
-    cy: 102,
-    radius: 31,
+    cx: 652,
+    cy: 96,
+    radius: 30,
     ringTilt: 20,
-    routeCtrlOffset: { dx: 48, dy: -26 },
+    routeCtrlOffset: { dx: 46, dy: -26 },
+    landSeed: 3,
     palette: {
-      oceanLight: "#866833",
-      oceanMid: "#57431f",
-      oceanDark: "#291f0e",
-      landFill: "#cfa65b",
+      oceanLight: "#826534",
+      oceanMid: "#533f1e",
+      oceanDark: "#241b0c",
+      landFill: "#d7b978",
+      landStroke: "#f4ebd9",
+      cloudFill: "#ede2cc",
       accent: "#f0c97a",
-      ringStroke: "#e6be73",
-      badgeBg: "rgba(38, 28, 14, 0.94)",
+      ringStroke: "#c9a252",
+      badgeBg: "#1b150d",
     },
     continents: [
       {
@@ -248,25 +269,29 @@ export const STAR_SEA_PLANETS: readonly StarSeaPlanetMeta[] = [
   {
     key: "logica",
     name: "로지카 행성",
+    shortName: "로지카",
     englishName: "Logica",
     etymology: "Logic (논리)",
     guildName: "데이터 길드",
     guildMaster: "케플러",
     summary:
       "탐색적 데이터 분석(EDA), 통계 추론, 가설검정과 지표 대시보드를 정밀 측량하는 데이터 길드의 평원 행성입니다.",
-    cx: 812,
-    cy: 228,
-    radius: 29,
+    cx: 804,
+    cy: 222,
+    radius: 28,
     ringTilt: -15,
-    routeCtrlOffset: { dx: 26, dy: -46 },
+    routeCtrlOffset: { dx: 24, dy: -48 },
+    landSeed: 4,
     palette: {
-      oceanLight: "#2f7567",
-      oceanMid: "#1d4f46",
-      oceanDark: "#0e2924",
-      landFill: "#52a392",
+      oceanLight: "#2e7264",
+      oceanMid: "#1c4b42",
+      oceanDark: "#0d2621",
+      landFill: "#8cc2ab",
+      landStroke: "#e7dec8",
+      cloudFill: "#f4ebd9",
       accent: "#7ee3ca",
-      ringStroke: "#6ec7b2",
-      badgeBg: "rgba(14, 41, 36, 0.94)",
+      ringStroke: "#c9a252",
+      badgeBg: "#0d1f1c",
     },
     continents: [
       {
@@ -282,25 +307,29 @@ export const STAR_SEA_PLANETS: readonly StarSeaPlanetMeta[] = [
   {
     key: "langlia",
     name: "랑글리아 행성",
+    shortName: "랑글리아",
     englishName: "Langlia",
     etymology: "Language (언어 모델)",
     guildName: "AI 길드",
     guildMaster: "아리아",
     summary:
       "머신러닝 예측 모델링과 LangChain·LangGraph 멀티 에이전트 아키텍처를 탐구하는 AI 길드의 행성입니다.",
-    cx: 756,
-    cy: 396,
-    radius: 31,
+    cx: 730,
+    cy: 394,
+    radius: 30,
     ringTilt: 19,
-    routeCtrlOffset: { dx: 38, dy: 40 },
+    routeCtrlOffset: { dx: 36, dy: 44 },
+    landSeed: 5,
     palette: {
-      oceanLight: "#78588d",
-      oceanMid: "#4f3a5c",
-      oceanDark: "#24182c",
-      landFill: "#9e7ab8",
-      accent: "#d9b3ff",
-      ringStroke: "#c79de8",
-      badgeBg: "rgba(30, 20, 38, 0.94)",
+      oceanLight: "#6a4f69",
+      oceanMid: "#433145",
+      oceanDark: "#1d1520",
+      landFill: "#c2a8b4",
+      landStroke: "#ede2cc",
+      cloudFill: "#f4ebd9",
+      accent: "#e2c4c9",
+      ringStroke: "#c9a252",
+      badgeBg: "#1a141d",
     },
     continents: [
       {
@@ -324,38 +353,21 @@ export const STAR_SEA_PLANETS: readonly StarSeaPlanetMeta[] = [
 const VIEW_W = 960;
 const VIEW_H = 540;
 const EARTH_X = 480;
-const EARTH_Y = 272;
+const EARTH_Y = 270;
 const EARTH_R = 46;
 
-const WARP_GATE_X = 532;
-const WARP_GATE_Y = 250;
+const WARP_GATE_X = 544;
+const WARP_GATE_Y = 244;
 
-const SHELTER_X = 408;
-const SHELTER_Y = 202;
-
-const STAR_FIELD = [
-  { x: 64, y: 54, r: 1.4, o: 0.7 },
-  { x: 118, y: 120, r: 1.1, o: 0.48 },
-  { x: 82, y: 342, r: 1.5, o: 0.62 },
-  { x: 132, y: 468, r: 1.2, o: 0.52 },
-  { x: 248, y: 492, r: 1.4, o: 0.58 },
-  { x: 392, y: 46, r: 1.3, o: 0.65 },
-  { x: 564, y: 42, r: 1.5, o: 0.68 },
-  { x: 856, y: 74, r: 1.4, o: 0.62 },
-  { x: 904, y: 158, r: 1.1, o: 0.5 },
-  { x: 912, y: 346, r: 1.5, o: 0.64 },
-  { x: 866, y: 472, r: 1.2, o: 0.55 },
-  { x: 696, y: 494, r: 1.4, o: 0.6 },
-  { x: 484, y: 496, r: 1.3, o: 0.54 },
-  { x: 356, y: 318, r: 1.1, o: 0.42 },
-  { x: 618, y: 312, r: 1.1, o: 0.45 },
-  { x: 478, y: 132, r: 1.2, o: 0.52 },
-] as const;
+const SHELTER_X = 404;
+const SHELTER_Y = 198;
 
 export interface StarSeaMapProps {
   onSelectPlanet?: (planetKey: string) => void;
   onOpenShelter?: () => void;
   onOpenVoyage?: (planetKey?: string) => void;
+  onOpenEarthMap?: () => void;
+  /** @deprecated Use onOpenEarthMap instead */
   onOpenEarthGlobe?: () => void;
   selectedPlanetKey?: string;
 }
@@ -376,10 +388,35 @@ function evalQuadBezier(
   };
 }
 
+/** Generate distinct cartographic continent shapes per planet seed */
+function getPlanetLandPaths(r: number, seed: number): [string, string, string] {
+  const s = seed % 3;
+  if (s === 0) {
+    return [
+      `M ${-r * 0.68} ${-r * 0.22} C ${-r * 0.42} ${-r * 0.62}, ${r * 0.08} ${-r * 0.52}, ${r * 0.16} ${-r * 0.12} C ${r * 0.06} ${r * 0.14}, ${-r * 0.28} ${r * 0.24}, ${-r * 0.62} ${r * 0.06} Z`,
+      `M ${r * 0.06} ${r * 0.12} C ${r * 0.36} ${-r * 0.1}, ${r * 0.72} ${r * 0.08}, ${r * 0.64} ${r * 0.42} C ${r * 0.38} ${r * 0.68}, ${-r * 0.06} ${r * 0.52}, ${-r * 0.08} ${r * 0.28} Z`,
+      `M ${-r * 0.35} ${r * 0.46} Q ${-r * 0.1} ${r * 0.38}, ${r * 0.12} ${r * 0.62} Q ${-r * 0.16} ${r * 0.74}, ${-r * 0.38} ${r * 0.58} Z`,
+    ];
+  }
+  if (s === 1) {
+    return [
+      `M ${-r * 0.56} ${-r * 0.46} C ${-r * 0.14} ${-r * 0.68}, ${r * 0.46} ${-r * 0.44}, ${r * 0.52} ${-r * 0.08} C ${r * 0.24} ${r * 0.06}, ${-r * 0.22} ${-r * 0.02}, ${-r * 0.54} ${-r * 0.18} Z`,
+      `M ${-r * 0.66} ${r * 0.14} C ${-r * 0.34} ${r * 0.02}, ${r * 0.06} ${r * 0.24}, ${-r * 0.08} ${r * 0.58} C ${-r * 0.38} ${r * 0.66}, ${-r * 0.68} ${r * 0.42}, ${-r * 0.66} ${r * 0.14} Z`,
+      `M ${r * 0.22} ${r * 0.18} C ${r * 0.52} ${r * 0.1}, ${r * 0.72} ${r * 0.32}, ${r * 0.5} ${r * 0.56} C ${r * 0.26} ${r * 0.58}, ${r * 0.12} ${r * 0.36}, ${r * 0.22} ${r * 0.18} Z`,
+    ];
+  }
+  return [
+    `M ${-r * 0.72} ${-r * 0.06} C ${-r * 0.52} ${-r * 0.54}, ${-r * 0.02} ${-r * 0.62}, ${r * 0.1} ${-r * 0.24} C ${-r * 0.08} ${r * 0.08}, ${-r * 0.42} ${r * 0.32}, ${-r * 0.68} ${r * 0.18} Z`,
+    `M ${r * 0.18} ${-r * 0.36} C ${r * 0.52} ${-r * 0.46}, ${r * 0.74} ${-r * 0.12}, ${r * 0.58} ${r * 0.24} C ${r * 0.34} ${r * 0.38}, ${r * 0.08} ${r * 0.12}, ${r * 0.18} ${-r * 0.36} Z`,
+    `M ${-r * 0.22} ${r * 0.32} C ${r * 0.08} ${r * 0.24}, ${r * 0.36} ${r * 0.48}, ${r * 0.18} ${r * 0.68} C ${-r * 0.12} ${r * 0.72}, ${-r * 0.34} ${r * 0.52}, ${-r * 0.22} ${r * 0.32} Z`,
+  ];
+}
+
 export function StarSeaMap({
   onSelectPlanet,
   onOpenShelter,
   onOpenVoyage,
+  onOpenEarthMap,
   onOpenEarthGlobe,
   selectedPlanetKey,
 }: StarSeaMapProps) {
@@ -392,6 +429,7 @@ export function StarSeaMap({
   const activePlanet =
     STAR_SEA_PLANETS.find((p) => p.key === activeKey) ?? null;
   const isEarthSelected = activeKey === "earth";
+  const handleEarthMapAction = onOpenEarthMap ?? onOpenEarthGlobe;
 
   const shipTargetPlanet = activePlanet ?? STAR_SEA_PLANETS[0];
 
@@ -423,18 +461,18 @@ export function StarSeaMap({
     }
   }
 
-  // Compute Protocola route geometry from Warp Gate to each planet
+  // Compute Protocola route geometry from Stone Warp Gate to each guild planet
   const routeMap = STAR_SEA_PLANETS.map((planet) => {
     const angle = Math.atan2(planet.cy - WARP_GATE_Y, planet.cx - WARP_GATE_X);
     const startX = WARP_GATE_X + Math.cos(angle) * 14;
     const startY = WARP_GATE_Y + Math.sin(angle) * 14;
-    const endX = planet.cx - Math.cos(angle) * (planet.radius + 10);
-    const endY = planet.cy - Math.sin(angle) * (planet.radius + 10);
+    const endX = planet.cx - Math.cos(angle) * (planet.radius + 11);
+    const endY = planet.cy - Math.sin(angle) * (planet.radius + 11);
     const ctrlX = (startX + endX) / 2 + planet.routeCtrlOffset.dx;
     const ctrlY = (startY + endY) / 2 + planet.routeCtrlOffset.dy;
     const d = `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`;
     const shipPt = evalQuadBezier(0.52, startX, startY, ctrlX, ctrlY, endX, endY);
-    const waypoints = [0.28, 0.74].map((t) =>
+    const waypoints = [0.27, 0.74].map((t) =>
       evalQuadBezier(t, startX, startY, ctrlX, ctrlY, endX, endY)
     );
     return { planet, d, shipPt, waypoints };
@@ -443,22 +481,37 @@ export function StarSeaMap({
   const activeRoute =
     routeMap.find((r) => r.planet.key === shipTargetPlanet.key) ?? routeMap[0];
 
+  const earthDegreeTicks = Array.from({ length: 24 }, (_, idx) => {
+    const rad = (idx * 15 * Math.PI) / 180;
+    const isCardinal = idx % 6 === 0;
+    const inner = EARTH_R + 5.5;
+    const outer = EARTH_R + (isCardinal ? 12.5 : 9);
+    return {
+      idx,
+      isCardinal,
+      x1: Math.cos(rad) * inner,
+      y1: Math.sin(rad) * inner,
+      x2: Math.cos(rad) * outer,
+      y2: Math.sin(rad) * outer,
+    };
+  });
+
   return (
     <section
       aria-label="컴파즈 성해 지도 (CompaZ Star Sea Map)"
-      className="flex flex-col overflow-hidden rounded-2xl border border-[#d4a657]/40 bg-[#0d161b] shadow-[0_20px_48px_rgba(0,0,0,0.55)] select-none"
+      className="flex flex-col overflow-hidden rounded-2xl border-2 border-[#c9a252]/65 bg-[#0d1b24] shadow-[0_24px_56px_rgba(0,0,0,0.68)] ring-1 ring-[#f4ebd9]/15 select-none"
     >
-      {/* Top Astronomical Chart Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4a657]/30 bg-gradient-to-r from-[#14100c]/95 via-[#11191d]/95 to-[#14100c]/95 px-4 py-2.5">
+      {/* Top Astronomical Atlas Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#c9a252]/40 bg-gradient-to-r from-[#122633]/96 via-[#0d1b24]/96 to-[#17120c]/96 px-4 py-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#d4a657]/55 bg-[#221a12] text-[#f0c97a]">
-            <Orbit className="h-4 w-4" />
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#c9a252]/70 bg-[#1a140d] text-[#f4ebd9] shadow-[inset_0_0_8px_rgba(201,162,82,0.28)]">
+            <Orbit className="h-4 w-4 text-[#c9a252]" />
           </span>
           <div className="min-w-0">
-            <h2 className="truncate font-display text-sm font-bold text-[#f5efe3] sm:text-base">
-              컴파즈 성해 지도 · CompaZ Star Sea
+            <h2 className="truncate font-display text-sm font-bold text-[#f4ebd9] sm:text-base">
+              컴파즈 성해 고지도 · CompaZ Star Sea Atlas
             </h2>
-            <p className="truncate font-mono text-[10.5px] text-[#c4b192]">
+            <p className="truncate font-mono text-[10.5px] tracking-wide text-[#c9b798]">
               EARTH · 6 GUILD PLANETS · PROTOCOLA STAR ROUTES · REKCAH
             </p>
           </div>
@@ -470,54 +523,123 @@ export function StarSeaMap({
             onClick={() => handleSelect("earth")}
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-semibold transition cursor-pointer ${
               isEarthSelected
-                ? "border-[#f0c97a] bg-[#302314] text-[#fff3cc]"
-                : "border-[#d4a657]/35 bg-[#191510]/85 text-[#d7c6a9] hover:border-[#f0c97a]/70"
+                ? "border-[#c9a252] bg-[#f4ebd9] text-[#231911] shadow-sm"
+                : "border-[#c9a252]/45 bg-[#122633]/90 text-[#ede2cc] hover:border-[#c9a252]"
             }`}
           >
-            <Globe2 className="h-3 w-3 text-[#7ee3ca]" />
+            <Globe2 className="h-3 w-3 text-[#2d6a5e]" />
             <span>지구 (공통 기초)</span>
           </button>
           <button
             type="button"
             onClick={handleShelterClick}
-            className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/45 bg-[#241b12]/90 px-2.5 py-1 font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#312416] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full border border-[#c9a252]/55 bg-[#1d160e]/92 px-2.5 py-1 font-semibold text-[#f4ebd9] transition hover:border-[#f0c97a] hover:bg-[#2a2014] cursor-pointer"
           >
-            <Sparkles className="h-3 w-3" />
+            <Sparkles className="h-3 w-3 text-[#c9a252]" />
             <span>성좌의 틈 · 쉘터</span>
           </button>
         </div>
       </div>
 
-      {/* Interactive Celestial SVG Map */}
-      <div
-        className="relative w-full overflow-hidden"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 50%, #1a2c35 0%, #101b22 48%, #0a1015 100%)",
-        }}
-      >
+      {/* 16:9 Illustrated 2D Astronomical Atlas Canvas */}
+      <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#0d1b24]">
+        {/* Illustrated Medieval Celestial Atlas Background */}
+        <img
+          src="/images/star-sea-atlas-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover select-none"
+        />
+
+        {/* Subtle Parchment-Ink Vignette & Antique Inner Brass Hairline */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 50%, rgba(13, 27, 36, 0.04) 48%, rgba(13, 20, 26, 0.38) 100%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-2 sm:inset-3 rounded-lg border border-[#c9a252]/38 shadow-[inset_0_0_24px_rgba(13,27,36,0.45)]"
+        />
+
+        {/* Four Ornate Antique Brass Corner Brackets */}
+        {(
+          [
+            "top-1.5 left-1.5 sm:top-2.5 sm:left-2.5",
+            "top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 -scale-x-100",
+            "bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 -scale-y-100",
+            "bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 -scale-x-100 -scale-y-100",
+          ] as const
+        ).map((posClass, idx) => (
+          <svg
+            key={idx}
+            aria-hidden="true"
+            viewBox="0 0 36 36"
+            className={`pointer-events-none absolute z-10 h-6 w-6 sm:h-8 sm:w-8 ${posClass}`}
+          >
+            <path
+              d="M 2 30 L 2 4 C 2 2.9 2.9 2 4 2 L 30 2"
+              fill="none"
+              stroke="#c9a252"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 6 22 L 6 6 L 22 6"
+              fill="none"
+              stroke="#f4ebd9"
+              strokeOpacity="0.65"
+              strokeWidth="1"
+            />
+            <circle cx="6.5" cy="6.5" r="2.2" fill="#c9a252" stroke="#122633" strokeWidth="0.8" />
+          </svg>
+        ))}
+
+        {/* Interactive Celestial & Cartographic SVG Layer */}
         <svg
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-          className="h-auto w-full block"
+          className="relative z-10 block h-full w-full"
           role="img"
-          aria-label="중앙 지구와 고대 석조 워프게이트, 성좌의 틈 달, 6대 길드 행성과 성간 항로 프로토콜라, 범선 리카호가 표시된 컴파즈 성해 지도"
+          aria-label="중앙 지구와 고대 석조 워프게이트, 성좌의 틈 달, 6대 길드 행성과 성간 항로 프로토콜라, 범선 리카호가 표시된 컴파즈 성해 2D 천문 고지도"
         >
           <defs>
-            <radialGradient id="starsea-earth-ocean" cx="36%" cy="32%" r="72%">
-              <stop offset="0%" stopColor="#2e6078" />
-              <stop offset="52%" stopColor="#193b4d" />
-              <stop offset="100%" stopColor="#0b1a24" />
+            {/* Earth Painterly Ocean & Spherical Limb Shadow */}
+            <radialGradient id="starsea-earth-ocean" cx="34%" cy="30%" r="74%">
+              <stop offset="0%" stopColor="#357181" />
+              <stop offset="50%" stopColor="#194252" />
+              <stop offset="100%" stopColor="#0b1b24" />
             </radialGradient>
-            <radialGradient id="starsea-shelter-moon" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#fff8e5" />
-              <stop offset="58%" stopColor="#ecd49e" />
-              <stop offset="100%" stopColor="#b8873c" />
+            <radialGradient id="starsea-sphere-shade" cx="30%" cy="26%" r="72%">
+              <stop offset="0%" stopColor="rgba(244, 235, 217, 0.24)" />
+              <stop offset="52%" stopColor="rgba(13, 27, 36, 0)" />
+              <stop offset="100%" stopColor="rgba(8, 15, 20, 0.52)" />
             </radialGradient>
             <radialGradient id="starsea-earth-halo" cx="50%" cy="50%" r="50%">
-              <stop offset="35%" stopColor="rgba(126,227,202,0.22)" />
-              <stop offset="72%" stopColor="rgba(212,166,87,0.09)" />
-              <stop offset="100%" stopColor="rgba(212,166,87,0)" />
+              <stop offset="30%" stopColor="rgba(201, 162, 82, 0.26)" />
+              <stop offset="68%" stopColor="rgba(45, 106, 94, 0.14)" />
+              <stop offset="100%" stopColor="rgba(13, 27, 36, 0)" />
             </radialGradient>
+            <radialGradient id="starsea-shelter-moon" cx="34%" cy="28%" r="72%">
+              <stop offset="0%" stopColor="#fff8e6" />
+              <stop offset="56%" stopColor="#ede2cc" />
+              <stop offset="100%" stopColor="#b8873c" />
+            </radialGradient>
+            <linearGradient id="starsea-parchment-band" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#f4ebd9" />
+              <stop offset="100%" stopColor="#e5d6b8" />
+            </linearGradient>
+            <linearGradient id="starsea-brass-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#f4ebd9" />
+              <stop offset="45%" stopColor="#c9a252" />
+              <stop offset="100%" stopColor="#8d6528" />
+            </linearGradient>
+            <filter id="starsea-plate-shadow" x="-14%" y="-20%" width="128%" height="150%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.6" floodColor="#070e13" floodOpacity="0.68" />
+            </filter>
             <clipPath id="starsea-earth-clip">
               <circle cx={0} cy={0} r={EARTH_R} />
             </clipPath>
@@ -525,12 +647,12 @@ export function StarSeaMap({
               <radialGradient
                 key={`grad-${planet.key}`}
                 id={`starsea-planet-${planet.key}`}
-                cx="36%"
-                cy="30%"
-                r="72%"
+                cx="34%"
+                cy="28%"
+                r="74%"
               >
                 <stop offset="0%" stopColor={planet.palette.oceanLight} />
-                <stop offset="54%" stopColor={planet.palette.oceanMid} />
+                <stop offset="56%" stopColor={planet.palette.oceanMid} />
                 <stop offset="100%" stopColor={planet.palette.oceanDark} />
               </radialGradient>
             ))}
@@ -544,65 +666,28 @@ export function StarSeaMap({
             ))}
           </defs>
 
-          {/* Warm Parchment Starfield */}
-          <g pointerEvents="none">
-            {STAR_FIELD.map((star, idx) => (
-              <circle
-                key={idx}
-                cx={star.x}
-                cy={star.y}
-                r={star.r}
-                fill="#f4e6c8"
-                opacity={star.o}
-              />
-            ))}
-          </g>
-
-          {/* Astrolabe Celestial Rings & Cardinal Compass Lines */}
-          <g pointerEvents="none" opacity="0.5">
+          {/* Subtle Cartographic Ecliptic Guide synced with the illustrated rings */}
+          <g pointerEvents="none" opacity="0.4">
             <ellipse
               cx={EARTH_X}
               cy={EARTH_Y}
-              rx={342}
-              ry={202}
+              rx={324}
+              ry={194}
               fill="none"
-              stroke="rgba(212,166,87,0.3)"
-              strokeWidth="1.2"
-              strokeDasharray="5 7"
-            />
-            <ellipse
-              cx={EARTH_X}
-              cy={EARTH_Y}
-              rx={240}
-              ry={144}
-              fill="none"
-              stroke="rgba(212,166,87,0.18)"
+              stroke="#c9a252"
+              strokeOpacity="0.42"
               strokeWidth="1"
+              strokeDasharray="4 6"
             />
             <circle
               cx={EARTH_X}
               cy={EARTH_Y}
               r={104}
               fill="none"
-              stroke="rgba(201,162,82,0.28)"
-              strokeWidth="1"
-              strokeDasharray="3 5"
-            />
-            <line
-              x1={EARTH_X}
-              y1={16}
-              x2={EARTH_X}
-              y2={VIEW_H - 16}
-              stroke="rgba(212,166,87,0.12)"
-              strokeDasharray="3 7"
-            />
-            <line
-              x1={28}
-              y1={EARTH_Y}
-              x2={VIEW_W - 28}
-              y2={EARTH_Y}
-              stroke="rgba(212,166,87,0.12)"
-              strokeDasharray="3 7"
+              stroke="#c9a252"
+              strokeOpacity="0.34"
+              strokeWidth="0.9"
+              strokeDasharray="2.5 5"
             />
           </g>
 
@@ -618,24 +703,28 @@ export function StarSeaMap({
                     <path
                       d={d}
                       fill="none"
-                      stroke="rgba(240,201,122,0.22)"
-                      strokeWidth="6"
+                      stroke="rgba(244, 235, 217, 0.24)"
+                      strokeWidth="5.5"
+                      strokeLinecap="round"
                     />
                   )}
                   <path
                     d={d}
                     fill="none"
-                    stroke={highlight ? "#f0c97a" : planet.palette.ringStroke}
-                    strokeOpacity={highlight ? 0.92 : 0.42}
-                    strokeWidth={highlight ? 2.1 : 1.25}
+                    stroke={highlight ? "#f4d88c" : "#c9a252"}
+                    strokeOpacity={highlight ? 0.96 : 0.56}
+                    strokeWidth={highlight ? 2.1 : 1.35}
                     strokeDasharray="6 5"
+                    strokeLinecap="round"
                   />
                   {waypoints.map((pt, i) => (
                     <polygon
                       key={i}
-                      points={`${pt.x},${pt.y - 3} ${pt.x + 3},${pt.y} ${pt.x},${pt.y + 3} ${pt.x - 3},${pt.y}`}
-                      fill={highlight ? "#fff3cc" : planet.palette.accent}
-                      fillOpacity={highlight ? 0.95 : 0.55}
+                      points={`${pt.x},${pt.y - 3.2} ${pt.x + 3.2},${pt.y} ${pt.x},${pt.y + 3.2} ${pt.x - 3.2},${pt.y}`}
+                      fill={highlight ? "#f4ebd9" : "#c9a252"}
+                      fillOpacity={highlight ? 0.96 : 0.7}
+                      stroke="#0d1b24"
+                      strokeWidth="0.7"
                     />
                   ))}
                 </g>
@@ -643,31 +732,34 @@ export function StarSeaMap({
             })}
           </g>
 
-          {/* Protocola Route Label Watermark */}
-          <g pointerEvents="none" transform="translate(480, 464)">
+          {/* Protocola Cartographic Cartouche Ribbon */}
+          <g pointerEvents="none" transform="translate(480, 492)" filter="url(#starsea-plate-shadow)">
             <rect
-              x={-106}
+              x={-112}
               y={-11}
-              width={212}
+              width={224}
               height={22}
-              rx={11}
-              fill="rgba(14, 19, 24, 0.85)"
-              stroke="rgba(212,166,87,0.38)"
+              rx={4}
+              fill="#0d1b24"
+              fillOpacity="0.94"
+              stroke="#c9a252"
               strokeWidth="1"
             />
+            <line x1={-105} y1={0} x2={-94} y2={0} stroke="#c9a252" strokeWidth="1" />
+            <line x1={94} y1={0} x2={105} y2={0} stroke="#c9a252" strokeWidth="1" />
             <text
               textAnchor="middle"
               y={3.5}
-              fill="#d8c5a3"
-              fontSize="10"
-              fontWeight="600"
-              letterSpacing="0.5"
+              fill="#ede2cc"
+              fontSize="9.8"
+              fontWeight="700"
+              letterSpacing="0.55"
             >
-              성간 항로 (프로토콜라 · Protocola)
+              성간 항로 · 프로토콜라 (Protocola)
             </text>
           </g>
 
-          {/* Central Earth (지구 · 공통 기초) */}
+          {/* Central Earth (지구 · 비나리아 대양) — Antique Cartographic Medallion */}
           <g
             role="button"
             tabIndex={0}
@@ -681,84 +773,149 @@ export function StarSeaMap({
             className="cursor-pointer outline-none"
           >
             <title>지구 (Earth · 공통 기초 · 비나리아 대양 · 아스트롤라베 환성)</title>
-            <circle r={74} fill="url(#starsea-earth-halo)" />
+            <circle r={76} fill="url(#starsea-earth-halo)" />
+
+            {/* Outer Engraved Brass Armillary Ring & Degree Ticks */}
             <circle
-              r={EARTH_R + 7}
+              r={EARTH_R + 12}
               fill="none"
-              stroke={isEarthSelected || hoveredKey === "earth" ? "#f0c97a" : "#c9a252"}
-              strokeOpacity={isEarthSelected || hoveredKey === "earth" ? 0.9 : 0.5}
-              strokeWidth={isEarthSelected ? 1.8 : 1.15}
+              stroke={isEarthSelected || hoveredKey === "earth" ? "#f4d88c" : "#c9a252"}
+              strokeOpacity={isEarthSelected || hoveredKey === "earth" ? 0.92 : 0.58}
+              strokeWidth={isEarthSelected ? 1.5 : 1.05}
+            />
+            <circle
+              r={EARTH_R + 6}
+              fill="none"
+              stroke="#c9a252"
+              strokeOpacity={isEarthSelected || hoveredKey === "earth" ? 0.85 : 0.45}
+              strokeWidth="1"
               strokeDasharray="3 4"
             />
+            <g pointerEvents="none">
+              {earthDegreeTicks.map((t) => (
+                <line
+                  key={t.idx}
+                  x1={t.x1}
+                  y1={t.y1}
+                  x2={t.x2}
+                  y2={t.y2}
+                  stroke={t.isCardinal ? "#f4ebd9" : "#c9a252"}
+                  strokeOpacity={t.isCardinal ? 0.9 : 0.52}
+                  strokeWidth={t.isCardinal ? 1.4 : 0.85}
+                />
+              ))}
+            </g>
+
+            {/* Earth Sphere */}
             <circle
               r={EARTH_R}
               fill="url(#starsea-earth-ocean)"
-              stroke={isEarthSelected || hoveredKey === "earth" ? "#fff3cc" : "#d4a657"}
-              strokeWidth={isEarthSelected ? 2.4 : 1.7}
+              stroke="url(#starsea-brass-ring)"
+              strokeWidth={isEarthSelected ? 2.6 : 1.9}
             />
+
+            {/* Painterly Parchment & Emerald Continents + Graticule */}
             <g clipPath="url(#starsea-earth-clip)">
-              {/* Polar ice caps (북극 Git · 남극 Ping9) */}
-              <ellipse cx={0} cy={-42} rx={26} ry={10} fill="#cce6f2" fillOpacity="0.72" />
-              <ellipse cx={0} cy={43} rx={28} ry={10} fill="#cce6f2" fillOpacity="0.72" />
-              {/* Stylized continents */}
+              {/* Subtle Cartographic Graticule */}
+              <ellipse cx={0} cy={0} rx={EARTH_R} ry={17} fill="none" stroke="#f4ebd9" strokeOpacity="0.16" strokeWidth="0.7" />
+              <ellipse cx={0} cy={0} rx={18} ry={EARTH_R} fill="none" stroke="#f4ebd9" strokeOpacity="0.14" strokeWidth="0.7" />
+              <line x1={-EARTH_R} y1={0} x2={EARTH_R} y2={0} stroke="#c9a252" strokeOpacity="0.24" strokeWidth="0.7" />
+              <line x1={0} y1={-EARTH_R} x2={0} y2={EARTH_R} stroke="#c9a252" strokeOpacity="0.24" strokeWidth="0.7" />
+
+              {/* Polar Ice Caps (북극 Git · 남극 Ping9) */}
+              <ellipse cx={0} cy={-42} rx={27} ry={10} fill="#ebe7dc" fillOpacity="0.82" />
+              <ellipse cx={0} cy={43} rx={29} ry={10} fill="#ebe7dc" fillOpacity="0.82" />
+
+              {/* Western Parchment-Emerald Continents */}
               <path
-                d="M -30 -14 C -22 -24, -6 -22, -2 -10 C 0 2, -16 14, -28 8 Z"
-                fill="#52826c"
-                stroke="#9fd8be"
-                strokeWidth="0.8"
+                d="M -36 -18 C -25 -30, -8 -28, -4 -14 C -2 -2, -14 14, -29 12 C -38 8, -41 -6, -36 -18 Z"
+                fill="#548269"
+                stroke="#ede2cc"
+                strokeWidth="1.1"
               />
               <path
-                d="M 10 -16 C 24 -20, 36 -8, 32 8 C 26 20, 12 18, 8 4 Z"
-                fill="#6b7e4c"
-                stroke="#d4c08a"
-                strokeWidth="0.8"
+                d="M -29 -13 C -21 -21, -11 -18, -10 -10 C -11 -2, -19 5, -27 2 Z"
+                fill="#d8c394"
+                fillOpacity="0.48"
               />
-              {/* Central Astrolabe Ring Hub */}
+              {/* Eastern Parchment-Olive Continents */}
+              <path
+                d="M 10 -20 C 26 -24, 38 -10, 34 8 C 28 22, 12 22, 7 6 C 4 -4, 4 -15, 10 -20 Z"
+                fill="#688255"
+                stroke="#ede2cc"
+                strokeWidth="1.1"
+              />
+              <path
+                d="M 15 -12 C 25 -14, 31 -4, 27 8 C 23 14, 14 12, 13 2 Z"
+                fill="#dfd0a8"
+                fillOpacity="0.46"
+              />
+              {/* Southern Archipelago */}
+              <path
+                d="M -14 20 C -4 16, 12 18, 16 27 C 6 32, -10 31, -14 20 Z"
+                fill="#5c846b"
+                stroke="#ede2cc"
+                strokeWidth="0.9"
+              />
+
+              {/* Astrolabe Ring Center Mark */}
               <circle
                 cx={0}
                 cy={0}
-                r={7}
-                fill="rgba(240,201,122,0.24)"
+                r={8.5}
+                fill="rgba(13, 27, 36, 0.52)"
                 stroke="#f0c97a"
-                strokeWidth="1.2"
+                strokeWidth="1.35"
               />
-              <circle cx={0} cy={0} r={2.5} fill="#fff3cc" />
+              <circle cx={0} cy={0} r={4.5} fill="none" stroke="#f4ebd9" strokeOpacity="0.7" strokeWidth="0.7" />
+              <circle cx={0} cy={0} r={2.2} fill="#f4ebd9" />
+
+              {/* Spherical Shading Overlay */}
+              <circle r={EARTH_R} fill="url(#starsea-sphere-shade)" />
             </g>
 
-            {/* Earth Operational Status Badge */}
-            <g transform="translate(38, -36)" pointerEvents="none">
+            {/* Earth 2-Tier Cartographic Parchment / Deep-Navy Brass Nameplate */}
+            <g transform="translate(0, 68)" filter="url(#starsea-plate-shadow)">
               <rect
-                x={-22}
-                y={-9}
-                width={44}
-                height={18}
-                rx={9}
-                fill="#14352e"
-                stroke="#7ee3ca"
-                strokeWidth="1.2"
+                x={-76}
+                y={-17}
+                width={152}
+                height={36}
+                rx={5}
+                fill="#0d1b24"
+                stroke={isEarthSelected || hoveredKey === "earth" ? "#f4d88c" : "#c9a252"}
+                strokeWidth={isEarthSelected ? 1.6 : 1.15}
               />
-              <text textAnchor="middle" y={3} fill="#d8fff4" fontSize="8.5" fontWeight="700">
+              {/* Top Parchment Band */}
+              <path
+                d="M -75 -12 Q -75 -16 -71 -16 L 71 -16 Q 75 -16 75 -12 L 75 1 L -75 1 Z"
+                fill="url(#starsea-parchment-band)"
+              />
+              <line x1={-75} y1={1} x2={75} y2={1} stroke="#b8873c" strokeWidth="0.9" />
+              <text
+                x={-16}
+                y={-4.5}
+                textAnchor="middle"
+                fill="#231911"
+                fontSize="10.8"
+                fontWeight="800"
+              >
+                지구 · 비나리아 대양
+              </text>
+              {/* Status Pill inside Top Band */}
+              <rect x={37} y={-13.5} width={34} height={12.5} rx={6.25} fill="#1b4d42" stroke="#7ee3ca" strokeWidth="0.7" />
+              <text x={54} y={-4.8} textAnchor="middle" fill="#e9fff8" fontSize="7.4" fontWeight="700">
                 운영 중
               </text>
-            </g>
-
-            {/* Earth Nameplate */}
-            <g transform="translate(0, 64)">
-              <rect
-                x={-68}
-                y={-13}
-                width={136}
-                height={30}
-                rx={7}
-                fill="rgba(15, 12, 9, 0.94)"
-                stroke={isEarthSelected || hoveredKey === "earth" ? "#f0c97a" : "#c9a252"}
-                strokeWidth={isEarthSelected ? 1.5 : 1.1}
-              />
-              <text textAnchor="middle" y={-0.5} fill="#fff4d2" fontSize="11" fontWeight="700">
-                지구 · 공통 기초
-              </text>
-              <text textAnchor="middle" y={11.5} fill="#7ee3ca" fontSize="8.5" fontWeight="600">
-                비나리아 대양 · 환성
+              {/* Bottom Deep-Navy Band */}
+              <text
+                textAnchor="middle"
+                y={13}
+                fill="#ede2cc"
+                fontSize="8.4"
+                fontWeight="600"
+              >
+                공통 기초 · 아스트롤라베 환성
               </text>
             </g>
           </g>
@@ -768,33 +925,35 @@ export function StarSeaMap({
             transform={`translate(${WARP_GATE_X}, ${WARP_GATE_Y})`}
             pointerEvents="none"
           >
+            {/* Weathered Carved Stone Arch Ring */}
             <circle
-              r={13}
-              fill="rgba(22, 18, 14, 0.9)"
-              stroke="#9a896c"
-              strokeWidth="4.2"
+              r={13.5}
+              fill="rgba(13, 27, 36, 0.9)"
+              stroke="#9a8b72"
+              strokeWidth="4.4"
             />
             <circle
-              r={13}
+              r={13.5}
               fill="none"
-              stroke="#f0c97a"
+              stroke="#c9a252"
               strokeWidth="1.2"
               strokeDasharray="3 3"
             />
-            <circle r={6.5} fill="rgba(240,201,122,0.22)" />
-            <circle r={2.2} fill="#fff4d2" />
-            <g transform="translate(26, -16)">
+            <circle r={7} fill="rgba(201, 162, 82, 0.28)" stroke="#f4ebd9" strokeOpacity="0.6" strokeWidth="0.8" />
+            <circle r={2.3} fill="#f4ebd9" />
+            <g transform="translate(34, -18)" filter="url(#starsea-plate-shadow)">
               <rect
-                x={-36}
-                y={-9}
-                width={72}
+                x={-37}
+                y={-8.5}
+                width={74}
                 height={17}
-                rx={5}
-                fill="rgba(20, 16, 12, 0.92)"
-                stroke="rgba(212,166,87,0.65)"
-                strokeWidth="0.9"
+                rx={4}
+                fill="#0d1b24"
+                fillOpacity="0.94"
+                stroke="#c9a252"
+                strokeWidth="0.95"
               />
-              <text textAnchor="middle" y={2.5} fill="#f0c97a" fontSize="8.5" fontWeight="700">
+              <text textAnchor="middle" y={2.8} fill="#f4ebd9" fontSize="8.3" fontWeight="700">
                 석조 워프게이트
               </text>
             </g>
@@ -813,41 +972,56 @@ export function StarSeaMap({
             className="cursor-pointer outline-none"
           >
             <title>성좌의 틈 · 컴파즈 쉘터 (이면 차원 · 지구 궤도 달)</title>
-            <circle
-              r={21}
-              fill="rgba(240,201,122,0.12)"
-              stroke={hoveredKey === "shelter" ? "#fff3cc" : "#c9a252"}
-              strokeWidth="1"
-              strokeDasharray="2.5 3"
+            {/* Tilted Brass Armillary Orbit Ring around Shelter Moon */}
+            <ellipse
+              cx={0}
+              cy={0}
+              rx={22}
+              ry={8.5}
+              transform="rotate(-22)"
+              fill="none"
+              stroke={hoveredKey === "shelter" ? "#f4ebd9" : "#c9a252"}
+              strokeOpacity="0.78"
+              strokeWidth="1.15"
+              strokeDasharray="3 2.5"
             />
             <circle
-              r={12}
+              r={12.5}
               fill="url(#starsea-shelter-moon)"
-              stroke={hoveredKey === "shelter" ? "#fff3cc" : "#c9a252"}
-              strokeWidth="1.3"
+              stroke={hoveredKey === "shelter" ? "#f4ebd9" : "#c9a252"}
+              strokeWidth="1.4"
             />
+            {/* Engraved Crescent Shadow */}
             <path
-              d="M 3 -10.5 A 10.5 10.5 0 0 1 3 10.5 A 7.5 10.5 0 0 0 3 -10.5 Z"
-              fill="rgba(46, 31, 18, 0.35)"
+              d="M 3 -11 A 11 11 0 0 1 3 11 A 7.6 11 0 0 0 3 -11 Z"
+              fill="#122633"
+              fillOpacity="0.52"
             />
-            <g transform="translate(-44, -22)">
+            {/* 4-point Compass Star Spark */}
+            <path
+              d="M -14 -12 L -12.5 -16 L -11 -12 L -7 -10.5 L -11 -9 L -12.5 -5 L -14 -9 L -18 -10.5 Z"
+              fill="#f4ebd9"
+              opacity="0.88"
+            />
+            <g transform="translate(-44, -22)" filter="url(#starsea-plate-shadow)">
               <rect
-                x={-44}
-                y={-9}
-                width={88}
-                height={18}
-                rx={5}
-                fill="rgba(18, 13, 9, 0.94)"
-                stroke={hoveredKey === "shelter" ? "#f0c97a" : "#c9a252"}
-                strokeWidth="0.95"
+                x={-46}
+                y={-9.5}
+                width={92}
+                height={19}
+                rx={4}
+                fill="#0d1b24"
+                fillOpacity="0.95"
+                stroke={hoveredKey === "shelter" ? "#f4d88c" : "#c9a252"}
+                strokeWidth="1"
               />
-              <text textAnchor="middle" y={3} fill="#fff4d2" fontSize="9" fontWeight="700">
-                성좌의 틈 (쉘터)
+              <text textAnchor="middle" y={3} fill="#f4ebd9" fontSize="8.8" fontWeight="700">
+                성좌의 틈 · 쉘터
               </text>
             </g>
           </g>
 
-          {/* Sailing Ship: 리카호 (Rekcah) on the active Protocola route */}
+          {/* Medieval Sailing Ship: 리카호 (Rekcah) on the active Protocola route */}
           <g
             role="button"
             tabIndex={0}
@@ -861,61 +1035,76 @@ export function StarSeaMap({
           >
             <title>{`리카호 (Rekcah) · 클릭하여 ${shipTargetPlanet.name}으로 출항`}</title>
             <circle
-              r={17}
-              fill="rgba(240, 201, 122, 0.16)"
-              stroke="#f0c97a"
-              strokeOpacity="0.6"
-              strokeWidth="1"
-            />
-            {/* Wooden Hull */}
-            <path
-              d="M -11 3 L 11 3 L 7 9 L -8 9 Z"
-              fill="#8a5a2b"
-              stroke="#f0c97a"
-              strokeWidth="1.1"
-            />
-            {/* Mast & Parchment Sails */}
-            <line x1={0} y1={-11} x2={0} y2={3} stroke="#e6c88a" strokeWidth="1.3" />
-            <path
-              d="M 1 -10 Q 10 -4 1 2 Z"
-              fill="#f5ebd4"
+              r={18.5}
+              fill="rgba(13, 27, 36, 0.58)"
               stroke="#c9a252"
-              strokeWidth="0.8"
+              strokeOpacity="0.72"
+              strokeWidth="1.1"
+              strokeDasharray="2.5 2.5"
+            />
+            {/* Wake Ripples */}
+            <path
+              d="M -13 10 Q -6 12.5 0 10.5 Q 6 12.5 13 10"
+              fill="none"
+              stroke="#ede2cc"
+              strokeOpacity="0.48"
+              strokeWidth="0.9"
+            />
+            {/* Wooden Caravel Hull */}
+            <path
+              d="M -13 2.5 L 13 2.5 L 9.5 9.5 L -9.5 9.5 Z"
+              fill="#7c4e24"
+              stroke="#c9a252"
+              strokeWidth="1.15"
+            />
+            <line x1={-10.5} y1={5.8} x2={10.5} y2={5.8} stroke="#4a2c12" strokeWidth="0.9" />
+            {/* Main Mast & Fore Mast */}
+            <line x1={0} y1={-12.5} x2={0} y2={2.5} stroke="#e6cc93" strokeWidth="1.35" />
+            <line x1={-5.5} y1={-8.5} x2={-5.5} y2={2.5} stroke="#c9a252" strokeWidth="1" />
+            {/* Billowing Parchment Sails */}
+            <path
+              d="M 1 -11.5 Q 11.5 -5 1.5 1.5 L 0.5 1.5 Q 5.5 -5 1 -11.5 Z"
+              fill="#f4ebd9"
+              stroke="#b8873c"
+              strokeWidth="0.85"
             />
             <path
-              d="M -1 -8 Q -8 -3 -1 2 Z"
-              fill="#e4d2ad"
+              d="M -1 -9.5 Q -9 -4 -1 1.5 L -2.2 1.5 Q -6 -4 -1 -9.5 Z"
+              fill="#ede2cc"
               stroke="#b8873c"
               strokeWidth="0.8"
             />
-            {/* Flag */}
-            <polygon points="0,-11 5,-9 0,-7" fill="#7ee3ca" />
-            {/* Mini Nameplate */}
-            <g transform="translate(0, 20)">
+            {/* Patina Pennant Flag */}
+            <polygon points="0,-12.5 6.5,-10.2 0,-8" fill="#48a894" stroke="#f4ebd9" strokeWidth="0.4" />
+            {/* Mini Brass-Trimmed Nameplate */}
+            <g transform="translate(0, 21)" filter="url(#starsea-plate-shadow)">
               <rect
-                x={-34}
+                x={-35}
                 y={-7.5}
-                width={68}
+                width={70}
                 height={15}
-                rx={4}
-                fill="rgba(18, 13, 9, 0.94)"
-                stroke="#f0c97a"
-                strokeWidth="0.9"
+                rx={3.5}
+                fill="#0d1b24"
+                fillOpacity="0.95"
+                stroke="#c9a252"
+                strokeWidth="0.95"
               />
-              <text textAnchor="middle" y={2.5} fill="#fff4d2" fontSize="8" fontWeight="700">
+              <text textAnchor="middle" y={2.6} fill="#f4ebd9" fontSize="8" fontWeight="700">
                 리카호 Rekcah
               </text>
             </g>
           </g>
 
-          {/* 6 Guild Planets */}
+          {/* 6 Guild Planets — Illustrated Antique Celestial Orbs */}
           {STAR_SEA_PLANETS.map((planet) => {
             const isSelected = activeKey === planet.key;
             const isHovered = hoveredKey === planet.key;
             const highlight = isSelected || isHovered;
             const openCount = planet.continents.filter((c) => c.status === "open").length;
-            const rx = planet.radius + 16;
+            const statusText = openCount > 0 ? `${openCount}/${planet.continents.length}` : "예정";
+            const rx = planet.radius + 15;
             const ry = Math.round(planet.radius * 0.34);
+            const [landA, landB, landC] = getPlanetLandPaths(planet.radius, planet.landSeed);
 
             return (
               <g
@@ -933,57 +1122,98 @@ export function StarSeaMap({
               >
                 <title>{`${planet.name} (${planet.englishName}) · ${planet.guildName} · 길드장 ${planet.guildMaster}`}</title>
 
-                {/* Selection Aura */}
-                {highlight && (
-                  <circle
-                    r={planet.radius + 20}
-                    fill="none"
-                    stroke="#f0c97a"
-                    strokeOpacity={isSelected ? 0.72 : 0.4}
-                    strokeWidth={isSelected ? 1.5 : 1}
-                    strokeDasharray="4 4"
-                  />
-                )}
+                {/* Subtle Compass Halo Ring */}
+                <circle
+                  r={planet.radius + 9}
+                  fill="none"
+                  stroke={highlight ? "#f4d88c" : "#c9a252"}
+                  strokeOpacity={highlight ? 0.78 : 0.3}
+                  strokeWidth={highlight ? 1.3 : 0.85}
+                  strokeDasharray={highlight ? "4 3" : "2 5"}
+                />
 
                 {/* Back Half of Tilted Brass Orbit Ring */}
                 <path
                   d={`M ${-rx} 0 A ${rx} ${ry} 0 0 1 ${rx} 0`}
                   transform={`rotate(${planet.ringTilt})`}
                   fill="none"
-                  stroke={highlight ? "#f0c97a" : planet.palette.ringStroke}
+                  stroke={highlight ? "#f4d88c" : planet.palette.ringStroke}
                   strokeOpacity={0.55}
-                  strokeWidth="1.4"
+                  strokeWidth="1.35"
                 />
 
-                {/* Planet Sphere */}
+                {/* Planet Sphere Base */}
                 <circle
                   r={planet.radius}
                   fill={`url(#starsea-planet-${planet.key})`}
-                  stroke={highlight ? "#f0c97a" : "#c9a252"}
-                  strokeWidth={highlight ? 2.2 : 1.4}
+                  stroke={highlight ? "#f4d88c" : "#c9a252"}
+                  strokeWidth={highlight ? 2.2 : 1.5}
                 />
 
-                {/* Clipped Stylized Planetary Continents */}
+                {/* Clipped Illustrated Continents, Cloud Bands, Graticule & Spherical Shading */}
                 <g clipPath={`url(#starsea-clip-${planet.key})`}>
+                  {/* Cartographic Graticule */}
                   <ellipse
                     cx={0}
                     cy={0}
                     rx={planet.radius}
                     ry={planet.radius * 0.38}
                     fill="none"
-                    stroke="rgba(240,201,122,0.16)"
-                    strokeWidth="0.8"
+                    stroke="#f4ebd9"
+                    strokeOpacity="0.16"
+                    strokeWidth="0.7"
+                  />
+                  <ellipse
+                    cx={0}
+                    cy={0}
+                    rx={planet.radius * 0.42}
+                    ry={planet.radius}
+                    fill="none"
+                    stroke="#f4ebd9"
+                    strokeOpacity="0.12"
+                    strokeWidth="0.7"
+                  />
+                  {/* Painted Continents */}
+                  <path
+                    d={landA}
+                    fill={planet.palette.landFill}
+                    fillOpacity="0.86"
+                    stroke={planet.palette.landStroke}
+                    strokeOpacity="0.55"
+                    strokeWidth="0.75"
                   />
                   <path
-                    d={`M ${-planet.radius * 0.65} ${-planet.radius * 0.25} Q ${-planet.radius * 0.1} ${-planet.radius * 0.55}, ${planet.radius * 0.15} ${-planet.radius * 0.1} Q ${-planet.radius * 0.15} ${planet.radius * 0.18}, ${-planet.radius * 0.6} ${planet.radius * 0.04} Z`}
+                    d={landB}
                     fill={planet.palette.landFill}
-                    fillOpacity="0.84"
+                    fillOpacity="0.76"
+                    stroke={planet.palette.landStroke}
+                    strokeOpacity="0.48"
+                    strokeWidth="0.75"
                   />
                   <path
-                    d={`M ${planet.radius * 0.05} ${planet.radius * 0.12} Q ${planet.radius * 0.55} ${-planet.radius * 0.06}, ${planet.radius * 0.68} ${planet.radius * 0.36} Q ${planet.radius * 0.24} ${planet.radius * 0.62}, ${-planet.radius * 0.05} ${planet.radius * 0.38} Z`}
+                    d={landC}
                     fill={planet.palette.landFill}
-                    fillOpacity="0.72"
+                    fillOpacity="0.68"
                   />
+                  {/* Soft Atmospheric Cloud Swirl Band */}
+                  <path
+                    d={`M ${-planet.radius} ${-planet.radius * 0.12} Q 0 ${-planet.radius * 0.34}, ${planet.radius} ${-planet.radius * 0.04}`}
+                    fill="none"
+                    stroke={planet.palette.cloudFill}
+                    strokeOpacity="0.26"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={`M ${-planet.radius * 0.85} ${planet.radius * 0.28} Q 0 ${planet.radius * 0.14}, ${planet.radius * 0.85} ${planet.radius * 0.34}`}
+                    fill="none"
+                    stroke={planet.palette.cloudFill}
+                    strokeOpacity="0.18"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  {/* Spherical Limb Shading */}
+                  <circle r={planet.radius} fill="url(#starsea-sphere-shade)" />
                 </g>
 
                 {/* Front Half of Tilted Brass Orbit Ring */}
@@ -991,60 +1221,73 @@ export function StarSeaMap({
                   d={`M ${-rx} 0 A ${rx} ${ry} 0 0 0 ${rx} 0`}
                   transform={`rotate(${planet.ringTilt})`}
                   fill="none"
-                  stroke={highlight ? "#f0c97a" : planet.palette.ringStroke}
-                  strokeOpacity={0.9}
-                  strokeWidth={highlight ? 1.8 : 1.35}
+                  stroke={highlight ? "#f4d88c" : planet.palette.ringStroke}
+                  strokeOpacity={0.92}
+                  strokeWidth={highlight ? 1.85 : 1.35}
                 />
 
-                {/* Operational Continent Count / Planned Status Badge */}
+                {/* 2-Tier Antique Parchment / Deep-Navy Brass Nameplate */}
                 <g
-                  transform={`translate(${planet.radius + 4}, ${-planet.radius - 2})`}
-                  pointerEvents="none"
+                  transform={`translate(0, ${planet.radius + 23})`}
+                  filter="url(#starsea-plate-shadow)"
                 >
                   <rect
-                    x={-17}
-                    y={-8.5}
-                    width={34}
-                    height={17}
-                    rx={8.5}
-                    fill={openCount > 0 ? "#14352e" : "rgba(26, 20, 14, 0.94)"}
-                    stroke={openCount > 0 ? "#7ee3ca" : "rgba(212, 166, 87, 0.65)"}
-                    strokeWidth="1.15"
+                    x={-72}
+                    y={-16}
+                    width={144}
+                    height={34}
+                    rx={5}
+                    fill="#0d1b24"
+                    stroke={highlight ? "#f4d88c" : "#c9a252"}
+                    strokeWidth={highlight ? 1.55 : 1.1}
+                  />
+                  {/* Top Parchment Band */}
+                  <path
+                    d="M -71 -11 Q -71 -15 -67 -15 L 67 -15 Q 71 -15 71 -11 L 71 1 L -71 1 Z"
+                    fill="url(#starsea-parchment-band)"
+                  />
+                  <line x1={-71} y1={1} x2={71} y2={1} stroke="#b8873c" strokeWidth="0.85" />
+                  {/* Planet Korean Name */}
+                  <text
+                    x={-16}
+                    y={-4}
+                    textAnchor="middle"
+                    fill="#231911"
+                    fontSize="10.4"
+                    fontWeight="800"
+                  >
+                    {planet.shortName} 행성
+                  </text>
+                  {/* Status Badge (1/4, 1/2, 1/3, 1/1, 예정) */}
+                  <rect
+                    x={37}
+                    y={-12.5}
+                    width={30}
+                    height={11.5}
+                    rx={5.75}
+                    fill={openCount > 0 ? "#1b4d42" : "#3a2a19"}
+                    stroke={openCount > 0 ? "#7ee3ca" : "#c9a252"}
+                    strokeWidth="0.65"
                   />
                   <text
+                    x={52}
+                    y={-4.3}
                     textAnchor="middle"
-                    y={3}
-                    fill={openCount > 0 ? "#d8fff4" : "#d8c5a3"}
-                    fontSize="8.5"
+                    fill={openCount > 0 ? "#e9fff8" : "#f4ebd9"}
+                    fontSize="7.4"
                     fontWeight="700"
                   >
-                    {openCount > 0 ? `${openCount}/${planet.continents.length}` : "예정"}
+                    {statusText}
                   </text>
-                </g>
-
-                {/* Planet Nameplate */}
-                <g transform={`translate(0, ${planet.radius + 24})`}>
-                  <rect
-                    x={-72}
-                    y={-14}
-                    width={144}
-                    height={33}
-                    rx={7}
-                    fill={planet.palette.badgeBg}
-                    stroke={highlight ? "#f0c97a" : "#c9a252"}
-                    strokeWidth={highlight ? 1.5 : 1.05}
-                  />
-                  <text textAnchor="middle" y={-1.5} fill="#fff4d2" fontSize="10.5" fontWeight="700">
-                    {planet.name} · {planet.guildName.replace(" 길드", "")}
-                  </text>
+                  {/* Bottom Deep-Navy Band */}
                   <text
                     textAnchor="middle"
-                    y={11.5}
-                    fill={planet.palette.accent}
-                    fontSize="8.5"
+                    y={12.5}
+                    fill="#ede2cc"
+                    fontSize="8.3"
                     fontWeight="600"
                   >
-                    길드장 {planet.guildMaster} · {planet.continents.length}대륙
+                    {planet.guildName} · {planet.guildMaster}
                   </text>
                 </g>
               </g>
@@ -1054,7 +1297,7 @@ export function StarSeaMap({
       </div>
 
       {/* Bottom Interactive Briefing Bar */}
-      <div className="border-t border-[#d4a657]/35 bg-gradient-to-b from-[#17120d]/98 to-[#120e0a] px-4 py-3.5 sm:px-5">
+      <div className="border-t border-[#c9a252]/40 bg-gradient-to-b from-[#122633]/96 to-[#0d1b24] px-4 py-3.5 sm:px-5">
         {activePlanet ? (
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 flex-1 space-y-2">
@@ -1070,19 +1313,19 @@ export function StarSeaMap({
                   <Orbit className="h-3 w-3" />
                   {activePlanet.guildName}
                 </span>
-                <h3 className="font-display text-base font-bold text-[#f5efe3] sm:text-lg">
+                <h3 className="font-display text-base font-bold text-[#f4ebd9] sm:text-lg">
                   {activePlanet.name}{" "}
-                  <span className="font-mono text-xs font-normal text-[#c4b192]">
+                  <span className="font-mono text-xs font-normal text-[#c9b798]">
                     ({activePlanet.englishName} · 어원: {activePlanet.etymology})
                   </span>
                 </h3>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/35 bg-[#231b12] px-2.5 py-0.5 text-[11px] font-semibold text-[#f0c97a]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#c9a252]/45 bg-[#1e1710] px-2.5 py-0.5 text-[11px] font-semibold text-[#f0c97a]">
                   <Users className="h-3 w-3" />
                   길드장 {activePlanet.guildMaster}
                 </span>
               </div>
 
-              <p className="text-xs leading-relaxed text-[#d9cbb3] sm:text-[13px]">
+              <p className="text-xs leading-relaxed text-[#ede2cc] sm:text-[13px]">
                 {activePlanet.summary}
               </p>
 
@@ -1091,8 +1334,8 @@ export function StarSeaMap({
                 {activePlanet.continents.map((c) => {
                   const chipClass = `inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
                     c.status === "open"
-                      ? "border-[#48a894]/55 bg-[#132d28] text-[#9ff0dc] hover:border-[#7ee3ca]"
-                      : "border-[#d4a657]/25 bg-[#1f1812] text-[#cab99c]"
+                      ? "border-[#48a894]/60 bg-[#132f2a] text-[#a7f2df] hover:border-[#7ee3ca]"
+                      : "border-[#c9a252]/30 bg-[#15242e] text-[#d6c7ad]"
                   }`;
                   const content = (
                     <>
@@ -1139,7 +1382,7 @@ export function StarSeaMap({
                     ? "/langlia"
                     : `/planets/${activePlanet.key}`
                 }
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#48a894]/60 bg-[#15322d] px-4 py-2 text-xs font-bold text-[#9ff0dc] transition hover:border-[#7ee3ca] hover:bg-[#1c423b]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#48a894]/60 bg-[#14322d] px-4 py-2 text-xs font-bold text-[#a7f2df] transition hover:border-[#7ee3ca] hover:bg-[#1b433c]"
               >
                 <Globe2 className="h-4 w-4" />
                 <span>행성 지구본 열기</span>
@@ -1148,7 +1391,7 @@ export function StarSeaMap({
               <button
                 type="button"
                 onClick={() => handleVoyageClick(activePlanet.key)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#f0c97a]/75 bg-gradient-to-b from-[#9a6b2f] to-[#7c5321] px-4 py-2 text-xs font-bold text-[#fff8e6] shadow-md transition hover:from-[#b07c38] hover:to-[#8e6026] cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#c9a252] bg-gradient-to-b from-[#b8873c] to-[#875e24] px-4 py-2 text-xs font-bold text-[#f4ebd9] shadow-md transition hover:brightness-110 cursor-pointer"
               >
                 <Sailboat className="h-4 w-4" />
                 <span>리카호로 출항</span>
@@ -1159,39 +1402,39 @@ export function StarSeaMap({
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#48a894]/50 bg-[#142c28] px-2.5 py-0.5 text-[11px] font-bold text-[#7ee3ca]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#48a894]/55 bg-[#132f2a] px-2.5 py-0.5 text-[11px] font-bold text-[#7ee3ca]">
                   <Anchor className="h-3 w-3" />
                   공통 기초 행성 · 운영 중
                 </span>
-                <h3 className="font-display text-base font-bold text-[#f5efe3] sm:text-lg">
+                <h3 className="font-display text-base font-bold text-[#f4ebd9] sm:text-lg">
                   지구 · Earth (비나리아 대양 · 아스트롤라베 환성)
                 </h3>
               </div>
-              <p className="text-xs leading-relaxed text-[#d9cbb3] sm:text-[13px]">
+              <p className="text-xs leading-relaxed text-[#ede2cc] sm:text-[13px]">
                 모든 탐험가가 처음 탐험하는 공통 기초 행성입니다. 지구 탐사(피토니아 공방·타불라 서고), 북극 Git 보관소, 남극 Ping9 기지를 마치고 환성 앞바다 석조 워프게이트에서 리카호로 6대 길드 행성으로 출항합니다.
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {onOpenEarthGlobe && (
+              {handleEarthMapAction && (
                 <button
                   type="button"
-                  onClick={onOpenEarthGlobe}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#48a894]/60 bg-[#15322d] px-3.5 py-2 text-xs font-bold text-[#9ff0dc] transition hover:border-[#7ee3ca] hover:bg-[#1c423b] cursor-pointer"
+                  onClick={handleEarthMapAction}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#48a894]/65 bg-[#14322d] px-3.5 py-2 text-xs font-bold text-[#a7f2df] transition hover:border-[#7ee3ca] hover:bg-[#1b433c] cursor-pointer"
                 >
-                  <Globe2 className="h-3.5 w-3.5" />
-                  <span>지구 3D 지구본 열기</span>
+                  <MapIcon className="h-3.5 w-3.5" />
+                  <span>지구 지도 열기</span>
                 </button>
               )}
               <Link
                 href="/expedition/nearfield"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#f0c97a]/70 bg-gradient-to-b from-[#9a6b2f] to-[#7c5321] px-3.5 py-2 text-xs font-bold text-[#fff8e6] transition hover:from-[#b07c38] hover:to-[#8e6026]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#c9a252] bg-gradient-to-b from-[#b8873c] to-[#875e24] px-3.5 py-2 text-xs font-bold text-[#f4ebd9] transition hover:brightness-110"
               >
                 <Footprints className="h-3.5 w-3.5" />
                 <span>지구 탐사 시작</span>
               </Link>
               <Link
                 href="/git"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#d4a657]/45 bg-[#231b12] px-3 py-2 text-xs font-bold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#c9a252]/50 bg-[#1a150e] px-3 py-2 text-xs font-bold text-[#f0c97a] transition hover:border-[#f0c97a]"
               >
                 <GitBranch className="h-3.5 w-3.5" />
                 <span>북극 Git</span>
@@ -1201,7 +1444,7 @@ export function StarSeaMap({
                 href="https://ping9.compazplay.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#48a894]/50 bg-[#132925] px-3 py-2 text-xs font-bold text-[#9ff0dc] transition hover:border-[#7ee3ca]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#48a894]/55 bg-[#132b26] px-3 py-2 text-xs font-bold text-[#a7f2df] transition hover:border-[#7ee3ca]"
               >
                 <Radio className="h-3.5 w-3.5" />
                 <span>남극 Ping9</span>
