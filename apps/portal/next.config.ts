@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
             "/data/:stage(00_intro|01_data_analysis|02_stats_cleaning|03_hypothesis|04_regression|05_dashboard)",
           destination: "/data/:stage/index.html",
         },
+        { source: "/python", destination: "/python/index.html" },
+        {
+          source:
+            "/python/:stage(01_basics|02_collections_control|03_functions_io_modules|04_exceptions_regex|05_oop_classes|06_projects)",
+          destination: "/python/:stage/index.html",
+        },
       ],
     };
   },

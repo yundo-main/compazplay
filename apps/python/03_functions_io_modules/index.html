@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · 태엽 함수 작업대 — 함수 · 파일 I/O · 모듈/패키지 · 피토니아 공방</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/python-guide.css">
+</head>
+<body>
+
+<div class="cp-py-strip">
+  <div class="cp-py-strip-inner">
+    <div class="cp-py-breadcrumb">
+      <a class="cp-py-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-py-sep">/</span>
+      <a class="cp-py-map-link" href="../index.html">← 피토니아 공방 지도</a>
+      <span class="cp-py-sep">/</span>
+      <span class="cp-py-current">03 · 태엽 함수 작업대</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 03 · CH05–CH07 · FUNCTIONS, FILE I/O &amp; MODULES</div>
+  <h1>03 · 태엽 함수 작업대 — 순수 함수 · 안전한 파일 I/O · 모듈화</h1>
+  <p>함수 인자 전달과 LEGB 스코프, <code>with open(..., encoding="utf-8")</code>과 <code>pathlib</code>·<code>json</code>·<code>csv</code> 처리, 모듈·패키지 구조화를 익힙니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 함수 설계 원칙과 가변 기본 인자(Mutable Default) 함정</h2>
+    <p>함수는 하나의 명확한 책임을 맡고, <strong>타입 힌트</strong>와 <strong>독스트링(docstring)</strong>으로 입출력 계약을 드러내야 합니다. 특히 기본 인자에 <code>[]</code>나 <code>{}</code>를 직접 넣으면 호출 간 상태가 누적되는 버그가 생깁니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>올바른 기본 인자 패턴 &amp; *args / **kwargs</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>def append_record(entry: str, records: list[str] | None = None) -> list[str]:
+    """기존 리스트를 오염시키지 않고 새 항목을 추가해 반환합니다."""
+    if records is None:
+        records = []
+    records.append(entry)
+    return records
+
+def summarize(title: str, *scores: int, **meta: str) -> dict:
+    avg = sum(scores) / len(scores) if scores else 0.0
+    return {"title": title, "avg": round(avg, 2), **meta}
+
+print(summarize("공방 평가", 90, 95, 100, mentor="인덴타"))</code></pre>
+    </div>
+    <div class="callout brass">
+      <strong>LEGB 스코프 탐색 순서:</strong>
+      Local(함수 내부) → Enclosing(바깥 중첩 함수) → Global(모듈 전역) → Built-in(내장 함수). 전역 변수 수정(<code>global</code>)은 최소화하고 인자와 반환값으로 데이터를 주고받으세요.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. <code>with</code> 컨텍스트 매니저와 <code>pathlib</code> · JSON · CSV I/O</h2>
+    <p><code>with open(...)</code>은 블록을 빠져나갈 때 예외 발생 여부와 관계없이 자동으로 파일을 닫아 줍니다. 경로 조합은 문자열 덧셈 대신 <code>pathlib.Path</code>가 운영체제 호환성에 유리합니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>UTF-8 안전 JSON &amp; CSV 입출력</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>import csv
+import json
+from pathlib import Path
+
+data_dir = Path("workshop_data")
+data_dir.mkdir(exist_ok=True)
+
+# 1. JSON 저장 (한글 보존: ensure_ascii=False)
+payload = [{"item": "황동 자", "qty": 2}, {"item": "태엽 기어", "qty": 5}]
+json_path = data_dir / "inventory.json"
+with json_path.open("w", encoding="utf-8") as f:
+    json.dump(payload, f, ensure_ascii=False, indent=2)
+
+# 2. CSV 저장 (Windows 빈 줄 방지: newline="")
+csv_path = data_dir / "inventory.csv"
+with csv_path.open("w", encoding="utf-8", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=["item", "qty"])
+    writer.writeheader()
+    writer.writerows(payload)</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 모듈과 패키지 · <code>if __name__ == "__main__":</code></h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>구분</th><th>구성</th><th>역할</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>모듈 (Module)</strong></td><td>단일 <code>.py</code> 파일</td><td>관련 함수·클래스를 묶어 <code>import</code>로 재사용</td></tr>
+          <tr><td><strong>패키지 (Package)</strong></td><td><code>__init__.py</code>를 포함한 디렉터리</td><td>여러 모듈을 계층적으로 조직화</td></tr>
+          <tr><td><strong>실행 가드</strong></td><td><code>if __name__ == "__main__":</code></td><td>직접 실행할 때만 데모/CLI를 돌리고 <code>import</code> 시 실행 방지</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout warn">
+      <strong>파일명 충돌 주의:</strong> 내 파일 이름을 <code>random.py</code>, <code>json.py</code>, <code>email.py</code>처럼 표준 라이브러리와 똑같이 지으면 <code>import json</code>이 내 파일을 불러와 <code>AttributeError</code>가 납니다!
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. 공방 실전 연습 문제</h2>
+    <ol>
+      <li><code>scores.csv</code> 파일(컬럼: <code>name,score</code>)을 읽어 평균 점수와 최고 점수 학생을 반환하는 <code>analyze_scores(path: Path)</code> 함수를 작성해 보세요.</li>
+      <li>변환 함수 모듈 <code>unit_converter.py</code>를 만들고, <code>if __name__ == "__main__":</code> 안에서만 자가 테스트가 실행되도록 구성해 보세요.</li>
+      <li><code>sorted(items, key=lambda x: x["qty"], reverse=True)</code>를 이용해 재고 수량 내림차순 정렬을 구현해 보세요.</li>
+    </ol>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../02_collections_control/index.html">
+      <small>← PREV STAGE 02</small>
+      <strong>02 · 컬렉션 선반실</strong>
+    </a>
+    <a class="next" href="../04_exceptions_regex/index.html">
+      <small>NEXT STAGE 04 →</small>
+      <strong>04 · 예외·정규식 관측실 (예외 · re · 표준 라이브러리)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · 클래스 설계 대장간 — OOP · 캡슐화 · 상속 vs 조합 · dataclass · 피토니아 공방</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/python-guide.css">
+</head>
+<body>
+
+<div class="cp-py-strip">
+  <div class="cp-py-strip-inner">
+    <div class="cp-py-breadcrumb">
+      <a class="cp-py-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-py-sep">/</span>
+      <a class="cp-py-map-link" href="../index.html">← 피토니아 공방 지도</a>
+      <span class="cp-py-sep">/</span>
+      <span class="cp-py-current">05 · 클래스 설계 대장간</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 05 · CH11–CH13 · OBJECT-ORIENTED DESIGN</div>
+  <h1>05 · 클래스 설계 대장간 — 캡슐화 · 특수 메서드 · 상속 vs 조합</h1>
+  <p>클래스·인스턴스 속성의 차이, <code>@property</code>로 도메인 불변식 지키기, <code>@dataclass</code>와 던더 메서드(<code>__repr__</code>, <code>__eq__</code>), 조합(Composition) 중심 설계를 익힙니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 인스턴스 속성 vs 클래스 속성 &amp; 캡슐화(<code>@property</code>)</h2>
+    <p>리스트·딕셔너리 같은 <strong>가변 객체는 반드시 <code>__init__</code> 내부에서 <code>self.</code>로 생성</strong>해야 합니다. 클래스 본문에 바로 선언하면 모든 인스턴스가 같은 객체를 공유해 데이터가 뒤섞입니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>불변식을 지키는 Account 클래스 설계</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Transaction:
+    kind: str
+    amount: int
+    memo: str = ""
+
+class Account:
+    def __init__(self, owner: str, balance: int = 0) -> None:
+        if balance < 0:
+            raise ValueError("초기 잔액은 음수일 수 없습니다.")
+        self.owner = owner
+        self._balance = balance
+        self._history: list[Transaction] = []  # 인스턴스별 독립 리스트
+
+    @property
+    def balance(self) -> int:
+        return self._balance
+
+    def deposit(self, amount: int, memo: str = "") -> None:
+        if amount <= 0:
+            raise ValueError("입금액은 0보다 커야 합니다.")
+        self._balance += amount
+        self._history.append(Transaction("입금", amount, memo))
+
+    def withdraw(self, amount: int, memo: str = "") -> None:
+        if amount <= 0 or amount > self._balance:
+            raise ValueError("출금 가능 금액을 초과했습니다.")
+        self._balance -= amount
+        self._history.append(Transaction("출금", amount, memo))
+
+    def __repr__(self) -> str:
+        return f"Account(owner={self.owner!r}, balance={self._balance:,})"</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 상속(Inheritance) vs 조합(Composition) 선택 기준</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>기준</th><th>상속 (is-a)</th><th>조합 (has-a)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>관계</strong></td><td>자식이 부모의 완전한 하위 유형일 때</td><td>객체가 다른 객체를 부품으로 보유할 때</td></tr>
+          <tr><td><strong>결합도</strong></td><td>부모 내부 변경에 취약(높은 결합도)</td><td>인터페이스만 맞추면 부품 교체 가능(낮은 결합도)</td></tr>
+          <tr><td><strong>권장 예시</strong></td><td><code>class NegativeAmountError(ValueError):</code></td><td><code>Workshop</code>이 <code>Logger</code>와 <code>Storage</code>를 필드로 보유</td></tr>
+          <tr><td><strong>안티패턴</strong></td><td><code>class Account(list):</code> (불필요한 리스트 메서드 노출)</td><td>단순 데이터 전달에 불필요한 래퍼 과잉 생성</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout brass">
+      <strong>인덴타 장인의 설계 원칙:</strong>
+      데이터 중심의 값 객체에는 <code>@dataclass(frozen=True)</code>를 쓰고, 역할이 다른 기능(저장소·알림기·계산기)은 상속 대신 <strong>조합(의존성 주입)</strong>으로 조립하세요.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 자주 쓰는 특수(Dunder) 메서드 요약</h2>
+    <ul>
+      <li><code>__repr__(self)</code>: 개발자·디버깅용 공식 표현 (가능하면 재생성 가능한 형태)</li>
+      <li><code>__str__(self)</code>: 사용자 출력용 문자열 (<code>print()</code> 호출 시 사용)</li>
+      <li><code>__eq__(self, other)</code> / <code>__lt__</code>: 동등 비교 및 정렬 기준 정의</li>
+      <li><code>__len__(self)</code> / <code>__iter__(self)</code>: 컬렉션처럼 <code>len(obj)</code>, <code>for x in obj:</code> 지원</li>
+      <li><code>__enter__</code> / <code>__exit__</code>: <code>with</code> 문에서 사용 가능한 커스텀 컨텍스트 매니저 구현</li>
+    </ul>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. 공방 실전 연습 문제</h2>
+    <ol>
+      <li><code>@dataclass</code>로 <code>Book(title, author, price)</code> 클래스를 만들고, <code>price &lt; 0</code>이면 <code>__post_init__</code>에서 <code>ValueError</code>를 발생시켜 보세요.</li>
+      <li><code>Library</code> 클래스가 <code>list[Book]</code>을 조합(Composition)으로 보유하고 <code>len(library)</code>와 <code>for book in library:</code>를 지원하도록 <code>__len__</code>과 <code>__iter__</code>를 구현해 보세요.</li>
+      <li><code>Account</code>에 <code>transfer(target: Account, amount: int)</code> 메서드를 추가하고, 출금 실패 시 상대 계좌에 입금되지 않도록 원자적으로 처리해 보세요.</li>
+    </ol>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../04_exceptions_regex/index.html">
+      <small>← PREV STAGE 04</small>
+      <strong>04 · 예외·정규식 관측실</strong>
+    </a>
+    <a class="next" href="../06_projects/index.html">
+      <small>NEXT STAGE 06 →</small>
+      <strong>06 · 실전 공방 프로젝트실 (가계부 CLI · venv · 팁)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

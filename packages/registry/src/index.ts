@@ -335,6 +335,19 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
     portraitPath: "/images/guide-orion.png",
     accentColor: "#e06d58",
   },
+  {
+    id: "indenta",
+    name: "인덴타",
+    englishName: "Indenta",
+    realmKey: "python",
+    realmName: "근교 답사 · 피토니아 공방",
+    role: "Python 공방 장인",
+    specialty: "Python 기초 · 자료형 · 함수 · 반복 작업 자동화",
+    quote: "들여쓰기 한 칸에도 뜻이 있어요. 가지런한 코드가 길을 잃지 않습니다.",
+    bio: "다정하지만 정리 정돈에 엄격한 아스트롤라베 환성 근교 피토니아 공방의 장인. 눈금이 네 칸씩 새겨진 황동 자와 자동 태엽 공구로 Python 기초와 자동화 기법을 안내합니다.",
+    portraitPath: "/python/assets/mentor-indenta.png",
+    accentColor: "#d4a657",
+  },
 ] as const;
 
 export type GuildKey = "infra" | "security" | "frontend" | "fullstack" | "data-ai";
@@ -520,6 +533,20 @@ export const BUILTIN_SSO_SITES: PortalSite[] = [
     is_active: true,
   },
   {
+    id: "builtin-python-academy",
+    slug: "python-academy",
+    title: "피토니아 공방 · Python 아카데미",
+    description:
+      "변수·자료형, 컬렉션·제어문, 함수·파일·모듈, 예외·정규표현식, OOP 클래스, 종합 실전 프로젝트까지 전략 대화형으로 익히는 Python 아카데미입니다.",
+    url: "https://www.compazplay.com/python",
+    category: "course",
+    badge: "Python",
+    visibility: "authenticated",
+    auth_mode: "supabase_sso",
+    sort_order: 22,
+    is_active: true,
+  },
+  {
     id: "builtin-git-academy",
     slug: "git-academy",
     title: "북극 Git 보관소 · Git 아카데미",
@@ -574,10 +601,11 @@ export const UNIFIED_STATIC_ACADEMY_HOSTS: Record<string, string> = {
   "git.compazplay.com": "/git",
   "sw.compazplay.com": "/sw",
   "data.compazplay.com": "/data",
+  "python.compazplay.com": "/python",
 };
 
 /**
- * 이전 Vercel 임시 도메인(ping9-edu.vercel.app) 및 구 서브도메인(git/sw/data.compazplay.com)이
+ * 이전 Vercel 임시 도메인(ping9-edu.vercel.app) 및 구 서브도메인(git/sw/data/python.compazplay.com)이
  * DB에 남아 있더라도 현재 운영 URL로 자동 정규화합니다.
  */
 export function normalizePortalSiteUrl(rawUrl: string): string {
@@ -634,7 +662,7 @@ function normalizePortalSiteTitle(slug: string, normalizedUrl: string, rawTitle:
 }
 
 /**
- * DB에 등록된 사이트와 코드 내장 SSO 사이트(ping9, linux, git-academy, sw, data)를 합쳐 중복 없이 반환합니다.
+ * DB에 등록된 사이트와 코드 내장 SSO 사이트(ping9, linux, python-academy, git-academy, sw, data)를 합쳐 중복 없이 반환합니다.
  * DB에 같은 slug나 엔드포인트가 이미 있으면 DB 설정을 우선하되, 이전 임시/서브 도메인은 자동 정규화합니다.
  */
 export function mergePortalSites(dbSites: PortalSite[]): PortalSite[] {

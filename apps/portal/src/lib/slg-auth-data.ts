@@ -227,6 +227,7 @@ export function formatNextDestinationLabel(nextPath: string): string {
   if (lower.includes("sw.compazplay") || lower === "/sw" || lower.startsWith("/sw/")) return "청사진 군도 (SW 공학)";
   if (lower.includes("data.compazplay") || lower === "/data" || lower.startsWith("/data/")) return "메트리카 평원 (데이터)";
   if (lower.includes("git.compazplay") || lower === "/git" || lower.startsWith("/git/")) return "북극 Git 보관소 (Git)";
+  if (lower.includes("python.compazplay") || lower === "/python" || lower.startsWith("/python/")) return "피토니아 공방 (Python)";
   if (nextPath.startsWith("/roadmap")) return "나의 지평선 · 로드맵";
   if (nextPath.startsWith("/admin")) return "관리자 관제실";
   return "컴파즈 세계";

@@ -12,7 +12,7 @@
 | 스토리보드 항목 | 구현 상태 | 경로 / 앱 | 관리자 통제 | 비고 / 다음 목표 |
 | :--- | :---: | :--- | :--- | :--- |
 | **아스트롤라베 환성** (세계 지도 · 3D 지구본 · 2D 지도) | `운영 중` | `apps/portal` (`/`) | `/admin/realms` 실시간 반영 | 16대 대륙 숨김·잠금·URL/공지 오버라이드 지원 |
-| **근교 답사** (도보 입문 5거점 + 피토니아 공방) | `운영 중` | `apps/portal` (`/expedition/nearfield`) | `/admin/realms/nearfield` | 5거점 구현 완료 (Pyodide Python 3 실행·자동 채점 포함), `타불라 서고(SQL)` 예정 |
+| **근교 답사** (도보 입문 5거점 + 피토니아 공방) | `운영 중` | `apps/portal` (`/expedition/nearfield`) · `apps/python` (`www.compazplay.com/python` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/nearfield` · `/admin/realms/python` | 5거점 + 피토니아 공방 `/python` 6거점 SLG·심화 도감 6종 완료 (Pyodide Python 3 실행·자동 채점 포함), `타불라 서고(SQL)` 예정 |
 | **컴파즈 쉘터** (성좌의 틈 · 3단계 힌트) | `운영 중` | `apps/portal` (`/shelter`) | `/admin/realms/shelter` | 귀환 포털(`?from=...&return=...`) 연동 |
 | **생츄어리** (마스터 ★1~★3 · 그랜드마스터) | `부분 구현` | `apps/portal` (`/admin/roadmaps` 인증 발급) | `/admin/roadmaps` | 내부 지도 UI 및 오프라인 심사 전용 화면 확장 예정 |
 | **길드 전당 · 개인/길드 랭킹** | `운영 중` | `apps/portal` (`/`, `/admin/ranking`) | `/admin/ranking` | 5대 길드 랭킹·활동 집계 (`008_ranking_system_additive.sql`) |
@@ -52,6 +52,7 @@
 - `010_realm_control_additive.sql`: 전 권역 중앙 통제(`portal_realm_configs`, `portal_realm_class_access`, `portal_realm_units`, `portal_unit_class_rules`, `get_effective_realm_manifest`)
 - `011_seed_git_site_additive.sql`: 북극 Git 보관소 정식 개방 시드(`portal_sites` `git-academy`, `portal_realm_configs` `git=open`, `portal_realm_units` 6거점 · [`SPEC-002`](../../../docs/specs/SPEC-002-north-pole-git-academy.md))
 - `012_unify_static_academy_paths_additive.sql`: 정적 SLG 아카데미 3종(`git-academy`, `sw`, `data`) URL을 단일 포털 경로형(`https://www.compazplay.com/{git,sw,data}`)으로 통합 (`scripts/sync-static-academies.mjs` + `apps/portal/next.config.ts` rewrites)
+- `013_seed_python_site_additive.sql`: 피토니아 공방 Python 아카데미 정식 개방 시드(`portal_sites` `python-academy` → `https://www.compazplay.com/python`, `portal_realm_configs` `python=open`, `portal_realm_units` 6거점 SLG + 심화 도감 6종)
 
 ---
 

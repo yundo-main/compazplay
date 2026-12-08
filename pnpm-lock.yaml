@@ -476,6 +476,8 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
 
+  apps/python: {}
+
   apps/sw: {}
 
   packages/registry: {}

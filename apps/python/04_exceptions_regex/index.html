@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · 예외·정규식 관측실 — 예외 처리 · 정규표현식 · 표준 라이브러리 · 피토니아 공방</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/python-guide.css">
+</head>
+<body>
+
+<div class="cp-py-strip">
+  <div class="cp-py-strip-inner">
+    <div class="cp-py-breadcrumb">
+      <a class="cp-py-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-py-sep">/</span>
+      <a class="cp-py-map-link" href="../index.html">← 피토니아 공방 지도</a>
+      <span class="cp-py-sep">/</span>
+      <span class="cp-py-current">04 · 예외·정규식 관측실</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 04 · CH08–CH10 · EXCEPTIONS, REGEX &amp; STDLIB</div>
+  <h1>04 · 예외·정규식 관측실 — 정밀 예외 처리 · <code>re</code> · 표준 라이브러리</h1>
+  <p><code>try / except / else / finally</code>와 사용자 정의 예외, <code>re.compile</code> 기반 텍스트 추출, <code>datetime</code> · <code>collections</code> 표준 라이브러리 활용을 정복합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 구체적 예외 처리와 <code>else / finally</code></h2>
+    <p>예외 처리는 오류를 숨기기 위한 도구가 아니라, <strong>예상 가능한 실패를 복구하고 예상치 못한 버그는 드러내기 위한 장치</strong>입니다. <code>try</code> 블록은 최소화하고 정상 후처리는 <code>else</code>에 두세요.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>구체 예외 포착 &amp; 사용자 정의 예외</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>class NegativeAmountError(ValueError):
+    """금액이 음수일 때 발생시키는 도메인 예외"""
+
+def parse_amount(raw: str) -> int:
+    try:
+        value = int(raw.replace(",", "").strip())
+    except ValueError as err:
+        raise ValueError(f"숫자 형식이 아닙니다: {raw!r}") from err
+    else:
+        if value < 0:
+            raise NegativeAmountError(f"음수 금액 불가: {value}")
+        return value
+    finally:
+        pass  # 리소스 정리가 필요할 때 항상 실행</code></pre>
+    </div>
+    <div class="callout warn">
+      <strong>절대 피해야 할 안티패턴 — Bare <code>except:</code></strong>
+      <code>except: pass</code>는 <code>KeyboardInterrupt</code>, <code>NameError</code>, 오타까지 모두 삼켜 원인을 찾을 수 없게 만듭니다. 최소한 <code>except ValueError as err:</code>처럼 구체 예외를 지정하고 로그를 남기세요.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 정규표현식(<code>re</code>) 핵심 메타문자와 사전 컴파일</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>패턴</th><th>의미</th><th>예시 매칭</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>\d+</code>, <code>\w+</code>, <code>\s+</code></td><td>숫자 1회+, 단어문자 1회+, 공백 1회+</td><td><code>2026</code>, <code>user_01</code></td></tr>
+          <tr><td><code>^</code> / <code>$</code></td><td>문자열(또는 줄)의 시작 / 끝</td><td><code>^\d{4}-\d{2}-\d{2}$</code></td></tr>
+          <tr><td><code>(?P&lt;name&gt;...)</code></td><td>이름 있는 캡처 그룹</td><td><code>m.group("date")</code></td></tr>
+          <tr><td><code>*?</code>, <code>+?</code></td><td>비탐욕(Non-greedy) 수량자</td><td>가장 짧은 구간만 매칭</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>raw string + re.compile 로그 파서</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>import re
+
+LOG_PATTERN = re.compile(
+    r"(?P<date>\d{4}-\d{2}-\d{2})\s+\[(?P<level>INFO|WARN|ERROR)\]\s+"
+    r"(?P<email>[\w.+-]+@[\w-]+\.[\w.-]+)"
+)
+
+sample = "2026-12-08 [ERROR] indenta@compazplay.com failed to sync"
+if m := LOG_PATTERN.search(sample):
+    print(m.groupdict())
+# {'date': '2026-12-08', 'level': 'ERROR', 'email': 'indenta@compazplay.com'}</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 실무에서 가장 자주 쓰는 표준 라이브러리 3대장</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>datetime · collections.Counter · defaultdict</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+
+# 1. 날짜 파싱 및 계산
+start = datetime.strptime("2026-12-08", "%Y-%m-%d")
+deadline = start + timedelta(days=7)
+print("마감일:", deadline.strftime("%Y-%m-%d"))
+
+# 2. 빈도 집계 (Counter)
+logs = ["INFO", "ERROR", "INFO", "WARN", "ERROR", "ERROR"]
+print("최다 로그:", Counter(logs).most_common(2))
+
+# 3. 그룹핑 (defaultdict)
+grouped = defaultdict(list)
+for cat, item in [("식비", "커피"), ("교통", "지하철"), ("식비", "점심")]:
+    grouped[cat].append(item)
+print(dict(grouped))</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. 공방 실전 연습 문제</h2>
+    <ol>
+      <li>문자열 목록 <code>["1,200", "-500", "abc", "3500"]</code>을 순회하며 정상 금액만 합산하고, 실패한 항목은 <code>(인덱스, 원본값, 사유)</code>로 따로 수집해 보세요.</li>
+      <li>휴대폰 번호 <code>010-1234-5678</code>의 가운데 4자리를 <code>re.sub()</code>로 <code>010-****-5678</code>처럼 마스킹하는 함수를 작성해 보세요.</li>
+      <li><code>collections.Counter</code>를 사용해 텍스트 문단에서 가장 많이 등장한 단어 상위 5개를 뽑아 보세요.</li>
+    </ol>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../03_functions_io_modules/index.html">
+      <small>← PREV STAGE 03</small>
+      <strong>03 · 태엽 함수 작업대</strong>
+    </a>
+    <a class="next" href="../05_oop_classes/index.html">
+      <small>NEXT STAGE 05 →</small>
+      <strong>05 · 클래스 설계 대장간 (OOP · 캡슐화 · 조합)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

@@ -761,11 +761,29 @@ export function NearfieldExpeditionClient({
             )}
 
             {activeSpotId === "pythonia" && (
-              <PythoniaWorkbench
-                missions={pythonMissions}
-                completedMissions={progress.completedPythonMissions ?? []}
-                onMissionPassed={markPythonMissionPassed}
-              />
+              <div className="space-y-2.5">
+                <PythoniaWorkbench
+                  missions={pythonMissions}
+                  completedMissions={progress.completedPythonMissions ?? []}
+                  onMissionPassed={markPythonMissionPassed}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#d4a657]/40 bg-[#1a130d]/90 px-3.5 py-2.5">
+                  <div>
+                    <div className="text-xs font-bold text-[#f0c97a]">
+                      피토니아 공방 · 6거점 심화 전략 아카데미
+                    </div>
+                    <div className="text-[11px] text-[#cbbba4]">
+                      인덴타 장인과 함께 Python 기초·컬렉션·함수·예외·OOP·실전 프로젝트 6종 도감까지 이어서 학습하세요.
+                    </div>
+                  </div>
+                  <a
+                    href="/python"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca]/55 bg-[#245b50]/75 px-3 py-1.5 text-xs font-bold text-[#e6fff9] transition hover:border-[#f0c97a] hover:bg-[#2d6f62]"
+                  >
+                    심화 피토니아 공방 (/python) 입장 →
+                  </a>
+                </div>
+              </div>
             )}
 
             {activeSpotId === "dawn-pier" && (

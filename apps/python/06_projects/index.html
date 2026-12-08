@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · 실전 공방 프로젝트실 — 할 일 · 텍스트 분석 · 가계부 CLI · 공방 팁 · 피토니아 공방</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/python-guide.css">
+</head>
+<body>
+
+<div class="cp-py-strip">
+  <div class="cp-py-strip-inner">
+    <div class="cp-py-breadcrumb">
+      <a class="cp-py-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-py-sep">/</span>
+      <a class="cp-py-map-link" href="../index.html">← 피토니아 공방 지도</a>
+      <span class="cp-py-sep">/</span>
+      <span class="cp-py-current">06 · 실전 공방 프로젝트실</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 06 · CH14–CH16 &amp; TIPS · REAL-WORLD PYTHON PROJECTS</div>
+  <h1>06 · 실전 공방 프로젝트실 — 계층 분리 CLI · 개인 가계부 · Pythonic 팁</h1>
+  <p>할 일 관리·텍스트 분석·개인 가계부 CLI를 도메인/저장소/입출력 계층으로 분리 설계하고, 가상환경(<code>venv</code>)과 단위 테스트, 실무 Python 팁을 총정리합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 실전 프로젝트 표준 디렉터리 구조 (개인 가계부 CLI)</h2>
+    <p><code>main.py</code> 한 파일에 모든 코드를 몰아넣으면 수정과 테스트가 불가능해집니다. <strong>모델 · 저장소 · 순수 서비스 · CLI 입출력</strong> 4개 계층으로 분리하세요.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>finance_app/ 계층 분리 구조 &amp; 가상환경 세팅</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>finance_app/
+├── models.py        # @dataclass Entry(date, category, amount, memo)
+├── storage.py       # JSON/CSV 파일 로드·저장 (UTF-8, pathlib)
+├── service.py       # 월별 합계, 카테고리별 비율 계산 (순수 함수: input/print 없음!)
+├── cli.py           # 사용자 메뉴 출력 및 입력 파싱 (if __name__ == "__main__")
+└── tests/
+    └── test_service.py  # unittest / pytest 자동 검증
+
+# 가상환경 생성 및 활성화
+$ python3 -m venv .venv
+$ source .venv/bin/activate      # Windows: .venv\Scripts\activate
+$ python -m unittest discover -s tests</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 테스트 가능한 순수 서비스 계층 예제 (<code>service.py</code>)</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>models.py &amp; service.py 핵심 코드</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>from collections import defaultdict
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class LedgerEntry:
+    date: str        # "YYYY-MM-DD"
+    category: str    # "식비", "교통", "도서" 등
+    amount: int      # 지출(음수) / 수입(양수)
+    memo: str = ""
+
+def summarize_month(entries: list[LedgerEntry], ym: str) -> dict[str, int]:
+    """특정 연월(예: '2026-12')의 카테고리별 합계를 순수 함수로 집계합니다."""
+    totals: dict[str, int] = defaultdict(int)
+    for e in entries:
+        if e.date.startswith(ym):
+            totals[e.category] += e.amount
+    return dict(totals)
+
+def net_balance(entries: list[LedgerEntry]) -> int:
+    return sum(e.amount for e in entries)</code></pre>
+    </div>
+    <div class="callout">
+      <strong>왜 <code>service.py</code>에 <code>input()</code>을 넣지 않나요?</strong>
+      계산 로직이 표준 입출력에 의존하지 않으면 <code>assert net_balance([...]) == 15000</code>처럼 1초 만에 수십 개의 경계값 테스트를 자동 실행할 수 있습니다.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 피토니아 공방 실무 Pythonic 팁 8선</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>주제</th><th>비권장 패턴</th><th>Pythonic 권장 패턴</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>문자열 합치기</strong></td><td>루프 안에서 <code>s += item</code> 반복</td><td><code>"".join(items)</code> (O(N))</td></tr>
+          <tr><td><strong>딕셔너리 카운팅</strong></td><td><code>if k in d: d[k]+=1 else: d[k]=1</code></td><td><code>Counter(items)</code> 또는 <code>d.get(k, 0) + 1</code></td></tr>
+          <tr><td><strong>변수 교환</strong></td><td><code>tmp = a; a = b; b = tmp</code></td><td><code>a, b = b, a</code> (튜플 언패킹)</td></tr>
+          <tr><td><strong>빈 컬렉션 검사</strong></td><td><code>if len(items) == 0:</code></td><td><code>if not items:</code></td></tr>
+          <tr><td><strong>None 비교</strong></td><td><code>if val == None:</code></td><td><code>if val is None:</code></td></tr>
+          <tr><td><strong>조건 전체/부분 확인</strong></td><td>플래그 변수 + <code>for</code> 루프</td><td><code>all(x &gt; 0 for x in xs)</code> / <code>any(...)</code></td></tr>
+          <tr><td><strong>디버깅 출력</strong></td><td><code>print("x =", x)</code></td><td><code>print(f"{x=}")</code> (Python 3.8+)</td></tr>
+          <tr><td><strong>파일 경로</strong></td><td><code>dir + "/" + filename</code></td><td><code>Path(dir) / filename</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. 공방 졸업 캡스톤 과제</h2>
+    <ol>
+      <li><strong>할 일 관리기(Todo CLI)</strong>: 추가·완료 토글·우선순위 필터·JSON 저장 기능을 4계층으로 나누어 구현해 보세요.</li>
+      <li><strong>문서 텍스트 분석기</strong>: 마크다운 파일에서 단어 수, 상위 키워드 10개, 정규식으로 추출한 URL/이메일 리포트를 JSON으로 내보내 보세요.</li>
+      <li><strong>개인 가계부 CLI</strong>: 위 <code>LedgerEntry</code> 모델에 CSV 내보내기, 월별 예산 초과 경고, <code>unittest</code> 5개 이상을 추가해 완성해 보세요.</li>
+    </ol>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../05_oop_classes/index.html">
+      <small>← PREV STAGE 05</small>
+      <strong>05 · 클래스 설계 대장간</strong>
+    </a>
+    <a class="next" href="../index.html">
+      <small>CAMPAIGN MAP →</small>
+      <strong>피토니아 공방 전략 지도로 복귀</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

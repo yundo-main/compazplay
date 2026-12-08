@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · 컬렉션 선반실 — list · tuple · dict · set · 제어문 · 피토니아 공방</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/python-guide.css">
+</head>
+<body>
+
+<div class="cp-py-strip">
+  <div class="cp-py-strip-inner">
+    <div class="cp-py-breadcrumb">
+      <a class="cp-py-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-py-sep">/</span>
+      <a class="cp-py-map-link" href="../index.html">← 피토니아 공방 지도</a>
+      <span class="cp-py-sep">/</span>
+      <span class="cp-py-current">02 · 컬렉션 선반실</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 02 · CH03–CH04 · COLLECTIONS &amp; CONTROL FLOW</div>
+  <h1>02 · 컬렉션 선반실 — 4대 자료구조와 파이썬다운 제어문</h1>
+  <p><code>list</code> · <code>tuple</code> · <code>dict</code> · <code>set</code>의 시간 복잡도와 선택 기준을 익히고, <code>enumerate</code> · <code>zip</code> · 컴프리헨션으로 깔끔한 분기와 반복을 작성합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. Python 4대 컬렉션 한눈에 비교</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>컬렉션</th><th>리터럴</th><th>순서</th><th>가변성</th><th>탐색 <code>in</code></th><th>대표 용도</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>list</code></td><td><code>[1, 2, 3]</code></td><td>유지</td><td>가변</td><td>O(N)</td><td>순서 있는 목록, 스택(<code>append</code>/<code>pop</code>), 정렬 대상</td></tr>
+          <tr><td><code>tuple</code></td><td><code>(x, y)</code></td><td>유지</td><td>불변</td><td>O(N)</td><td>고정 레코드, 좌표, 함수 다중 반환, <code>dict</code> 키</td></tr>
+          <tr><td><code>dict</code></td><td><code>{"k": "v"}</code></td><td>삽입순(3.7+)</td><td>가변</td><td>평균 O(1)</td><td>키-값 매핑, 카운팅, 인덱스 캐시</td></tr>
+          <tr><td><code>set</code></td><td><code>{1, 2, 3}</code></td><td>순서 없음</td><td>가변</td><td>평균 O(1)</td><td>중복 제거, 교집합/차집합, 대용량 멤버십 검사</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>빈 집합 주의:</strong> <code>{}</code>는 빈 <code>dict</code>입니다. 빈 집합을 만들 때는 반드시 <code>set()</code>을 사용하세요.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 파이썬다운 반복문: <code>enumerate</code> · <code>zip</code> · 컴프리헨션</h2>
+    <p><code>range(len(items))</code> 패턴보다 <code>enumerate()</code>와 <code>zip()</code>을 사용하면 인덱스 실수가 사라지고 가독성이 크게 높아집니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>O(1) Set 필터링 &amp; 딕셔너리/리스트 컴프리헨션</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>blocked_set = {"spam_01", "bot_99"}
+today_users = ["aria", "spam_01", "branca", "indenta", "bot_99"]
+
+# 1. 안전한 필터링 (순회 중 remove 금지!)
+active_users = [u for u in today_users if u not in blocked_set]
+
+# 2. 번호와 함께 출력 (enumerate)
+for rank, user in enumerate(active_users, start=1):
+    print(f"{rank}번 탐험가: {user}")
+
+# 3. 두 시퀀스 병렬 순회 (zip) + 딕셔너리 컴프리헨션
+scores = [92, 88, 97]
+score_board = {u: s for u, s in zip(active_users, scores)}
+
+# 4. 안전한 키 조회 (.get)
+print("미등록 사용자:", score_board.get("guest", 0))</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 자주 빠지는 함정 (Gotchas): 얕은 복사와 순회 중 변이</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>주의해야 할 2가지 버그 패턴</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code># [함정 1] 2차원 리스트 곱셈 초기화 (모든 행이 같은 리스트 참조!)
+bad_grid = [[0] * 3] * 3
+bad_grid[0][0] = 9   # [[9, 0, 0], [9, 0, 0], [9, 0, 0]] <- 전부 바뀜!
+
+# 올바른 2차원 리스트 생성
+good_grid = [[0] * 3 for _ in range(3)]
+good_grid[0][0] = 9  # [[9, 0, 0], [0, 0, 0], [0, 0, 0]]
+
+# [함정 2] 조건 표현식과 match-case (Python 3.10+)
+status = "pass" if score_board["indenta"] >= 90 else "review"</code></pre>
+    </div>
+    <div class="callout warn">
+      <strong>순회 중 삭제 금지:</strong> <code>for x in nums: nums.remove(x)</code>처럼 반복 중인 리스트의 크기를 바꾸면 인덱스가 밀려 원소를 건너뜁니다. 항상 새 리스트(컴프리헨션)로 걸러내세요.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. 공방 실전 연습 문제</h2>
+    <ol>
+      <li>학생 점수 딕셔너리 <code>{"민수": 84, "지연": 95, "태오": 67, "서연": 91}</code>에서 80점 이상인 학생 이름만 점수 내림차순으로 정렬한 리스트를 만들어 보세요.</li>
+      <li>두 개의 태그 리스트 <code>tags_a</code>, <code>tags_b</code>에서 공통 태그(교집합)와 A에만 있는 태그(차집합)를 <code>set</code> 연산자(<code>&amp;</code>, <code>-</code>)로 구해 보세요.</li>
+      <li><code>while</code> 루프와 <code>break</code>/<code>continue</code>를 사용해 <code>"quit"</code>이 입력될 때까지 양수만 누적 합산하는 CLI 입력기를 작성해 보세요.</li>
+    </ol>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../01_basics/index.html">
+      <small>← PREV STAGE 01</small>
+      <strong>01 · 들여쓰기 입구 공방</strong>
+    </a>
+    <a class="next" href="../03_functions_io_modules/index.html">
+      <small>NEXT STAGE 03 →</small>
+      <strong>03 · 태엽 함수 작업대 (함수 · 파일 I/O · 모듈)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

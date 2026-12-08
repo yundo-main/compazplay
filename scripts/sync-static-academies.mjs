@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Syncs static SLG academies (`apps/git`, `apps/sw`, `apps/data`) into
- * `apps/portal/public/{git,sw,data}` for unified single-domain hosting
- * (`https://www.compazplay.com/{git,sw,data}`).
+ * Syncs static SLG academies (`apps/git`, `apps/sw`, `apps/data`, `apps/python`) into
+ * `apps/portal/public/{git,sw,data,python}` for unified single-domain hosting
+ * (`https://www.compazplay.com/{git,sw,data,python}`).
  *
- * Source of truth remains `apps/{git,sw,data}`; `apps/portal/public/{git,sw,data}`
+ * Source of truth remains `apps/{git,sw,data,python}`; `apps/portal/public/{git,sw,data,python}`
  * is generated automatically on `predev` and `prebuild`.
  */
 
@@ -44,6 +44,18 @@ const ACADEMIES = [
       "03_hypothesis",
       "04_regression",
       "05_dashboard",
+    ],
+  },
+  {
+    slug: "python",
+    sourceDir: path.join(ROOT, "apps/python"),
+    subdirs: [
+      "01_basics",
+      "02_collections_control",
+      "03_functions_io_modules",
+      "04_exceptions_regex",
+      "05_oop_classes",
+      "06_projects",
     ],
   },
 ];

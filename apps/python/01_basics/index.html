@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · 들여쓰기 입구 공방 — Python 실행 · 변수 · 자료형 · 문자열 · 피토니아 공방</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/python-guide.css">
+</head>
+<body>
+
+<div class="cp-py-strip">
+  <div class="cp-py-strip-inner">
+    <div class="cp-py-breadcrumb">
+      <a class="cp-py-portal-link" href="https://www.compazplay.com" title="compazplay 메인 포털로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-py-sep">/</span>
+      <a class="cp-py-map-link" href="../index.html">← 피토니아 공방 지도</a>
+      <span class="cp-py-sep">/</span>
+      <span class="cp-py-current">01 · 들여쓰기 입구 공방</span>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">STAGE 01 · CH01–CH02 · BASICS &amp; STRINGS</div>
+  <h1>01 · 들여쓰기 입구 공방 — Python 3 실행 · 변수 · 자료형 · 문자열</h1>
+  <p>Python 인터프리터 실행과 PEP 8 4칸 들여쓰기 규율, 핵심 기본 자료형(int·float·str·bool·None), 연산자와 f-string 포매팅을 다집니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. Python 3 실행 환경과 PEP 8 들여쓰기 규율</h2>
+    <p>Python은 C/Java처럼 중괄호(<code>{}</code>)로 블록을 감싸지 않고 <strong>4칸 공백 들여쓰기</strong>로 코드 계층을 표현합니다. 탭(<code>\t</code>)과 공백을 섞으면 Python 3에서 즉시 <code>TabError</code>가 발생합니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>Python 3 CLI &amp; 기본 스크립트 (hello_workshop.py)</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>$ python3 --version
+Python 3.12.4
+
+# hello_workshop.py
+workshop_name = "피토니아 공방"
+indent_spaces = 4
+
+if indent_spaces == 4:
+    print(f"[{workshop_name}] 공백 {indent_spaces}칸 정렬을 확인했습니다.")</code></pre>
+    </div>
+    <div class="callout brass">
+      <strong>인덴타 장인의 노트 · 이름 짓기(Naming) 규칙:</strong>
+      변수와 함수 이름은 <code>snake_case</code>(예: <code>total_price</code>), 상수는 <code>UPPER_SNAKE_CASE</code>(예: <code>MAX_RETRY = 3</code>), 클래스는 <code>PascalCase</code>(예: <code>WorkshopOrder</code>)로 통일하세요.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 기본 자료형 5종과 연산자 비교</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>자료형</th><th>예시</th><th>특징</th><th>주의할 점 (Gotcha)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>int</code></td><td><code>42</code>, <code>1_000_000</code></td><td>정수 (자리수 제한 없음, 밑줄 구분 지원)</td><td><code>/</code> 나눗셈 결과는 항상 <code>float</code>, 몫은 <code>//</code></td></tr>
+          <tr><td><code>float</code></td><td><code>3.14</code>, <code>1e-3</code></td><td>IEEE 754 부동소수점 실수</td><td><code>0.1 + 0.2 == 0.30000000000000004</code> → 금융 계산은 <code>Decimal</code> 사용</td></tr>
+          <tr><td><code>str</code></td><td><code>"CompaZ"</code>, <code>'''여러 줄'''</code></td><td>불변(immutable) 유니코드 문자열</td><td><code>s[0] = 'c'</code> 직접 수정 불가 → 슬라이싱·메서드로 새 문자열 생성</td></tr>
+          <tr><td><code>bool</code></td><td><code>True</code>, <code>False</code></td><td>논리값 (<code>int</code>의 하위 클래스)</td><td>빈 문자열 <code>""</code>, <code>0</code>, <code>[]</code>, <code>None</code>은 Falsy 평가</td></tr>
+          <tr><td><code>None</code></td><td><code>result = None</code></td><td>값이 없음을 나타내는 단일 객체</td><td>비교 시 <code>== None</code> 대신 반드시 <code>is None</code> / <code>is not None</code> 사용</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 문자열 인덱싱·슬라이싱과 f-string 포매팅</h2>
+    <p>문자열 슬라이싱 <code>s[start:stop:step]</code>은 <code>stop</code> 인덱스를 포함하지 않으며, 음수 인덱스로 끝에서부터 역참조할 수 있습니다.</p>
+    <div class="codebox">
+      <div class="codebox-head"><span>문자열 처리 &amp; f-string 실전 예제</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>code = "  PY-2026-WORKSHOP  "
+clean = code.strip()                 # "PY-2026-WORKSHOP"
+year = clean[3:7]                    # "2026"
+reversed_year = year[::-1]           # "6202"
+parts = clean.split("-")             # ['PY', '2026', 'WORKSHOP']
+
+unit_price = 12500
+qty = 3
+tax_rate = 0.1
+total = int(unit_price * qty * (1 + tax_rate))
+
+print(f"항목: {' / '.join(parts)}")
+print(f"총액: {total:,}원 (세율 {tax_rate:.0%})")
+# 출력: 총액: 41,250원 (세율 10%)</code></pre>
+    </div>
+    <div class="callout warn">
+      <strong>자주 빠지는 함정 — <code>input()</code> 반환형과 <code>eval()</code> 금지:</strong>
+      <code>input()</code>은 숫자를 입력해도 항상 <code>str</code>을 반환합니다. <code>int(input())</code>처럼 명시적으로 변환하고, 보안상 위험한 <code>eval()</code>은 사용자 입력에 절대 사용하지 마세요.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>4. 공방 실전 연습 문제</h2>
+    <ol>
+      <li>사용자로부터 상품명, 단가, 수량을 입력받아 부가세(10%) 포함 금액을 천 단위 콤마와 함께 출력하는 영수증 스크립트를 작성해 보세요.</li>
+      <li>문자열 <code>"2026-12-08 21:30:00"</code>에서 슬라이싱과 <code>split()</code>만으로 연도·월·일·시간을 각각 추출해 <code>"2026년 12월 08일 21시"</code> 형태로 변환해 보세요.</li>
+      <li><code>0.1 + 0.2 == 0.3</code>이 <code>False</code>가 되는 이유를 확인하고, <code>math.isclose()</code> 및 <code>decimal.Decimal</code>으로 안전하게 비교해 보세요.</li>
+    </ol>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../index.html">
+      <small>← STRATEGY MAP</small>
+      <strong>피토니아 공방 전략 지도</strong>
+    </a>
+    <a class="next" href="../02_collections_control/index.html">
+      <small>NEXT STAGE 02 →</small>
+      <strong>02 · 컬렉션 선반실 (list · dict · set · 제어문)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

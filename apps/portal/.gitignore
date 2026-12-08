@@ -72,7 +72,8 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 
-# Generated static SLG academies synced from apps/{git,sw,data}
+# Generated static SLG academies synced from apps/{git,sw,data,python}
 /public/git/
 /public/sw/
 /public/data/
+/public/python/

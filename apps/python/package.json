@@ -1,0 +1,10 @@
+{
+  "name": "@compazplay/python",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node --check assets/python-campaign-data.js && node --check assets/python-strategy.js && node --check assets/compazplay-sso.js",
+    "typecheck": "node --check assets/python-campaign-data.js && node --check assets/python-strategy.js && node --check assets/compazplay-sso.js",
+    "test": "node --check assets/python-campaign-data.js && node --check assets/python-strategy.js && node --check assets/compazplay-sso.js"
+  }
+}
