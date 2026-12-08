@@ -273,51 +273,51 @@ function getLandformVisualTokens(landform: RealmLandform): {
     case "polar":
       return {
         fillId: "url(#atlas-land-polar)",
-        stroke: "#d4edf5",
-        innerStroke: "rgba(232, 246, 250, 0.52)",
-        strokeWidth: 1.35,
+        stroke: "#e4f4fa",
+        innerStroke: "rgba(232, 246, 250, 0.62)",
+        strokeWidth: 1.8,
       };
     case "continent":
       return {
         fillId: "url(#atlas-land-continent)",
-        stroke: "#6f522f",
-        innerStroke: "rgba(244, 224, 182, 0.42)",
-        strokeWidth: 1.4,
+        stroke: "#e4c992",
+        innerStroke: "rgba(248, 232, 196, 0.52)",
+        strokeWidth: 1.8,
       };
     case "peninsula":
       return {
         fillId: "url(#atlas-land-peninsula)",
-        stroke: "#825d30",
-        innerStroke: "rgba(240, 201, 122, 0.45)",
-        strokeWidth: 1.35,
+        stroke: "#e4c992",
+        innerStroke: "rgba(244, 212, 146, 0.54)",
+        strokeWidth: 1.8,
       };
     case "archipelago":
       return {
         fillId: "url(#atlas-land-archipelago)",
-        stroke: "#7c6039",
-        innerStroke: "rgba(224, 194, 134, 0.46)",
-        strokeWidth: 1.25,
+        stroke: "#e4c992",
+        innerStroke: "rgba(236, 208, 152, 0.54)",
+        strokeWidth: 1.8,
       };
     case "island":
       return {
         fillId: "url(#atlas-land-island)",
-        stroke: "#785a35",
-        innerStroke: "rgba(154, 206, 198, 0.48)",
-        strokeWidth: 1.25,
+        stroke: "#e4c992",
+        innerStroke: "rgba(176, 224, 216, 0.56)",
+        strokeWidth: 1.8,
       };
     case "highland":
       return {
         fillId: "url(#atlas-land-highland)",
-        stroke: "#5e3e24",
-        innerStroke: "rgba(235, 197, 146, 0.45)",
-        strokeWidth: 1.4,
+        stroke: "#e4c992",
+        innerStroke: "rgba(242, 210, 164, 0.54)",
+        strokeWidth: 1.8,
       };
     case "newworld":
       return {
         fillId: "url(#atlas-land-newworld)",
-        stroke: "#e6ba6c",
-        innerStroke: "rgba(248, 222, 160, 0.68)",
-        strokeWidth: 1.65,
+        stroke: "#f0c97a",
+        innerStroke: "rgba(252, 230, 174, 0.72)",
+        strokeWidth: 1.9,
       };
   }
 }
@@ -492,12 +492,12 @@ export function PortalAtlas2D({
     };
   }, []);
 
-  const plaqueScale = (1 / Math.pow(mapZoom, 0.58)).toFixed(3);
-  const badgeScale = (1 / Math.pow(mapZoom, 0.55)).toFixed(3);
+  const plaqueScale = Math.max(0.85, 1 / Math.pow(mapZoom, 0.55)).toFixed(3);
+  const badgeScale = Math.max(0.85, 1 / Math.pow(mapZoom, 0.55)).toFixed(3);
 
   return (
     <div
-      className={`absolute inset-0 flex items-center justify-center ${
+      className={`absolute inset-0 flex items-center justify-center bg-[#081318] ${
         isPanning ? "" : "transition-transform duration-200 ease-out"
       }`}
       style={{
@@ -505,12 +505,11 @@ export function PortalAtlas2D({
         transformOrigin: "center center",
       }}
     >
-      {/* Aspect-locked 1000/562 Robinson Stage (0px drift between SVG landmasses and HTML plaques) */}
+      {/* Aspect-locked 1000/562 Robinson Stage (object-contain fit guarantees all 16 continents visible at 1.0x zoom) */}
       <div
-        className="relative shrink-0 bg-[#0b1519]"
+        className="relative shrink-0 bg-[#081318]"
         style={{
-          width: "max(100%, calc(100dvh * 1000 / 562))",
-          height: "max(100%, calc(100vw * 562 / 1000))",
+          width: "min(96vw, calc((100dvh - 120px) * 1000 / 562))",
           aspectRatio: "1000 / 562",
         }}
       >
@@ -527,11 +526,11 @@ export function PortalAtlas2D({
               <path d={staticAtlas.outlinePath} />
             </clipPath>
 
-            {/* Outer Parchment Study Backdrop */}
+            {/* Outer Parchment Study Backdrop (blends seamlessly into #081318 outer stage) */}
             <radialGradient id="atlas-outer-bg" cx="50%" cy="50%" r="65%">
               <stop offset="0%" stopColor="#142329" />
-              <stop offset="68%" stopColor="#0d171c" />
-              <stop offset="100%" stopColor="#070d10" />
+              <stop offset="68%" stopColor="#0c191f" />
+              <stop offset="100%" stopColor="#081318" />
             </radialGradient>
 
             {/* Deep Navy-Teal Ocean Gradient */}
@@ -557,44 +556,44 @@ export function PortalAtlas2D({
               <circle cx="12" cy="12" r="0.6" fill="rgba(212, 166, 87, 0.06)" />
             </pattern>
 
-            {/* 7 Landform Tier Gradients */}
+            {/* 7 Landform Tier Gradients (brightened for unmistakable silhouette legibility) */}
             <linearGradient id="atlas-land-polar" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#e7eff0" />
-              <stop offset="55%" stopColor="#c9dce1" />
-              <stop offset="100%" stopColor="#9db8c2" />
+              <stop offset="0%" stopColor="#f0f7f8" />
+              <stop offset="55%" stopColor="#d6e7ec" />
+              <stop offset="100%" stopColor="#aec8d2" />
             </linearGradient>
 
             <linearGradient id="atlas-land-continent" x1="12%" y1="0%" x2="88%" y2="100%">
-              <stop offset="0%" stopColor="#d4be94" />
-              <stop offset="55%" stopColor="#bea273" />
-              <stop offset="100%" stopColor="#9c7e4f" />
+              <stop offset="0%" stopColor="#e2cfa6" />
+              <stop offset="55%" stopColor="#ccb282" />
+              <stop offset="100%" stopColor="#ac8d5c" />
             </linearGradient>
 
             <linearGradient id="atlas-land-peninsula" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#cdb588" />
-              <stop offset="100%" stopColor="#957649" />
+              <stop offset="0%" stopColor="#dcc599" />
+              <stop offset="100%" stopColor="#a88757" />
             </linearGradient>
 
             <linearGradient id="atlas-land-archipelago" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#d2bc93" />
-              <stop offset="100%" stopColor="#a08152" />
+              <stop offset="0%" stopColor="#e0cca4" />
+              <stop offset="100%" stopColor="#b19160" />
             </linearGradient>
 
             <linearGradient id="atlas-land-island" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#cab185" />
-              <stop offset="100%" stopColor="#917349" />
+              <stop offset="0%" stopColor="#d8c196" />
+              <stop offset="100%" stopColor="#a48458" />
             </linearGradient>
 
             <linearGradient id="atlas-land-highland" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#c29769" />
-              <stop offset="55%" stopColor="#a4794e" />
-              <stop offset="100%" stopColor="#7f5c3d" />
+              <stop offset="0%" stopColor="#d2a87a" />
+              <stop offset="55%" stopColor="#b5895d" />
+              <stop offset="100%" stopColor="#916c4a" />
             </linearGradient>
 
             <linearGradient id="atlas-land-newworld" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#d1a45a" />
-              <stop offset="55%" stopColor="#a9783a" />
-              <stop offset="100%" stopColor="#7a4c28" />
+              <stop offset="0%" stopColor="#dfb469" />
+              <stop offset="55%" stopColor="#bb8948" />
+              <stop offset="100%" stopColor="#8d5b33" />
             </linearGradient>
 
             {/* Warm Brass Landmass Shadow */}
@@ -894,7 +893,7 @@ export function PortalAtlas2D({
                     style={{
                       opacity: groupOpacity,
                       filter: isLocked
-                        ? "saturate(0.45) brightness(0.76)"
+                        ? "saturate(0.55) brightness(0.86)"
                         : isSelected
                           ? "url(#atlas-land-selected)"
                           : isHovered
@@ -928,12 +927,27 @@ export function PortalAtlas2D({
                       />
                     )}
 
+                    {/* Outer Shallow-Water Glow Ring behind every main landmass polygon */}
+                    <path
+                      d={geom.mainPath}
+                      fill="none"
+                      stroke={
+                        isSelected
+                          ? "rgba(240, 201, 122, 0.36)"
+                          : isOpen
+                            ? "rgba(126, 227, 202, 0.22)"
+                            : "rgba(240, 201, 122, 0.28)"
+                      }
+                      strokeWidth={isSelected ? 5.2 : 4.5}
+                      strokeLinejoin="round"
+                    />
+
                     {/* Main Landmass Polygon */}
                     <path
                       d={geom.mainPath}
                       fill={tokens.fillId}
-                      stroke={isSelected ? "#f0c97a" : isHovered ? "#edd298" : tokens.stroke}
-                      strokeWidth={isSelected ? 2.2 : tokens.strokeWidth}
+                      stroke={isSelected ? "#f0c97a" : isHovered ? "#f6dca0" : tokens.stroke}
+                      strokeWidth={isSelected ? 2.3 : tokens.strokeWidth}
                       strokeLinejoin="round"
                     />
 
@@ -1005,7 +1019,7 @@ export function PortalAtlas2D({
                         d={isletD}
                         fill={tokens.fillId}
                         stroke={isSelected ? "#f0c97a" : tokens.stroke}
-                        strokeWidth={isSelected ? 1.4 : 0.95}
+                        strokeWidth={isSelected ? 1.6 : 1.25}
                         strokeLinejoin="round"
                       />
                     ))}
@@ -1260,6 +1274,7 @@ export function PortalAtlas2D({
 
           const chars = getCharactersByRealm(key as StoryRealmKey);
           const techTag = REALM_TECH_TAGS[key] ?? st.realm.subject.slice(0, 10);
+          const isOpenOrActive = isOpen || (realmCfg?.status === "open" && cfgAccessible);
 
           return (
             <button
@@ -1278,21 +1293,21 @@ export function PortalAtlas2D({
               }}
               aria-label={`${st.realm.name} (${landformMeta.label} · ${st.realm.subject}) 선택`}
               title={`${getLandformCaption(key)} · ${st.realm.subject}`}
-              className={`absolute flex flex-col items-start rounded-md border px-2.5 py-1 text-left cursor-pointer transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0c97a]/85 ${
+              className={`absolute flex flex-col items-start rounded-md border px-2.5 py-1 text-left cursor-pointer transition-all duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0c97a]/85 bg-[#0d0906]/96 ${
                 isSelected
-                  ? "z-25 border-[#f0c97a] bg-[#16100a]/96 shadow-[0_6px_22px_rgba(0,0,0,0.82),0_0_0_1px_rgba(240,201,122,0.35)]"
+                  ? "z-30 border-[#7ee3ca] shadow-[0_6px_22px_rgba(0,0,0,0.88),0_0_0_1px_rgba(126,227,202,0.45)]"
                   : isHovered
-                    ? "z-20 border-[#e0b86b]/85 bg-[#150f0a]/95 shadow-[0_6px_18px_rgba(0,0,0,0.78)]"
-                    : "z-10 border-[#d4a657]/60 bg-[#120d09]/94 shadow-[0_4px_14px_rgba(0,0,0,0.72)]"
+                    ? "z-25 border-[#f0c97a] shadow-[0_6px_18px_rgba(0,0,0,0.84)]"
+                    : isOpenOrActive
+                      ? "z-20 border-[#7ee3ca] shadow-[0_5px_16px_rgba(0,0,0,0.82)]"
+                      : "z-20 border-[#f0c97a]/70 shadow-[0_4px_14px_rgba(0,0,0,0.78)]"
               } ${
                 inRegion ? "opacity-100" : "opacity-28 hover:opacity-88"
               } ${isLocked ? "saturate-[0.65]" : ""}`}
             >
               {/* Line 1: Official Storyboard Continent Name */}
               <span
-                className={`font-display text-[12.5px] sm:text-[13px] font-bold leading-tight tracking-tight [text-shadow:0_1px_2px_rgba(0,0,0,0.85)] ${
-                  isSelected ? "text-[#fff9ec]" : "text-[#fdf7ea]"
-                }`}
+                className="font-display text-[13px] sm:text-[14px] font-extrabold leading-tight tracking-tight text-[#fffdf6] [text-shadow:0_1px_3px_rgba(0,0,0,0.95)]"
               >
                 {st.realm.name}
               </span>
