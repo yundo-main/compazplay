@@ -72,13 +72,13 @@ export const SLG_GATE_REALMS: SlgGateRealm[] = [
     name: "북극 Git 보관소",
     shortName: "북극 Git",
     regionLabel: "북극 기초 권역",
-    url: "/roadmap",
+    url: "/git",
     subject: "Git · 버전 관리",
     coords: "78°N · 012°E",
     x: 47,
     y: 16,
-    status: "ready",
-    statusLabel: "탐험 준비",
+    status: "connected",
+    statusLabel: "개방 중",
     briefing:
       "커밋 이력과 브랜치 전략을 기록하는 북극 보관소입니다. 로그인 후 나의 지평선에서 4단계 로드맵을 시작해 보세요.",
     highlight: "브랜치 · PR 협업",
@@ -90,7 +90,7 @@ export const SLG_GATE_REALMS: SlgGateRealm[] = [
     name: "청사진 군도",
     shortName: "청사진 군도",
     regionLabel: "북서 심화 대륙",
-    url: "https://sw.compazplay.com",
+    url: "/sw",
     subject: "소프트웨어 공학",
     coords: "52°N · 068°E",
     x: 38,
@@ -126,7 +126,7 @@ export const SLG_GATE_REALMS: SlgGateRealm[] = [
     name: "메트리카 평원",
     shortName: "메트리카 평원",
     regionLabel: "북동 심화 대륙",
-    url: "https://data.compazplay.com",
+    url: "/data",
     subject: "데이터 분석",
     coords: "34°N · 142°E",
     x: 71,
@@ -207,13 +207,13 @@ export function resolveNextPathRealm(nextPath: string): SlgGateRealm {
   if (lower.includes("linux")) {
     return SLG_GATE_REALMS.find((r) => r.id === "linux") ?? SLG_GATE_REALMS[0];
   }
-  if (lower.includes("sw.compazplay")) {
+  if (lower.includes("sw.compazplay") || lower === "/sw" || lower.startsWith("/sw/")) {
     return SLG_GATE_REALMS.find((r) => r.id === "sw") ?? SLG_GATE_REALMS[0];
   }
-  if (lower.includes("data.compazplay")) {
+  if (lower.includes("data.compazplay") || lower === "/data" || lower.startsWith("/data/")) {
     return SLG_GATE_REALMS.find((r) => r.id === "data") ?? SLG_GATE_REALMS[0];
   }
-  if (lower.includes("roadmap")) {
+  if (lower.includes("git.compazplay") || lower === "/git" || lower.startsWith("/git/") || lower.includes("roadmap")) {
     return SLG_GATE_REALMS.find((r) => r.id === "git") ?? SLG_GATE_REALMS[0];
   }
   return SLG_GATE_REALMS[0];
@@ -224,8 +224,9 @@ export function formatNextDestinationLabel(nextPath: string): string {
   const lower = nextPath.toLowerCase();
   if (lower.includes("ping9")) return "남극 Ping9 기지";
   if (lower.includes("linux")) return "쉘리아 대륙 (리눅스)";
-  if (lower.includes("sw.compazplay")) return "청사진 군도 (SW 공학)";
-  if (lower.includes("data.compazplay")) return "메트리카 평원 (데이터)";
+  if (lower.includes("sw.compazplay") || lower === "/sw" || lower.startsWith("/sw/")) return "청사진 군도 (SW 공학)";
+  if (lower.includes("data.compazplay") || lower === "/data" || lower.startsWith("/data/")) return "메트리카 평원 (데이터)";
+  if (lower.includes("git.compazplay") || lower === "/git" || lower.startsWith("/git/")) return "북극 Git 보관소 (Git)";
   if (nextPath.startsWith("/roadmap")) return "나의 지평선 · 로드맵";
   if (nextPath.startsWith("/admin")) return "관리자 관제실";
   return "컴파즈 세계";

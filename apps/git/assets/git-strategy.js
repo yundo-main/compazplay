@@ -283,7 +283,7 @@ function renderTacticalPanel() {
         </span>
         <span class="tactical-badge">이동</span>
       </a>
-      <a class="tactical-item" href="https://sw.compazplay.com/" target="_blank" rel="noopener noreferrer">
+      <a class="tactical-item" href="/sw">
         <span class="tactical-item-left">
           <span class="tactical-dot"></span>
           <span>
@@ -293,7 +293,7 @@ function renderTacticalPanel() {
         </span>
         <span class="tactical-badge">이동</span>
       </a>
-      <a class="tactical-item" href="https://data.compazplay.com/" target="_blank" rel="noopener noreferrer">
+      <a class="tactical-item" href="/data">
         <span class="tactical-item-left">
           <span class="tactical-dot"></span>
           <span>
@@ -303,7 +303,7 @@ function renderTacticalPanel() {
         </span>
         <span class="tactical-badge">이동</span>
       </a>
-      <a class="tactical-item" href="https://www.compazplay.com/north-pole" target="_blank" rel="noopener noreferrer">
+      <a class="tactical-item" href="/north-pole">
         <span class="tactical-item-left">
           <span class="tactical-dot"></span>
           <span>
@@ -759,7 +759,14 @@ renderAll();
 // 통합 관리자 전 권역 콘텐츠 통제 게이트 연동 (Fallback-First)
 (async function applyGitRealmControlGate() {
   try {
-    const res = await fetch("https://www.compazplay.com/api/realms/manifest?realm=git", {
+    const host = (window.location.hostname || "").toLowerCase();
+    const isPortalOrigin =
+      host === "compazplay.com" ||
+      host === "www.compazplay.com" ||
+      host === "localhost" ||
+      host === "127.0.0.1";
+    const apiBase = isPortalOrigin ? "" : "https://www.compazplay.com";
+    const res = await fetch(`${apiBase}/api/realms/manifest?realm=git`, {
       credentials: "include",
     });
     if (!res.ok) return;

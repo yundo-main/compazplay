@@ -71,3 +71,8 @@ out/
 .vercel/
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated static SLG academies synced from apps/{git,sw,data}
+/public/git/
+/public/sw/
+/public/data/

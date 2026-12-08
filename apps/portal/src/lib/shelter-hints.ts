@@ -80,7 +80,7 @@ export const SHELTER_REALMS: readonly ShelterRealmMeta[] = [
     mentorName: "아르킴 & 세라",
     mentorRole: "수석 아키텍트 · 기록관",
     accentColor: "#e6b86a",
-    directUrl: "https://sw.compazplay.com",
+    directUrl: "/sw",
     summary: "요구사항·아키텍처·품질·운영 의사결정을 지휘하는 소프트웨어 공학 군도",
   },
   {
@@ -91,7 +91,7 @@ export const SHELTER_REALMS: readonly ShelterRealmMeta[] = [
     mentorName: "테오 & 클라라",
     mentorRole: "통계관 · 데이터 지도제작자",
     accentColor: "#a8d88a",
-    directUrl: "https://data.compazplay.com",
+    directUrl: "/data",
     summary: "정제·지표·통계·실험 설계로 근거 있는 결정을 내리는 데이터 분석 평원",
   },
 ] as const;

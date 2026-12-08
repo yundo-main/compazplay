@@ -1,5 +1,5 @@
 /**
- * compazplay 메트리카 평원 (data.compazplay.com) — 공용 Google SSO 어댑터
+ * compazplay 북극 Git 보관소 (git.compazplay.com) — 공용 Google SSO 어댑터
  *
  * compazplay.com 메인 포털과 동일한 Supabase 프로젝트(sqyamqlvrhignebhtazb) 및
  * .compazplay.com 공용 쿠키(@supabase/ssr createBrowserClient)를 사용하여
@@ -10,8 +10,19 @@ import { createBrowserClient } from "https://esm.sh/@supabase/ssr@0.12.7";
 const SUPABASE_URL = "https://sqyamqlvrhignebhtazb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_50UNM65oui_kMlOopjMjew_2zgVxRu-";
-const PORTAL_URL = "https://www.compazplay.com";
-const REDIRECT_GUARD_KEY = "cp_data_sso_redirect_ts";
+const PORTAL_URL = (() => {
+  const host = (window.location.hostname || "").toLowerCase();
+  if (
+    host === "compazplay.com" ||
+    host === "www.compazplay.com" ||
+    host === "localhost" ||
+    host === "127.0.0.1"
+  ) {
+    return window.location.origin;
+  }
+  return "https://www.compazplay.com";
+})();
+const REDIRECT_GUARD_KEY = "cp_git_sso_redirect_ts";
 
 function isCompazplayProdHost(hostname) {
   const host = (hostname || "").toLowerCase();
@@ -348,8 +359,8 @@ function renderGate(mode, loginUrl) {
         <a class="cp-sso-emblem-link" href="${PORTAL_URL}" title="컴파즈 세계 지도로 돌아가기" aria-label="컴파즈 세계 지도로 돌아가기">
           <img src="/assets/compaz-icon.png" alt="compazplay" />
         </a>
-        <div class="cp-sso-pill">컴파즈 (CompaZ) · 메트리카 평원</div>
-        <h1>메트리카 평원 입장을 확인하고 있습니다</h1>
+        <div class="cp-sso-pill">컴파즈 (CompaZ) · 북극 Git 보관소</div>
+        <h1>북극 Git 보관소 입장을 확인하고 있습니다</h1>
         <p>아스트롤라베 환성에서 탐험가 인장을 확인하는 중입니다...</p>
       </div>
     `;
@@ -359,9 +370,9 @@ function renderGate(mode, loginUrl) {
         <a class="cp-sso-emblem-link" href="${PORTAL_URL}" title="컴파즈 세계 지도로 돌아가기" aria-label="컴파즈 세계 지도로 돌아가기">
           <img src="/assets/compaz-icon.png" alt="compazplay" />
         </a>
-        <div class="cp-sso-pill">컴파즈 (CompaZ) · 메트리카 평원</div>
+        <div class="cp-sso-pill">컴파즈 (CompaZ) · 북극 Git 보관소</div>
         <h1>컴파즈 로그인이 필요합니다</h1>
-        <p>메트리카 평원은 <strong>컴파즈(CompaZ)</strong> 탐험가 로그인 후 바로 입장할 수 있습니다. 잠시 후 로그인 화면으로 이동합니다.</p>
+        <p>북극 Git 보관소는 <strong>컴파즈(CompaZ)</strong> 탐험가 로그인 후 바로 입장할 수 있습니다. 잠시 후 로그인 화면으로 이동합니다.</p>
         <div class="cp-sso-actions">
           <a class="cp-sso-primary" href="${loginUrl}">컴파즈 로그인 화면으로 이동</a>
         </div>
@@ -385,11 +396,11 @@ function renderUserBar(user, supabase) {
   }
 
   const name = getDisplayName(user);
-  const shelterUrl = `${PORTAL_URL}/shelter?from=data&return=${encodeURIComponent(window.location.href)}`;
+  const shelterUrl = `${PORTAL_URL}/shelter?from=git&return=${encodeURIComponent(window.location.href)}`;
   bar.innerHTML = `
     <span class="cp-dot" aria-hidden="true"></span>
     <span class="cp-name" title="${user.email || name}">${name}</span>
-    <a class="cp-sso-shelter-link" href="${shelterUrl}" target="compaz-shelter" rel="noopener noreferrer" title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 데이터 분석 힌트 확인" style="border-color:rgba(240,201,122,0.65);background:rgba(212,166,87,0.18);color:#fff1cb;">✦ 쉘터 힌트</a>
+    <a class="cp-sso-shelter-link" href="${shelterUrl}" target="compaz-shelter" rel="noopener noreferrer" title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 Git 힌트 확인" style="border-color:rgba(240,201,122,0.65);background:rgba(212,166,87,0.18);color:#fff1cb;">✦ 쉘터 힌트</a>
     <a class="cp-sso-portal-link" href="${PORTAL_URL}" title="compazplay 메인 포털로 돌아가기" aria-label="compazplay 메인 포털로 돌아가기"><img src="/assets/compaz-icon.png" alt="" /><span>포털</span></a>
     <button type="button" id="cp-sso-signout">로그아웃</button>
   `;

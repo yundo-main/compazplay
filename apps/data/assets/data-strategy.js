@@ -248,7 +248,17 @@ function renderTacticalPanel() {
         </span>
         <span class="tactical-badge">메인</span>
       </a>
-      <a class="tactical-item" href="https://sw.compazplay.com/" target="_blank" rel="noopener noreferrer">
+      <a class="tactical-item" href="/git">
+        <span class="tactical-item-left">
+          <span class="tactical-dot"></span>
+          <span>
+            <div class="tactical-item-title">북극 Git 보관소 · GIT</div>
+            <div class="tactical-item-sub">버전 관리 · 브랜치 · GitHub/GitLab</div>
+          </span>
+        </span>
+        <span class="tactical-badge">이동</span>
+      </a>
+      <a class="tactical-item" href="/sw">
         <span class="tactical-item-left">
           <span class="tactical-dot"></span>
           <span>
@@ -725,7 +735,14 @@ renderAll();
 // 통합 관리자 전 권역 콘텐츠 통제 게이트 연동
 (async function applyDataRealmControlGate() {
   try {
-    const res = await fetch("https://www.compazplay.com/api/realms/manifest?realm=data", {
+    const host = (window.location.hostname || "").toLowerCase();
+    const isPortalOrigin =
+      host === "compazplay.com" ||
+      host === "www.compazplay.com" ||
+      host === "localhost" ||
+      host === "127.0.0.1";
+    const apiBase = isPortalOrigin ? "" : "https://www.compazplay.com";
+    const res = await fetch(`${apiBase}/api/realms/manifest?realm=data`, {
       credentials: "include",
     });
     if (!res.ok) return;

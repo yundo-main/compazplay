@@ -1823,7 +1823,7 @@ export function NorthPoleTestClient({ userEmail }: NorthPoleTestClientProps) {
             </div>
             <p className="mt-1 text-[11px] leading-relaxed text-[#b09d85]">
               정식{" "}
-              <code className="font-mono text-[#7ee3ca]">git.compazplay.com</code>{" "}
+              <code className="font-mono text-[#7ee3ca]">www.compazplay.com/git</code>{" "}
               아카데미 개방 전 내부 검증용 프로토타입입니다. 아래 항목을 중심으로
               검토해 주세요.
             </p>

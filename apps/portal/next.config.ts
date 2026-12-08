@@ -3,6 +3,25 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ["@compazplay/registry", "@compazplay/sso"],
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/git", destination: "/git/index.html" },
+        {
+          source:
+            "/git/:stage(01_init_stage|02_history_diff|03_rollback|04_branch_merge|05_github_remote|06_gitlab_ops)",
+          destination: "/git/:stage/index.html",
+        },
+        { source: "/sw", destination: "/sw/index.html" },
+        { source: "/data", destination: "/data/index.html" },
+        {
+          source:
+            "/data/:stage(00_intro|01_data_analysis|02_stats_cleaning|03_hypothesis|04_regression|05_dashboard)",
+          destination: "/data/:stage/index.html",
+        },
+      ],
+    };
+  },
 };
 
 export default nextConfig;

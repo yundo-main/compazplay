@@ -525,7 +525,7 @@ export const BUILTIN_SSO_SITES: PortalSite[] = [
     title: "북극 Git 보관소 · Git 아카데미",
     description:
       "커밋, 브랜치 전략, 병합·충돌 해결, PR 협업과 원격 동기화까지 버전 관리·협업 실전을 전략 대화형으로 익히는 북극 Git 아카데미입니다.",
-    url: "https://git.compazplay.com",
+    url: "https://www.compazplay.com/git",
     category: "course",
     badge: "Git",
     visibility: "authenticated",
@@ -539,7 +539,7 @@ export const BUILTIN_SSO_SITES: PortalSite[] = [
     title: "SW 공학 아카데미 · 청사진 군도",
     description:
       "요구사항 정의(BRD·SRS), SDLC 개발 방법론, UML 2.5 다이어그램 설계를 인터랙티브하게 학습하는 SW 공학 가이드입니다.",
-    url: "https://sw.compazplay.com",
+    url: "https://www.compazplay.com/sw",
     category: "docs",
     badge: null,
     visibility: "authenticated",
@@ -553,7 +553,7 @@ export const BUILTIN_SSO_SITES: PortalSite[] = [
     title: "데이터 분석 아카데미 · 메트리카 평원",
     description:
       "EDA, 통계 기반 정제, 가설검정·A/B 테스트, 회귀 모델 구축, 의사결정 대시보드까지 전략 대화형으로 익히는 데이터 분석 아카데미입니다.",
-    url: "https://data.compazplay.com",
+    url: "https://www.compazplay.com/data",
     category: "course",
     badge: null,
     visibility: "authenticated",
@@ -568,13 +568,32 @@ export const LEGACY_SITE_HOST_REDIRECTS: Record<string, string> = {
 };
 
 /**
- * 이전 Vercel 임시 도메인(예: ping9-edu.vercel.app)이 DB에 남아 있더라도
- * 현재 운영 커스텀 도메인(ping9.compazplay.com)으로 자동 정규화합니다.
+ * 서브도메인에서 단일 포털 경로형(www.compazplay.com/<slug>)으로 통합된 정적 SLG 아카데미 매핑
+ */
+export const UNIFIED_STATIC_ACADEMY_HOSTS: Record<string, string> = {
+  "git.compazplay.com": "/git",
+  "sw.compazplay.com": "/sw",
+  "data.compazplay.com": "/data",
+};
+
+/**
+ * 이전 Vercel 임시 도메인(ping9-edu.vercel.app) 및 구 서브도메인(git/sw/data.compazplay.com)이
+ * DB에 남아 있더라도 현재 운영 URL로 자동 정규화합니다.
  */
 export function normalizePortalSiteUrl(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
-    const replacementHost = LEGACY_SITE_HOST_REDIRECTS[parsed.hostname.toLowerCase()];
+    const lowerHost = parsed.hostname.toLowerCase();
+
+    const unifiedBasePath = UNIFIED_STATIC_ACADEMY_HOSTS[lowerHost];
+    if (unifiedBasePath) {
+      const subPath = parsed.pathname === "/" ? "" : parsed.pathname;
+      const target = new URL(`${unifiedBasePath}${subPath}${parsed.search}${parsed.hash}`, DEFAULT_PORTAL_URL);
+      const normalized = target.toString();
+      return rawUrl.endsWith("/") && subPath.length > 0 ? normalized : normalized.replace(/\/$/, "");
+    }
+
+    const replacementHost = LEGACY_SITE_HOST_REDIRECTS[lowerHost];
     if (!replacementHost) return rawUrl;
     parsed.protocol = "https:";
     parsed.hostname = replacementHost;
@@ -594,6 +613,16 @@ function extractHostKey(rawUrl: string): string {
   }
 }
 
+function extractSiteEndpointKey(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    const cleanPath = parsed.pathname.replace(/\/+$/, "").toLowerCase();
+    return `${parsed.hostname.toLowerCase()}${cleanPath}`;
+  } catch {
+    return rawUrl.trim().toLowerCase().replace(/\/+$/, "");
+  }
+}
+
 function normalizePortalSiteTitle(slug: string, normalizedUrl: string, rawTitle: string): string {
   const title = rawTitle.trim();
   const isPing9 =
@@ -605,12 +634,12 @@ function normalizePortalSiteTitle(slug: string, normalizedUrl: string, rawTitle:
 }
 
 /**
- * DB에 등록된 사이트와 코드 내장 SSO 사이트(ping9, linux, sw, data)를 합쳐 중복 없이 반환합니다.
- * DB에 같은 slug나 호스트가 이미 있으면 DB 설정을 우선하되, 이전 임시 도메인은 자동 정규화합니다.
+ * DB에 등록된 사이트와 코드 내장 SSO 사이트(ping9, linux, git-academy, sw, data)를 합쳐 중복 없이 반환합니다.
+ * DB에 같은 slug나 엔드포인트가 이미 있으면 DB 설정을 우선하되, 이전 임시/서브 도메인은 자동 정규화합니다.
  */
 export function mergePortalSites(dbSites: PortalSite[]): PortalSite[] {
   const seenSlugs = new Set<string>();
-  const seenHosts = new Set<string>();
+  const seenEndpoints = new Set<string>();
   const merged: PortalSite[] = [];
 
   for (const site of dbSites) {
@@ -621,18 +650,18 @@ export function mergePortalSites(dbSites: PortalSite[]): PortalSite[] {
       url: normalizedUrl,
     };
     seenSlugs.add(normalizedSite.slug.toLowerCase());
-    seenHosts.add(extractHostKey(normalizedSite.url));
+    seenEndpoints.add(extractSiteEndpointKey(normalizedSite.url));
     merged.push(normalizedSite);
   }
 
   for (const builtin of BUILTIN_SSO_SITES) {
     const slugKey = builtin.slug.toLowerCase();
-    const hostKey = extractHostKey(builtin.url);
-    if (seenSlugs.has(slugKey) || seenHosts.has(hostKey)) {
+    const endpointKey = extractSiteEndpointKey(builtin.url);
+    if (seenSlugs.has(slugKey) || seenEndpoints.has(endpointKey)) {
       continue;
     }
     seenSlugs.add(slugKey);
-    seenHosts.add(hostKey);
+    seenEndpoints.add(endpointKey);
     merged.push(builtin);
   }
 

@@ -31,13 +31,13 @@
 | **헥사리스 해** (인프라) | **컨테이너 자유항** (`docker`) | `예정` | — | `/admin/realms/docker` |
 | **헥사리스 해** (인프라) | **헬름스피어 군도** (`kubernetes`) | `예정` | — | `/admin/realms/kubernetes` |
 | **헥사리스 해** (인프라) | **스트라투스 고원** (`cloud`) | `예정` | — | `/admin/realms/cloud` |
-| **아스키아 해** (프론트엔드) | **북극 Git 보관소** (`git`) | `정식 운영` | `apps/git` (`git.compazplay.com` · 6거점 SLG + 심화 도감 6종 + `/north-pole` 테스트 UI · [`SPEC-002`](../../../docs/specs/SPEC-002-north-pole-git-academy.md)) | `/admin/realms/git` (6개 거점 숨김·권역 잠금·도감 URL 오버라이드·공지 게이트) |
+| **아스키아 해** (프론트엔드) | **북극 Git 보관소** (`git`) | `정식 운영` | `apps/git` (`www.compazplay.com/git` · 6거점 SLG + 심화 도감 6종 + `/north-pole` 테스트 UI · [`SPEC-002`](../../../docs/specs/SPEC-002-north-pole-git-academy.md)) | `/admin/realms/git` (6개 거점 숨김·권역 잠금·도감 URL 오버라이드·공지 게이트) |
 | **아스키아 해** (프론트엔드) | **히페리아 대륙** (`hyperia`) | `예정` | — | `/admin/realms/hyperia` |
 | **아스키아 해** (프론트엔드) | **컴포넨타 군도** (`componenta`) | `예정` | — | `/admin/realms/componenta` |
-| **불리아 해** (풀스택) | **청사진 군도** (`sweng`) | `운영 중` | `apps/sw` (`sw.compazplay.com`) | `/admin/realms/sweng` (6개 영지 숨김·권역 잠금·공지 게이트) |
+| **불리아 해** (풀스택) | **청사진 군도** (`sweng`) | `운영 중` | `apps/sw` (`www.compazplay.com/sw`) | `/admin/realms/sweng` (6개 영지 숨김·권역 잠금·공지 게이트) |
 | **불리아 해** (풀스택) | **톱니바퀴 조선소** (`cicd`) | `예정` | — | `/admin/realms/cicd` |
 | **불리아 해** (풀스택) | **세르바 대륙** (`serva`) | `예정` | — | `/admin/realms/serva` |
-| **랑글리아 해** (데이터·AI) | **메트리카 평원** (`data`) | `운영 중` | `apps/data` (`data.compazplay.com`) | `/admin/realms/data` (6개 영지 숨김·권역 잠금·공지 게이트) |
+| **랑글리아 해** (데이터·AI) | **메트리카 평원** (`data`) | `운영 중` | `apps/data` (`www.compazplay.com/data`) | `/admin/realms/data` (6개 영지 숨김·권역 잠금·공지 게이트) |
 | **랑글리아 해** (데이터·AI) | **그라디엔트 고원** (`ml`) | `예정` | — | `/admin/realms/ml` |
 | **랑글리아 해** (데이터·AI) | **오라클 그래프 성채** (`agent`) | `예정` | — | `/admin/realms/agent` |
 
@@ -51,6 +51,7 @@
 - `009_signup_approval_toggle_additive.sql`: 전역 가입 승인제 토글(`portal_settings`)
 - `010_realm_control_additive.sql`: 전 권역 중앙 통제(`portal_realm_configs`, `portal_realm_class_access`, `portal_realm_units`, `portal_unit_class_rules`, `get_effective_realm_manifest`)
 - `011_seed_git_site_additive.sql`: 북극 Git 보관소 정식 개방 시드(`portal_sites` `git-academy`, `portal_realm_configs` `git=open`, `portal_realm_units` 6거점 · [`SPEC-002`](../../../docs/specs/SPEC-002-north-pole-git-academy.md))
+- `012_unify_static_academy_paths_additive.sql`: 정적 SLG 아카데미 3종(`git-academy`, `sw`, `data`) URL을 단일 포털 경로형(`https://www.compazplay.com/{git,sw,data}`)으로 통합 (`scripts/sync-static-academies.mjs` + `apps/portal/next.config.ts` rewrites)
 
 ---
 

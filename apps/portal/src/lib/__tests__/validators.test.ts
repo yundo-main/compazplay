@@ -164,9 +164,9 @@ test("mergePortalSites includes linux, git-academy, sw, and data direct SSO site
     "Ping9 Edu · 남극 기지"
   );
   assert.equal(merged.find((s) => s.slug === "linux")?.url, "https://linux.compazplay.com");
-  assert.equal(merged.find((s) => s.slug === "git-academy")?.url, "https://git.compazplay.com");
-  assert.equal(merged.find((s) => s.slug === "sw")?.url, "https://sw.compazplay.com");
-  assert.equal(merged.find((s) => s.slug === "data")?.url, "https://data.compazplay.com");
+  assert.equal(merged.find((s) => s.slug === "git-academy")?.url, "https://www.compazplay.com/git");
+  assert.equal(merged.find((s) => s.slug === "sw")?.url, "https://www.compazplay.com/sw");
+  assert.equal(merged.find((s) => s.slug === "data")?.url, "https://www.compazplay.com/data");
 
   const withCustomSw: PortalSite[] = [
     ...dbOnlyPing9,
@@ -184,9 +184,17 @@ test("mergePortalSites includes linux, git-academy, sw, and data direct SSO site
       is_active: true,
     },
   ];
-  const dedupedByHost = mergePortalSites(withCustomSw);
+  const dedupedByEndpoint = mergePortalSites(withCustomSw);
   assert.equal(
-    dedupedByHost.filter((s) => s.url === "https://sw.compazplay.com").length,
+    dedupedByEndpoint.filter((s) => s.url === "https://www.compazplay.com/sw").length,
     1
+  );
+  assert.equal(
+    dedupedByEndpoint.find((s) => s.slug === "git-academy")?.url,
+    "https://www.compazplay.com/git"
+  );
+  assert.equal(
+    dedupedByEndpoint.find((s) => s.slug === "data")?.url,
+    "https://www.compazplay.com/data"
   );
 });

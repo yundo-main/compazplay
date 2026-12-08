@@ -31,12 +31,18 @@ test("SLG_GATE_REALMS defines 6 nodes clear of the top-right tactical panel", ()
 test("resolveNextPathRealm and formatNextDestinationLabel resolve SSO targets", () => {
   assert.equal(resolveNextPathRealm("https://ping9.compazplay.com/lab").id, "ping9");
   assert.equal(resolveNextPathRealm("https://linux.compazplay.com/").id, "linux");
+  assert.equal(resolveNextPathRealm("/sw").id, "sw");
   assert.equal(resolveNextPathRealm("https://sw.compazplay.com/").id, "sw");
+  assert.equal(resolveNextPathRealm("/data").id, "data");
   assert.equal(resolveNextPathRealm("https://data.compazplay.com/").id, "data");
+  assert.equal(resolveNextPathRealm("/git").id, "git");
   assert.equal(resolveNextPathRealm("/roadmap").id, "git");
   assert.equal(resolveNextPathRealm("/").id, "portal");
 
   assert.equal(formatNextDestinationLabel("/"), "컴파즈 세계 지도");
   assert.equal(formatNextDestinationLabel("https://ping9.compazplay.com/"), "남극 Ping9 기지");
+  assert.equal(formatNextDestinationLabel("/git"), "북극 Git 보관소 (Git)");
+  assert.equal(formatNextDestinationLabel("/sw"), "청사진 군도 (SW 공학)");
+  assert.equal(formatNextDestinationLabel("/data"), "메트리카 평원 (데이터)");
   assert.equal(formatNextDestinationLabel("/roadmap"), "나의 지평선 · 로드맵");
 });

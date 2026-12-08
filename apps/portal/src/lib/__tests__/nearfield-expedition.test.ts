@@ -45,6 +45,6 @@ test("runNearfieldTerminalCommand responds cleanly to ping, ls, cat, pwd, and un
 test("CONTINENT_RECOMMENDATIONS maps all 4 open compazplay academies", () => {
   assert.equal(CONTINENT_RECOMMENDATIONS.network.url, "https://ping9.compazplay.com");
   assert.equal(CONTINENT_RECOMMENDATIONS.linux.url, "https://linux.compazplay.com");
-  assert.equal(CONTINENT_RECOMMENDATIONS.sweng.url, "https://sw.compazplay.com");
-  assert.equal(CONTINENT_RECOMMENDATIONS.data.url, "https://data.compazplay.com");
+  assert.equal(CONTINENT_RECOMMENDATIONS.sweng.url, "/sw");
+  assert.equal(CONTINENT_RECOMMENDATIONS.data.url, "/data");
 });

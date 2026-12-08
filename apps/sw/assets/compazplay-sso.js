@@ -14,7 +14,18 @@ import { createBrowserClient } from "https://esm.sh/@supabase/ssr@0.12.7";
 
 const SUPABASE_URL = "https://sqyamqlvrhignebhtazb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_50UNM65oui_kMlOopjMjew_2zgVxRu-";
-const PORTAL_URL = "https://www.compazplay.com";
+const PORTAL_URL = (() => {
+  const host = (window.location.hostname || "").toLowerCase();
+  if (
+    host === "compazplay.com" ||
+    host === "www.compazplay.com" ||
+    host === "localhost" ||
+    host === "127.0.0.1"
+  ) {
+    return window.location.origin;
+  }
+  return "https://www.compazplay.com";
+})();
 const SSO_REDIRECT_GUARD_KEY = "cp_sw_sso_redirect_ts";
 
 function isCompazplayProdHost(hostname) {

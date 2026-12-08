@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "sync:academies": "node ../../scripts/sync-static-academies.mjs",
+    "predev": "node ../../scripts/sync-static-academies.mjs",
     "dev": "next dev --turbopack",
+    "prebuild": "node ../../scripts/sync-static-academies.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

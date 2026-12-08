@@ -290,7 +290,7 @@ export const CONTINENT_RECOMMENDATIONS: Record<RecommendedTrackKey, ContinentRec
     key: "sweng",
     continentName: "청사진 군도 (SW 공학)",
     actionLabel: "청사진 군도 상륙하기",
-    url: "https://sw.compazplay.com",
+    url: "/sw",
     mentorName: "아르킴 수석 아키텍트 외 3인",
     reason:
       "전체 구조를 설계하고 요구사항·일정·품질의 균형을 잡는 전략가 기질이 보입니다! 청사진 군도 설계 길드에서 실무 의사결정을 경험해 보세요.",
@@ -299,7 +299,7 @@ export const CONTINENT_RECOMMENDATIONS: Record<RecommendedTrackKey, ContinentRec
     key: "data",
     continentName: "메트리카 평원 (데이터 분석)",
     actionLabel: "메트리카 평원 내륙 답사하기",
-    url: "https://data.compazplay.com",
+    url: "/data",
     mentorName: "케플러 관측대장 외 3인",
     reason:
       "숫자 속 패턴과 근거를 찾아내는 관찰력이 돋보입니다! 메트리카 평원 관측 길드에서 EDA·통계·대시보드 여정을 시작해 보세요.",
