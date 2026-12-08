@@ -65,6 +65,7 @@ import {
   getRealmLandform,
   type PortalCertification,
   type RealmKey,
+  type RealmLandform,
   type RealmRegionId,
 } from "@/lib/explorer-world";
 import {
@@ -116,13 +117,41 @@ function getLandformCaption(realmKey: RealmKey): string {
   return `${meta.icon} ${meta.label}`;
 }
 
+function getLandformRingSizeClass(landform: RealmLandform): string {
+  switch (landform) {
+    case "continent":
+    case "polar":
+      return "h-9 w-9";
+    case "archipelago":
+    case "highland":
+    case "newworld":
+      return "h-8 w-8";
+    case "island":
+    case "peninsula":
+      return "h-7 w-7";
+  }
+}
+
+const WORLD_MAP_WIDTH = 1376;
+const WORLD_MAP_HEIGHT = 768;
+const ASTROLABE_CX = 50 * (WORLD_MAP_WIDTH / 100);
+const ASTROLABE_CY = 46 * (WORLD_MAP_HEIGHT / 100);
+
+function toMapSvgX(pctX: number): number {
+  return (pctX * WORLD_MAP_WIDTH) / 100;
+}
+
+function toMapSvgY(pctY: number): number {
+  return (pctY * WORLD_MAP_HEIGHT) / 100;
+}
+
 const INTRO_SEEN_KEY = "compazplay-portal-intro-seen-v2";
 const MAP_VIEW_STORAGE_KEY = "compazplay-portal-map-view-v1";
 
 const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
-  git: { x: 46, y: 14, shortLabel: "북극 Git" },
-  hyperia: { x: 58, y: 21, shortLabel: "히페리아 웹" },
-  componenta: { x: 67, y: 15, shortLabel: "컴포넨타 React" },
+  git: { x: 45, y: 14, shortLabel: "북극 Git" },
+  hyperia: { x: 58, y: 22, shortLabel: "히페리아 웹" },
+  componenta: { x: 67, y: 16, shortLabel: "컴포넨타 React" },
   cicd: { x: 37, y: 20, shortLabel: "톱니바퀴 CI/CD" },
   sweng: { x: 25, y: 22, shortLabel: "청사진 군도" },
   serva: { x: 34, y: 34, shortLabel: "세르바 서버" },
@@ -131,11 +160,11 @@ const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: str
   virtualization: { x: 15, y: 62, shortLabel: "미러포지 가상화" },
   docker: { x: 28, y: 69, shortLabel: "컨테이너 Docker" },
   kubernetes: { x: 37, y: 80, shortLabel: "헬름스피어 K8s" },
-  crypto: { x: 66, y: 74, shortLabel: "크립토스 보안" },
-  data: { x: 75, y: 28, shortLabel: "메트리카 데이터" },
-  ml: { x: 80, y: 44, shortLabel: "그라디엔트 ML" },
-  agent: { x: 84, y: 58, shortLabel: "오라클 LangGraph" },
-  network: { x: 83, y: 76, shortLabel: "남극 Ping9" },
+  crypto: { x: 61, y: 74, shortLabel: "크립토스 보안" },
+  data: { x: 70, y: 27, shortLabel: "메트리카 데이터" },
+  ml: { x: 74, y: 42, shortLabel: "그라디엔트 ML" },
+  agent: { x: 77, y: 56, shortLabel: "오라클 LangGraph" },
+  network: { x: 76, y: 74, shortLabel: "남극 Ping9" },
 };
 
 const GUILD_STYLE_BY_KEY: Record<GuildKey, { shortLabel: string; color: string }> = {
@@ -151,6 +180,7 @@ const NEARFIELD_RING_BADGES = [
   { id: "beacon", label: "봉화 등대 언덕", dx: 7.5, dy: -5.5 },
   { id: "workshop", label: "장인의 공방 터", dx: -7.5, dy: 6.0 },
   { id: "harbor", label: "여명 출항 부두", dx: 7.5, dy: 6.0 },
+  { id: "pythonia", label: "피토니아 공방 (Python)", dx: 0, dy: 9.5 },
 ] as const;
 
 const REALM_SHORT_LABELS: Record<RealmKey, string> = Object.fromEntries(
@@ -771,262 +801,395 @@ export function PortalDashboard({
         aria-label="compazplay 세계 지도"
       >
         <div
-          className={`absolute inset-0 ${isPanning ? "" : "transition-transform duration-200 ease-out"}`}
+          className={`absolute inset-0 flex items-center justify-center ${isPanning ? "" : "transition-transform duration-200 ease-out"}`}
           style={{
             transform: `translate3d(${mapPan.x}px, ${mapPan.y}px, 0) scale(${mapZoom})`,
             transformOrigin: "center center",
           }}
         >
-          <img
-            src="/images/portal-world-map.webp"
-            alt="compazplay 대항해 세계 지도"
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
-          />
-          <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-
-          {/* Ocean & 5 Guild Seas Watermark Labels (비나리아 대양 · 5대 해역 · 프로토콜라 해협) */}
-          <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
-            {[
-              { label: "비나리아 대양", sub: "Binaria Ocean", x: 50, y: 55 },
-              { label: "아스키아 해", sub: "Asciia Sea · 프론트", x: 56, y: 12 },
-              { label: "불리아 해", sub: "Boolia Sea · 풀스택", x: 31, y: 27 },
-              { label: "헥사리스 해", sub: "Hexaris Sea · 인프라", x: 22, y: 74 },
-              { label: "랑글리아 해", sub: "Langlia Sea · 데이터·AI", x: 75, y: 37 },
-              { label: "시큐라 해", sub: "Secura Sea · 보안", x: 73, y: 80 },
-              { label: "프로토콜라 해협", sub: "Protocola Strait", x: 50, y: 69 },
-            ].map((sea) => (
-              <div
-                key={sea.label}
-                style={{ left: `${sea.x}%`, top: `${sea.y}%`, transform: "translate(-50%, -50%)" }}
-                className="absolute text-center opacity-55"
-              >
-                <div className="font-display text-[11px] sm:text-xs font-bold tracking-[0.18em] text-[#f0c97a]/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
-                  {sea.label}
-                </div>
-                <div className="font-mono text-[8.5px] tracking-wider text-[#d9c8ae]/65">
-                  {sea.sub}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Nautical Routes & Central 8-Direction Astrolabe Ring Overlay (50, 46) */}
-          <svg
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
+          {/* Single Centered 1376/768 Aspect-Locked Stage (eliminates object-cover drift & SVG oval distortion) */}
+          <div
+            className="relative shrink-0"
+            style={{
+              width: "max(100%, calc(100dvh * 1376 / 768))",
+              height: "max(100%, calc(100vw * 768 / 1376))",
+              aspectRatio: "1376 / 768",
+            }}
           >
-            {/* 8-Way Stone Arch Spokes & Astrolabe Concentric Rings */}
-            <circle
-              cx={50}
-              cy={46}
-              r={4.4}
-              fill="none"
-              stroke="rgba(240, 201, 122, 0.34)"
-              strokeWidth={0.22}
-              strokeDasharray="0.9 0.6"
+            <img
+              src="/images/portal-world-map.webp"
+              alt="compazplay 대항해 세계 지도"
+              draggable={false}
+              className="absolute inset-0 h-full w-full object-fill pointer-events-none"
             />
-            <circle
-              cx={50}
-              cy={46}
-              r={6.8}
-              fill="none"
-              stroke="rgba(212, 166, 87, 0.22)"
-              strokeWidth={0.18}
-            />
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
-              const rad = (deg * Math.PI) / 180;
-              return (
-                <line
-                  key={`spoke-${deg}`}
-                  x1={50 + Math.cos(rad) * 2.2}
-                  y1={46 + Math.sin(rad) * 2.2}
-                  x2={50 + Math.cos(rad) * 7.2}
-                  y2={46 + Math.sin(rad) * 7.2}
-                  stroke="rgba(240, 201, 122, 0.26)"
-                  strokeWidth={0.18}
-                />
-              );
-            })}
+            <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
 
+            {/* Ocean & 5 Guild Seas Watermark Labels (비나리아 대양 · 5대 해역 · 프로토콜라 해협) */}
+            <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
+              {[
+                { label: "비나리아 대양", sub: "Binaria Ocean", x: 50, y: 55 },
+                { label: "아스키아 해", sub: "Asciia Sea · 프론트", x: 56, y: 12 },
+                { label: "불리아 해", sub: "Boolia Sea · 풀스택", x: 31, y: 27 },
+                { label: "헥사리스 해", sub: "Hexaris Sea · 인프라", x: 22, y: 74 },
+                { label: "랑글리아 해", sub: "Langlia Sea · 데이터·AI", x: 75, y: 37 },
+                { label: "시큐라 해", sub: "Secura Sea · 보안", x: 73, y: 80 },
+                { label: "프로토콜라 해협", sub: "Protocola Strait", x: 50, y: 69 },
+              ].map((sea) => (
+                <div
+                  key={sea.label}
+                  style={{ left: `${sea.x}%`, top: `${sea.y}%`, transform: "translate(-50%, -50%)" }}
+                  className="absolute text-center opacity-55"
+                >
+                  <div className="font-display text-[11px] sm:text-xs font-bold tracking-[0.18em] text-[#f0c97a]/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                    {sea.label}
+                  </div>
+                  <div className="font-mono text-[8.5px] tracking-wider text-[#d9c8ae]/65">
+                    {sea.sub}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Nautical Routes, Prerequisite Paths, Peninsula Overland Connectors & Central 8-Direction Astrolabe Ring Overlay */}
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              viewBox="0 0 1376 768"
+              preserveAspectRatio="xMidYMid meet"
+              aria-hidden="true"
+            >
+              {/* 8-Way Stone Arch Spokes & Astrolabe True Concentric Rings (cx=688, cy=353.28) */}
+              <circle
+                cx={ASTROLABE_CX}
+                cy={ASTROLABE_CY}
+                r={56}
+                fill="none"
+                stroke="rgba(240, 201, 122, 0.34)"
+                strokeWidth={2.2}
+                strokeDasharray="10 7"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle
+                cx={ASTROLABE_CX}
+                cy={ASTROLABE_CY}
+                r={88}
+                fill="none"
+                stroke="rgba(212, 166, 87, 0.22)"
+                strokeWidth={1.8}
+                vectorEffect="non-scaling-stroke"
+              />
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+                const rad = (deg * Math.PI) / 180;
+                return (
+                  <line
+                    key={`spoke-${deg}`}
+                    x1={ASTROLABE_CX + Math.cos(rad) * 28}
+                    y1={ASTROLABE_CY + Math.sin(rad) * 28}
+                    x2={ASTROLABE_CX + Math.cos(rad) * 94}
+                    y2={ASTROLABE_CY + Math.sin(rad) * 94}
+                    stroke="rgba(240, 201, 122, 0.26)"
+                    strokeWidth={1.6}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                );
+              })}
+
+              {/* Hub Nautical Routes (Astrolabe -> 16 Realms) */}
+              {realmStates.map((st) => {
+                const key = st.realm.key;
+                const pt = REALM_MAP_COORDS[key];
+                const sx = toMapSvgX(pt.x);
+                const sy = toMapSvgY(pt.y);
+                const isOpen = Boolean(st.realm.directSiteUrl);
+                const isAssigned = Boolean(st.bundle);
+                const inRegion =
+                  selectedRegion === "all" || REALM_REGION_BY_KEY[key] === selectedRegion;
+                const mx = (ASTROLABE_CX + sx) / 2;
+                const my = (ASTROLABE_CY + sy) / 2 - 20;
+                return (
+                  <path
+                    key={`route-${key}`}
+                    d={`M ${ASTROLABE_CX} ${ASTROLABE_CY} Q ${mx} ${my} ${sx} ${sy}`}
+                    opacity={inRegion ? (isOpen || isAssigned ? 1 : 0.6) : 0.14}
+                    stroke={isAssigned && !isOpen ? "#f0c97a" : undefined}
+                    strokeDasharray={isAssigned && !isOpen ? "none" : undefined}
+                    className={isOpen ? "portal-slg-route portal-slg-route-open" : "portal-slg-route"}
+                  />
+                );
+              })}
+
+              {/* Inter-Continent Prerequisite Routes (st.realm.prereqs) */}
+              {realmStates.map((st) => {
+                const targetKey = st.realm.key;
+                const targetPt = REALM_MAP_COORDS[targetKey];
+                const parentKey = REALM_LANDFORM_BY_KEY[targetKey].parent;
+                return st.realm.prereqs.map((prereqKey) => {
+                  if (parentKey === prereqKey) return null;
+                  const sourcePt = REALM_MAP_COORDS[prereqKey];
+                  if (!sourcePt) return null;
+                  const x1 = toMapSvgX(sourcePt.x);
+                  const y1 = toMapSvgY(sourcePt.y);
+                  const x2 = toMapSvgX(targetPt.x);
+                  const y2 = toMapSvgY(targetPt.y);
+                  const dx = x2 - x1;
+                  const dy = y2 - y1;
+                  const dist = Math.hypot(dx, dy) || 1;
+                  const curveOffset = Math.min(34, dist * 0.14);
+                  const cx = (x1 + x2) / 2 - (dy / dist) * curveOffset;
+                  const cy = (y1 + y2) / 2 + (dx / dist) * curveOffset;
+                  const isHighlighted =
+                    selectedRealmKey === targetKey || selectedRealmKey === prereqKey;
+                  const inRegion =
+                    selectedRegion === "all" ||
+                    REALM_REGION_BY_KEY[targetKey] === selectedRegion ||
+                    REALM_REGION_BY_KEY[prereqKey] === selectedRegion;
+                  return (
+                    <path
+                      key={`prereq-${prereqKey}-${targetKey}`}
+                      d={`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`}
+                      fill="none"
+                      stroke={isHighlighted ? "#f0c97a" : "rgba(212, 166, 87, 0.34)"}
+                      strokeWidth={isHighlighted ? 2.6 : 1.3}
+                      strokeDasharray={isHighlighted ? "none" : "4 6"}
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                      opacity={isHighlighted ? 0.96 : inRegion ? 0.55 : 0.1}
+                      style={
+                        isHighlighted
+                          ? { filter: "drop-shadow(0 0 6px rgba(240, 201, 122, 0.72))" }
+                          : undefined
+                      }
+                    />
+                  );
+                });
+              })}
+
+              {/* Peninsula Overland Connectors (e.g., virtualization <-> linux) */}
+              {realmStates.map((st) => {
+                const key = st.realm.key;
+                const landformAssign = REALM_LANDFORM_BY_KEY[key];
+                if (landformAssign.landform !== "peninsula" || !landformAssign.parent) return null;
+                const parentKey = landformAssign.parent;
+                const pt = REALM_MAP_COORDS[key];
+                const parentPt = REALM_MAP_COORDS[parentKey];
+                if (!parentPt) return null;
+                const x1 = toMapSvgX(parentPt.x);
+                const y1 = toMapSvgY(parentPt.y);
+                const x2 = toMapSvgX(pt.x);
+                const y2 = toMapSvgY(pt.y);
+                const isHighlighted =
+                  selectedRealmKey === key || selectedRealmKey === parentKey;
+                const inRegion =
+                  selectedRegion === "all" ||
+                  REALM_REGION_BY_KEY[key] === selectedRegion ||
+                  REALM_REGION_BY_KEY[parentKey] === selectedRegion;
+                return (
+                  <line
+                    key={`peninsula-${parentKey}-${key}`}
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    stroke={isHighlighted ? "#f0c97a" : "#e29d47"}
+                    strokeWidth={isHighlighted ? 3.8 : 3.0}
+                    strokeDasharray="8 5"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    opacity={isHighlighted ? 1 : inRegion ? 0.85 : 0.22}
+                    style={{
+                      filter: isHighlighted
+                        ? "drop-shadow(0 0 7px rgba(240, 201, 122, 0.85))"
+                        : "drop-shadow(0 0 4px rgba(226, 157, 71, 0.45))",
+                    }}
+                  />
+                );
+              })}
+            </svg>
+
+            {/* Central CompaZ HQ (Astrolabe Ring Center) Marker */}
+            <button
+              type="button"
+              onClick={() => {
+                if (panDragRef.current.moved) return;
+                setActiveModal("hq");
+              }}
+              style={{
+                left: "50%",
+                top: "46%",
+                transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
+              }}
+              title="아스트롤라베 환성 · 세계의 중심 거점 (길드 전당 · 생츄어리 · 근교 답사)"
+              className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
+            >
+              <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
+                <CompassLogo className="w-10 h-10" />
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/60 bg-[#140f0b]/92 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] shadow-lg whitespace-nowrap">
+                <span>아스트롤라베 환성</span>
+                <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">중심 거점 · 생츄어리</span>
+              </span>
+            </button>
+
+            {/* Orbiting Shelter Satellite Marker (성좌의 틈) */}
+            <button
+              type="button"
+              onClick={() => {
+                if (panDragRef.current.moved) return;
+                setActiveModal("shelter");
+              }}
+              style={{
+                left: "55%",
+                top: "8.5%",
+                transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
+              }}
+              title="쉘터 위성 · 성좌의 틈 (지구본 궤도를 도는 달 · 3단계 힌트 · 나의 서재)"
+              className="absolute z-20 flex flex-col items-center gap-1.5 cursor-pointer group"
+            >
+              <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-[#f0c97a]/75 bg-[#f0c97a]/10 shadow-[0_0_28px_rgba(255,243,204,0.45)] transition group-hover:scale-110">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#fff3cc] bg-gradient-to-br from-[#fff5d6] via-[#f0c97a] to-[#a97832] shadow-[0_0_14px_rgba(255,243,204,0.85)]">
+                  <Moon className="h-4 w-4 text-[#231911]" />
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-[#f0c97a] bg-[#140f0b]/95 px-2.5 py-0.5 text-[11px] font-bold text-[#fff5d6] shadow-[0_6px_18px_rgba(0,0,0,0.75)] whitespace-nowrap">
+                <span>성좌의 틈</span>
+                <span className="rounded bg-[#f0c97a]/25 px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#f0c97a]">
+                  쉘터 위성
+                </span>
+              </span>
+            </button>
+
+            {/* Zoom-In Stage 1 Nearfield Expedition 5-Spot Badges around Astrolabe Ring */}
+            {mapZoom >= 1.35 &&
+              NEARFIELD_RING_BADGES.map((spot) => (
+                <Link
+                  key={spot.id}
+                  href="/expedition/nearfield"
+                  style={{
+                    left: `${50 + spot.dx}%`,
+                    top: `${46 + spot.dy}%`,
+                    transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
+                  }}
+                  className="absolute z-10 inline-flex items-center gap-1 rounded-full border border-[#48a894]/70 bg-[#102622]/92 px-2 py-0.5 text-[9.5px] font-semibold text-[#9af0da] shadow-md transition hover:border-[#7ee3ca] hover:bg-[#163630] whitespace-nowrap"
+                >
+                  <Footprints className="h-2.5 w-2.5 text-[#7ee3ca]" />
+                  <span>{spot.label}</span>
+                </Link>
+              ))}
+
+            {/* 16 Realm Territory Markers */}
             {realmStates.map((st) => {
-              const key = st.realm.key;
-              const pt = REALM_MAP_COORDS[key];
+              const pt = REALM_MAP_COORDS[st.realm.key];
               const isOpen = Boolean(st.realm.directSiteUrl);
-              const isAssigned = Boolean(st.bundle);
+              const isSelected = selectedRealmKey === st.realm.key;
               const inRegion =
-                selectedRegion === "all" || REALM_REGION_BY_KEY[key] === selectedRegion;
-              const mx = (50 + pt.x) / 2;
-              const my = (46 + pt.y) / 2 - 2.5;
+                selectedRegion === "all" || REALM_REGION_BY_KEY[st.realm.key] === selectedRegion;
+              const markerScale = (1 / Math.pow(mapZoom, 0.55)).toFixed(3);
+              const landformMeta = getRealmLandform(st.realm.key);
+              const ringSizeClass = getLandformRingSizeClass(landformMeta.id);
+              const realmCfg = realmConfigByKey.get(st.realm.key);
+              const cfgAccessible = realmCfg
+                ? (realmCfg.effective_accessible ??
+                  (realmCfg.status === "open" || realmCfg.status === "beta"))
+                : isOpen;
+              const isBeta = realmCfg?.status === "beta" && cfgAccessible;
+              const isLocked = realmCfg?.status === "locked" && !cfgAccessible;
+              const badgeLabel = isBeta
+                ? "베타"
+                : isLocked
+                  ? "잠금"
+                  : isOpen || (realmCfg?.status === "open" && cfgAccessible)
+                    ? "입장"
+                    : st.bundle
+                      ? `${st.progressPercent}%`
+                      : "예정";
+              const badgeClassName = isBeta
+                ? "bg-[#e29d47]/28 text-[#ffe3a8] border border-[#f0c97a]/35"
+                : isLocked
+                  ? "bg-[#631812]/75 text-[#e8a89e] border border-[#9f2d24]/45"
+                  : isOpen || (realmCfg?.status === "open" && cfgAccessible)
+                    ? "bg-[#48a894]/30 text-[#7ee3ca] border border-[#7ee3ca]/25"
+                    : st.bundle
+                      ? "bg-[#e29d47]/28 text-[#ffe3a8] border border-[#f0c97a]/25"
+                      : "bg-[#d4a657]/18 text-[#d4a657] border border-[#d4a657]/20";
               return (
-                <path
-                  key={`route-${key}`}
-                  d={`M 50 46 Q ${mx} ${my} ${pt.x} ${pt.y}`}
-                  opacity={inRegion ? (isOpen || isAssigned ? 1 : 0.6) : 0.14}
-                  stroke={isAssigned && !isOpen ? "#f0c97a" : undefined}
-                  strokeDasharray={isAssigned && !isOpen ? "none" : undefined}
-                  className={isOpen ? "portal-slg-route portal-slg-route-open" : "portal-slg-route"}
-                />
-              );
-            })}
-          </svg>
-
-          {/* Central CompaZ HQ (Astrolabe Ring Center) Marker */}
-          <button
-            type="button"
-            onClick={() => {
-              if (panDragRef.current.moved) return;
-              setActiveModal("hq");
-            }}
-            style={{
-              left: "50%",
-              top: "46%",
-              transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
-            }}
-            title="아스트롤라베 환성 · 세계의 중심 거점 (길드 전당 · 생츄어리 · 근교 답사)"
-            className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
-          >
-            <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
-              <CompassLogo className="w-10 h-10" />
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/60 bg-[#140f0b]/92 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] shadow-lg whitespace-nowrap">
-              <span>아스트롤라베 환성</span>
-              <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">중심 거점 · 생츄어리</span>
-            </span>
-          </button>
-
-          {/* Orbiting Shelter Satellite Marker (성좌의 틈) */}
-          <button
-            type="button"
-            onClick={() => {
-              if (panDragRef.current.moved) return;
-              setActiveModal("shelter");
-            }}
-            style={{
-              left: "61%",
-              top: "17%",
-              transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
-            }}
-            title="쉘터 위성 · 성좌의 틈 (지구본 궤도를 도는 달 · 3단계 힌트 · 나의 서재)"
-            className="absolute z-20 flex flex-col items-center gap-1.5 cursor-pointer group"
-          >
-            <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-[#f0c97a]/75 bg-[#f0c97a]/10 shadow-[0_0_28px_rgba(255,243,204,0.45)] transition group-hover:scale-110">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#fff3cc] bg-gradient-to-br from-[#fff5d6] via-[#f0c97a] to-[#a97832] shadow-[0_0_14px_rgba(255,243,204,0.85)]">
-                <Moon className="h-4 w-4 text-[#231911]" />
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#f0c97a] bg-[#140f0b]/95 px-2.5 py-0.5 text-[11px] font-bold text-[#fff5d6] shadow-[0_6px_18px_rgba(0,0,0,0.75)] whitespace-nowrap">
-              <span>성좌의 틈</span>
-              <span className="rounded bg-[#f0c97a]/25 px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#f0c97a]">
-                쉘터 위성
-              </span>
-            </span>
-          </button>
-
-          {/* Zoom-In Stage 1 Nearfield Expedition 4-Spot Badges around Astrolabe Ring */}
-          {mapZoom >= 1.35 &&
-            NEARFIELD_RING_BADGES.map((spot) => (
-              <Link
-                key={spot.id}
-                href="/expedition/nearfield"
-                style={{
-                  left: `${50 + spot.dx}%`,
-                  top: `${46 + spot.dy}%`,
-                  transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
-                }}
-                className="absolute z-10 inline-flex items-center gap-1 rounded-full border border-[#48a894]/70 bg-[#102622]/92 px-2 py-0.5 text-[9.5px] font-semibold text-[#9af0da] shadow-md transition hover:border-[#7ee3ca] hover:bg-[#163630] whitespace-nowrap"
-              >
-                <Footprints className="h-2.5 w-2.5 text-[#7ee3ca]" />
-                <span>{spot.label}</span>
-              </Link>
-            ))}
-
-          {/* 14 Realm Territory Markers */}
-          {realmStates.map((st) => {
-            const pt = REALM_MAP_COORDS[st.realm.key];
-            const isOpen = Boolean(st.realm.directSiteUrl);
-            const isSelected = selectedRealmKey === st.realm.key;
-            const inRegion =
-              selectedRegion === "all" || REALM_REGION_BY_KEY[st.realm.key] === selectedRegion;
-            const markerScale = (1 / Math.pow(mapZoom, 0.55)).toFixed(3);
-            return (
-              <button
-                key={st.realm.key}
-                type="button"
-                onClick={() => {
-                  if (panDragRef.current.moved) return;
-                  handleSelectRealm(st.realm.key, true);
-                }}
-                style={{
-                  left: `${pt.x}%`,
-                  top: `${pt.y}%`,
-                  transform: `translate(-50%, -50%) scale(${markerScale})`,
-                }}
-                aria-label={`${st.realm.name} (${getRealmLandform(st.realm.key).label} · ${st.realm.subject}) 선택`}
-                title={`${getLandformCaption(st.realm.key)} · ${st.realm.subject}`}
-                className={`absolute flex flex-col items-center gap-1 cursor-pointer transition-opacity hover:brightness-110 ${
-                  isSelected ? "z-20" : "z-10"
-                } ${inRegion ? "opacity-100" : "opacity-25 hover:opacity-80"}`}
-              >
-                <span
-                  className={`portal-slg-tile ${
-                    isSelected
-                      ? "portal-slg-tile-active"
-                      : isOpen
-                        ? "portal-slg-tile-open"
-                        : ""
-                  }`}
+                <button
+                  key={st.realm.key}
+                  type="button"
+                  onClick={() => {
+                    if (panDragRef.current.moved) return;
+                    handleSelectRealm(st.realm.key, true);
+                  }}
+                  style={{
+                    left: `${pt.x}%`,
+                    top: `${pt.y}%`,
+                    transform: `translate(-50%, -50%) scale(${markerScale})`,
+                  }}
+                  aria-label={`${st.realm.name} (${landformMeta.label} · ${st.realm.subject}) 선택`}
+                  title={`${getLandformCaption(st.realm.key)} · ${st.realm.subject}`}
+                  className={`absolute flex flex-col items-center gap-1 cursor-pointer transition-opacity hover:brightness-110 ${
+                    isSelected ? "z-20" : "z-10"
+                  } ${inRegion ? "opacity-100" : "opacity-25 hover:opacity-80"}`}
                 >
                   <span
-                    className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-[11px] font-mono font-extrabold shadow-lg ${
-                      isOpen
-                        ? "border-[#7ee3ca] bg-[#153932]/95 text-[#7ee3ca]"
-                        : "border-[#d4a657]/75 bg-[#18120d]/92 text-[#f0c97a]"
+                    className={`portal-slg-tile ${
+                      isSelected
+                        ? "portal-slg-tile-active"
+                        : isOpen && !isLocked
+                          ? "portal-slg-tile-open"
+                          : ""
                     }`}
                   >
-                    {isOpen ? (
-                      <Compass className="h-4 w-4" />
-                    ) : st.bundle ? (
-                      `${st.progressPercent}%`
-                    ) : (
-                      <MapIcon className="h-3.5 w-3.5 opacity-80" />
-                    )}
-                  </span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/45 bg-[#140f0b]/92 px-2 py-0.5 shadow-lg whitespace-nowrap">
-                  {getGuildByRealm(st.realm.key as StoryRealmKey) && (
-                    <span className="rounded bg-[#d4a657]/16 px-1 py-0.5 text-[9px] font-bold text-[#e6c47e]">
-                      {
-                        GUILD_STYLE_BY_KEY[
-                          getGuildByRealm(st.realm.key as StoryRealmKey)!.key
-                        ].shortLabel
-                      }
+                    <span
+                      className={`relative z-10 flex ${ringSizeClass} items-center justify-center rounded-full border-2 text-[11px] font-mono font-extrabold tabular-nums shadow-lg ${
+                        isLocked
+                          ? "border-[#9f2d24]/80 bg-[#231210]/92 text-[#d99b91]"
+                          : isBeta
+                            ? "border-[#e29d47] bg-[#241b0f]/95 text-[#ffe3a8]"
+                            : isOpen
+                              ? "border-[#7ee3ca] bg-[#153932]/95 text-[#7ee3ca]"
+                              : "border-[#d4a657]/75 bg-[#18120d]/92 text-[#f0c97a]"
+                      }`}
+                    >
+                      {isOpen ? (
+                        <Compass className="h-4 w-4" />
+                      ) : st.bundle ? (
+                        `${st.progressPercent}%`
+                      ) : (
+                        <MapIcon className="h-3.5 w-3.5 opacity-80" />
+                      )}
                     </span>
-                  )}
-                  <span className="text-[11px] font-bold text-[#f5efe3]">{pt.shortLabel}</span>
-                  {(isSelected || mapZoom >= 1.25) &&
-                    getCharactersByRealm(st.realm.key as StoryRealmKey).length > 0 && (
-                      <span className="text-[9.5px] text-[#cbb89b]">
-                        · {getCharactersByRealm(st.realm.key as StoryRealmKey)[0].name}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/45 bg-[#140f0b]/92 px-2 py-0.5 shadow-lg whitespace-nowrap">
+                    {getGuildByRealm(st.realm.key as StoryRealmKey) && (
+                      <span className="rounded bg-[#d4a657]/16 px-1 py-0.5 text-[9px] font-bold text-[#e6c47e]">
+                        {
+                          GUILD_STYLE_BY_KEY[
+                            getGuildByRealm(st.realm.key as StoryRealmKey)!.key
+                          ].shortLabel
+                        }
                       </span>
                     )}
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${
-                      isOpen
-                        ? "bg-[#48a894]/30 text-[#7ee3ca]"
-                        : st.bundle
-                          ? "bg-[#e29d47]/28 text-[#ffe3a8]"
-                          : "bg-[#d4a657]/18 text-[#d4a657]"
-                    }`}
-                  >
-                    {isOpen ? "입장" : st.bundle ? `${st.progressPercent}%` : "예정"}
+                    <span
+                      className="text-[10px] leading-none text-[#e6c47e]/85"
+                      aria-hidden="true"
+                      title={landformMeta.label}
+                    >
+                      {landformMeta.icon}
+                    </span>
+                    <span className="text-[11px] font-bold text-[#f5efe3]">{pt.shortLabel}</span>
+                    {(isSelected || mapZoom >= 1.25) &&
+                      getCharactersByRealm(st.realm.key as StoryRealmKey).length > 0 && (
+                        <span className="text-[9.5px] text-[#cbb89b]">
+                          · {getCharactersByRealm(st.realm.key as StoryRealmKey)[0].name}
+                        </span>
+                      )}
+                    <span className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold tabular-nums ${badgeClassName}`}>
+                      {badgeLabel}
+                    </span>
                   </span>
-                </span>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
         <div className="portal-slg-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
       </section>
