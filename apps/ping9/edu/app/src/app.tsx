@@ -10,7 +10,7 @@ import { isCompazplayProdHost, onSession, PORTAL_URL, signOut, type EduSession }
 import { cancelWithdrawal, myStudentApproved, myWithdrawal, requestStudent } from "./classes";
 import { AuthPage } from "./auth-page";
 import { Dashboard } from "./dashboard";
-import { lessonPath, TeacherLessonList } from "./lesson-list";
+import { lessonPath } from "./lesson-list";
 // 시뮬레이터(에디터+엔진)는 무겁다 — 레슨·자유 연습에 들어갈 때만 청크를 받는다 (E6.83)
 const LessonPlayer = lazy(() => import("./lesson-player").then((m) => ({ default: m.LessonPlayer })));
 
@@ -22,12 +22,19 @@ function loadLessons(): Promise<Lesson[]> {
 }
 const FreePractice = lazy(() => import("./practice").then((m) => ({ default: m.FreePractice })));
 import { loadPassed, markPassed, pullPassed, pushPassed } from "./progress";
-import { EduShell, studentNav, teacherNav } from "./shell";
-import { TeacherDashboard } from "./teacher-dashboard";
+import { EduShell, isUserViewMode, studentNav } from "./shell";
 
 const LESSON_HASH = /^#\/lesson\/(.+)$/;
 /** `#/dashboard` 또는 `#/dashboard@<섹션>` — @ 뒤는 사이드바가 가리키는 대시보드 섹션 (E6.20) */
 const DASH_HASH = /^#\/dashboard(?:@([a-z]+))?$/;
+/** 과거 Ping9 단독 관리자/교사 해시 경로 → compazplay 통합 관리자로 리다이렉트 */
+const LEGACY_ADMIN_REDIRECTS: Record<string, string> = {
+  approve: "https://compazplay.com/admin/users",
+  users: "https://compazplay.com/admin/users",
+  classes: "https://compazplay.com/admin/classes",
+  lessons: "https://compazplay.com/admin/ping9",
+  admin: "https://compazplay.com/admin",
+};
 
 export function App() {
   const [route, setRoute] = useState(() => window.location.hash);
@@ -198,16 +205,6 @@ export function App() {
     </div>
   ) : null;
 
-  const list = session !== null && (
-    <EduShell session={session} nav="lessons"
-      items={session.role !== "student" ? teacherNav(session.role === "admin") : studentNav(session.guest)}
-      onSignOut={logout}>
-      <h1>레슨 목록</h1>
-      <p className="sub">네트워크 단계별 학습사이트 — 단원을 골라 실습하고 자동 채점까지 받습니다</p>
-      <TeacherLessonList session={session} lessons={lessons ?? []} passed={passed} onPick={openLesson} />
-    </EduShell>
-  );
-
   if (route === "#/login" || route === "#/signup") {
     return (
       <AuthPage
@@ -295,13 +292,16 @@ export function App() {
   const dashMatch = DASH_HASH.exec(route);
   if (dashMatch !== null) {
     const section = dashMatch[1];
-    if (session.role !== "student") {
-      return (
-        <>
-          <TeacherDashboard session={session} lessons={lessons ?? []} section={section} onSignOut={logout} />
-          {logoutModal}
-        </>
-      );
+    if (section !== undefined) {
+      const legacyTarget =
+        LEGACY_ADMIN_REDIRECTS[section] ??
+        (section === "assignments" && session.role !== "student" && !isUserViewMode()
+          ? "https://compazplay.com/admin/ping9"
+          : undefined);
+      if (legacyTarget !== undefined) {
+        window.location.assign(legacyTarget);
+        return null;
+      }
     }
     return (
       <>
@@ -313,17 +313,8 @@ export function App() {
   }
 
   if (route === "#/lessons") {
-    // 학생의 레슨 목록은 진도 현황에 병합됐다 (E6.28) — 교사·관리자만 별도 페이지
-    if (session.role === "student") {
-      window.location.hash = "#/dashboard@progress";
-      return null;
-    }
-    return (
-      <>
-        {list}
-        {logoutModal}
-      </>
-    );
+    window.location.hash = "#/dashboard@progress";
+    return null;
   }
 
   const match = LESSON_HASH.exec(route);

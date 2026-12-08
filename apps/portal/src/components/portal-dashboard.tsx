@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Eye,
   Footprints,
   Globe2,
   LampDesk,
@@ -83,6 +84,7 @@ import {
   type StepStatus,
   type StudentRoadmapBundle,
 } from "@/lib/roadmap-types";
+import { disableUserTestMode } from "@/lib/view-mode";
 
 interface PortalDashboardProps {
   sites: PortalSite[];
@@ -91,6 +93,7 @@ interface PortalDashboardProps {
   userEmail: string;
   isAdmin: boolean;
   isTeacher?: boolean;
+  userTestMode?: boolean;
   supabaseConfigured: boolean;
 }
 
@@ -234,6 +237,7 @@ export function PortalDashboard({
   userEmail,
   isAdmin,
   isTeacher = false,
+  userTestMode = false,
   supabaseConfigured,
 }: PortalDashboardProps) {
   const previewSeed = useMemo(() => buildExplorerPreviewData(), []);
@@ -675,6 +679,27 @@ export function PortalDashboard({
 
   return (
     <main className="portal-slg-stage" aria-label="컴파즈 세계 지도 · 아스트롤라베 환성">
+      {userTestMode && (
+        <div
+          role="status"
+          className="fixed top-2 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 rounded-full border border-amber-400/70 bg-[#1a130b]/95 px-3.5 py-1.5 text-xs font-semibold text-amber-200 shadow-[0_8px_28px_rgba(0,0,0,0.65)] backdrop-blur-md whitespace-nowrap"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Eye className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+            <span>사용자 모드 테스트 중 (일반 학생 시점)</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              disableUserTestMode();
+              window.location.assign("/admin");
+            }}
+            className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-[#1a130b] transition hover:bg-amber-300 cursor-pointer"
+          >
+            관리자 모드로 복귀
+          </button>
+        </div>
+      )}
       {/* 1. Full-Bleed Main World Canvas: 2D Strategic Atlas (1안) OR Lightweight SVG 3D Globe (2안) */}
       {mapViewMode === "globe3d" ? (
         <section

@@ -8,6 +8,7 @@ import {
   Award,
   BookOpen,
   Compass,
+  Eye,
   Globe,
   LayoutDashboard,
   Menu,
@@ -18,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
+import { enableUserTestMode } from "@/lib/view-mode";
 
 interface AdminShellProps {
   isAdmin: boolean;
@@ -63,6 +65,11 @@ export function AdminShell({
     return pathname === item.href || pathname.startsWith(`${item.href}/`);
   };
 
+  const handleEnterUserTestMode = () => {
+    enableUserTestMode();
+    window.location.assign("/");
+  };
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col lg:flex-row">
       {/* Mobile Top Bar */}
@@ -74,7 +81,16 @@ export function AdminShell({
             <div className="text-[11px] text-[var(--fg-muted)]">{roleLabel}</div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleEnterUserTestMode}
+            className="inline-flex items-center gap-1 rounded-lg border border-amber-500/45 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-500 hover:bg-amber-500/20 cursor-pointer"
+            title="일반 학생 시점으로 포털·실습 앱 테스트"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>사용자 모드 테스트</span>
+          </button>
           <Link
             href="/"
             className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-xs font-semibold hover:border-[var(--primary)]"
@@ -118,6 +134,18 @@ export function AdminShell({
             <Compass className="w-3.5 h-3.5" />
             <span>세계 지도 →</span>
           </Link>
+        </div>
+
+        <div className="px-3 pt-2 hidden lg:block">
+          <button
+            type="button"
+            onClick={handleEnterUserTestMode}
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-500 transition hover:bg-amber-500/20 cursor-pointer"
+            title="일반 학생 시점으로 포털·실습 앱 테스트"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>사용자 모드 테스트</span>
+          </button>
         </div>
 
         <nav className="p-2.5 space-y-1 flex-1" aria-label="통합 관리자 메뉴">

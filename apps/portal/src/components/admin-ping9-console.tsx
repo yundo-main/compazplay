@@ -32,6 +32,8 @@ export function AdminPing9Console({
   const [dueDate, setDueDate] = useState<string>("");
   const [unitFilter, setUnitFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [bulkClassId, setBulkClassId] = useState<string>("");
+  const [bulkBusy, setBulkBusy] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -50,7 +52,10 @@ export function AdminPing9Console({
     if (cls.length > 0 && !selectedClassId) {
       setSelectedClassId(cls[0].id);
     }
-  }, [isAdmin, selectedClassId, supabaseConfigured]);
+    if (cls.length > 0 && !bulkClassId) {
+      setBulkClassId(cls[0].id);
+    }
+  }, [bulkClassId, isAdmin, selectedClassId, supabaseConfigured]);
 
   useEffect(() => {
     void loadAll();
@@ -116,6 +121,55 @@ export function AdminPing9Console({
       return;
     }
     await loadAll();
+  }
+
+  async function handleBulkToggleFiltered(on: boolean) {
+    const targetClassId = bulkClassId || selectedClassId;
+    if (!targetClassId || filteredLessons.length === 0 || bulkBusy) return;
+    setError(null);
+    setMessage(null);
+    setBulkBusy(true);
+    try {
+      const targets = filteredLessons.filter((lesson) => {
+        const currentlyOn = lessonClassSet.has(`${lesson.id}::${targetClassId}`);
+        return currentlyOn !== on;
+      });
+      if (targets.length === 0) {
+        const clsName = classMap.get(targetClassId)?.name ?? targetClassId;
+        setMessage(
+          `"${clsName}" 반의 현재 필터 레슨(${filteredLessons.length}개)은 이미 모두 ${
+            on ? "공개" : "해제"
+          } 상태입니다.`
+        );
+        return;
+      }
+
+      const BATCH_SIZE = 10;
+      const errors: string[] = [];
+      for (let i = 0; i < targets.length; i += BATCH_SIZE) {
+        const chunk = targets.slice(i, i + BATCH_SIZE);
+        const results = await Promise.all(
+          chunk.map((lesson) => toggleLessonClass(lesson.id, targetClassId, on))
+        );
+        for (const err of results) {
+          if (err) errors.push(err);
+        }
+      }
+
+      await loadAll();
+      if (errors.length > 0) {
+        setError(`일괄 처리 중 오류 ${errors.length}건 발생: ${errors[0]}`);
+      } else {
+        const clsName = classMap.get(targetClassId)?.name ?? targetClassId;
+        setMessage(
+          `"${clsName}" 반에 현재 필터 레슨 ${targets.length}개를 일괄 ${
+            on ? "공개" : "해제"
+          }했습니다.`
+        );
+      }
+    } finally {
+      setBulkBusy(false);
+    }
   }
 
   return (
@@ -268,6 +322,46 @@ export function AdminPing9Console({
               </select>
             </div>
           </div>
+
+          {classes.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-[var(--fg-muted)]">
+                  필터 일괄 제어 ({filteredLessons.length}개 레슨)
+                </span>
+                <select
+                  value={bulkClassId || selectedClassId}
+                  onChange={(e) => setBulkClassId(e.target.value)}
+                  aria-label="일괄 적용 대상 반"
+                  className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs"
+                >
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={bulkBusy || filteredLessons.length === 0 || !(bulkClassId || selectedClassId)}
+                  onClick={() => void handleBulkToggleFiltered(true)}
+                  className="rounded-lg bg-[var(--primary)] px-2.5 py-1 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                >
+                  {bulkBusy ? "처리 중..." : "현재 필터 레슨 일괄 공개"}
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy || filteredLessons.length === 0 || !(bulkClassId || selectedClassId)}
+                  onClick={() => void handleBulkToggleFiltered(false)}
+                  className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--fg)] transition hover:border-red-500/60 hover:text-red-500 disabled:opacity-50 cursor-pointer"
+                >
+                  {bulkBusy ? "처리 중..." : "현재 필터 레슨 일괄 해제"}
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
             <table className="w-full text-xs border-collapse">

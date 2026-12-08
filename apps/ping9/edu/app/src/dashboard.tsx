@@ -446,7 +446,7 @@ export function Dashboard({ session, lessons, passed, onPick, section, onSignOut
           ) : (
             <>
               <div className="edu-set-row"><span>이메일</span><span>{session.email}</span></div>
-              <div className="edu-set-row"><span>역할</span><span>{session.role === "teacher" ? "교사" : "학생"}</span></div>
+              <div className="edu-set-row"><span>역할</span><span>{session.role === "admin" ? "관리자" : session.role === "teacher" ? "교사" : "학생"}</span></div>
               {session.role === "student" && (
                 <div className="edu-set-row">
                   <span>반 참가</span>

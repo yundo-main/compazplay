@@ -4,6 +4,7 @@ import compazUrl from "./assets/compaz-icon.png";
 import { PORTAL_URL, type EduSession } from "./auth";
 import type { Assignment, EduClass } from "./classes";
 import { CISCO_TAG, LAYER_ORDER, LessonCard, UNIT_TITLES } from "./lesson-list";
+import { ADMIN_PORTAL_URL, isUserViewMode, returnToUnifiedAdmin } from "./shell";
 import { AntarcticSlgIntro } from "./slg-antarctic-intro";
 
 const INTRO_SEEN_KEY = "ping9-antarctic-intro-seen-v1";
@@ -214,6 +215,9 @@ export function AntarcticSlgDashboard({
       ? Math.round((doneAssignments.length / assignments.length) * 100)
       : 100;
 
+  const isStaff = !session.guest && (session.role === "admin" || session.role === "teacher");
+  const userTestMode = isStaff && isUserViewMode();
+
   const roleLabel = session.guest
     ? "게스트 탐험가"
     : session.role === "admin"
@@ -403,6 +407,34 @@ export function AntarcticSlgDashboard({
 
         {/* 우측 컨트롤 */}
         <div className="p9-slg-top-actions">
+          {userTestMode ? (
+            <button
+              type="button"
+              className="p9-slg-hud-btn"
+              style={{
+                borderColor: "rgba(245, 178, 48, 0.88)",
+                background: "rgba(245, 178, 48, 0.22)",
+                color: "#fff3cf",
+              }}
+              onClick={returnToUnifiedAdmin}
+              title="사용자 화면 테스트 종료 후 통합 관리자로 복귀"
+            >
+              사용자 테스트 중 · 관리자 복귀 →
+            </button>
+          ) : isStaff ? (
+            <a
+              href={ADMIN_PORTAL_URL}
+              className="p9-slg-hud-btn"
+              style={{
+                borderColor: "rgba(180, 210, 240, 0.42)",
+                color: "#d9ecff",
+                textDecoration: "none",
+              }}
+              title="compazplay 통합 관리자로 이동"
+            >
+              통합 관리자 (compazplay.com) →
+            </a>
+          ) : null}
           <a
             href={`${PORTAL_URL}/shelter?from=ping9&return=${encodeURIComponent(window.location.href)}`}
             target="compaz-shelter"

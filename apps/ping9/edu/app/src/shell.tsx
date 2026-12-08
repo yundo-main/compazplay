@@ -9,6 +9,32 @@ import type { CSSProperties, MouseEvent, PointerEvent as ReactPointerEvent, Reac
 import { useState } from "react";
 import { PORTAL_URL, type EduSession } from "./auth";
 
+export const ADMIN_PORTAL_URL = "https://compazplay.com/admin";
+
+/** `compaz_view_mode=user` 쿠키가 있으면 관리자·교사가 사용자 화면을 테스트 중인 상태 */
+export function isUserViewMode(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.cookie
+    .split(";")
+    .some((part) => part.trim() === "compaz_view_mode=user");
+}
+
+/** `compaz_view_mode` 쿠키를 지우고 통합 관리자 포털로 복귀 */
+export function returnToUnifiedAdmin(): void {
+  if (typeof document !== "undefined") {
+    document.cookie = "compaz_view_mode=; path=/; max-age=0; SameSite=Lax";
+    if (typeof window !== "undefined") {
+      const host = window.location.hostname.toLowerCase();
+      if (host === "compazplay.com" || host.endsWith(".compazplay.com")) {
+        document.cookie = "compaz_view_mode=; domain=.compazplay.com; path=/; max-age=0; SameSite=Lax; Secure";
+      }
+    }
+  }
+  if (typeof window !== "undefined") {
+    window.location.assign(ADMIN_PORTAL_URL);
+  }
+}
+
 export interface EduNavItem {
   readonly key: string;
   readonly hash: string;
@@ -49,29 +75,6 @@ export function studentNav(guest = false): readonly EduNavItem[] {
     : STUDENT_NAV;
 }
 
-/** 교사용 사이드바 — 교사 대시보드의 섹션 순서 (반 만들기는 내 반 섹션에 병합, E6.63) */
-export const TEACHER_NAV: readonly EduNavItem[] = [
-  { key: "dashboard", hash: "#/dashboard", label: "전체" },
-  { key: "notices", hash: "#/dashboard@notices", label: "공지사항", group: "소통" },
-  { key: "qna", hash: "#/dashboard@qna", label: "Q&A" },
-  { key: "classes", hash: "#/dashboard@classes", label: "내 반", group: "학급" },
-  { key: "assignments", hash: "#/dashboard@assignments", label: "과제" },
-  { key: "lessons", hash: "#/lessons", label: "레슨 목록" },
-  { key: "converter", hash: "#/dashboard@converter", label: "진법 변환", group: "도구" },
-  { key: "practice", hash: "#/practice", label: "자유 연습" },
-  { key: "settings", hash: "#/dashboard@settings", label: "설정", group: "설정" },
-];
-
-/** 교사·관리자 메뉴 — 맨 아래 승인/사용자를 덧붙인다.
- *  관리자는 학생 신청 승인이 '사용자' 안에 들어간다 (E6.117). 사용자 목록은 관리자 전용
- *  (교사는 배정된 반만 다룬다, E6.39) — 교사의 '승인'은 학생 신청만 보여 주는 별도 메뉴로 남긴다 */
-export function teacherNav(admin: boolean): readonly EduNavItem[] {
-  const extra = admin
-    ? [{ key: "users", hash: "#/dashboard@users", label: "사용자", group: "관리" }]
-    : [{ key: "approve", hash: "#/dashboard@approve", label: "승인", group: "관리" }];
-  return [...TEACHER_NAV, ...extra];
-}
-
 /** 이미 그 해시에 있을 때의 클릭 — 페이지 이동이 아니라 섹션 스크롤로 처리한다 */
 function scrollInto(item: EduNavItem, event: MouseEvent<HTMLAnchorElement>): void {
   if (window.location.hash !== item.hash) return;
@@ -91,6 +94,8 @@ export function EduShell({ session, nav, items, onSignOut, children }: {
   readonly children: ReactNode;
 }) {
   const role = session.guest ? "게스트" : session.role === "admin" ? "관리자" : session.role === "teacher" ? "교사" : "학생";
+  const isStaff = !session.guest && (session.role === "admin" || session.role === "teacher");
+  const userTestMode = isStaff && isUserViewMode();
   const [aboutOpen, setAboutOpen] = useState(false);
   // 사이드바 넓이 — 오른쪽 가장자리를 잡아 끌어 조절한다. localStorage에 남는다
   const [sideWidth, setSideWidth] = useState(() => {
@@ -146,6 +151,15 @@ export function EduShell({ session, nav, items, onSignOut, children }: {
             <span className="edu-wordmark">PING9 <i>Edu</i></span>
           </a>
           <span className="edu-topbar-user">
+            {userTestMode ? (
+              <button type="button" className="edu-admin-test-return" onClick={returnToUnifiedAdmin}>
+                사용자 테스트 중 · 관리자 복귀 →
+              </button>
+            ) : isStaff ? (
+              <a className="edu-admin-portal-link" href={ADMIN_PORTAL_URL}>
+                통합 관리자 (compazplay.com) →
+              </a>
+            ) : null}
             <b>{session.name}{session.name !== role && <i className={`edu-badge${session.guest ? " guest" : ""}`}>{role}</i>}</b>
             <button type="button" className="edu-ghost" onClick={onSignOut}>로그아웃</button>
           </span>
@@ -171,6 +185,11 @@ export function EduShell({ session, nav, items, onSignOut, children }: {
             <span className="edu-portal-realm">남극 Ping9 기지</span>
           </span>
         </a>
+        {userTestMode && (
+          <button type="button" className="edu-admin-test-return" onClick={returnToUnifiedAdmin}>
+            사용자 테스트 중 · 관리자 복귀 →
+          </button>
+        )}
         <a className="edu-side-brand" href="#/dashboard">
           <button type="button" className="edu-brand-icon has-tip" aria-label="PING9에 관하여"
             onClick={(event) => { event.preventDefault(); setAboutOpen(true); }}>
@@ -192,6 +211,11 @@ export function EduShell({ session, nav, items, onSignOut, children }: {
           ))}
         </nav>
         <div className="edu-side-foot">
+          {isStaff && !userTestMode && (
+            <a className="edu-admin-portal-link" href={ADMIN_PORTAL_URL}>
+              통합 관리자 (compazplay.com) →
+            </a>
+          )}
           <span className="edu-side-user">
             <b>{session.name}{session.name !== role && <i className={`edu-badge${session.guest ? " guest" : ""}`}>{role}</i>}</b>
             {!session.guest && session.email}
