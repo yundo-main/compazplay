@@ -22,13 +22,22 @@ import {
 interface PortalLeftGlobeProps {
   realmStates: WorldRealmState[];
   selectedRealmKey: RealmKey;
+  selectedRegion?: RealmRegionId;
   onSelectRealm: (realmKey: RealmKey) => void;
   onOpenFullGlobe: () => void;
+  onOpenShelter?: () => void;
+  onOpenLanglia?: () => void;
 }
 
-const CX = 110;
-const CY = 110;
-const R = 86;
+const CX = 118;
+const CY = 142;
+const R = 78;
+
+const MINI_SHELTER_X = 36;
+const MINI_SHELTER_Y = 30;
+const MINI_LANGLIA_X = 196;
+const MINI_LANGLIA_Y = 34;
+const MINI_LANGLIA_R = 14;
 
 const MINI_REGION_PALETTE: Record<
   Exclude<RealmRegionId, "all">,
@@ -52,15 +61,32 @@ function formatCoord(lon: number, lat: number): string {
 export function PortalLeftGlobe({
   realmStates,
   selectedRealmKey,
+  selectedRegion = "all",
   onSelectRealm,
   onOpenFullGlobe,
+  onOpenShelter,
+  onOpenLanglia,
 }: PortalLeftGlobeProps) {
-  const initialFocus = REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 8, rotLat: -8 };
+  const initialFocus =
+    REALM_REGION_BY_KEY[selectedRealmKey] === "langlia"
+      ? { rotLon: 0, rotLat: 6 }
+      : (REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 8, rotLat: -8 });
   const [rotLon, setRotLon] = useState<number>(initialFocus.rotLon);
   const [rotLat, setRotLat] = useState<number>(initialFocus.rotLat);
   const [autoSpin, setAutoSpin] = useState<boolean>(true);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [minimized, setMinimized] = useState<boolean>(false);
+  const [hoveredCelestial, setHoveredCelestial] = useState<null | "shelter" | "langlia">(null);
+
+  const earthRealmStates = useMemo(
+    () => realmStates.filter((st) => REALM_REGION_BY_KEY[st.realm.key] !== "langlia"),
+    [realmStates]
+  );
+
+  const isLangliaActive =
+    selectedRegion === "langlia" ||
+    selectedRealmKey === "ml" ||
+    selectedRealmKey === "agent";
 
   const rotRef = useRef({ lon: initialFocus.rotLon, lat: initialFocus.rotLat });
   rotRef.current = { lon: rotLon, lat: rotLat };
@@ -88,6 +114,10 @@ export function PortalLeftGlobe({
   useEffect(() => {
     if (lastSelectedRef.current === selectedRealmKey) return;
     lastSelectedRef.current = selectedRealmKey;
+    if (REALM_REGION_BY_KEY[selectedRealmKey] === "langlia") {
+      animTargetRef.current = { lon: 0, lat: 6 };
+      return;
+    }
     const spec = REALM_GEO_SPECS[selectedRealmKey];
     if (spec) {
       animTargetRef.current = { lon: spec.focus.rotLon, lat: spec.focus.rotLat };
@@ -176,6 +206,7 @@ export function PortalLeftGlobe({
 
   const handlePointerDown = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
+    if ((e.target as HTMLElement).closest("[data-globe-interactive='true']")) return;
     dragRef.current = {
       active: true,
       startX: e.clientX,
@@ -238,7 +269,7 @@ export function PortalLeftGlobe({
 
   const hubProj = projectOrthographic(HUB_GEO.lon, HUB_GEO.lat, rotLon, rotLat, CX, CY, R);
 
-  const projectedRealms = realmStates.map((st) => {
+  const projectedRealms = earthRealmStates.map((st) => {
     const spec = REALM_GEO_SPECS[st.realm.key];
     const mainD = buildGlobePolygonPath(spec.ring, rotLon, rotLat, CX, CY, R);
     const isletDs = spec.islets
@@ -305,8 +336,8 @@ export function PortalLeftGlobe({
       {/* Interactive 3D Orthographic Globe Canvas */}
       <div className="relative flex items-center justify-center px-2 pt-1.5 pb-1">
         <svg
-          viewBox="0 0 220 220"
-          className={`h-[164px] w-[164px] sm:h-[188px] sm:w-[188px] touch-none ${
+          viewBox="0 0 236 244"
+          className={`h-[176px] w-[170px] sm:h-[202px] sm:w-[196px] touch-none ${
             isDragging ? "cursor-grabbing" : "cursor-grab"
           }`}
           onPointerDown={handlePointerDown}
@@ -334,6 +365,19 @@ export function PortalLeftGlobe({
             </radialGradient>
             <clipPath id="mini-globe-clip">
               <circle cx={CX} cy={CY} r={R} />
+            </clipPath>
+            <radialGradient id="mini-shelter-moon" cx="34%" cy="30%" r="70%">
+              <stop offset="0%" stopColor="#fff8e3" />
+              <stop offset="60%" stopColor="#ebd39c" />
+              <stop offset="100%" stopColor="#b8873c" />
+            </radialGradient>
+            <radialGradient id="mini-langlia-ocean" cx="36%" cy="32%" r="72%">
+              <stop offset="0%" stopColor="#78588d" />
+              <stop offset="52%" stopColor="#4f3a5c" />
+              <stop offset="100%" stopColor="#22162b" />
+            </radialGradient>
+            <clipPath id="mini-langlia-clip">
+              <circle cx={0} cy={0} r={MINI_LANGLIA_R} />
             </clipPath>
           </defs>
 
@@ -540,11 +584,171 @@ export function PortalLeftGlobe({
             <circle cx={CX} cy={CY} r={R} fill="url(#mini-globe-rim-shade)" style={{ pointerEvents: "none" }} />
           </g>
 
-          {/* Orbiting Shelter Moon Satellite (성좌의 틈) on Mini Globe */}
-          <g transform={`translate(${CX + R + 2}, ${CY - R + 4})`} style={{ pointerEvents: "none" }}>
-            <circle r={10} fill="rgba(255,243,204,0.18)" stroke="rgba(240,201,122,0.7)" strokeWidth="0.9" strokeDasharray="2 2" />
-            <circle r={5.8} fill="#fff3cc" stroke="#9a6b2f" strokeWidth="1" />
-            <circle cx={-1.5} cy={-1.2} r={1.1} fill="rgba(154,107,47,0.3)" />
+          {/* Subtle celestial orbit & warp route hints in upper celestial margin */}
+          <path
+            d={`M 12 60 Q 48 20 92 44`}
+            fill="none"
+            stroke="rgba(201,162,82,0.34)"
+            strokeWidth="0.9"
+            strokeDasharray="2.5 3"
+            style={{ pointerEvents: "none" }}
+          />
+          <path
+            d={`M ${CX + 46} ${CY - 70} Q 170 46 ${MINI_LANGLIA_X - 13} ${MINI_LANGLIA_Y + 9}`}
+            fill="none"
+            stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
+            strokeOpacity={isLangliaActive || hoveredCelestial === "langlia" ? 0.92 : 0.6}
+            strokeWidth={isLangliaActive ? 1.25 : 0.95}
+            strokeDasharray="3 2.5"
+            style={{ pointerEvents: "none" }}
+          />
+
+          {/* Compact Upper-Left: 성좌의 틈 (컴파즈 쉘터 초승달 위성) */}
+          <g
+            data-globe-interactive="true"
+            role="button"
+            tabIndex={0}
+            aria-label="성좌의 틈 · 컴파즈 쉘터 이동"
+            transform={`translate(${MINI_SHELTER_X}, ${MINI_SHELTER_Y})`}
+            className="cursor-pointer outline-none"
+            onMouseEnter={() => setHoveredCelestial("shelter")}
+            onMouseLeave={() => setHoveredCelestial((prev) => (prev === "shelter" ? null : prev))}
+            onClick={() => {
+              if (onOpenShelter) onOpenShelter();
+              else window.location.assign("/shelter");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                if (onOpenShelter) onOpenShelter();
+                else window.location.assign("/shelter");
+              }
+            }}
+          >
+            <title>성좌의 틈 · 컴파즈 쉘터 (클릭하여 /shelter 이동)</title>
+            <circle
+              r={13}
+              fill="rgba(240,201,122,0.14)"
+              stroke={hoveredCelestial === "shelter" ? "#fff0be" : "#c9a252"}
+              strokeOpacity={hoveredCelestial === "shelter" ? 0.95 : 0.65}
+              strokeWidth="0.9"
+              strokeDasharray="2 2"
+            />
+            <circle
+              r={8}
+              fill="url(#mini-shelter-moon)"
+              stroke={hoveredCelestial === "shelter" ? "#fff4d2" : "#b8873c"}
+              strokeWidth="1"
+            />
+            <path
+              d="M 2 -7.2 A 7.2 7.2 0 0 1 2 7.2 A 5.2 7.2 0 0 0 2 -7.2 Z"
+              fill="rgba(46,31,18,0.34)"
+            />
+            <circle cx={-2.2} cy={-1.8} r={1.3} fill="rgba(154,107,47,0.3)" />
+            <g transform="translate(0, 20)">
+              <rect
+                x={-26}
+                y={-6.5}
+                width={52}
+                height={13}
+                rx={4}
+                fill="rgba(16,11,8,0.92)"
+                stroke={hoveredCelestial === "shelter" ? "#f0c97a" : "#c9a252"}
+                strokeWidth="0.8"
+              />
+              <text textAnchor="middle" y={2.5} fill="#fff4d2" fontSize="7.5" fontWeight="700">
+                성좌의 틈
+              </text>
+            </g>
+          </g>
+
+          {/* Compact Upper-Right: 랑글리아 행성 (작은 웜 플럼 행성 구체) */}
+          <g
+            data-globe-interactive="true"
+            role="button"
+            tabIndex={0}
+            aria-label="랑글리아 행성 · AI 길드 이동"
+            transform={`translate(${MINI_LANGLIA_X}, ${MINI_LANGLIA_Y})`}
+            className="cursor-pointer outline-none"
+            onMouseEnter={() => setHoveredCelestial("langlia")}
+            onMouseLeave={() => setHoveredCelestial((prev) => (prev === "langlia" ? null : prev))}
+            onClick={() => {
+              if (onOpenLanglia) onOpenLanglia();
+              else window.location.assign("/langlia");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                if (onOpenLanglia) onOpenLanglia();
+                else window.location.assign("/langlia");
+              }
+            }}
+          >
+            <title>랑글리아 행성 · AI 길드 (클릭하여 /langlia 이동)</title>
+            {(isLangliaActive || hoveredCelestial === "langlia") && (
+              <circle
+                r={20}
+                fill="rgba(240,201,122,0.18)"
+                stroke="#f0c97a"
+                strokeOpacity={0.75}
+                strokeWidth="0.9"
+                strokeDasharray="2 2"
+              />
+            )}
+            {/* Back brass armillary ring */}
+            <path
+              d="M -21 0 A 21 6.5 0 0 1 21 0"
+              transform="rotate(-20)"
+              fill="none"
+              stroke="#b8873c"
+              strokeOpacity={0.6}
+              strokeWidth="1"
+            />
+            {/* Warm plum planet sphere */}
+            <circle
+              r={MINI_LANGLIA_R}
+              fill="url(#mini-langlia-ocean)"
+              stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
+              strokeWidth={isLangliaActive || hoveredCelestial === "langlia" ? 1.35 : 1}
+            />
+            <g clipPath="url(#mini-langlia-clip)">
+              <path
+                d="M -9 -5 L -3 -9 L 3 -5 L -1 0 L -7 -1 Z"
+                fill="#78588d"
+                stroke="#d9b3ff"
+                strokeWidth="0.6"
+              />
+              <path
+                d="M 1 2 L 8 1 L 10 7 L 4 10 L -1 6 Z"
+                fill="#6c4e82"
+                stroke="#d9b3ff"
+                strokeWidth="0.6"
+              />
+            </g>
+            {/* Front brass armillary ring */}
+            <path
+              d="M -21 0 A 21 6.5 0 0 0 21 0"
+              transform="rotate(-20)"
+              fill="none"
+              stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
+              strokeOpacity={0.9}
+              strokeWidth="1.1"
+            />
+            <g transform="translate(0, 23)">
+              <rect
+                x={-24}
+                y={-6.5}
+                width={48}
+                height={13}
+                rx={4}
+                fill="rgba(24,16,30,0.94)"
+                stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
+                strokeWidth="0.8"
+              />
+              <text textAnchor="middle" y={2.5} fill="#fff4d2" fontSize="7.5" fontWeight="700">
+                랑글리아
+              </text>
+            </g>
           </g>
         </svg>
       </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   Award,
@@ -373,6 +374,7 @@ export function PortalDashboard({
   userTestMode = false,
   supabaseConfigured,
 }: PortalDashboardProps) {
+  const router = useRouter();
   const previewSeed = useMemo(() => buildExplorerPreviewData(), []);
   const isPreviewMode = !supabaseConfigured;
 
@@ -941,7 +943,8 @@ export function PortalDashboard({
             shortLabels={REALM_SHORT_LABELS}
             onSelectRealm={(key) => handleSelectRealm(key, true)}
             onOpenAstrolabe={() => setActiveModal("hq")}
-            onOpenShelter={() => setActiveModal("shelter")}
+            onOpenShelter={() => router.push("/shelter")}
+            onOpenLanglia={() => router.push("/langlia")}
             onSwitchTo2D={handleSwitchTo2D}
           />
         </section>
@@ -1936,8 +1939,11 @@ export function PortalDashboard({
         <PortalLeftGlobe
           realmStates={displayedRealmStates}
           selectedRealmKey={selectedRealmKey}
+          selectedRegion={selectedRegion}
           onSelectRealm={(key) => handleSelectRealm(key, true)}
           onOpenFullGlobe={() => handleSetMapViewMode("globe3d")}
+          onOpenShelter={() => router.push("/shelter")}
+          onOpenLanglia={() => router.push("/langlia")}
         />
       )}
 

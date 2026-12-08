@@ -29,14 +29,24 @@ interface PortalMainGlobeProps {
   onSelectRealm: (realmKey: RealmKey) => void;
   onOpenAstrolabe: () => void;
   onOpenShelter?: () => void;
+  onOpenLanglia?: () => void;
   onSwitchTo2D: (realmKey?: RealmKey) => void;
 }
 
-const VIEW_W = 920;
+const VIEW_W = 960;
 const VIEW_H = 680;
-const CX = 460;
-const CY = 322;
-const BASE_R = 236;
+const CX = 480;
+const CY = 354;
+const BASE_R = 212;
+
+// Separate celestial bodies outside Earth's astrolabe ring
+const SHELTER_X = 176;
+const SHELTER_Y = 148;
+const SHELTER_R = 22;
+
+const LANGLIA_X = 790;
+const LANGLIA_Y = 168;
+const LANGLIA_R = 52;
 
 const REGION_FILL_MAP: Record<Exclude<RealmRegionId, "all">, { base: string; active: string; stroke: string }> = {
   secura: { base: "#2f5f73", active: "#4fa8c9", stroke: "#7bd3f6" },
@@ -62,14 +72,29 @@ export function PortalMainGlobe({
   onSelectRealm,
   onOpenAstrolabe,
   onOpenShelter,
+  onOpenLanglia,
   onSwitchTo2D,
 }: PortalMainGlobeProps) {
-  const initialFocus = REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 0, rotLat: 8 };
+  const initialFocus =
+    REALM_REGION_BY_KEY[selectedRealmKey] === "langlia"
+      ? { rotLon: 0, rotLat: 6 }
+      : (REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 0, rotLat: 8 });
   const [rotLon, setRotLon] = useState<number>(initialFocus.rotLon);
   const [rotLat, setRotLat] = useState<number>(initialFocus.rotLat);
   const [zoomScale, setZoomScale] = useState<number>(1);
   const [autoSpin, setAutoSpin] = useState<boolean>(true);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [hoveredCelestial, setHoveredCelestial] = useState<null | "shelter" | "langlia">(null);
+
+  const earthRealmStates = useMemo(
+    () => realmStates.filter((st) => REALM_REGION_BY_KEY[st.realm.key] !== "langlia"),
+    [realmStates]
+  );
+
+  const isLangliaActive =
+    selectedRegion === "langlia" ||
+    selectedRealmKey === "ml" ||
+    selectedRealmKey === "agent";
 
   const rotRef = useRef({ lon: initialFocus.rotLon, lat: initialFocus.rotLat });
   rotRef.current = { lon: rotLon, lat: rotLat };
@@ -91,6 +116,10 @@ export function PortalMainGlobe({
   useEffect(() => {
     if (lastSelectedRealmRef.current === selectedRealmKey) return;
     lastSelectedRealmRef.current = selectedRealmKey;
+    if (REALM_REGION_BY_KEY[selectedRealmKey] === "langlia") {
+      animTargetRef.current = { lon: 0, lat: 6 };
+      return;
+    }
     const spec = REALM_GEO_SPECS[selectedRealmKey];
     if (spec) {
       animTargetRef.current = { lon: spec.focus.rotLon, lat: spec.focus.rotLat };
@@ -101,6 +130,10 @@ export function PortalMainGlobe({
   useEffect(() => {
     if (lastSelectedRegionRef.current === selectedRegion) return;
     lastSelectedRegionRef.current = selectedRegion;
+    if (selectedRegion === "langlia") {
+      animTargetRef.current = { lon: 0, lat: 6 };
+      return;
+    }
     const regionMeta = REALM_REGIONS.find((r) => r.id === selectedRegion);
     if (regionMeta) {
       animTargetRef.current = {
@@ -233,10 +266,35 @@ export function PortalMainGlobe({
   const handleWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.08 : -0.08;
-    setZoomScale((prev) => Math.max(0.84, Math.min(1.26, Number((prev + delta).toFixed(2)))));
+    setZoomScale((prev) => Math.max(0.84, Math.min(1.22, Number((prev + delta).toFixed(2)))));
   }, []);
 
   const hubProj = projectOrthographic(HUB_GEO.lon, HUB_GEO.lat, rotLon, rotLat, CX, CY, radius);
+
+  // Ancient Stone Warp Gate route anchor from Earth (Astrolabe Ring or rim toward Langlia)
+  const warpAngle = Math.atan2(LANGLIA_Y - CY, LANGLIA_X - CX);
+  const warpStartX =
+    hubProj.visible && hubProj.z > 0.05
+      ? hubProj.x
+      : CX + Math.cos(warpAngle) * (radius + 6);
+  const warpStartY =
+    hubProj.visible && hubProj.z > 0.05
+      ? hubProj.y
+      : CY + Math.sin(warpAngle) * (radius + 6);
+  const warpEndX = LANGLIA_X - Math.cos(warpAngle) * (LANGLIA_R + 10);
+  const warpEndY = LANGLIA_Y - Math.sin(warpAngle) * (LANGLIA_R + 10);
+  const warpCtrlX = (warpStartX + warpEndX) / 2 - 22;
+  const warpCtrlY = (warpStartY + warpEndY) / 2 - 46;
+  const warpRouteD = `M ${warpStartX.toFixed(1)} ${warpStartY.toFixed(1)} Q ${warpCtrlX.toFixed(1)} ${warpCtrlY.toFixed(1)} ${warpEndX.toFixed(1)} ${warpEndY.toFixed(1)}`;
+  const evalWarpPt = (t: number) => {
+    const u = 1 - t;
+    return {
+      x: u * u * warpStartX + 2 * u * t * warpCtrlX + t * t * warpEndX,
+      y: u * u * warpStartY + 2 * u * t * warpCtrlY + t * t * warpEndY,
+    };
+  };
+  const warpMidPt = evalWarpPt(0.54);
+  const warpWaypoints = [0.28, 0.54, 0.78].map(evalWarpPt);
 
   return (
     <div
@@ -287,6 +345,40 @@ export function PortalMainGlobe({
           </filter>
           <clipPath id="mainGlobeClip">
             <circle cx={CX} cy={CY} r={radius} />
+          </clipPath>
+          <radialGradient id="shelterMoonFill" cx="34%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#fff9e8" />
+            <stop offset="56%" stopColor="#ecd49e" />
+            <stop offset="100%" stopColor="#b8873c" />
+          </radialGradient>
+          <radialGradient id="shelterHaloGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="28%" stopColor="rgba(240,201,122,0.34)" />
+            <stop offset="72%" stopColor="rgba(201,162,82,0.12)" />
+            <stop offset="100%" stopColor="rgba(201,162,82,0)" />
+          </radialGradient>
+          <radialGradient id="langliaOceanGrad" cx="36%" cy="32%" r="72%">
+            <stop offset="0%" stopColor="#78588d" />
+            <stop offset="48%" stopColor="#4f3a5c" />
+            <stop offset="86%" stopColor="#31223b" />
+            <stop offset="100%" stopColor="#1c1223" />
+          </radialGradient>
+          <radialGradient id="langliaRimGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="76%" stopColor="rgba(217,179,255,0)" />
+            <stop offset="93%" stopColor="rgba(217,179,255,0.2)" />
+            <stop offset="100%" stopColor="rgba(201,162,82,0.44)" />
+          </radialGradient>
+          <radialGradient id="langliaBrassHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="32%" stopColor="rgba(240,201,122,0.42)" />
+            <stop offset="68%" stopColor="rgba(184,135,60,0.18)" />
+            <stop offset="100%" stopColor="rgba(184,135,60,0)" />
+          </radialGradient>
+          <radialGradient id="langliaIdleAura" cx="50%" cy="50%" r="50%">
+            <stop offset="36%" stopColor="rgba(120,88,141,0.34)" />
+            <stop offset="74%" stopColor="rgba(79,58,92,0.12)" />
+            <stop offset="100%" stopColor="rgba(79,58,92,0)" />
+          </radialGradient>
+          <clipPath id="langliaPlanetClip">
+            <circle cx={0} cy={0} r={LANGLIA_R} />
           </clipPath>
         </defs>
 
@@ -354,9 +446,9 @@ export function PortalMainGlobe({
             })}
           </g>
 
-          {/* Great-Circle Trade Routes from CompaZ Shelter */}
+          {/* Great-Circle Trade Routes from Astrolabe Ring (14 Earth Continents) */}
           <g fill="none">
-            {realmStates.map((st) => {
+            {earthRealmStates.map((st) => {
               const pts = staticGeo.routes.get(st.realm.key);
               if (!pts) return null;
               const regionId = REALM_REGION_BY_KEY[st.realm.key];
@@ -429,8 +521,8 @@ export function PortalMainGlobe({
             })}
           </g>
 
-          {/* 16 Fractal Continents */}
-          {realmStates.map((st) => {
+          {/* 14 Earth Fractal Continents (Langlia ML/Agent rendered on separate planet) */}
+          {earthRealmStates.map((st) => {
             const spec = REALM_GEO_SPECS[st.realm.key];
             if (!spec) return null;
             const pathD = buildGlobePolygonPath(spec.ring, rotLon, rotLat, CX, CY, radius);
@@ -529,8 +621,8 @@ export function PortalMainGlobe({
             </g>
           )}
 
-          {/* Front-Hemisphere Realm Pins & Labels */}
-          {realmStates.map((st) => {
+          {/* Front-Hemisphere Realm Pins & Labels (14 Earth Continents) */}
+          {earthRealmStates.map((st) => {
             const spec = REALM_GEO_SPECS[st.realm.key];
             if (!spec) return null;
             const p = projectOrthographic(
@@ -603,49 +695,427 @@ export function PortalMainGlobe({
 
           {/* Rim Atmospheric Highlight */}
           <circle cx={CX} cy={CY} r={radius} fill="url(#mainGlobeRim)" pointerEvents="none" />
+        </g>
 
-          {/* Orbiting Shelter Moon Satellite: 성좌의 틈 (Astral Fold) */}
-          <ellipse
-            cx={CX}
-            cy={CY}
-            rx={Math.min(radius + 44, 340)}
-            ry={Math.min(radius * 0.68, 225)}
-            transform={`rotate(-18 ${CX} ${CY})`}
+        {/* =====================================================================
+            OUTER CELESTIAL SPACE (Always visible outside Earth clip):
+            1) Upper-Left: 성좌의 틈 (컴파즈 쉘터 · 이면 차원 위성)
+            2) Upper-Right: 랑글리아 행성 (AI 길드 · 별도 행성) + 고대 석조 워프게이트 항로
+           ===================================================================== */}
+
+        {/* 1) Celestial Orbit Arc for 성좌의 틈 (Upper-Left) */}
+        <g pointerEvents="none">
+          <path
+            d="M 52 262 Q 168 96 364 88"
             fill="none"
-            stroke="rgba(255, 243, 204, 0.34)"
-            strokeWidth="1.2"
+            stroke="rgba(201, 162, 82, 0.36)"
+            strokeWidth="1.25"
             strokeDasharray="4 6"
-            pointerEvents="none"
           />
-          <g
-            data-globe-interactive="true"
-            onClick={() => {
-              if (dragRef.current.moved) return;
-              onOpenShelter?.();
-            }}
-            transform={`translate(${CX + Math.min(radius + 34, 310) * 0.82}, ${CY - Math.min(radius + 34, 310) * 0.64})`}
-            className="cursor-pointer"
-          >
-            <circle r={26} fill="rgba(255,243,204,0.16)" stroke="rgba(240,201,122,0.75)" strokeWidth="1.2" strokeDasharray="3 3" />
-            <circle r={15} fill="#fff3cc" stroke="#b9873d" strokeWidth="1.6" />
-            <path d="M 4 -12 A 13 13 0 0 1 4 12 A 10 10 0 0 0 4 -12 Z" fill="rgba(154,107,47,0.22)" />
-            <circle cx={-4} cy={-4} r={2.6} fill="rgba(154,107,47,0.3)" />
-            <circle cx={3} cy={4} r={1.8} fill="rgba(154,107,47,0.25)" />
-            <g transform="translate(0, 32)">
+          <circle cx={96} cy={206} r={1.6} fill="#f0c97a" opacity={0.7} />
+          <circle cx={130} cy={172} r={1.3} fill="#fff3cc" opacity={0.55} />
+          <circle cx={246} cy={112} r={1.7} fill="#f0c97a" opacity={0.78} />
+          <circle cx={312} cy={95} r={1.4} fill="#fff3cc" opacity={0.62} />
+        </g>
+
+        {/* 1b) 성좌의 틈 (컴파즈 쉘터 · 이면 차원 위성) */}
+        <g
+          data-globe-interactive="true"
+          role="button"
+          tabIndex={0}
+          aria-label="성좌의 틈 · 컴파즈 쉘터 (이면 차원 위성) 이동"
+          onMouseEnter={() => setHoveredCelestial("shelter")}
+          onMouseLeave={() => setHoveredCelestial((prev) => (prev === "shelter" ? null : prev))}
+          onClick={() => {
+            if (dragRef.current.moved) return;
+            if (onOpenShelter) {
+              onOpenShelter();
+            } else {
+              window.location.assign("/shelter");
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (onOpenShelter) onOpenShelter();
+              else window.location.assign("/shelter");
+            }
+          }}
+          transform={`translate(${SHELTER_X}, ${SHELTER_Y})`}
+          className="cursor-pointer outline-none"
+        >
+          <title>성좌의 틈 · 컴파즈 쉘터 (이면 차원 위성 — 클릭하여 /shelter 이동)</title>
+
+          {/* Soft antique brass halo */}
+          <circle
+            r={hoveredCelestial === "shelter" ? 48 : 40}
+            fill="url(#shelterHaloGrad)"
+            opacity={hoveredCelestial === "shelter" ? 1 : 0.72}
+          />
+
+          {/* Outer Brass Armillary Ring (황동 혼천의 링) */}
+          <circle
+            r={33}
+            fill="none"
+            stroke={hoveredCelestial === "shelter" ? "#f0c97a" : "#c9a252"}
+            strokeOpacity={hoveredCelestial === "shelter" ? 0.92 : 0.62}
+            strokeWidth={hoveredCelestial === "shelter" ? 1.45 : 1.1}
+            strokeDasharray="3 4"
+          />
+          <ellipse
+            cx={0}
+            cy={0}
+            rx={41}
+            ry={13}
+            transform="rotate(-22)"
+            fill="none"
+            stroke={hoveredCelestial === "shelter" ? "#f0c97a" : "#b8873c"}
+            strokeOpacity={hoveredCelestial === "shelter" ? 0.9 : 0.65}
+            strokeWidth={1.25}
+          />
+
+          {/* Crescent Moon / Satellite Sphere */}
+          <circle
+            r={SHELTER_R}
+            fill="url(#shelterMoonFill)"
+            stroke={hoveredCelestial === "shelter" ? "#fff3cc" : "#c9a252"}
+            strokeWidth={hoveredCelestial === "shelter" ? 2 : 1.5}
+          />
+          {/* Subtle crescent shadow & craters */}
+          <path
+            d="M 5 -20 A 20 20 0 0 1 5 20 A 15 20 0 0 0 5 -20 Z"
+            fill="rgba(46, 31, 18, 0.34)"
+          />
+          <circle cx={-6} cy={-5} r={3.4} fill="rgba(154, 107, 47, 0.28)" />
+          <circle cx={2} cy={7} r={2.3} fill="rgba(154, 107, 47, 0.24)" />
+          <circle cx={-9} cy={6} r={1.8} fill="rgba(154, 107, 47, 0.22)" />
+          {/* 4-point celestial starlight glint */}
+          <path
+            d="M -16 -18 L -14.5 -14.5 L -11 -13 L -14.5 -11.5 L -16 -8 L -17.5 -11.5 L -21 -13 L -17.5 -14.5 Z"
+            fill="#fff4d2"
+            opacity={0.9}
+          />
+
+          {/* Hover Tooltip Pill above satellite */}
+          {hoveredCelestial === "shelter" && (
+            <g transform="translate(0, -48)" pointerEvents="none">
               <rect
                 x={-68}
-                y={-10}
+                y={-11}
                 width={136}
                 height={20}
-                rx={7}
-                fill="rgba(16,11,8,0.95)"
+                rx={6}
+                fill="rgba(16, 11, 8, 0.95)"
                 stroke="#f0c97a"
-                strokeWidth="1.2"
+                strokeWidth="1"
               />
-              <text textAnchor="middle" y={3.5} fill="#fff5d6" fontSize="10.5" fontWeight="700">
-                성좌의 틈 · 쉘터 위성
+              <text textAnchor="middle" y={3} fill="#fff4d2" fontSize="9.5" fontWeight="600">
+                클릭하여 쉘터(/shelter) 진입
               </text>
             </g>
+          )}
+
+          {/* Crisp Antique Brass Nameplate */}
+          <g transform="translate(0, 48)">
+            <rect
+              x={-76}
+              y={-15}
+              width={152}
+              height={34}
+              rx={8}
+              fill="rgba(16, 11, 8, 0.94)"
+              stroke={hoveredCelestial === "shelter" ? "#fff0be" : "#c9a252"}
+              strokeWidth={hoveredCelestial === "shelter" ? 1.5 : 1.15}
+            />
+            <text
+              textAnchor="middle"
+              y={-1}
+              fill="#fff4d2"
+              fontSize="11"
+              fontWeight="700"
+            >
+              성좌의 틈 · 쉘터
+            </text>
+            <text
+              textAnchor="middle"
+              y={12}
+              fill="#c9a252"
+              fontSize="9"
+              fontWeight="600"
+            >
+              이면 차원 위성
+            </text>
+          </g>
+        </g>
+
+        {/* 2) Ancient Stone Warp Gate Dotted Route (지구 아스트롤라베 환성 ↔ 랑글리아 행성) */}
+        <g pointerEvents="none">
+          <path
+            d={warpRouteD}
+            fill="none"
+            stroke={isLangliaActive || hoveredCelestial === "langlia" ? "rgba(240, 201, 122, 0.32)" : "rgba(120, 88, 141, 0.25)"}
+            strokeWidth={isLangliaActive || hoveredCelestial === "langlia" ? 5 : 3}
+          />
+          <path
+            d={warpRouteD}
+            fill="none"
+            stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
+            strokeOpacity={isLangliaActive || hoveredCelestial === "langlia" ? 0.96 : 0.72}
+            strokeWidth={isLangliaActive || hoveredCelestial === "langlia" ? 2 : 1.45}
+            strokeDasharray="6 5"
+          />
+          {warpWaypoints.map((pt, idx) => (
+            <g key={`warp-wp-${idx}`} transform={`translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`}>
+              <polygon
+                points="0,-3.5 3.5,0 0,3.5 -3.5,0"
+                fill={isLangliaActive || hoveredCelestial === "langlia" ? "#fff3cc" : "#d9b3ff"}
+                stroke="#b8873c"
+                strokeWidth="0.7"
+              />
+            </g>
+          ))}
+          {/* Subtle ancient stone gate badge along route */}
+          <g transform={`translate(${warpMidPt.x.toFixed(1)}, ${(warpMidPt.y - 14).toFixed(1)})`}>
+            <rect
+              x={-48}
+              y={-9}
+              width={96}
+              height={17}
+              rx={5}
+              fill="rgba(22, 15, 26, 0.88)"
+              stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "rgba(201, 162, 82, 0.55)"}
+              strokeWidth="0.9"
+            />
+            <text
+              textAnchor="middle"
+              y={2.8}
+              fill={isLangliaActive || hoveredCelestial === "langlia" ? "#fff3cc" : "#d9b3ff"}
+              fontSize="8.5"
+              fontWeight="600"
+            >
+              고대 석조 워프게이트
+            </text>
+          </g>
+        </g>
+
+        {/* 2b) 랑글리아 행성 (AI 길드 · 별도 행성) */}
+        <g
+          data-globe-interactive="true"
+          role="button"
+          tabIndex={0}
+          aria-label="랑글리아 행성 · AI 길드 (워프게이트 진입)"
+          onMouseEnter={() => setHoveredCelestial("langlia")}
+          onMouseLeave={() => setHoveredCelestial((prev) => (prev === "langlia" ? null : prev))}
+          onClick={() => {
+            if (dragRef.current.moved) return;
+            if (onOpenLanglia) {
+              onOpenLanglia();
+            } else {
+              onSelectRealm("ml");
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (onOpenLanglia) onOpenLanglia();
+              else onSelectRealm("ml");
+            }
+          }}
+          transform={`translate(${LANGLIA_X}, ${LANGLIA_Y})`}
+          className="cursor-pointer outline-none"
+        >
+          <title>랑글리아 행성 · AI 길드 (그라디엔트 고원 ML · 오라클 그래프 성채 Agent — 클릭하여 /langlia 이동)</title>
+
+          {/* Highlight Brass Halo when ml/agent/langlia selected or hovered */}
+          <circle
+            r={isLangliaActive || hoveredCelestial === "langlia" ? 86 : 74}
+            fill={isLangliaActive || hoveredCelestial === "langlia" ? "url(#langliaBrassHalo)" : "url(#langliaIdleAura)"}
+          />
+          {(isLangliaActive || hoveredCelestial === "langlia") && (
+            <circle
+              r={68}
+              fill="none"
+              stroke="#f0c97a"
+              strokeOpacity={0.78}
+              strokeWidth="1.4"
+              strokeDasharray="4 4"
+            />
+          )}
+
+          {/* Back Half of Ancient Brass Armillary Orbit Ring */}
+          <g transform="rotate(-20)">
+            <path
+              d="M -74 0 A 74 22 0 0 1 74 0"
+              fill="none"
+              stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#b8873c"}
+              strokeOpacity={0.55}
+              strokeWidth="1.6"
+            />
+            <path
+              d="M -66 0 A 66 18 0 0 1 66 0"
+              fill="none"
+              stroke="#d9b3ff"
+              strokeOpacity={0.32}
+              strokeWidth="0.9"
+              strokeDasharray="3 4"
+            />
+          </g>
+
+          {/* Langlia Planet Sphere (Warm Plum Astronomical Ocean) */}
+          <circle
+            r={LANGLIA_R}
+            fill="url(#langliaOceanGrad)"
+            stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
+            strokeWidth={isLangliaActive || hoveredCelestial === "langlia" ? 2.2 : 1.6}
+          />
+
+          {/* Clipped Interior: Graticules + 2 AI Guild Continents */}
+          <g clipPath="url(#langliaPlanetClip)">
+            {/* Subtle celestial meridians & parallels */}
+            <ellipse cx={0} cy={0} rx={24} ry={LANGLIA_R} fill="none" stroke="rgba(217,179,255,0.16)" strokeWidth="0.8" />
+            <ellipse cx={0} cy={0} rx={LANGLIA_R} ry={20} fill="none" stroke="rgba(201,162,82,0.18)" strokeWidth="0.8" strokeDasharray="3 3" />
+            <line x1={-LANGLIA_R} y1={0} x2={LANGLIA_R} y2={0} stroke="rgba(217,179,255,0.14)" strokeWidth="0.8" />
+
+            {/* Continent 1: 그라디엔트 고원 (ML) — Upper-Left Highland Silhouette */}
+            <g>
+              <path
+                d="M -36 -18 L -22 -30 L -4 -26 L 6 -15 L -2 -3 L -18 -1 L -33 -6 Z"
+                fill={selectedRealmKey === "ml" ? "#a47bc0" : "#78588d"}
+                fillOpacity={0.92}
+                stroke={selectedRealmKey === "ml" ? "#fff3cc" : "#d9b3ff"}
+                strokeWidth={selectedRealmKey === "ml" ? 1.5 : 1}
+              />
+              {/* Contour ridge lines */}
+              <path
+                d="M -25 -17 L -14 -21 L -5 -14"
+                fill="none"
+                stroke="rgba(240, 201, 122, 0.55)"
+                strokeWidth="0.8"
+              />
+              <circle
+                cx={-15}
+                cy={-14}
+                r={selectedRealmKey === "ml" ? 3.5 : 2.6}
+                fill={selectedRealmKey === "ml" ? "#fff3cc" : "#f0c97a"}
+                stroke="#1c1223"
+                strokeWidth="0.9"
+              />
+              <text
+                x={-15}
+                y={-2}
+                textAnchor="middle"
+                fill="#fff4d2"
+                fontSize="7.5"
+                fontWeight="700"
+                style={{ textShadow: "0 1px 3px rgba(14,8,18,0.95)" }}
+              >
+                그라디엔트 ML
+              </text>
+            </g>
+
+            {/* Continent 2: 오라클 그래프 성채 (Agent) — Lower-Right Citadel Silhouette */}
+            <g>
+              <path
+                d="M 4 6 L 20 1 L 36 10 L 34 25 L 18 33 L 3 26 L -2 15 Z"
+                fill={selectedRealmKey === "agent" ? "#9d73ba" : "#6c4e82"}
+                fillOpacity={0.92}
+                stroke={selectedRealmKey === "agent" ? "#fff3cc" : "#d9b3ff"}
+                strokeWidth={selectedRealmKey === "agent" ? 1.5 : 1}
+              />
+              {/* Tiny graph node-edge motif */}
+              <path
+                d="M 11 16 L 19 11 L 26 18 L 17 23 Z"
+                fill="none"
+                stroke="rgba(240, 201, 122, 0.58)"
+                strokeWidth="0.8"
+              />
+              <circle
+                cx={18}
+                cy={16}
+                r={selectedRealmKey === "agent" ? 3.5 : 2.6}
+                fill={selectedRealmKey === "agent" ? "#fff3cc" : "#f0c97a"}
+                stroke="#1c1223"
+                strokeWidth="0.9"
+              />
+              <text
+                x={16}
+                y={29}
+                textAnchor="middle"
+                fill="#fff4d2"
+                fontSize="7.5"
+                fontWeight="700"
+                style={{ textShadow: "0 1px 3px rgba(14,8,18,0.95)" }}
+              >
+                오라클 Agent
+              </text>
+            </g>
+
+            {/* Planetary rim atmospheric highlight */}
+            <circle r={LANGLIA_R} fill="url(#langliaRimGrad)" pointerEvents="none" />
+          </g>
+
+          {/* Front Half of Ancient Brass Armillary Orbit Ring */}
+          <g transform="rotate(-20)" pointerEvents="none">
+            <path
+              d="M -74 0 A 74 22 0 0 0 74 0"
+              fill="none"
+              stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
+              strokeOpacity={0.9}
+              strokeWidth={isLangliaActive || hoveredCelestial === "langlia" ? 2.1 : 1.65}
+            />
+            <circle cx={-62} cy={12} r={2.2} fill="#f0c97a" />
+            <circle cx={58} cy={13.5} r={2.4} fill="#d9b3ff" stroke="#b8873c" strokeWidth="0.7" />
+          </g>
+
+          {/* Hover Tooltip Pill above Langlia */}
+          {hoveredCelestial === "langlia" && (
+            <g transform="translate(0, -76)" pointerEvents="none">
+              <rect
+                x={-84}
+                y={-11}
+                width={168}
+                height={20}
+                rx={6}
+                fill="rgba(22, 15, 26, 0.95)"
+                stroke="#f0c97a"
+                strokeWidth="1"
+              />
+              <text textAnchor="middle" y={3} fill="#fff4d2" fontSize="9.5" fontWeight="600">
+                클릭하여 랑글리아(/langlia) 워프
+              </text>
+            </g>
+          )}
+
+          {/* Crisp Antique Plum & Brass Nameplate */}
+          <g transform="translate(0, 76)">
+            <rect
+              x={-86}
+              y={-15}
+              width={172}
+              height={34}
+              rx={8}
+              fill="rgba(24, 16, 30, 0.95)"
+              stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
+              strokeWidth={isLangliaActive || hoveredCelestial === "langlia" ? 1.6 : 1.2}
+            />
+            <text
+              textAnchor="middle"
+              y={-1}
+              fill="#fff4d2"
+              fontSize="11"
+              fontWeight="700"
+            >
+              랑글리아 행성 · AI 길드
+            </text>
+            <text
+              textAnchor="middle"
+              y={12}
+              fill="#d9b3ff"
+              fontSize="9"
+              fontWeight="600"
+            >
+              워프게이트 진입
+            </text>
           </g>
         </g>
       </svg>
