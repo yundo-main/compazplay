@@ -29,15 +29,15 @@ interface PortalLeftGlobeProps {
   onOpenLanglia?: () => void;
 }
 
-const CX = 118;
-const CY = 142;
-const R = 78;
+const CX = 108;
+const CY = 128;
+const R = 64;
 
-const MINI_SHELTER_X = 36;
-const MINI_SHELTER_Y = 30;
-const MINI_LANGLIA_X = 196;
-const MINI_LANGLIA_Y = 34;
-const MINI_LANGLIA_R = 14;
+const MINI_SHELTER_X = 34;
+const MINI_SHELTER_Y = 28;
+const MINI_LANGLIA_X = 180;
+const MINI_LANGLIA_Y = 30;
+const MINI_LANGLIA_R = 12;
 
 const MINI_REGION_PALETTE: Record<
   Exclude<RealmRegionId, "all">,
@@ -73,7 +73,7 @@ export function PortalLeftGlobe({
       : (REALM_GEO_SPECS[selectedRealmKey]?.focus ?? { rotLon: 8, rotLat: -8 });
   const [rotLon, setRotLon] = useState<number>(initialFocus.rotLon);
   const [rotLat, setRotLat] = useState<number>(initialFocus.rotLat);
-  const [autoSpin, setAutoSpin] = useState<boolean>(true);
+  const [autoSpin, setAutoSpin] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [minimized, setMinimized] = useState<boolean>(false);
   const [hoveredCelestial, setHoveredCelestial] = useState<null | "shelter" | "langlia">(null);
@@ -289,7 +289,7 @@ export function PortalLeftGlobe({
 
   return (
     <aside
-      className="absolute top-[62px] left-3.5 z-20 w-[196px] sm:w-[232px] overflow-hidden rounded-xl border border-[#d4a657]/45 bg-[#16110d]/90 shadow-[0_14px_34px_rgba(0,0,0,0.65)] backdrop-blur-md select-none"
+      className="absolute top-[62px] left-3.5 z-20 w-[176px] sm:w-[206px] overflow-hidden rounded-xl border border-[#d4a657]/45 bg-[#16110d]/90 shadow-[0_14px_34px_rgba(0,0,0,0.65)] backdrop-blur-md select-none"
       aria-label="좌측 3D 항해 지구본"
     >
       {/* Header Bar */}
@@ -336,8 +336,8 @@ export function PortalLeftGlobe({
       {/* Interactive 3D Orthographic Globe Canvas */}
       <div className="relative flex items-center justify-center px-2 pt-1.5 pb-1">
         <svg
-          viewBox="0 0 236 244"
-          className={`h-[176px] w-[170px] sm:h-[202px] sm:w-[196px] touch-none ${
+          viewBox="0 0 216 218"
+          className={`h-[156px] w-[156px] sm:h-[178px] sm:w-[178px] touch-none ${
             isDragging ? "cursor-grabbing" : "cursor-grab"
           }`}
           onPointerDown={handlePointerDown}
@@ -586,7 +586,7 @@ export function PortalLeftGlobe({
 
           {/* Subtle celestial orbit & warp route hints in upper celestial margin */}
           <path
-            d={`M 12 60 Q 48 20 92 44`}
+            d={`M 10 54 Q 44 18 84 40`}
             fill="none"
             stroke="rgba(201,162,82,0.34)"
             strokeWidth="0.9"
@@ -594,7 +594,7 @@ export function PortalLeftGlobe({
             style={{ pointerEvents: "none" }}
           />
           <path
-            d={`M ${CX + 46} ${CY - 70} Q 170 46 ${MINI_LANGLIA_X - 13} ${MINI_LANGLIA_Y + 9}`}
+            d={`M ${CX + 38} ${CY - 58} Q 154 42 ${MINI_LANGLIA_X - 11} ${MINI_LANGLIA_Y + 8}`}
             fill="none"
             stroke={isLangliaActive || hoveredCelestial === "langlia" ? "#f0c97a" : "#c9a252"}
             strokeOpacity={isLangliaActive || hoveredCelestial === "langlia" ? 0.92 : 0.6}

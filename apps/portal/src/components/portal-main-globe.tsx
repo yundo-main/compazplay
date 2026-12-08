@@ -34,19 +34,19 @@ interface PortalMainGlobeProps {
 }
 
 const VIEW_W = 960;
-const VIEW_H = 680;
+const VIEW_H = 600;
 const CX = 480;
-const CY = 354;
-const BASE_R = 212;
+const CY = 320;
+const BASE_R = 172;
 
 // Separate celestial bodies outside Earth's astrolabe ring
-const SHELTER_X = 176;
-const SHELTER_Y = 148;
-const SHELTER_R = 22;
+const SHELTER_X = 184;
+const SHELTER_Y = 132;
+const SHELTER_R = 20;
 
-const LANGLIA_X = 790;
-const LANGLIA_Y = 168;
-const LANGLIA_R = 52;
+const LANGLIA_X = 782;
+const LANGLIA_Y = 148;
+const LANGLIA_R = 46;
 
 const REGION_FILL_MAP: Record<Exclude<RealmRegionId, "all">, { base: string; active: string; stroke: string }> = {
   secura: { base: "#2f5f73", active: "#4fa8c9", stroke: "#7bd3f6" },
@@ -82,7 +82,7 @@ export function PortalMainGlobe({
   const [rotLon, setRotLon] = useState<number>(initialFocus.rotLon);
   const [rotLat, setRotLat] = useState<number>(initialFocus.rotLat);
   const [zoomScale, setZoomScale] = useState<number>(1);
-  const [autoSpin, setAutoSpin] = useState<boolean>(true);
+  const [autoSpin, setAutoSpin] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [hoveredCelestial, setHoveredCelestial] = useState<null | "shelter" | "langlia">(null);
 
@@ -706,16 +706,16 @@ export function PortalMainGlobe({
         {/* 1) Celestial Orbit Arc for 성좌의 틈 (Upper-Left) */}
         <g pointerEvents="none">
           <path
-            d="M 52 262 Q 168 96 364 88"
+            d="M 56 236 Q 174 86 368 78"
             fill="none"
             stroke="rgba(201, 162, 82, 0.36)"
             strokeWidth="1.25"
             strokeDasharray="4 6"
           />
-          <circle cx={96} cy={206} r={1.6} fill="#f0c97a" opacity={0.7} />
-          <circle cx={130} cy={172} r={1.3} fill="#fff3cc" opacity={0.55} />
-          <circle cx={246} cy={112} r={1.7} fill="#f0c97a" opacity={0.78} />
-          <circle cx={312} cy={95} r={1.4} fill="#fff3cc" opacity={0.62} />
+          <circle cx={102} cy={184} r={1.6} fill="#f0c97a" opacity={0.7} />
+          <circle cx={136} cy={154} r={1.3} fill="#fff3cc" opacity={0.55} />
+          <circle cx={252} cy={100} r={1.7} fill="#f0c97a" opacity={0.78} />
+          <circle cx={318} cy={84} r={1.4} fill="#fff3cc" opacity={0.62} />
         </g>
 
         {/* 1b) 성좌의 틈 (컴파즈 쉘터 · 이면 차원 위성) */}
@@ -1133,7 +1133,7 @@ export function PortalMainGlobe({
           className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/25 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-[#f0e5d2] hover:border-[#f0c97a] cursor-pointer"
         >
           {autoSpin ? <Pause className="h-3.5 w-3.5 text-[#f0c97a]" /> : <Play className="h-3.5 w-3.5 text-[#7ee3ca]" />}
-          <span>{autoSpin ? "자전 멈춤" : "자동 자전"}</span>
+          <span>{autoSpin ? "자전 멈춤" : "자전 켜기"}</span>
         </button>
 
         <button

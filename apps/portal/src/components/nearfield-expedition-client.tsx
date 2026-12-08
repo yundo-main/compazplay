@@ -12,15 +12,19 @@ import {
   LampDesk,
   MapPin,
   RotateCcw,
+  Ship,
+  Snowflake,
   Sparkles,
   Terminal,
   X,
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
 import { PythoniaWorkbench } from "@/components/pythonia-workbench";
+import { RekcahVoyageModal } from "@/components/rekcah-voyage-modal";
 import { TabulaWorkbench } from "@/components/tabula-workbench";
 import {
   CONTINENT_RECOMMENDATIONS,
+  EARTH_POLAR_BASES,
   EMPTY_NEARFIELD_STATE,
   loadNearfieldState,
   NEARFIELD_SPOTS,
@@ -32,6 +36,7 @@ import {
   type RecommendedTrackKey,
 } from "@/lib/nearfield-expedition";
 import { TABULA_SQL_MISSIONS, type TabulaMissionId } from "@/lib/tabula-sql";
+import type { VoyagePlanetKey } from "@/lib/voyage";
 
 import {
   resolveNearfieldContent,
@@ -58,8 +63,10 @@ export function NearfieldExpeditionClient({
   const [progress, setProgress] = useState<NearfieldProgressState>(EMPTY_NEARFIELD_STATE);
   const [activeSpotId, setActiveSpotId] = useState<NearfieldSpotId>("plaza");
   const [dialogueOpen, setDialogueOpen] = useState(true);
-  const [rightTab, setRightTab] = useState<"spots" | "gear">("spots");
+  const [rightTab, setRightTab] = useState<"spots" | "polar" | "gear">("spots");
   const [certModalOpen, setCertModalOpen] = useState(false);
+  const [voyageModalOpen, setVoyageModalOpen] = useState(false);
+  const [voyageForceFull, setVoyageForceFull] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Spot 1: Plaza quiz state
@@ -127,7 +134,7 @@ export function NearfieldExpeditionClient({
     setDataPicked(null);
     setActiveSpotId("plaza");
     setTermLog(["compaz-beacon-hill:~$ # ping 192.168.1.1 와 ls 를 차례로 실행해 보세요!"]);
-    showToast("근교 답사 기록을 초기화했습니다.");
+    showToast("지구 탐사 기록을 초기화했습니다.");
   }
 
   function handleRunTerminal(cmdRaw: string) {
@@ -229,6 +236,20 @@ export function NearfieldExpeditionClient({
     ? CONTINENT_RECOMMENDATIONS[progress.recommendedTrack]
     : null;
 
+  const recommendedPlanetKey: VoyagePlanetKey | null =
+    progress.recommendedTrack === "linux" || progress.recommendedTrack === "network"
+      ? "secura"
+      : progress.recommendedTrack === "sweng"
+        ? "boolia"
+        : progress.recommendedTrack === "data"
+          ? "logica"
+          : null;
+
+  function openVoyageModal(forceFull = false) {
+    setVoyageForceFull(forceFull);
+    setVoyageModalOpen(true);
+  }
+
   const isPlazaDone = progress.completedSpots.includes("plaza");
   const isBeaconDone = progress.completedSpots.includes("beacon-hill");
   const isWorkshopDone = progress.completedSpots.includes("workshop");
@@ -246,7 +267,7 @@ export function NearfieldExpeditionClient({
         <div className="max-w-md w-full rounded-2xl border border-[#d4a657]/50 bg-[#1e1712] p-6 text-center space-y-4 shadow-2xl">
           <CompassLogo className="w-12 h-12 mx-auto" />
           <h1 className="font-display text-xl font-bold text-[#f0c97a]">
-            근교 답사 권역이 현재 제한되어 있습니다
+            지구 탐사 권역이 현재 제한되어 있습니다
           </h1>
           <p className="text-xs leading-relaxed text-[#c9bba5]">
             {resolved.noticeBanner ||
@@ -265,9 +286,9 @@ export function NearfieldExpeditionClient({
   }
 
   return (
-    <main className="portal-slg-stage" aria-label="컴파즈 세계 · 1단계 근교 답사 (육상 탐험)">
-      {/* Zone 1: Overland Nearfield Map */}
-      <section className="absolute inset-0 overflow-hidden bg-[#1a2920]" aria-label="근교 답사 육상 지도">
+    <main className="portal-slg-stage" aria-label="컴파즈 성해 · 지구 탐사 (공통 기초)">
+      {/* Zone 1: Overland Earth Expedition Map */}
+      <section className="absolute inset-0 overflow-hidden bg-[#1a2920]" aria-label="지구 탐사 지도">
         <img
           src="/images/nearfield-land-map.webp"
           alt="아스트롤라베 환성 외곽 근교 답사 육상 탐험 지도"
@@ -359,7 +380,7 @@ export function NearfieldExpeditionClient({
             <CompassLogo className="w-8 h-8" />
             <span className="flex flex-col leading-tight">
               <span className="font-display text-[13px] font-bold text-[#f0c97a]">컴파즈 (CompaZ)</span>
-              <span className="text-[10px] text-[#7ee3ca]">1단계 · 근교 답사 (육상 입문)</span>
+              <span className="text-[10px] text-[#7ee3ca]">지구 탐사 · 공통 기초 (Earth)</span>
             </span>
           </Link>
 
@@ -368,7 +389,7 @@ export function NearfieldExpeditionClient({
             <div className="flex flex-col leading-tight">
               <strong className="text-xs text-[#f5efe3]">{displayName} 탐험가</strong>
               <span className="font-mono text-[10px] text-[#b8a58b]">
-                근교 답사 {completedCount}/{totalSpotCount} 완료
+                지구 탐사 {completedCount}/{totalSpotCount} 완료
               </span>
             </div>
           </div>
@@ -406,13 +427,22 @@ export function NearfieldExpeditionClient({
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => openVoyageModal(false)}
+            title="리카호를 타고 워프게이트를 지나 6대 길드 행성으로 출항"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#a87630] to-[#7a511c] px-2.5 py-1.5 text-[11px] font-bold text-[#fffaf0] shadow transition hover:brightness-110 cursor-pointer"
+          >
+            <Ship className="h-3.5 w-3.5" />
+            <span>리카호 출항 · 별바다 항해</span>
+          </button>
           <Link
             href="/shelter?from=nearfield&return=%2Fexpedition%2Fnearfield"
             title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 힌트 확인"
             className="inline-flex items-center gap-1 rounded-lg border border-[#f0c97a]/65 bg-[#332312]/90 px-2.5 py-1.5 text-[11px] font-bold text-[#fff1cb] transition hover:border-[#f0c97a] hover:bg-[#473119]"
           >
             <LampDesk className="h-3.5 w-3.5 text-[#f0c97a]" />
-            <span>쉘터 소환 (힌트)</span>
+            <span className="hidden sm:inline">쉘터 소환 (힌트)</span>
           </Link>
           <button
             type="button"
@@ -441,31 +471,42 @@ export function NearfieldExpeditionClient({
 
       {/* Zone 3: Right Tactical Panel */}
       <aside
-        className="hidden md:block absolute top-[62px] right-3.5 z-20 w-[252px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/90 shadow-2xl backdrop-blur-md"
-        aria-label="근교 답사 거점 및 장비"
+        className="hidden md:block absolute top-[62px] right-3.5 z-20 w-[264px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/90 shadow-2xl backdrop-blur-md"
+        aria-label="지구 탐사 거점 · 극지 기지 · 획득 장비"
       >
-        <div className="grid grid-cols-2 border-b border-[#d4a657]/35 bg-[#0e0a07]/60">
+        <div className="grid grid-cols-3 border-b border-[#d4a657]/35 bg-[#0e0a07]/60">
           <button
             type="button"
             onClick={() => setRightTab("spots")}
-            className={`py-2 text-xs font-bold transition cursor-pointer ${
+            className={`py-2 text-[11px] font-bold transition cursor-pointer ${
               rightTab === "spots"
                 ? "bg-[#d4a657]/18 text-[#f0c97a] shadow-[inset_0_-2px_0_#f0c97a]"
                 : "text-[#b8a58b] hover:text-[#f5efe3]"
             }`}
           >
-            도보 거점 ({completedCount}/{totalSpotCount})
+            거점 ({completedCount}/{totalSpotCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setRightTab("polar")}
+            className={`py-2 text-[11px] font-bold transition cursor-pointer ${
+              rightTab === "polar"
+                ? "bg-[#48a894]/20 text-[#7ee3ca] shadow-[inset_0_-2px_0_#7ee3ca]"
+                : "text-[#b8a58b] hover:text-[#f5efe3]"
+            }`}
+          >
+            극지 2기지
           </button>
           <button
             type="button"
             onClick={() => setRightTab("gear")}
-            className={`py-2 text-xs font-bold transition cursor-pointer ${
+            className={`py-2 text-[11px] font-bold transition cursor-pointer ${
               rightTab === "gear"
                 ? "bg-[#d4a657]/18 text-[#f0c97a] shadow-[inset_0_-2px_0_#f0c97a]"
                 : "text-[#b8a58b] hover:text-[#f5efe3]"
             }`}
           >
-            획득 장비 ({completedCount})
+            장비 ({completedCount})
           </button>
         </div>
 
@@ -508,24 +549,65 @@ export function NearfieldExpeditionClient({
                   </button>
                 );
               })
-            : spots.map((spot) => {
-                const earned = progress.completedSpots.includes(spot.id);
-                return (
-                  <div
-                    key={`gear-${spot.id}`}
-                    className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-xs ${
-                      earned
-                        ? "border-[#48a894]/45 bg-[#245b50]/25 text-[#f5efe3]"
-                        : "border-[#d4a657]/18 bg-white/[0.02] text-[#b8a58b] opacity-65"
-                    }`}
-                  >
-                    <span className="font-bold">{spot.rewardBadge}</span>
-                    <span className="text-[10px] font-mono">
-                      {earned ? "획득 ✓" : "미획득"}
-                    </span>
-                  </div>
-                );
-              })}
+            : rightTab === "polar"
+              ? EARTH_POLAR_BASES.map((base) => {
+                  const content = (
+                    <>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#f5efe3]">
+                          <Snowflake className="h-3 w-3 text-[#7ee3ca]" />
+                          <span>{base.name}</span>
+                        </span>
+                        <span className="rounded bg-[#48a894]/25 px-1.5 py-0.5 text-[9.5px] font-bold text-[#7ee3ca]">
+                          {base.subject}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-[10px] text-[#f0c97a]">
+                        {base.poleLabel} · 안내: {base.guides}
+                      </div>
+                      <p className="mt-1 text-[10.5px] leading-snug text-[#cbbba4]">
+                        {base.summary}
+                      </p>
+                    </>
+                  );
+                  return base.external ? (
+                    <a
+                      key={base.id}
+                      href={base.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block rounded-lg border border-[#48a894]/35 bg-[#122629]/60 p-2.5 text-left transition hover:border-[#7ee3ca]"
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <Link
+                      key={base.id}
+                      href={base.href}
+                      className="block rounded-lg border border-[#48a894]/35 bg-[#122629]/60 p-2.5 text-left transition hover:border-[#7ee3ca]"
+                    >
+                      {content}
+                    </Link>
+                  );
+                })
+              : spots.map((spot) => {
+                  const earned = progress.completedSpots.includes(spot.id);
+                  return (
+                    <div
+                      key={`gear-${spot.id}`}
+                      className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-xs ${
+                        earned
+                          ? "border-[#48a894]/45 bg-[#245b50]/25 text-[#f5efe3]"
+                          : "border-[#d4a657]/18 bg-white/[0.02] text-[#b8a58b] opacity-65"
+                      }`}
+                    >
+                      <span className="font-bold">{spot.rewardBadge}</span>
+                      <span className="text-[10px] font-mono">
+                        {earned ? "획득 ✓" : "미획득"}
+                      </span>
+                    </div>
+                  );
+                })}
         </div>
       </aside>
 
@@ -882,6 +964,38 @@ export function NearfieldExpeditionClient({
                     </a>
                   </div>
                 )}
+
+                {/* Rekcah Warp Gate Launch + Earth 2 Polar Common-Basics Bases */}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#f0c97a]/45 bg-gradient-to-r from-[#24190e]/90 to-[#11232b]/85 px-3 py-2">
+                  <div className="min-w-[210px] flex-1">
+                    <div className="text-xs font-bold text-[#f0c97a]">
+                      리카호 출항 부두 · 핑구 & 풀리와 별바다 워프게이트로
+                    </div>
+                    <div className="text-[10.5px] text-[#d9ccb4]">
+                      지구 공통 기초 2대 극지 거점:{" "}
+                      <Link href="/git" className="underline text-[#7ee3ca] hover:text-[#fff4d4]">
+                        북극 Git 보관소 (/git)
+                      </Link>
+                      {" · "}
+                      <a
+                        href="https://ping9.compazplay.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline text-[#7ee3ca] hover:text-[#fff4d4]"
+                      >
+                        남극 Ping9 기지
+                      </a>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openVoyageModal(false)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-3 py-1.5 text-xs font-bold text-[#fffaf0] shadow transition hover:brightness-110 cursor-pointer shrink-0"
+                  >
+                    <Ship className="h-3.5 w-3.5" />
+                    <span>리카호 출항 · 별바다 항해</span>
+                  </button>
+                </div>
               </div>
             )}
 
@@ -921,13 +1035,14 @@ export function NearfieldExpeditionClient({
                     <span>다음 도보 거점으로 이동 →</span>
                   </button>
                 ) : (
-                  <Link
-                    href="/"
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-3.5 py-1 text-xs font-bold text-[#fffaf0] hover:brightness-110"
+                  <button
+                    type="button"
+                    onClick={() => openVoyageModal(false)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-3.5 py-1 text-xs font-bold text-[#fffaf0] hover:brightness-110 cursor-pointer"
                   >
-                    <span>컴파즈 세계 지도로 복귀</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
+                    <Ship className="h-3.5 w-3.5" />
+                    <span>리카호 출항 · 별바다 항해</span>
+                  </button>
                 )}
               </div>
             </div>
@@ -977,6 +1092,16 @@ export function NearfieldExpeditionClient({
 
           <button
             type="button"
+            onClick={() => openVoyageModal(false)}
+            title="리카호를 타고 워프게이트를 지나 길드 행성으로 출항"
+            className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] flex-col items-center justify-center rounded-full border-2 border-[#f0c97a] bg-gradient-to-b from-[#b8843b] via-[#7c501d] to-[#3c240c] text-[#fff9eb] font-display text-[11px] sm:text-xs font-bold shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 cursor-pointer shrink-0"
+          >
+            <Ship className="h-4 w-4 mb-0.5" />
+            <span>리카호</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               if (allCleared) setCertModalOpen(true);
               else {
@@ -1022,9 +1147,10 @@ export function NearfieldExpeditionClient({
                 초보 탐험가 증명서
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-[#e6dac3]">
-                <strong>{displayName}</strong> 탐험가는 아스트롤라베 환성 외곽의 {totalSpotCount}개 근교 답사
+                <strong>{displayName}</strong> 탐험가는 지구 탐사(공통 기초) {totalSpotCount}개
                 거점({NEARFIELD_SPOTS.map((s) => s.name).join(" · ")})을 모두
-                걸어 완주하였으므로, 컴파즈 세계 대륙 원정 자격을 증명합니다.
+                완주하여 <strong>여행자</strong>로 승급되었으며, 핑구·풀리와 함께 리카호를 타고
+                6대 길드 행성으로 출항할 자격을 증명합니다.
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-1.5">
@@ -1038,6 +1164,17 @@ export function NearfieldExpeditionClient({
               ))}
             </div>
             <div className="flex flex-wrap justify-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setCertModalOpen(false);
+                  openVoyageModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-4 py-2 text-xs font-bold text-[#fffaf0] hover:brightness-110 cursor-pointer"
+              >
+                <Ship className="h-3.5 w-3.5" />
+                <span>리카호 첫 출항 · 별바다 항해</span>
+              </button>
               {recommendation && (
                 <a
                   href={recommendation.url}
@@ -1066,6 +1203,13 @@ export function NearfieldExpeditionClient({
           </div>
         </div>
       )}
+      {/* Rekcah Star Sea Voyage Modal */}
+      <RekcahVoyageModal
+        open={voyageModalOpen}
+        onClose={() => setVoyageModalOpen(false)}
+        initialPlanetKey={recommendedPlanetKey}
+        forceFullIntro={voyageForceFull}
+      />
     </main>
   );
 }

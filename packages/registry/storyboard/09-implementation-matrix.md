@@ -11,36 +11,36 @@
 
 | 스토리보드 항목 | 구현 상태 | 경로 / 앱 | 관리자 통제 | 비고 / 다음 목표 |
 | :--- | :---: | :--- | :--- | :--- |
-| **아스트롤라베 환성** (세계 지도 · 3D 지구본 · 2D 지도) | `운영 중` | `apps/portal` (`/`) | `/admin/realms` 실시간 반영 | 16대 대륙 숨김·잠금·URL/공지 오버라이드 지원 |
-| **근교 답사** (도보 입문 6거점 · 피토니아·타불라 완성) | `운영 중` | `apps/portal` (`/expedition/nearfield`) · `apps/python` (`www.compazplay.com/python` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/nearfield` · `/admin/realms/python` | 도보 입문 6거점 100% 완료 (`피토니아 공방` Python 3 Pyodide + `/python` 심화 6거점, `타불라 서고` 브라우저 SQL 실행·3미션 자동 채점) |
+| **아스트롤라베 환성** (성해 지도 · 지구 지구본 · 2D 지도) | `운영 중` | `apps/portal` (`/`) | `/admin/realms` 실시간 반영 | 지구 + 6대 행성 · 16대 대륙 숨김·잠금·URL/공지 오버라이드 지원 |
+| **지구 탐사** (공통 기초 · 입문 거점 · 피토니아·타불라 · 북극 Git · 남극 Ping9) | `운영 중` | `apps/portal` (`/expedition/nearfield`) · `apps/python` (`www.compazplay.com/python` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/nearfield` · `/admin/realms/python` | 입문 거점 + `피토니아 공방`(Python 3 Pyodide + `/python` 심화 6거점) + `타불라 서고`(브라우저 SQL 실행·3미션 자동 채점) + 북극 Git · 남극 Ping9 공통 기초 |
 | **컴파즈 쉘터** (성좌의 틈 · 3단계 힌트) | `운영 중` | `apps/portal` (`/shelter`) | `/admin/realms/shelter` | 귀환 포털(`?from=...&return=...`) 연동 |
 | **생츄어리** (마스터 ★1~★3 · 그랜드마스터) | `운영 중` | `apps/portal` (`/sanctuary` 내부 지도 · `/admin/roadmaps` 인증 발급) | `/admin/roadmaps` | 3구역 인터랙티브 내부 지도(`마스터 인증실` · `별의 회랑` · `그랜드마스터 전당`) 구현 완료 |
-| **워프게이트 · 랑글리아 행성** (AI 길드 별도 행성) | `운영 중` | `apps/portal` (`/langlia` 고대 석조 워프게이트 & 행성 지도) | `/admin/realms/ml` · `/admin/realms/agent` | 아스트롤라베 환성 하층 고대 석조 워프게이트 진입, 랑글리아 별도 행성(그라디엔트 고원·오라클 그래프 성채) 및 쉘터 소환·지구 귀환 연동 완료 |
+| **워프게이트 · 리카호 · 6대 행성** (성간 항로 프로토콜라) | `운영 중` | `apps/portal` (`/planets/[planetKey]` · `/langlia` 워프게이트 & 행성 지도) | `/admin/realms/*` | 환성 앞바다 고대 석조 워프게이트 → 리카호 출항 → 6대 길드 행성(시큐라·헥사리스·아스키아·불리아·로지카·랑글리아) 진입 및 쉘터 소환·지구 귀환 연동 |
 | **원정대 · 아스트롤라베 집결소** (반 · Class) | `운영 중` | `apps/portal` (`/muster` 집결소 · `/admin/classes` 원정대 콘솔) | `/admin/classes` | 집결 코드 합류(`join_expedition_by_code`), 원정대 깃발·문장·모토·공동 목표 문장(`여명의 문장` 등), 원정 일지 순위 구현 완료 (`014_expedition_banners_and_muster_additive.sql`) |
-| **정찰대 · 원정대 내부 리그** (3~6인 · 용병단 비활성) | `운영 중` | `apps/portal` (`/muster` 정찰대·개척 기록판 · `/admin/classes` 정찰대 운영) | `/admin/classes` | 3~6인 편성, `정찰조→정찰대→선봉대`, 1인 평균 순위, 해역 개척전, 1:1 정찰 대결, 정찰 기록(답변 +5 조각), 용병단 비활성 안내 (`015_scout_parties_and_league_additive.sql`) |
-| **길드 전당 · 개인/길드 랭킹** | `운영 중` | `apps/portal` (`/`, `/admin/ranking`) | `/admin/ranking` | 6대 길드(`data` 로지카 해 · `ai` 랑글리아 행성 분리) 랭킹·활동 집계 (`008_ranking_system_additive.sql`) |
+| **정찰대 · 원정대 내부 리그** (3~6인 · 용병단 비활성) | `운영 중` | `apps/portal` (`/muster` 정찰대·개척 기록판 · `/admin/classes` 정찰대 운영) | `/admin/classes` | 3~6인 편성, `정찰조→정찰대→선봉대`, 1인 평균 순위, 개척전, 1:1 정찰 대결, 정찰 기록(답변 +5 조각), 용병단 비활성 안내 (`015_scout_parties_and_league_additive.sql`) |
+| **길드 전당 · 개인/길드 랭킹** | `운영 중` | `apps/portal` (`/`, `/admin/ranking`) | `/admin/ranking` | 6대 길드(`security` 시큐라 · `infra` 헥사리스 · `frontend` 아스키아 · `fullstack` 불리아 · `data` 로지카 · `ai` 랑글리아) 랭킹·활동 집계 (`008_ranking_system_additive.sql`) |
 | **통합 관리자 & 사용자 모드 테스트** | `운영 중` | `apps/portal` (`/admin/*`) | 총괄 관리자 전용 (`is_admin()`) | `compaz_view_mode=user` 쿠키로 학생 시점 실시간 검증 + Ping9 관리자 통합 완료 |
 
 ---
 
-## 2. 5대 해역 · 랑글리아 행성 · 16대 기술 대륙 구현 현황
+## 2. 지구 · 6대 행성 · 16대 기술 대륙 구현 현황
 
-| 해역 (길드) | 대륙 (`realm_key`) | 구현 상태 | 앱 / 도메인 | 관리자 콘텐츠 통제 |
+| 행성 (길드) | 대륙 (`realm_key`) | 구현 상태 | 앱 / 도메인 | 관리자 콘텐츠 통제 |
 | :--- | :--- | :---: | :--- | :--- |
-| **시큐라 해** (보안) | **남극 Ping9 기지** (`network`) | `운영 중` | `apps/ping9` (`ping9.compazplay.com`) | `/admin/ping9` (트랙·레슨 일괄 반별 공개) + `/admin/realms` |
-| **시큐라 해** (보안) | **쉘리아 대륙** (`linux`) | `운영 중` | `apps/linux` (`linux.compazplay.com`) | `/admin/realms/linux` (10개 챕터별 숨김·권역 잠금 게이트) |
-| **시큐라 해** (보안) | **크립토스 요새섬** (`crypto`) | `예정` | — | `/admin/realms/crypto` (상태·티저·URL 오버라이드) |
-| **헥사리스 해** (인프라) | **미러포지 계곡** (`virtualization`) | `예정` | — | `/admin/realms/virtualization` |
-| **헥사리스 해** (인프라) | **컨테이너 자유항** (`docker`) | `예정` | — | `/admin/realms/docker` |
-| **헥사리스 해** (인프라) | **헬름스피어 군도** (`kubernetes`) | `예정` | — | `/admin/realms/kubernetes` |
-| **헥사리스 해** (인프라) | **스트라투스 고원** (`cloud`) | `예정` | — | `/admin/realms/cloud` |
-| **아스키아 해** (프론트엔드) | **북극 Git 보관소** (`git`) | `정식 운영` | `apps/git` (`www.compazplay.com/git` · 6거점 SLG + 심화 도감 6종 + `/north-pole` 테스트 UI · SPEC-002) | `/admin/realms/git` (6개 거점 숨김·권역 잠금·도감 URL 오버라이드·공지 게이트) |
-| **아스키아 해** (프론트엔드) | **히페리아 대륙** (`hyperia`) | `예정` | — | `/admin/realms/hyperia` |
-| **아스키아 해** (프론트엔드) | **컴포넨타 군도** (`componenta`) | `예정` | — | `/admin/realms/componenta` |
-| **불리아 해** (풀스택) | **청사진 군도** (`sweng`) | `운영 중` | `apps/sw` (`www.compazplay.com/sw`) | `/admin/realms/sweng` (6개 영지 숨김·권역 잠금·공지 게이트) |
-| **불리아 해** (풀스택) | **톱니바퀴 조선소** (`cicd`) | `예정` | — | `/admin/realms/cicd` |
-| **불리아 해** (풀스택) | **세르바 대륙** (`serva`) | `예정` | — | `/admin/realms/serva` |
-| **로지카 해** (데이터) | **메트리카 평원** (`data`) | `운영 중` | `apps/data` (`www.compazplay.com/data`) | `/admin/realms/data` (6개 영지 숨김·권역 잠금·공지 게이트) |
+| **지구** (공통 기초) | **북극 Git 보관소** (`git`) | `정식 운영` | `apps/git` (`www.compazplay.com/git` · 6거점 SLG + 심화 도감 6종 + `/north-pole` 테스트 UI · SPEC-002) | `/admin/realms/git` (6개 거점 숨김·권역 잠금·도감 URL 오버라이드·공지 게이트) |
+| **지구** (공통 기초) | **남극 Ping9 기지** (`network`) | `운영 중` | `apps/ping9` (`ping9.compazplay.com`) | `/admin/ping9` (트랙·레슨 일괄 반별 공개) + `/admin/realms` |
+| **시큐라 행성** (보안) | **쉘리아 대륙** (`linux`) | `운영 중` | `apps/linux` (`linux.compazplay.com`) | `/admin/realms/linux` (10개 챕터별 숨김·권역 잠금 게이트) |
+| **시큐라 행성** (보안) | **크립토스 요새섬** (`crypto`) | `예정` | — | `/admin/realms/crypto` (상태·티저·URL 오버라이드) |
+| **헥사리스 행성** (인프라) | **미러포지 계곡** (`virtualization`) | `예정` | — | `/admin/realms/virtualization` |
+| **헥사리스 행성** (인프라) | **컨테이너 자유항** (`docker`) | `예정` | — | `/admin/realms/docker` |
+| **헥사리스 행성** (인프라) | **헬름스피어 군도** (`kubernetes`) | `예정` | — | `/admin/realms/kubernetes` |
+| **헥사리스 행성** (인프라) | **스트라투스 고원** (`cloud`) | `예정` | — | `/admin/realms/cloud` |
+| **아스키아 행성** (프론트엔드) | **히페리아 대륙** (`hyperia`) | `예정` | — | `/admin/realms/hyperia` |
+| **아스키아 행성** (프론트엔드) | **컴포넨타 군도** (`componenta`) | `예정` | — | `/admin/realms/componenta` |
+| **불리아 행성** (풀스택) | **청사진 군도** (`sweng`) | `운영 중` | `apps/sw` (`www.compazplay.com/sw`) | `/admin/realms/sweng` (6개 영지 숨김·권역 잠금·공지 게이트) |
+| **불리아 행성** (풀스택) | **톱니바퀴 조선소** (`cicd`) | `예정` | — | `/admin/realms/cicd` |
+| **불리아 행성** (풀스택) | **세르바 대륙** (`serva`) | `예정` | — | `/admin/realms/serva` |
+| **로지카 행성** (데이터) | **메트리카 평원** (`data`) | `운영 중` | `apps/data` (`www.compazplay.com/data`) | `/admin/realms/data` (6개 영지 숨김·권역 잠금·공지 게이트) |
 | **랑글리아 행성** (AI) | **그라디엔트 고원** (`ml`) | `예정` | — | `/admin/realms/ml` |
 | **랑글리아 행성** (AI) | **오라클 그래프 성채** (`agent`) | `예정` | — | `/admin/realms/agent` |
 
@@ -63,6 +63,6 @@
 
 ## 4. 다음 개발 우선순위 (스토리보드 기준)
 
-1. **예정 대륙 순차 개방**: 헥사리스 해 `컨테이너 자유항(docker)` · 랑글리아 행성 `그라디엔트 고원(ml)` · 아스키아 해 `히페리아 대륙(hyperia)` 순차 개방
+1. **예정 대륙 순차 개방**: 헥사리스 행성 `컨테이너 자유항(docker)` · 랑글리아 행성 `그라디엔트 고원(ml)` · 아스키아 행성 `히페리아 대륙(hyperia)` 순차 개방
 2. **정적 아카데미 공용 SSO 단일 번들화 & `esm.sh` 제거**: `apps/{git,sw,data,python}` 공용 SSO 스크립트를 단일 번들로 통합하고 외부 CDN(`esm.sh`) 런타임 의존 제거
 3. **정찰대 시즌 자동 마감·정산 & CI/E2E 스모크 구축**: 정찰대 시즌 종료 자동 정산 파이프라인 및 PR/배포 전 자동 CI·E2E 스모크 검증 체계 구축

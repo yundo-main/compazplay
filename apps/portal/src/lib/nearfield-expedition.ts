@@ -69,13 +69,13 @@ export const NEARFIELD_SPOTS: readonly NearfieldSpot[] = [
     order: 4,
     name: "피토니아 공방",
     shortLabel: "04 피토니아 공방",
-    terrainLabel: "석조 시계 공방 · Python 실습",
+    terrainLabel: "석조 시계 공방 · Python 실습 (인덴타)",
     x: 68,
     y: 36,
     rewardBadge: "피토니아 황동 톱니",
-    headline: "피토니아 공방 · 브라우저 Python 3 기초 실습",
+    headline: "피토니아 공방 · 브라우저 Python 3 기초 실습 (안내: 인덴타)",
     summary:
-      "실제 Python 3 코드를 브라우저에서 바로 실행해 보는 공방입니다. 출력·합계·이상치 필터 3가지 기초 미션을 통과하거나 자유 실행 탭에서 코드를 실험해 보세요.",
+      "인덴타 장인이 안내하는 지구 공통 기초 Python 공방입니다. 출력·합계·이상치 필터 3가지 기초 미션을 브라우저에서 바로 실행하거나 자유 실행 탭에서 실험해 보세요.",
   },
   {
     id: "tabula",
@@ -95,13 +95,49 @@ export const NEARFIELD_SPOTS: readonly NearfieldSpot[] = [
     order: 6,
     name: "여명 출항 부두",
     shortLabel: "06 여명 부두",
-    terrainLabel: "잔잔한 모래만 · 연안",
+    terrainLabel: "잔잔한 모래만 · 리카호 출항지",
     x: 76,
     y: 56,
     rewardBadge: "초보 탐험가 증명서",
-    headline: "여명 출항 부두 · 나의 첫 대륙 찾기 & 원정 출발",
+    headline: "여명 출항 부두 · 성향 진단 · 길드 추천 & 리카호 출항",
     summary:
-      "근교 도보 답사의 종착지이자 원양 탐험의 출발 부두입니다. 지금 가장 끌리는 탐험 스타일을 고르면 맞춤 첫 대륙을 추천하고, 초보 탐험가 증명서를 발급해 드립니다.",
+      "지구 탐사(공통 기초)의 종착지이자 별바다로 떠나는 리카호의 출항 부두입니다. 끌리는 탐험 스타일을 고르면 맞춤 길드·대륙을 추천하고, 초보 탐험가 증명서와 워프게이트 첫 출항이 열립니다.",
+  },
+] as const;
+
+export interface EarthPolarBase {
+  readonly id: "north-pole-git" | "south-pole-ping9";
+  readonly name: string;
+  readonly poleLabel: string;
+  readonly subject: string;
+  readonly guides: string;
+  readonly href: string;
+  readonly external: boolean;
+  readonly summary: string;
+}
+
+export const EARTH_POLAR_BASES: readonly EarthPolarBase[] = [
+  {
+    id: "north-pole-git",
+    name: "북극 Git 보관소",
+    poleLabel: "북극 · 극지 거점",
+    subject: "Git 기초",
+    guides: "브랑카 · 풀리",
+    href: "/git",
+    external: false,
+    summary:
+      "커밋·브랜치·병합 등 버전 관리 기초를 익히는 지구의 북극 거점입니다. 지구 탐사를 마치면 풀리가 얼음 썰매를 끌고 리카호에 동행합니다.",
+  },
+  {
+    id: "south-pole-ping9",
+    name: "남극 Ping9 기지",
+    poleLabel: "남극 · 극지 거점",
+    subject: "네트워크 기초",
+    guides: "한결 · 핑구",
+    href: "https://ping9.compazplay.com",
+    external: true,
+    summary:
+      "Ping·서브넷·라우터·방화벽 기초를 실습하는 지구의 남극 거점입니다. 지구 탐사를 마치면 핑구가 리카호 갑판에 함께 승선합니다.",
   },
 ] as const;
 

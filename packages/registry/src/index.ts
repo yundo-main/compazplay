@@ -352,57 +352,223 @@ export const COMPAZ_CHARACTERS: readonly CompazCharacter[] = [
 
 export type GuildKey = "infra" | "security" | "frontend" | "fullstack" | "data" | "ai";
 
+export type PlanetKey =
+  | "earth"
+  | "secura"
+  | "hexaris"
+  | "asciia"
+  | "boolia"
+  | "logica"
+  | "langlia";
+
+export interface CompaZPlanetMeta {
+  readonly key: PlanetKey;
+  readonly name: string;
+  readonly englishName: string;
+  readonly etymology: string;
+  readonly guildKey: GuildKey | null;
+  readonly guildMaster: string | null;
+  readonly accentColor: string;
+  readonly orbitAngle: number;
+  readonly orbitRadius: number;
+  readonly continentKeys: readonly string[];
+  readonly description: string;
+  readonly href: string;
+}
+
+/** 컴파즈 성해 — 지구(공통 기초) + 6대 길드 행성 (08-planets.md 정본) */
+export const COMPAZ_PLANETS: readonly CompaZPlanetMeta[] = [
+  {
+    key: "earth",
+    name: "지구",
+    englishName: "Earth",
+    etymology: "공통 기초 행성",
+    guildKey: null,
+    guildMaster: null,
+    accentColor: "#f0c97a",
+    orbitAngle: 0,
+    orbitRadius: 0,
+    continentKeys: ["git", "network"],
+    description:
+      "모든 탐험가가 처음 탐험하는 공통 기초 행성. 아스트롤라베 환성과 입문 거점, 피토니아 공방(Python), 타불라 서고(SQL), 북극 Git 보관소, 남극 Ping9 기지가 자리합니다.",
+    href: "/expedition/nearfield",
+  },
+  {
+    key: "secura",
+    name: "시큐라 행성",
+    englishName: "Secura",
+    etymology: "Security (보안)",
+    guildKey: "security",
+    guildMaster: "사이퍼",
+    accentColor: "#7bd3f6",
+    orbitAngle: 35,
+    orbitRadius: 0.34,
+    continentKeys: ["linux", "crypto"],
+    description:
+      "보안 길드가 관리하는 철벽 요새 행성. 쉘리아 대륙과 크립토스 요새섬에서 리눅스 권한, 서버 하드닝, 암호화와 웹 보안 의뢰를 수행합니다.",
+    href: "/planets/secura",
+  },
+  {
+    key: "hexaris",
+    name: "헥사리스 행성",
+    englishName: "Hexaris",
+    etymology: "Hexadecimal (16진수)",
+    guildKey: "infra",
+    guildMaster: "헬름",
+    accentColor: "#e6b86a",
+    orbitAngle: 95,
+    orbitRadius: 0.39,
+    continentKeys: ["virtualization", "docker", "kubernetes", "cloud"],
+    description:
+      "인프라 길드가 관리하는 항만·고원 행성. 미러포지 계곡, 컨테이너 자유항, 헬름스피어 군도, 스트라투스 고원에서 가상화·컨테이너·오케스트레이션·클라우드를 구축합니다.",
+    href: "/planets/hexaris",
+  },
+  {
+    key: "asciia",
+    name: "아스키아 행성",
+    englishName: "Asciia",
+    etymology: "ASCII (문자 코드)",
+    guildKey: "frontend",
+    guildMaster: "마르카",
+    accentColor: "#8ad7f5",
+    orbitAngle: 155,
+    orbitRadius: 0.36,
+    continentKeys: ["hyperia", "componenta"],
+    description:
+      "프론트엔드 길드가 관리하는 문자와 조형의 행성. 히페리아 대륙과 컴포넨타 군도에서 HTML/CSS/JS와 React 컴포넌트 아키텍처를 익힙니다.",
+    href: "/planets/asciia",
+  },
+  {
+    key: "boolia",
+    name: "불리아 행성",
+    englishName: "Boolia",
+    etymology: "Boolean (참/거짓)",
+    guildKey: "fullstack",
+    guildMaster: "아르킴",
+    accentColor: "#d4a657",
+    orbitAngle: 215,
+    orbitRadius: 0.4,
+    continentKeys: ["sweng", "cicd", "serva"],
+    description:
+      "풀스택 길드가 관리하는 설계와 공정의 행성. 청사진 군도, 톱니바퀴 조선소, 세르바 대륙에서 요구사항 설계부터 서버·API 구현과 CI/CD 배포까지 관통합니다.",
+    href: "/planets/boolia",
+  },
+  {
+    key: "logica",
+    name: "로지카 행성",
+    englishName: "Logica",
+    etymology: "Logic (논리)",
+    guildKey: "data",
+    guildMaster: "케플러",
+    accentColor: "#7ee3ca",
+    orbitAngle: 275,
+    orbitRadius: 0.37,
+    continentKeys: ["data"],
+    description:
+      "데이터 길드가 관리하는 관측과 추론의 행성. 메트리카 평원에서 EDA, 통계 분석, 가설검정, 회귀 모델과 의사결정 대시보드를 설계합니다.",
+    href: "/planets/logica",
+  },
+  {
+    key: "langlia",
+    name: "랑글리아 행성",
+    englishName: "Langlia",
+    etymology: "Language (언어 모델)",
+    guildKey: "ai",
+    guildMaster: "아리아",
+    accentColor: "#e06d58",
+    orbitAngle: 330,
+    orbitRadius: 0.44,
+    continentKeys: ["ml", "agent"],
+    description:
+      "AI 길드가 관리하는 언어와 지능의 행성. 그라디엔트 고원과 오라클 그래프 성채에서 머신러닝 모델과 LangChain·LangGraph 에이전트를 설계합니다.",
+    href: "/langlia",
+  },
+] as const;
+
+/** 리카호 — 행성 사이 별바다를 항해하는 범선 (12-voyage.md 정본) */
+export const COMPAZ_SHIP = {
+  name: "리카호",
+  englishName: "Rekcah",
+  companions: ["핑구", "풀리"] as const,
+  description:
+    "행성 사이 성간 항로를 항해하는 범선. Hacker를 거꾸로 쓴 이름으로, 지구 탐사를 마치면 남극의 핑구와 북극의 풀리가 함께 승선합니다.",
+} as const;
+
+/** 성간 항로 (프로토콜라) — 행성과 행성을 잇는 별바다 길 (08-planets.md 정본) */
+export const COMPAZ_STAR_ROUTE = {
+  key: "protocola",
+  name: "성간 항로 (프로토콜라)",
+  englishName: "Protocola Route",
+  etymology: "Protocol (통신 규약)",
+  description:
+    "지구 워프게이트에서 6대 길드 행성으로 이어지는 별바다 길. 리카호가 아스트롤라베의 별자리 정렬을 따라 항해합니다.",
+} as const;
+
 export interface CompazGuild {
   readonly key: GuildKey;
   readonly name: string;
   readonly englishName: string;
+  readonly planetKey: PlanetKey;
   readonly realmKeys: readonly StoryRealmKey[];
+  readonly continentKeys: readonly StoryRealmKey[];
   readonly summary: string;
 }
 
-/** 6대 길드 — 길드별 관리 해역/행성과 대륙 (03-guilds.md · 08-seas.md · 12-langlia.md 정본) */
+/** 6대 길드 — 길드별 관리 행성과 대륙 (03-guilds.md · 08-planets.md 정본) */
 export const COMPAZ_GUILDS: readonly CompazGuild[] = [
   {
     key: "security",
     name: "보안 길드",
     englishName: "Security Guild",
-    realmKeys: ["network", "linux", "crypto"],
-    summary: "시큐라 해 — 네트워크 방어 · 리눅스 권한 · 암호화 · 웹 보안 의뢰",
+    planetKey: "secura",
+    realmKeys: ["linux", "crypto"],
+    continentKeys: ["linux", "crypto"],
+    summary: "시큐라 행성 — 리눅스 권한 · 서버 하드닝 · 암호화 · 웹 보안 의뢰",
   },
   {
     key: "infra",
     name: "인프라 길드",
     englishName: "Infra Guild",
+    planetKey: "hexaris",
     realmKeys: ["virtualization", "docker", "kubernetes", "cloud"],
-    summary: "헥사리스 해 — 가상화 · 컨테이너 · 오케스트레이션 · 클라우드 구축 의뢰",
+    continentKeys: ["virtualization", "docker", "kubernetes", "cloud"],
+    summary: "헥사리스 행성 — 가상화 · 컨테이너 · 오케스트레이션 · 클라우드 구축 의뢰",
   },
   {
     key: "frontend",
     name: "프론트엔드 길드",
     englishName: "Frontend Guild",
-    realmKeys: ["git", "hyperia", "componenta"],
-    summary: "아스키아 해 — 버전 관리 · HTML/CSS/JS · React 컴포넌트 의뢰",
+    planetKey: "asciia",
+    realmKeys: ["hyperia", "componenta"],
+    continentKeys: ["hyperia", "componenta"],
+    summary: "아스키아 행성 — HTML/CSS/JS · React 컴포넌트 의뢰",
   },
   {
     key: "fullstack",
     name: "풀스택 길드",
     englishName: "Full-stack Guild",
+    planetKey: "boolia",
     realmKeys: ["sweng", "cicd", "serva"],
-    summary: "불리아 해 — 요구사항 → 설계 → 서버/API 구현 → CI/CD 배포 의뢰",
+    continentKeys: ["sweng", "cicd", "serva"],
+    summary: "불리아 행성 — 요구사항 → 설계 → 서버/API 구현 → CI/CD 배포 의뢰",
   },
   {
     key: "data",
     name: "데이터 길드",
     englishName: "Data Guild",
+    planetKey: "logica",
     realmKeys: ["data"],
-    summary: "로지카 해 — EDA · 통계 · 가설검정 · 회귀 · 대시보드 의뢰",
+    continentKeys: ["data"],
+    summary: "로지카 행성 — EDA · 통계 · 가설검정 · 회귀 · 대시보드 의뢰",
   },
   {
     key: "ai",
     name: "AI 길드",
     englishName: "AI Guild",
+    planetKey: "langlia",
     realmKeys: ["ml", "agent"],
-    summary: "랑글리아 행성 (워프게이트) — ML 모델 · LangChain/LangGraph 에이전트 의뢰",
+    continentKeys: ["ml", "agent"],
+    summary: "랑글리아 행성 — ML 모델 · LangChain/LangGraph 에이전트 의뢰",
   },
 ] as const;
 
@@ -488,6 +654,18 @@ export const COMPAZ_LANGLIA = {
   path: "/langlia",
   realmKeys: ["ml", "agent"] as readonly StoryRealmKey[],
 } as const;
+
+export function getPlanetByKey(key: PlanetKey): CompaZPlanetMeta | undefined {
+  return COMPAZ_PLANETS.find((p) => p.key === key);
+}
+
+export function getPlanetByGuild(guildKey: GuildKey): CompaZPlanetMeta | undefined {
+  return COMPAZ_PLANETS.find((p) => p.guildKey === guildKey);
+}
+
+export function getPlanetByContinent(continentKey: string): CompaZPlanetMeta | undefined {
+  return COMPAZ_PLANETS.find((p) => p.continentKeys.includes(continentKey));
+}
 
 export function getGuildByKey(key: GuildKey): CompazGuild | undefined {
   return COMPAZ_GUILDS.find((g) => g.key === key);

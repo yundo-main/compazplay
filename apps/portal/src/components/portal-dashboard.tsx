@@ -18,8 +18,10 @@ import {
   Map as MapIcon,
   Minimize2,
   Moon,
+  Orbit,
   Play,
   RotateCcw,
+  Sailboat,
   ScrollText,
   Search,
   Settings,
@@ -54,8 +56,11 @@ import { LogoutConfirmButton } from "@/components/logout-confirm-button";
 import { PortalIntroOverlay } from "@/components/portal-intro-overlay";
 import { PortalLeftGlobe } from "@/components/portal-left-globe";
 import { PortalMainGlobe } from "@/components/portal-main-globe";
+import { RekcahVoyageModal } from "@/components/rekcah-voyage-modal";
 import { RoadmapVoyageMap } from "@/components/roadmap-voyage-map";
 import { RoadmapWorldMap } from "@/components/roadmap-world-map";
+import { StarSeaMap } from "@/components/star-sea-map";
+import type { VoyagePlanetKey } from "@/lib/voyage";
 import {
   buildExplorerPreviewData,
   computeStudySummary,
@@ -106,7 +111,7 @@ interface PortalDashboardProps {
 
 type ModalKind = null | "hq" | "shelter" | "guilds" | "ranking" | "globe" | "study" | "sites" | "roadmap";
 type RightPanelTab = "open" | "realms";
-type MapViewMode = "atlas2d" | "globe3d";
+type MapViewMode = "starsea" | "globe3d" | "atlas2d";
 
 function getRealmLaunchLabel(realmKey: RealmKey, realmName: string): string {
   return `${realmName} ${getRealmLandform(realmKey).travelVerb}`;
@@ -397,13 +402,16 @@ export function PortalDashboard({
   const [dialogueVisible, setDialogueVisible] = useState(true);
   const [activeModal, setActiveModal] = useState<ModalKind>(null);
   const [introOpen, setIntroOpen] = useState(false);
+  const [voyageModalOpen, setVoyageModalOpen] = useState(false);
+  const [voyagePlanetKey, setVoyagePlanetKey] = useState<VoyagePlanetKey | null>(null);
+  const [selectedStarSeaPlanet, setSelectedStarSeaPlanet] = useState<string>("secura");
   const [nearfieldDoneCount, setNearfieldDoneCount] = useState(0);
 
   useEffect(() => {
     setNearfieldDoneCount(loadNearfieldState().completedSpots.length);
     try {
       const savedView = window.localStorage.getItem(MAP_VIEW_STORAGE_KEY);
-      if (savedView === "atlas2d" || savedView === "globe3d") {
+      if (savedView === "atlas2d" || savedView === "globe3d" || savedView === "starsea") {
         setMapViewMode(savedView);
       }
       const savedOpenOnly = window.localStorage.getItem(OPEN_ONLY_STORAGE_KEY);
@@ -576,7 +584,7 @@ export function PortalDashboard({
         setActiveModal(null);
         return;
       }
-      if (activeModal !== null || introOpen) return;
+      if (activeModal !== null || introOpen || voyageModalOpen) return;
       const target = ev.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
       if (ev.key === "+" || ev.key === "=") {
@@ -589,7 +597,7 @@ export function PortalDashboard({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeModal, introOpen, applyZoom, mapZoom, resetMapView]);
+  }, [activeModal, introOpen, voyageModalOpen, applyZoom, mapZoom, resetMapView]);
 
   const activeBundle =
     bundles.find((b) => b.assignment.id === selectedId) ?? bundles[0] ?? null;
@@ -930,8 +938,59 @@ export function PortalDashboard({
           </button>
         </div>
       )}
-      {/* 1. Full-Bleed Main World Canvas: 2D Strategic Atlas (1안) OR Lightweight SVG 3D Globe (2안) */}
-      {mapViewMode === "globe3d" ? (
+      {/* 1. Full-Bleed Main World Canvas: Star Sea Map / 3D Globe / 2D Strategic Atlas */}
+      {mapViewMode === "starsea" ? (
+        <section
+          className="absolute inset-0 overflow-y-auto bg-[#0a0f14] pt-[112px] pb-[88px] px-3 sm:px-6 flex flex-col items-center"
+          aria-label="컴파즈 성해 지도"
+        >
+          <div className="w-full max-w-5xl my-auto">
+            <StarSeaMap
+              selectedPlanetKey={selectedStarSeaPlanet}
+              onSelectPlanet={(planetKey) => {
+                setSelectedStarSeaPlanet(planetKey);
+                if (planetKey === "earth") {
+                  setSelectedRegion("all");
+                  handleSelectRealm("network", false);
+                } else if (
+                  planetKey === "secura" ||
+                  planetKey === "hexaris" ||
+                  planetKey === "asciia" ||
+                  planetKey === "boolia" ||
+                  planetKey === "logica" ||
+                  planetKey === "langlia"
+                ) {
+                  setSelectedRegion(planetKey);
+                  const firstInPlanet = realmStates.find(
+                    (st) => REALM_REGION_BY_KEY[st.realm.key] === planetKey
+                  );
+                  if (firstInPlanet) {
+                    handleSelectRealm(firstInPlanet.realm.key, false);
+                  }
+                }
+              }}
+              onOpenShelter={() => router.push("/shelter")}
+              onOpenEarthGlobe={() => handleSetMapViewMode("globe3d")}
+              onOpenVoyage={(planetKey) => {
+                const validKeys: readonly string[] = [
+                  "secura",
+                  "hexaris",
+                  "asciia",
+                  "boolia",
+                  "logica",
+                  "langlia",
+                ];
+                setVoyagePlanetKey(
+                  planetKey && validKeys.includes(planetKey)
+                    ? (planetKey as VoyagePlanetKey)
+                    : null
+                );
+                setVoyageModalOpen(true);
+              }}
+            />
+          </div>
+        </section>
+      ) : mapViewMode === "globe3d" ? (
         <section
           className="absolute inset-0 overflow-hidden bg-[#0a0d12]"
           aria-label="compazplay 3D 인터랙티브 지구본"
@@ -1619,7 +1678,7 @@ export function PortalDashboard({
       </section>
       )}
 
-      {/* Map View Mode Toggle (1안 2D 고지도 ⇄ 2안 3D 지구본) + 4대 권역 필터 */}
+      {/* Map View Mode Toggle (성해 지도 ⇄ 3D 지구본 ⇄ 2D 고지도) + 6대 행성 권역 필터 */}
       <div
         className="absolute left-1/2 top-[60px] z-25 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-2 max-w-[calc(100vw-24px)] pointer-events-none"
         aria-label="지도 뷰 모드 및 권역 필터"
@@ -1627,24 +1686,24 @@ export function PortalDashboard({
         <div
           className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
           role="group"
-          aria-label="2D 고지도 / 3D 지구본 전환"
+          aria-label="성해 지도 / 3D 지구본 / 2D 고지도 전환"
         >
           <button
             type="button"
-            onClick={() => handleSetMapViewMode("atlas2d")}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-              mapViewMode === "atlas2d"
+            onClick={() => handleSetMapViewMode("starsea")}
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+              mapViewMode === "starsea"
                 ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
                 : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
             }`}
           >
-            <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
-            <span>2D 고지도</span>
+            <Orbit className="h-3.5 w-3.5 text-[#f0c97a]" />
+            <span>성해 지도</span>
           </button>
           <button
             type="button"
             onClick={() => handleSetMapViewMode("globe3d")}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
               mapViewMode === "globe3d"
                 ? "bg-[#48a894]/30 text-[#dffff7] border border-[#7ee3ca]/70"
                 : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
@@ -1653,8 +1712,21 @@ export function PortalDashboard({
             <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
             <span>3D 지구본</span>
           </button>
+          <button
+            type="button"
+            onClick={() => handleSetMapViewMode("atlas2d")}
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+              mapViewMode === "atlas2d"
+                ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
+                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
+            }`}
+          >
+            <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
+            <span>2D 고지도</span>
+          </button>
         </div>
 
+        {mapViewMode !== "starsea" && (
         <div
           className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
           role="group"
@@ -1687,11 +1759,13 @@ export function PortalDashboard({
             <span>열린 대륙 ({openRealmStates.length})</span>
           </button>
         </div>
+        )}
 
+        {mapViewMode !== "starsea" && (
         <div
           className="pointer-events-auto inline-flex items-center gap-1 rounded-xl border border-[#d4a657]/38 bg-[#120d0a]/90 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur-md"
           role="group"
-          aria-label="4대 권역 필터"
+          aria-label="6대 행성 권역 필터"
         >
           {REALM_REGIONS.map((region) => {
             const active = selectedRegion === region.id;
@@ -1721,6 +1795,7 @@ export function PortalDashboard({
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Map Zoom Controls (Bottom-Right above dock — shown in 2D Atlas mode) */}
@@ -2187,6 +2262,7 @@ export function PortalDashboard({
       )}
 
       {/* 4. Bottom-Left Transparent Navigator Portrait (오리온) + Dark Dialogue Box */}
+      {mapViewMode !== "starsea" && (
       <section
         className={`absolute left-0 right-0 bottom-[70px] z-20 flex justify-center px-3 sm:px-5 pointer-events-none transition duration-200 ${
           dialogueVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
@@ -2501,6 +2577,7 @@ export function PortalDashboard({
           </div>
         </div>
       </section>
+      )}
 
       {/* 5. Bottom Strategy Action Dock */}
       <nav
@@ -2532,20 +2609,45 @@ export function PortalDashboard({
 
             <button
               type="button"
+              onClick={() => {
+                const regionAsPlanet =
+                  selectedRegion !== "all" ? (selectedRegion as VoyagePlanetKey) : null;
+                setVoyagePlanetKey(regionAsPlanet);
+                setVoyageModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca]/45 bg-[#15322d]/85 px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#d8fff5] transition hover:border-[#7ee3ca] hover:bg-[#1e463f] cursor-pointer whitespace-nowrap"
+            >
+              <Sailboat className="h-3.5 w-3.5 text-[#7ee3ca]" />
+              <span>리카호 출항</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() =>
-                handleSetMapViewMode(mapViewMode === "globe3d" ? "atlas2d" : "globe3d")
+                handleSetMapViewMode(
+                  mapViewMode === "atlas2d"
+                    ? "globe3d"
+                    : mapViewMode === "globe3d"
+                      ? "starsea"
+                      : "atlas2d"
+                )
               }
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
-              {mapViewMode === "globe3d" ? (
+              {mapViewMode === "atlas2d" ? (
                 <>
-                  <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
-                  <span>2D 고지도</span>
+                  <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
+                  <span>3D 지구본</span>
+                </>
+              ) : mapViewMode === "globe3d" ? (
+                <>
+                  <Orbit className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <span>성해 지도</span>
                 </>
               ) : (
                 <>
-                  <Globe2 className="h-3.5 w-3.5 text-[#f0c97a]" />
-                  <span>3D 지구본</span>
+                  <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <span>2D 고지도</span>
                 </>
               )}
             </button>
@@ -2618,6 +2720,13 @@ export function PortalDashboard({
         userEmail={userEmail}
         openRealmCount={openRealmStates.length}
         onComplete={handleCompleteIntro}
+      />
+
+      {/* Rekcah Star Sea Voyage Modal (리카호 출항) */}
+      <RekcahVoyageModal
+        open={voyageModalOpen}
+        onClose={() => setVoyageModalOpen(false)}
+        initialPlanetKey={voyagePlanetKey}
       />
 
       {/* Modals: 3D Globe / Explorer Study / Education Sites / Roadmap Detail */}
@@ -2885,13 +2994,27 @@ export function PortalDashboard({
                         </h3>
                         <p className="text-xs text-[var(--fg-muted)]">{COMPAZ_WARP_GATE.tagline}</p>
                       </div>
-                      <Link
-                        href={COMPAZ_WARP_GATE.path}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 transition"
-                      >
-                        <span>워프게이트 이동</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Link>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveModal(null);
+                            setVoyagePlanetKey(null);
+                            setVoyageModalOpen(true);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--patina)] bg-[var(--patina-soft)] px-3 py-1.5 text-xs font-bold text-[var(--patina)] hover:brightness-110 transition cursor-pointer"
+                        >
+                          <Sailboat className="h-3.5 w-3.5" />
+                          <span>리카호 출항</span>
+                        </button>
+                        <Link
+                          href={COMPAZ_WARP_GATE.path}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[#d4a657]/25 transition"
+                        >
+                          <span>워프게이트 이동</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
 
