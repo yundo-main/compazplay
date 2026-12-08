@@ -1,7 +1,5 @@
 # 컴파즈(CompaZ) 세계관 스토리보드
 
-> **개발 기준점 선언 (SSOT)**: 이 스토리보드와 하위 `storyboard/01~09-*.md` 문서는 `compazplay` 모노레포의 **공식 개발 기준점(Single Source of Truth)**입니다. 모든 기능·권역·UI·관리자 통제 작업은 이 문서를 기준으로 설계·구현하며, 변경 시 함께 갱신합니다. (에이전트 규칙: [storyboard-baseline.md](../../.agents/rules/storyboard-baseline.md))
->
 > **세계의 이름**: **컴파즈 (CompaZ)**  
 > **세계관 핵심 원칙**: 중세·대항해 아날로그 감성(석조 성채, 등대, 목조 쇄빙선, 황동 나침반, 천문대, 고지도)과 현대 실무 기술(네트워크, 리눅스, SW 공학, 데이터 분석, AI)이 하나의 바다로 이어진 탐험 세계 **컴파즈(CompaZ)**.  
 > **배제 요소**: 미래지향적 SF, 사이버펑크, 네온, 홀로그램, 고대 삼국지 무장 갑옷.  
@@ -50,13 +48,14 @@
 
 | 바다 | 길드 | 대륙 | 캐릭터 ID |
 | :--- | :--- | :--- | :--- |
-| **비나리아 대양** (Binaria Ocean) | — (중앙) | 아스트롤라베 환성 · 근교 답사 | `orion` (쉘터) |
-| **시큐라 해** (Secura Sea) | 보안 | 남극 Ping9 기지 · 쉘리아 대륙 · 크립토스 요새섬 | `hangyeol` · `pingu` |
+| **비나리아 대양** (Binaria Ocean) | — (중앙) | 아스트롤라베 환성 · 근교 답사 | `indenta` · `selecta` |
+| **시큐라 해** (Secura Sea) | 보안 | 남극 Ping9 기지 · 쉘리아 대륙 · 크립토스 요새섬 | `hangyeol` · `pingu` · `root` · `cipher` |
 | **헥사리스 해** (Hexaris Sea) | 인프라 | 미러포지 계곡 · 컨테이너 자유항 · 헬름스피어 군도 · 스트라투스 고원 | `vern` · `doke` · `helm` · `aera` |
-| **아스키아 해** (Asciia Sea) | 프론트엔드 | 북극 Git 보관소 · 히페리아 대륙 · 컴포넨타 군도 | *(배정 예정)* |
-| **불리아 해** (Boolia Sea) | 풀스택 | 청사진 군도 · 톱니바퀴 조선소 · 세르바 대륙 | `archim` · `sera` · `marcus` · `lin` · `cog` |
-| **랑글리아 해** (Langlia Sea) | 데이터·AI | 메트리카 평원 · 그라디엔트 고원 · 오라클 그래프 성채 | `kepler` · `yuna` · `theo` · `clara` · `aria` |
+| **아스키아 해** (Asciia Sea) | 프론트엔드 | 북극 Git 보관소 · 히페리아 대륙 · 컴포넨타 군도 | `branca` · `pully` · `marka` · `kit` |
+| **불리아 해** (Boolia Sea) | 풀스택 | 청사진 군도 · 톱니바퀴 조선소 · 세르바 대륙 | `archim` · `sera` · `marcus` · `lin` · `cog` · `porta` |
+| **랑글리아 해** (Langlia Sea) | 데이터·AI | 메트리카 평원 · 그라디엔트 고원 · 오라클 그래프 성채 | `kepler` · `yuna` · `theo` · `clara` · `aria` · `descen` |
 | **프로토콜라 해협** (Protocola Strait) | — (공용) | 해역과 해역을 잇는 물길 | — |
+| *(이면 차원)* | — | 쉘터 (성좌의 틈) | `orion` |
 
 ### 2-3. 등급
 
@@ -78,6 +77,5 @@
 | 4 | [생츄어리](storyboard/04-sanctuary.md) | 최상위 인증 기관 · 내부 지도 |
 | 5 | [등급 체계](storyboard/05-ranks.md) | 탐험 등급 · 길드 인증 · 생츄어리 인증 |
 | 6 | [근교 답사](storyboard/06-nearfield.md) | 도보 입문 거점 6곳 |
-| 7 | [캐릭터 레지스트리](storyboard/07-characters.md) | 16인 + 1파트너 · 추가 예정 슬롯 |
+| 7 | [캐릭터 레지스트리](storyboard/07-characters.md) | 25인 + 2파트너 |
 | 8 | [바다 체계](storyboard/08-seas.md) | 비나리아 대양 · 5대 해역 · 프로토콜라 해협 · 신규 대륙 4곳 |
-| 9 | [구현 기준 매트릭스](storyboard/09-implementation-matrix.md) | 전 권역·거점·관리자 통제 구현 상태 · DB 기준 · 다음 개발 우선순위 |
