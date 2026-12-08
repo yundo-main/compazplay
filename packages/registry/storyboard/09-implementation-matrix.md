@@ -1,0 +1,60 @@
+# 구현 기준 매트릭스 · 스토리보드 대조표 (개발 기준점)
+
+[← 스토리보드 목차](../STORYBOARD.md)
+
+> **기준일**: 2026-12-08  
+> 이 문서는 스토리보드의 모든 장소·권역·시스템이 실제 코드·DB·관리자 통제에 어떻게 매핑되어 있는지 추적하는 **공식 개발 기준표**입니다. 새로운 기능을 구현하거나 권역을 개방할 때마다 이 표를 함께 갱신합니다.
+
+---
+
+## 1. 중앙 거점 & 핵심 시스템
+
+| 스토리보드 항목 | 구현 상태 | 경로 / 앱 | 관리자 통제 | 비고 / 다음 목표 |
+| :--- | :---: | :--- | :--- | :--- |
+| **아스트롤라베 환성** (세계 지도 · 3D 지구본 · 2D 지도) | `운영 중` | `apps/portal` (`/`) | `/admin/realms` 실시간 반영 | 16대 대륙 숨김·잠금·URL/공지 오버라이드 지원 |
+| **근교 답사** (도보 입문 5거점 + 피토니아 공방) | `운영 중` | `apps/portal` (`/expedition/nearfield`) | `/admin/realms/nearfield` | 5거점 구현 완료 (Pyodide Python 3 실행·자동 채점 포함), `타불라 서고(SQL)` 예정 |
+| **컴파즈 쉘터** (성좌의 틈 · 3단계 힌트) | `운영 중` | `apps/portal` (`/shelter`) | `/admin/realms/shelter` | 귀환 포털(`?from=...&return=...`) 연동 |
+| **생츄어리** (마스터 ★1~★3 · 그랜드마스터) | `부분 구현` | `apps/portal` (`/admin/roadmaps` 인증 발급) | `/admin/roadmaps` | 내부 지도 UI 및 오프라인 심사 전용 화면 확장 예정 |
+| **길드 전당 · 개인/길드 랭킹** | `운영 중` | `apps/portal` (`/`, `/admin/ranking`) | `/admin/ranking` | 5대 길드 랭킹·활동 집계 (`008_ranking_system_additive.sql`) |
+| **통합 관리자 & 사용자 모드 테스트** | `운영 중` | `apps/portal` (`/admin/*`) | 총괄 관리자 전용 (`is_admin()`) | `compaz_view_mode=user` 쿠키로 학생 시점 실시간 검증 + Ping9 관리자 통합 완료 |
+
+---
+
+## 2. 5대 해역 · 16대 기술 대륙 구현 현황
+
+| 해역 (길드) | 대륙 (`realm_key`) | 구현 상태 | 앱 / 도메인 | 관리자 콘텐츠 통제 |
+| :--- | :--- | :---: | :--- | :--- |
+| **시큐라 해** (보안) | **남극 Ping9 기지** (`network`) | `운영 중` | `apps/ping9` (`ping9.compazplay.com`) | `/admin/ping9` (트랙·레슨 일괄 반별 공개) + `/admin/realms` |
+| **시큐라 해** (보안) | **쉘리아 대륙** (`linux`) | `운영 중` | `apps/linux` (`linux.compazplay.com`) | `/admin/realms/linux` (10개 챕터별 숨김·권역 잠금 게이트) |
+| **시큐라 해** (보안) | **크립토스 요새섬** (`crypto`) | `예정` | — | `/admin/realms/crypto` (상태·티저·URL 오버라이드) |
+| **헥사리스 해** (인프라) | **미러포지 계곡** (`virtualization`) | `예정` | — | `/admin/realms/virtualization` |
+| **헥사리스 해** (인프라) | **컨테이너 자유항** (`docker`) | `예정` | — | `/admin/realms/docker` |
+| **헥사리스 해** (인프라) | **헬름스피어 군도** (`kubernetes`) | `예정` | — | `/admin/realms/kubernetes` |
+| **헥사리스 해** (인프라) | **스트라투스 고원** (`cloud`) | `예정` | — | `/admin/realms/cloud` |
+| **아스키아 해** (프론트엔드) | **북극 Git 보관소** (`git`) | `예정` | — | `/admin/realms/git` |
+| **아스키아 해** (프론트엔드) | **히페리아 대륙** (`hyperia`) | `예정` | — | `/admin/realms/hyperia` |
+| **아스키아 해** (프론트엔드) | **컴포넨타 군도** (`componenta`) | `예정` | — | `/admin/realms/componenta` |
+| **불리아 해** (풀스택) | **청사진 군도** (`sweng`) | `운영 중` | `apps/sw` (`sw.compazplay.com`) | `/admin/realms/sweng` (6개 영지 숨김·권역 잠금·공지 게이트) |
+| **불리아 해** (풀스택) | **톱니바퀴 조선소** (`cicd`) | `예정` | — | `/admin/realms/cicd` |
+| **불리아 해** (풀스택) | **세르바 대륙** (`serva`) | `예정` | — | `/admin/realms/serva` |
+| **랑글리아 해** (데이터·AI) | **메트리카 평원** (`data`) | `운영 중` | `apps/data` (`data.compazplay.com`) | `/admin/realms/data` (6개 영지 숨김·권역 잠금·공지 게이트) |
+| **랑글리아 해** (데이터·AI) | **그라디엔트 고원** (`ml`) | `예정` | — | `/admin/realms/ml` |
+| **랑글리아 해** (데이터·AI) | **오라클 그래프 성채** (`agent`) | `예정` | — | `/admin/realms/agent` |
+
+---
+
+## 3. DB 마이그레이션 기준 (`supabase/migrations/`)
+
+- `001` ~ `006`: 포털 사이트 마스터, 로드맵, 길드 인증, 초기 시드
+- `007_unified_admin_additive.sql`: 통합 관리자 감사 로그·뷰
+- `008_ranking_system_additive.sql`: 개인·길드 랭킹 시스템
+- `009_signup_approval_toggle_additive.sql`: 전역 가입 승인제 토글(`portal_settings`)
+- `010_realm_control_additive.sql`: 전 권역 중앙 통제(`portal_realm_configs`, `portal_realm_class_access`, `portal_realm_units`, `portal_unit_class_rules`, `get_effective_realm_manifest`)
+
+---
+
+## 4. 다음 개발 우선순위 (스토리보드 기준)
+
+1. **근교 답사 완성**: `타불라 서고 (SQL 기초)` 브라우저 SQLite(WASM) 실습 거점 추가 → 도보 입문 6거점 100% 완성
+2. **예정 대륙 순차 개방**: `북극 Git 보관소(git)` · `컨테이너 자유항(docker)` · `그라디엔트 고원(ml)` 중 우선 대륙 착수
+3. **생츄어리 내부 지도**: 아스트롤라베 환성 내부 지도(`마스터 인증실`, `별의 회랑`, `그랜드마스터 전당`) UI 구현

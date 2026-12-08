@@ -1,5 +1,7 @@
 # 컴파즈(CompaZ) 세계관 스토리보드
 
+> **개발 기준점 선언 (SSOT)**: 이 스토리보드와 하위 `storyboard/01~09-*.md` 문서는 `compazplay` 모노레포의 **공식 개발 기준점(Single Source of Truth)**입니다. 모든 기능·권역·UI·관리자 통제 작업은 이 문서를 기준으로 설계·구현하며, 변경 시 함께 갱신합니다. (에이전트 규칙: [storyboard-baseline.md](../../.agents/rules/storyboard-baseline.md))
+>
 > **세계의 이름**: **컴파즈 (CompaZ)**  
 > **세계관 핵심 원칙**: 중세·대항해 아날로그 감성(석조 성채, 등대, 목조 쇄빙선, 황동 나침반, 천문대, 고지도)과 현대 실무 기술(네트워크, 리눅스, SW 공학, 데이터 분석, AI)이 하나의 바다로 이어진 탐험 세계 **컴파즈(CompaZ)**.  
 > **배제 요소**: 미래지향적 SF, 사이버펑크, 네온, 홀로그램, 고대 삼국지 무장 갑옷.  
@@ -78,3 +80,4 @@
 | 6 | [근교 답사](storyboard/06-nearfield.md) | 도보 입문 거점 6곳 |
 | 7 | [캐릭터 레지스트리](storyboard/07-characters.md) | 16인 + 1파트너 · 추가 예정 슬롯 |
 | 8 | [바다 체계](storyboard/08-seas.md) | 비나리아 대양 · 5대 해역 · 프로토콜라 해협 · 신규 대륙 4곳 |
+| 9 | [구현 기준 매트릭스](storyboard/09-implementation-matrix.md) | 전 권역·거점·관리자 통제 구현 상태 · DB 기준 · 다음 개발 우선순위 |
