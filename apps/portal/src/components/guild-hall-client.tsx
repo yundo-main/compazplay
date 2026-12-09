@@ -673,7 +673,7 @@ export function GuildHallClient({
                       <Link
                         href={guild.planetHref}
                         className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1b1610] px-2.5 py-2 text-xs font-semibold text-[#e6d5bc] transition hover:border-[#f0c97a] hover:text-[#fff3d2]"
-                        title={`${guild.planetName} 행성 지구본으로 이동`}
+                        title={`${guild.planetName} 행성 지도로 이동`}
                       >
                         <Globe2 className="h-3.5 w-3.5 text-[#f0c97a]" />
                         <span>행성</span>

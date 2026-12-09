@@ -1435,7 +1435,7 @@ export function StarSeaMap({
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#48a894]/60 bg-[#14322d] px-4 py-2 text-xs font-bold text-[#a7f2df] transition hover:border-[#7ee3ca] hover:bg-[#1b433c]"
               >
                 <Globe2 className="h-4 w-4" />
-                <span>행성 지구본 열기</span>
+                <span>행성 지도 열기</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
               <button

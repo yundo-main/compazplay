@@ -155,7 +155,7 @@ const SHELTER_VS_LANGLIA_ROWS = [
   {
     category: "지도 표시",
     shelter: "지구본 궤도를 도는 달",
-    langlia: "별도 행성 지구본",
+    langlia: "별도 행성 지도",
   },
 ] as const;
 
@@ -380,7 +380,7 @@ export function LangliaPlanetClient({
                   ASTROLABE WARP GATE OBSERVATORY
                 </p>
                 <h2 className="font-display text-lg font-bold text-[#f5efe3]">
-                  랑글리아 별도 행성 지구본
+                  랑글리아 별도 행성 지도
                 </h2>
               </div>
 
@@ -416,7 +416,7 @@ export function LangliaPlanetClient({
               <svg
                 viewBox="0 0 560 540"
                 role="img"
-                aria-label="고대 석조 워프게이트 고리에 둘러싸인 랑글리아 행성 지구본. 그라디엔트 고원과 오라클 그래프 성채를 선택할 수 있습니다."
+                aria-label="고대 석조 워프게이트 고리에 둘러싸인 랑글리아 행성 지도. 그라디엔트 고원과 오라클 그래프 성채를 선택할 수 있습니다."
                 className="h-auto w-full max-w-[520px] select-none"
               >
                 <defs>

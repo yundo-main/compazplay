@@ -913,7 +913,7 @@ export function PlanetGlobeClient({
               <svg
                 viewBox="0 0 520 520"
                 role="img"
-                aria-label={`${spec.name} 인터랙티브 행성 지구본. 소속 대륙을 클릭해 선택할 수 있습니다.`}
+                aria-label={`${spec.name} 인터랙티브 행성 지도. 소속 대륙을 클릭해 선택할 수 있습니다.`}
                 className="h-auto w-full max-w-[470px] select-none"
               >
                 <defs>
