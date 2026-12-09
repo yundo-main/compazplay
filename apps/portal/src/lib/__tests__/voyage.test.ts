@@ -101,3 +101,50 @@ test("EARTH_POLAR_BASES links North Pole Git (/git) and South Pole Ping9 (ping9.
   assert.equal(south?.href, "https://ping9.compazplay.com");
   assert.equal(south?.external, true);
 });
+
+test("VOYAGE_PLANET_TARGETS defines all 6 planet mascots with standardized transparent PNG paths and storyboard greetings", () => {
+  const expectedMascots: Record<
+    VoyagePlanetKey,
+    { id: string; name: string; image: string }
+  > = {
+    secura: {
+      id: "shelby",
+      name: "쉘비",
+      image: "/images/mascots/mascot-shelby.png",
+    },
+    hexaris: {
+      id: "hexy",
+      name: "헥시",
+      image: "/images/mascots/mascot-hexy.png",
+    },
+    asciia: {
+      id: "styley",
+      name: "스타일리",
+      image: "/images/mascots/mascot-styley.png",
+    },
+    boolia: {
+      id: "stacky",
+      name: "스태키",
+      image: "/images/mascots/mascot-stacky.png",
+    },
+    logica: {
+      id: "query",
+      name: "쿼리",
+      image: "/images/mascots/mascot-query.png",
+    },
+    langlia: {
+      id: "llama",
+      name: "라마",
+      image: "/images/mascots/mascot-llama.png",
+    },
+  };
+
+  for (const target of VOYAGE_PLANET_TARGETS) {
+    const expected = expectedMascots[target.key];
+    assert.equal(target.mascot.id, expected.id);
+    assert.equal(target.mascot.name, expected.name);
+    assert.equal(target.mascot.image, expected.image);
+    assert.ok(target.mascot.species.length > 0);
+    assert.ok(target.mascot.greeting.length > 10);
+  }
+});

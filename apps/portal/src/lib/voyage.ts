@@ -13,6 +13,14 @@ export interface ConstellationStar {
   readonly y: number;
 }
 
+export interface VoyagePlanetMascot {
+  readonly id: string;
+  readonly name: string;
+  readonly species: string;
+  readonly greeting: string;
+  readonly image: string;
+}
+
 export interface VoyagePlanetTarget {
   readonly key: VoyagePlanetKey;
   readonly planetName: string;
@@ -27,6 +35,7 @@ export interface VoyagePlanetTarget {
   readonly angleDeg: number;
   readonly accentColor: string;
   readonly stars: readonly ConstellationStar[];
+  readonly mascot: VoyagePlanetMascot;
 }
 
 export const VOYAGE_PLANET_TARGETS: readonly VoyagePlanetTarget[] = [
@@ -51,6 +60,13 @@ export const VOYAGE_PLANET_TARGETS: readonly VoyagePlanetTarget[] = [
       { x: 52, y: 64 },
       { x: 74, y: 68 },
     ],
+    mascot: {
+      id: "shelby",
+      name: "쉘비",
+      species: "꼬마 거북이",
+      greeting: "천천히 가도 괜찮아요. 문단속은 꼼꼼하게!",
+      image: "/images/mascots/mascot-shelby.png",
+    },
   },
   {
     key: "hexaris",
@@ -79,6 +95,13 @@ export const VOYAGE_PLANET_TARGETS: readonly VoyagePlanetTarget[] = [
       { x: 28, y: 60 },
       { x: 28, y: 34 },
     ],
+    mascot: {
+      id: "hexy",
+      name: "헥시",
+      species: "꼬마 꿀벌",
+      greeting: "한 칸씩 쌓으면 튼튼한 벌집이 돼요. 윙윙!",
+      image: "/images/mascots/mascot-hexy.png",
+    },
   },
   {
     key: "asciia",
@@ -101,6 +124,13 @@ export const VOYAGE_PLANET_TARGETS: readonly VoyagePlanetTarget[] = [
       { x: 68, y: 50 },
       { x: 74, y: 70 },
     ],
+    mascot: {
+      id: "styley",
+      name: "스타일리",
+      species: "꼬마 카멜레온",
+      greeting: "색 하나만 바꿔도 화면이 확 달라져요!",
+      image: "/images/mascots/mascot-styley.png",
+    },
   },
   {
     key: "boolia",
@@ -122,6 +152,13 @@ export const VOYAGE_PLANET_TARGETS: readonly VoyagePlanetTarget[] = [
       { x: 70, y: 42 },
       { x: 50, y: 68 },
     ],
+    mascot: {
+      id: "stacky",
+      name: "스태키",
+      species: "꼬마 비버",
+      greeting: "아래부터 차곡차곡! 통나무 하나도 허투루 안 쌓아요.",
+      image: "/images/mascots/mascot-stacky.png",
+    },
   },
   {
     key: "logica",
@@ -144,6 +181,13 @@ export const VOYAGE_PLANET_TARGETS: readonly VoyagePlanetTarget[] = [
       { x: 76, y: 24 },
       { x: 62, y: 64 },
     ],
+    mascot: {
+      id: "query",
+      name: "쿼리",
+      species: "꼬마 다람쥐",
+      greeting: "모아 둔 도토리, 딱 필요한 것만 쏙 꺼내 올게요!",
+      image: "/images/mascots/mascot-query.png",
+    },
   },
   {
     key: "langlia",
@@ -166,6 +210,13 @@ export const VOYAGE_PLANET_TARGETS: readonly VoyagePlanetTarget[] = [
       { x: 72, y: 44 },
       { x: 50, y: 74 },
     ],
+    mascot: {
+      id: "llama",
+      name: "라마",
+      species: "꼬마 라마",
+      greeting: "짐은 가볍게, 토큰은 알뜰하게! 라마가 날라 줄게요.",
+      image: "/images/mascots/mascot-llama.png",
+    },
   },
 ] as const;
 

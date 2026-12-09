@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
 import type { StarSeaPlanetKey } from "@/components/star-sea-map";
+import { getVoyageTarget } from "@/lib/voyage";
 
 interface PlanetContinentDetail {
   key: string;
@@ -639,6 +640,7 @@ export function PlanetGlobeClient({
   supabaseConfigured,
 }: PlanetGlobeClientProps) {
   const spec = PLANET_OBSERVATORY_SPECS[planetKey];
+  const planetMascot = getVoyageTarget(planetKey)?.mascot ?? null;
   const [selectedContinentKey, setSelectedContinentKey] = useState<string>(
     spec.continents[0].key
   );
@@ -1176,6 +1178,44 @@ export function PlanetGlobeClient({
                 </span>
               </div>
             </div>
+
+            {/* Planet Mascot · Rekcah Welcoming Partner Card */}
+            {planetMascot && (
+              <div className="rounded-2xl border border-[#d4a657]/40 bg-gradient-to-br from-[#132227]/95 via-[#161918]/95 to-[#1a140e]/95 p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
+                <div className="flex items-center gap-3.5">
+                  <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-xl border border-[#d4a657]/35 bg-[#121c21]/90 p-1.5">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-2 rounded-full blur-md"
+                      style={{ backgroundColor: spec.palette.accentSoft }}
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={planetMascot.image}
+                      alt={`${spec.name} 마스코트 ${planetMascot.name}`}
+                      className="relative z-10 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/45 bg-[#261d13] px-2 py-0.5 font-mono text-[10px] font-bold text-[#f0c97a]">
+                        <Sparkles className="h-3 w-3" />
+                        행성 마스코트 · 리카호 마중 파트너
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 font-display text-base font-bold text-[#f5efe3]">
+                      {planetMascot.name}{" "}
+                      <span className="text-xs font-normal text-[#c9b48c]">
+                        · {planetMascot.species}
+                      </span>
+                    </h3>
+                    <blockquote className="mt-1.5 rounded-lg border-l-2 border-[#d4a657] bg-[#14100c]/85 px-2.5 py-1.5 text-xs leading-relaxed text-[#e6dac3]">
+                      “{planetMascot.greeting}”
+                    </blockquote>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Selected Continent Detail Card */}
             <div className="flex flex-1 flex-col rounded-2xl border border-[#d4a657]/40 bg-[#16130f]/95 p-5 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">

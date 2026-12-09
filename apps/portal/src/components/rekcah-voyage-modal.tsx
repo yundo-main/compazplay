@@ -141,77 +141,64 @@ function VoyageSceneVisual({
 
   if (sceneId === "boarding") {
     return (
-      <div className="relative flex h-[210px] sm:h-[235px] w-full items-center justify-center overflow-hidden rounded-xl border border-[#d4a657]/35 bg-gradient-to-b from-[#0d1c24] via-[#142b36] to-[#1d150e]">
-        <svg
-          viewBox="0 0 420 200"
-          className="h-full w-full max-w-[420px]"
-          role="img"
-          aria-label="리카호 갑판에 승선하는 핑구와 풀리"
-        >
-          {/* Night sky & gentle waves */}
-          <path
-            d="M 0 156 Q 60 148 120 156 T 240 156 T 360 156 T 420 156 L 420 200 L 0 200 Z"
-            fill="#102930"
-          />
-          {/* Wooden ship hull of Rekcah */}
-          <path
-            d="M 76 132 L 344 132 L 320 166 L 100 166 Z"
-            fill="#4d321c"
-            stroke="#d4a657"
-            strokeWidth="2"
-          />
-          <line x1="94" y1="146" x2="326" y2="146" stroke="#c99a4a" strokeWidth="1.2" opacity="0.6" />
-          {/* Mast & Furled Sail */}
-          <rect x="206" y="34" width="7" height="98" fill="#6b4626" />
-          <line x1="150" y1="62" x2="270" y2="62" stroke="#8b5e24" strokeWidth="4" strokeLinecap="round" />
-          <path
-            d="M 156 62 Q 210 74 264 62 Q 210 82 156 62 Z"
-            fill="#efe3c8"
-            stroke="#c2ae8c"
-            strokeWidth="1.2"
-          />
-          {/* Pingu (South Pole Emperor Penguin) hopping aboard */}
-          <g transform="translate(132, 92)">
-            <ellipse cx="18" cy="24" rx="13" ry="17" fill="#1d2a33" stroke="#7ee3ca" strokeWidth="1.5" />
-            <ellipse cx="18" cy="26" rx="8" ry="12" fill="#f5efe3" />
-            <circle cx="14" cy="15" r="1.6" fill="#f5efe3" />
-            <circle cx="22" cy="15" r="1.6" fill="#f5efe3" />
-            <polygon points="18,17 22,20 18,22 14,20" fill="#e29d47" />
-            {/* Ice blue scarf */}
-            <path d="M 8 22 Q 18 26 28 22" stroke="#7ee3ca" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-            <text x="18" y="-6" textAnchor="middle" fill="#7ee3ca" fontSize="10" fontWeight="700">
-              핑구 (남극)
-            </text>
-          </g>
-          {/* Pully (North Pole Polar Bear) pulling ice sled */}
-          <g transform="translate(248, 88)">
-            {/* Mini Ice Sled */}
-            <path d="M 28 38 L 62 38 L 66 32" stroke="#a6d8e8" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-            <rect x="34" y="25" width="22" height="11" rx="2" fill="#8b5e24" stroke="#f0c97a" strokeWidth="1" />
-            {/* Polar bear */}
-            <circle cx="12" cy="14" r="4" fill="#f5efe3" />
-            <circle cx="24" cy="14" r="4" fill="#f5efe3" />
-            <ellipse cx="18" cy="28" rx="14" ry="15" fill="#f5efe3" stroke="#d4a657" strokeWidth="1.4" />
-            <circle cx="14" cy="22" r="1.5" fill="#231911" />
-            <circle cx="22" cy="22" r="1.5" fill="#231911" />
-            <ellipse cx="18" cy="25" rx="2.5" ry="1.8" fill="#231911" />
-            {/* Terracotta scarf */}
-            <path d="M 8 29 Q 18 33 28 29" stroke="#d96b59" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-            <text x="26" y="-2" textAnchor="middle" fill="#f0c97a" fontSize="10" fontWeight="700">
-              풀리 (북극)
-            </text>
-          </g>
-          <text
-            x="210"
-            y="186"
-            textAnchor="middle"
-            fill="#e6dac3"
-            fontSize="11"
-            fontWeight="700"
-          >
-            리카호 (REKCAH) · 극지 동료 승선 완료
-          </text>
-        </svg>
+      <div className="relative flex min-h-[215px] sm:min-h-[235px] w-full flex-col items-center justify-between overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-b from-[#0d1c24] via-[#132833] to-[#1c140d] px-4 py-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 28% 48%, rgba(126,227,202,0.14), transparent 44%), radial-gradient(circle at 72% 48%, rgba(240,201,122,0.16), transparent 44%)",
+          }}
+        />
+        <div className="relative z-10 grid w-full max-w-lg grid-cols-2 gap-3 sm:gap-5">
+          {/* Pingu (South Pole Emperor Penguin) */}
+          <div className="flex flex-col items-center rounded-xl border border-[#7ee3ca]/40 bg-[#0e2027]/80 px-3 py-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+            <div className="relative flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-2 rounded-full bg-[#7ee3ca]/15 blur-md"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/mascots/mascot-pingu.png"
+                alt="남극 Ping9 기지 마스코트 핑구"
+                className="relative z-10 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
+              />
+            </div>
+            <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#7ee3ca]/45 bg-[#12332f]/80 px-2 py-0.5 font-mono text-[10px] font-bold text-[#7ee3ca]">
+              남극 Ping9 기지
+            </div>
+            <div className="mt-1 font-display text-sm font-bold text-[#f5efe3]">
+              핑구 <span className="text-[11px] font-normal text-[#c9b48c]">· 꼬마 황제펭귄</span>
+            </div>
+          </div>
+
+          {/* Pully (North Pole Polar Bear) */}
+          <div className="flex flex-col items-center rounded-xl border border-[#d4a657]/45 bg-[#1c1610]/80 px-3 py-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+            <div className="relative flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-2 rounded-full bg-[#f0c97a]/15 blur-md"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/mascots/mascot-pully.png"
+                alt="북극 Git 보관소 마스코트 풀리"
+                className="relative z-10 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
+              />
+            </div>
+            <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#d4a657]/50 bg-[#2b1f12]/85 px-2 py-0.5 font-mono text-[10px] font-bold text-[#f0c97a]">
+              북극 Git 보관소
+            </div>
+            <div className="mt-1 font-display text-sm font-bold text-[#f5efe3]">
+              풀리 <span className="text-[11px] font-normal text-[#c9b48c]">· 꼬마 북극곰</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-3 rounded-full border border-[#d4a657]/35 bg-[#14100c]/85 px-3 py-1 font-mono text-[10.5px] font-bold tracking-wide text-[#f0c97a]">
+          리카호 (REKCAH) 갑판 · 남극 핑구 &amp; 북극 풀리 승선 완료
+        </div>
       </div>
     );
   }
@@ -569,6 +556,35 @@ function VoyageSceneVisual({
       <blockquote className="mt-3 rounded-lg border-l-4 border-[#f0c97a] bg-[#120d09]/80 px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed text-[#f5efe3]">
         “{selectedPlanet.welcomeQuote}”
       </blockquote>
+
+      {/* Planet Mascot Welcoming Partner Card */}
+      <div className="mt-3 flex items-center gap-3.5 rounded-xl border border-[#d4a657]/40 bg-[#14100c]/88 p-3 shadow-[0_8px_20px_rgba(0,0,0,0.35)]">
+        <div className="relative flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl border border-[#d4a657]/35 bg-gradient-to-b from-[#16272f] to-[#1a130d] p-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={selectedPlanet.mascot.image}
+            alt={`${selectedPlanet.planetName} 마스코트 ${selectedPlanet.mascot.name}`}
+            className="h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]"
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/45 bg-[#2a1f13] px-2 py-0.5 font-mono text-[10px] font-bold text-[#f0c97a]">
+              <Sparkles className="h-2.5 w-2.5" />
+              리카호 마중 파트너
+            </span>
+            <span className="font-display text-sm font-bold text-[#f5efe3]">
+              {selectedPlanet.mascot.name}
+            </span>
+            <span className="text-[11px] text-[#cbbba4]">
+              · {selectedPlanet.mascot.species}
+            </span>
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-[#dffaf3]">
+            “{selectedPlanet.mascot.greeting}”
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

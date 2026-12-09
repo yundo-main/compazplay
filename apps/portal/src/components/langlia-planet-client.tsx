@@ -20,6 +20,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
+import { getVoyageTarget } from "@/lib/voyage";
 
 export type LangliaContinentKey = "ml" | "agent";
 
@@ -182,6 +183,7 @@ export function LangliaPlanetClient({
   isAuthenticated,
   supabaseConfigured,
 }: LangliaPlanetClientProps) {
+  const langliaMascot = getVoyageTarget("langlia")?.mascot ?? null;
   const [selectedKey, setSelectedKey] = useState<LangliaContinentKey>("ml");
   const [constellationAligned, setConstellationAligned] = useState<boolean>(true);
   const [manualDialOffset, setManualDialOffset] = useState<number>(0);
@@ -978,6 +980,43 @@ export function LangliaPlanetClient({
                 </blockquote>
               </div>
             </article>
+
+            {/* Planet Mascot · Rekcah Welcoming Partner Card (Llama) */}
+            {langliaMascot && (
+              <div className="rounded-2xl border border-[#d4a657]/40 bg-gradient-to-br from-[#132423]/95 via-[#171614]/95 to-[#1a140e]/95 p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
+                <div className="flex items-center gap-3.5">
+                  <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-xl border border-[#d4a657]/35 bg-[#121f1f]/90 p-1.5">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-2 rounded-full bg-[#d4a657]/18 blur-md"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={langliaMascot.image}
+                      alt={`랑글리아 행성 마스코트 ${langliaMascot.name}`}
+                      className="relative z-10 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/45 bg-[#261d13] px-2 py-0.5 font-mono text-[10px] font-bold text-[#f0c97a]">
+                        <Sparkles className="h-3 w-3" />
+                        행성 마스코트 · 리카호 마중 파트너
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 font-display text-base font-bold text-[#f5efe3]">
+                      {langliaMascot.name}{" "}
+                      <span className="text-xs font-normal text-[#c9b48c]">
+                        · {langliaMascot.species}
+                      </span>
+                    </h3>
+                    <blockquote className="mt-1.5 rounded-lg border-l-2 border-[#48a894] bg-[#120e0a]/85 px-2.5 py-1.5 text-xs leading-relaxed text-[#dffaf3]">
+                      “{langliaMascot.greeting}”
+                    </blockquote>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
