@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import {
   Anchor,
   ArrowUpRight,
@@ -16,6 +16,12 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import {
+  computeRekcahCrew,
+  fetchRekcahCrewState,
+  loadLocalRekcahCrewState,
+  type RekcahCrewSummary,
+} from "@/lib/voyage";
 
 export type StarSeaPlanetKey =
   | "secura"
@@ -424,6 +430,20 @@ export function StarSeaMap({
     selectedPlanetKey ?? "earth"
   );
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [crew, setCrew] = useState<RekcahCrewSummary>(() =>
+    computeRekcahCrew({ earthCompleted: false, masteredGuildKeys: [] })
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    setCrew(loadLocalRekcahCrewState());
+    void fetchRekcahCrewState().then((nextCrew) => {
+      if (!cancelled) setCrew(nextCrew);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const activeKey = selectedPlanetKey ?? internalSelected;
   const activePlanet =
@@ -518,6 +538,36 @@ export function StarSeaMap({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <button
+            type="button"
+            onClick={() => handleVoyageClick(activePlanet?.key)}
+            title="리카호 갑판 선원 확인 및 별바다 출항"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#c9a252]/65 bg-[#1b150e]/95 px-2.5 py-1 font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#2a2013] cursor-pointer"
+          >
+            <Sailboat className="h-3 w-3 text-[#7ee3ca]" />
+            <span className="font-mono tabular-nums">
+              리카호 선원 ({crew.boardedCount}/{crew.totalCount})
+            </span>
+            {crew.boardedCrew.length > 0 && (
+              <span className="flex items-center -space-x-1.5 pl-0.5">
+                {crew.boardedCrew.slice(0, 5).map((member) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={member.id}
+                    src={member.image}
+                    alt={member.name}
+                    title={`${member.name} 승선 완료`}
+                    className="h-4 w-4 rounded-full border border-[#f0c97a] bg-[#121c21] object-contain"
+                  />
+                ))}
+                {crew.boardedCrew.length > 5 && (
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-[#c9a252]/60 bg-[#261c11] px-1 font-mono text-[8.5px] font-bold text-[#f0c97a]">
+                    +{crew.boardedCrew.length - 5}
+                  </span>
+                )}
+              </span>
+            )}
+          </button>
           <button
             type="button"
             onClick={() => handleSelect("earth")}

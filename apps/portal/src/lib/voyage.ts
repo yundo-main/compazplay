@@ -354,3 +354,282 @@ export function markFirstVoyageDone(): void {
     // ignore storage errors
   }
 }
+
+export type RekcahCrewId =
+  | "pingu"
+  | "pully"
+  | "shelby"
+  | "hexy"
+  | "styley"
+  | "stacky"
+  | "query"
+  | "llama";
+
+export type RekcahGuildUnlockKey =
+  | "security"
+  | "infra"
+  | "frontend"
+  | "fullstack"
+  | "data"
+  | "ai";
+
+export type RekcahUnlockSource = "earth" | RekcahGuildUnlockKey;
+
+export interface RekcahCrewMember {
+  readonly id: RekcahCrewId;
+  readonly name: string;
+  readonly species: string;
+  readonly planetKey: "earth" | VoyagePlanetKey;
+  readonly planetName: string;
+  readonly unlockSource: RekcahUnlockSource;
+  readonly image: string;
+  readonly boardingLine: string;
+}
+
+export interface RekcahCrewMemberStatus extends RekcahCrewMember {
+  readonly boarded: boolean;
+}
+
+export interface RekcahCrewSummary {
+  readonly roster: readonly RekcahCrewMemberStatus[];
+  readonly boardedCrew: readonly RekcahCrewMemberStatus[];
+  readonly waitingCrew: readonly RekcahCrewMemberStatus[];
+  readonly boardedCount: number;
+  readonly totalCount: number;
+  readonly isFullCrew: boolean;
+}
+
+export const REKCAH_CREW_ROSTER: readonly RekcahCrewMember[] = [
+  {
+    id: "pingu",
+    name: "핑구",
+    species: "꼬마 황제펭귄",
+    planetKey: "earth",
+    planetName: "지구 · 남극 Ping9 기지",
+    unlockSource: "earth",
+    image: "/images/mascots/mascot-pingu.png",
+    boardingLine: "삐약! 저도 리카호에 탈래요! 별바다 끝까지 함께 가요!",
+  },
+  {
+    id: "pully",
+    name: "풀리",
+    species: "꼬마 북극곰",
+    planetKey: "earth",
+    planetName: "지구 · 북극 Git 보관소",
+    unlockSource: "earth",
+    image: "/images/mascots/mascot-pully.png",
+    boardingLine: "영차! 얼음 썰매에 항해일지 싣고 갑판에 올라탔어요!",
+  },
+  {
+    id: "shelby",
+    name: "쉘비",
+    species: "꼬마 거북이",
+    planetKey: "secura",
+    planetName: "시큐라 행성",
+    unlockSource: "security",
+    image: "/images/mascots/mascot-shelby.png",
+    boardingLine: "시큐라의 문단속은 완벽해요! 이제 리카호 갑판 경비도 저에게 맡겨요!",
+  },
+  {
+    id: "hexy",
+    name: "헥시",
+    species: "꼬마 꿀벌",
+    planetKey: "hexaris",
+    planetName: "헥사리스 행성",
+    unlockSource: "infra",
+    image: "/images/mascots/mascot-hexy.png",
+    boardingLine: "윙윙! 리카호 돛과 톱니도 육각 벌집처럼 튼튼하게 정비할게요!",
+  },
+  {
+    id: "styley",
+    name: "스타일리",
+    species: "꼬마 카멜레온",
+    planetKey: "asciia",
+    planetName: "아스키아 행성",
+    unlockSource: "frontend",
+    image: "/images/mascots/mascot-styley.png",
+    boardingLine: "아스키아 마스터 축하해요! 리카호 돛에 별빛 색깔을 입혀 볼게요!",
+  },
+  {
+    id: "stacky",
+    name: "스태키",
+    species: "꼬마 비버",
+    planetKey: "boolia",
+    planetName: "불리아 행성",
+    unlockSource: "fullstack",
+    image: "/images/mascots/mascot-stacky.png",
+    boardingLine: "처음부터 끝까지 척척! 리카호 선체 보수는 스태키가 책임질게요!",
+  },
+  {
+    id: "query",
+    name: "쿼리",
+    species: "꼬마 다람쥐",
+    planetKey: "logica",
+    planetName: "로지카 행성",
+    unlockSource: "data",
+    image: "/images/mascots/mascot-query.png",
+    boardingLine: "도토리처럼 꼼꼼히 기록한 성해 지도, 리카호 항해에 꺼내 쓸게요!",
+  },
+  {
+    id: "llama",
+    name: "라마",
+    species: "꼬마 라마",
+    planetKey: "langlia",
+    planetName: "랑글리아 행성",
+    unlockSource: "ai",
+    image: "/images/mascots/mascot-llama.png",
+    boardingLine: "짐은 가볍게, 항로는 똑똑하게! 이제 리카호와 함께 별바다를 누벼요!",
+  },
+] as const;
+
+const VALID_GUILD_UNLOCK_KEYS = new Set<string>([
+  "security",
+  "infra",
+  "frontend",
+  "fullstack",
+  "data",
+  "ai",
+]);
+
+const GUILD_HALL_STORAGE_KEY = "compazplay-guild-hall-v1";
+const NEARFIELD_STORAGE_KEY = "compazplay-nearfield-v1";
+const NEARFIELD_SPOT_IDS = [
+  "plaza",
+  "beacon-hill",
+  "workshop",
+  "harbor",
+  "pythonia",
+  "tabula",
+] as const;
+
+export function getCrewMemberByPlanetKey(
+  planetKey: string | null | undefined,
+): RekcahCrewMember | null {
+  if (!planetKey) return null;
+  return (
+    REKCAH_CREW_ROSTER.find((member) => member.planetKey === planetKey) ?? null
+  );
+}
+
+export function getCrewMemberByGuildKey(
+  guildKey: string | null | undefined,
+): RekcahCrewMember | null {
+  if (!guildKey) return null;
+  return (
+    REKCAH_CREW_ROSTER.find((member) => member.unlockSource === guildKey) ??
+    null
+  );
+}
+
+export function computeRekcahCrew(input: {
+  readonly earthCompleted: boolean;
+  readonly masteredGuildKeys: readonly string[];
+}): RekcahCrewSummary {
+  const masteredSet = new Set(input.masteredGuildKeys);
+  const roster: RekcahCrewMemberStatus[] = REKCAH_CREW_ROSTER.map((member) => ({
+    ...member,
+    boarded:
+      member.unlockSource === "earth"
+        ? Boolean(input.earthCompleted)
+        : masteredSet.has(member.unlockSource),
+  }));
+  const boardedCrew = roster.filter((member) => member.boarded);
+  const waitingCrew = roster.filter((member) => !member.boarded);
+  const totalCount = REKCAH_CREW_ROSTER.length;
+  const boardedCount = boardedCrew.length;
+
+  return {
+    roster,
+    boardedCrew,
+    waitingCrew,
+    boardedCount,
+    totalCount,
+    isFullCrew: boardedCount === totalCount,
+  };
+}
+
+export function extractMasteredGuildKeys(
+  state:
+    | {
+        readonly memberships?: Partial<
+          Record<string, { readonly rank?: string } | undefined>
+        >;
+      }
+    | null
+    | undefined,
+): RekcahGuildUnlockKey[] {
+  if (!state?.memberships) return [];
+  const result: RekcahGuildUnlockKey[] = [];
+  for (const [key, record] of Object.entries(state.memberships)) {
+    if (record?.rank === "artisan" && VALID_GUILD_UNLOCK_KEYS.has(key)) {
+      result.push(key as RekcahGuildUnlockKey);
+    }
+  }
+  return result;
+}
+
+export function loadLocalMasteredGuildKeys(): RekcahGuildUnlockKey[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(GUILD_HALL_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as {
+      memberships?: Partial<Record<string, { rank?: string } | undefined>>;
+    };
+    return extractMasteredGuildKeys(parsed);
+  } catch {
+    return [];
+  }
+}
+
+export function loadLocalEarthCompleted(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const guildRaw = window.localStorage.getItem(GUILD_HALL_STORAGE_KEY);
+    if (guildRaw) {
+      const parsed = JSON.parse(guildRaw) as { earthCertEarned?: unknown };
+      if (parsed.earthCertEarned === true) return true;
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  try {
+    const nearfieldRaw = window.localStorage.getItem(NEARFIELD_STORAGE_KEY);
+    if (nearfieldRaw) {
+      const parsed = JSON.parse(nearfieldRaw) as { completedSpots?: unknown };
+      const spots = Array.isArray(parsed.completedSpots)
+        ? parsed.completedSpots.filter((v): v is string => typeof v === "string")
+        : [];
+      if (NEARFIELD_SPOT_IDS.every((id) => spots.includes(id))) {
+        return true;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  return false;
+}
+
+export function loadLocalRekcahCrewState(): RekcahCrewSummary {
+  return computeRekcahCrew({
+    earthCompleted: loadLocalEarthCompleted(),
+    masteredGuildKeys: loadLocalMasteredGuildKeys(),
+  });
+}
+
+export async function fetchRekcahCrewState(): Promise<RekcahCrewSummary> {
+  const local = loadLocalRekcahCrewState();
+  if (typeof window === "undefined") return local;
+  try {
+    const { fetchMyGuildHallState } = await import("./guild-hall");
+    const guildState = await fetchMyGuildHallState();
+    return computeRekcahCrew({
+      earthCompleted: guildState.earthCertEarned || loadLocalEarthCompleted(),
+      masteredGuildKeys: extractMasteredGuildKeys(guildState),
+    });
+  } catch {
+    return local;
+  }
+}

@@ -1,24 +1,33 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   Anchor,
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
+  Award,
+  CheckCircle2,
   Compass,
   FastForward,
+  Lock,
   RotateCcw,
   Ship,
   Sparkles,
   X,
 } from "lucide-react";
 import {
+  computeRekcahCrew,
+  fetchRekcahCrewState,
   getVoyageScenes,
   getVoyageTarget,
   loadFirstVoyageDone,
+  loadLocalRekcahCrewState,
   markFirstVoyageDone,
   VOYAGE_PLANET_TARGETS,
+  type RekcahCrewMemberStatus,
+  type RekcahCrewSummary,
   type VoyagePlanetKey,
   type VoyagePlanetTarget,
   type VoyageSceneId,
@@ -31,521 +40,589 @@ export interface RekcahVoyageModalProps {
   forceFullIntro?: boolean;
 }
 
+const VOYAGE_BACKGROUNDS = {
+  dawnPier: "/images/voyage/voyage-dawn-pier.jpg",
+  starSeaAtlas: "/images/star-sea-atlas-bg.jpg",
+  warpGate: "/images/voyage/voyage-warp-gate.jpg",
+  harborArrival: "/images/voyage/voyage-harbor-arrival.jpg",
+} as const;
+
+const CORNER_BRACKET_POSITIONS = [
+  "top-1.5 left-1.5 sm:top-2.5 sm:left-2.5",
+  "top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 -scale-x-100",
+  "bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 -scale-y-100",
+  "bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 -scale-x-100 -scale-y-100",
+] as const;
+
+function VoyageStageFrame({
+  backgroundSrc,
+  sceneKey,
+  heightClass = "h-[260px] sm:h-[310px]",
+  children,
+}: {
+  backgroundSrc: string;
+  sceneKey: string;
+  heightClass?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={`relative w-full overflow-hidden rounded-xl border border-[#d4a657]/55 bg-[#0d1b24] shadow-[0_14px_36px_rgba(0,0,0,0.58)] ${heightClass}`}
+    >
+      {/* Painterly 16:9 Cinematic Background with Ken Burns */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        key={`${sceneKey}-${backgroundSrc}`}
+        src={backgroundSrc}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="voyage-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover select-none"
+      />
+
+      {/* Dark Espresso Gradient Scrim for High Contrast Readability */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17100a]/88 via-[#17100a]/30 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#17100a]/60 via-transparent to-transparent"
+      />
+
+      {/* Antique 1px Inner Brass Hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-2 sm:inset-2.5 z-10 rounded-lg border border-[#c9a252]/38 shadow-[inset_0_0_24px_rgba(13,27,36,0.45)]"
+      />
+
+      {/* Four Ornate Antique Brass Corner Brackets (Unified with 2D Star Sea Atlas) */}
+      {CORNER_BRACKET_POSITIONS.map((posClass, idx) => (
+        <svg
+          key={idx}
+          aria-hidden="true"
+          viewBox="0 0 36 36"
+          className={`pointer-events-none absolute z-20 h-6 w-6 sm:h-7 sm:w-7 ${posClass}`}
+        >
+          <path
+            d="M 2 30 L 2 4 C 2 2.9 2.9 2 4 2 L 30 2"
+            fill="none"
+            stroke="#c9a252"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 6 22 L 6 6 L 22 6"
+            fill="none"
+            stroke="#f4ebd9"
+            strokeOpacity="0.65"
+            strokeWidth="1"
+          />
+          <circle
+            cx="6.5"
+            cy="6.5"
+            r="2.2"
+            fill="#c9a252"
+            stroke="#122633"
+            strokeWidth="0.8"
+          />
+        </svg>
+      ))}
+
+      {/* Foreground Scene Content */}
+      <div className="relative z-10 flex h-full w-full flex-col justify-between p-4 sm:p-5">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function RekcahDeckCrewLayer({
+  crew,
+  variant = "deck",
+}: {
+  crew: RekcahCrewSummary;
+  variant?: "boarding" | "deck" | "warp";
+}) {
+  // Ensure Pingu & Pully stand on deck during boarding/voyage even in guest preview
+  const effectiveBoarded: readonly RekcahCrewMemberStatus[] =
+    crew.boardedCrew.length > 0
+      ? crew.boardedCrew
+      : crew.roster.filter((m) => m.unlockSource === "earth");
+
+  const effectiveBoardedIds = new Set(effectiveBoarded.map((m) => m.id));
+  const waitingSlots = crew.roster.filter(
+    (m) => !effectiveBoardedIds.has(m.id),
+  );
+
+  const isDense = effectiveBoarded.length >= 6;
+  const imgSizeClass =
+    variant === "boarding"
+      ? isDense
+        ? "h-16 w-16 sm:h-20 sm:w-20"
+        : "h-20 w-20 sm:h-24 sm:w-24"
+      : isDense
+        ? "h-14 w-14 sm:h-18 sm:w-18"
+        : "h-16 w-16 sm:h-22 sm:w-22";
+
+  return (
+    <div className="flex w-full flex-col items-center gap-2">
+      {/* Full Fleet 8/8 Brass Emblem */}
+      {crew.isFullCrew && (
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#f0c97a]/80 bg-[#1e150c]/90 px-3 py-0.5 font-mono text-[10.5px] font-bold tracking-wide text-[#f0c97a] shadow-[0_0_18px_rgba(240,201,122,0.35)]">
+          <Award className="h-3.5 w-3.5 text-[#f0c97a]" />
+          <span>완전 선단 · 8/8 동행</span>
+        </div>
+      )}
+
+      {/* Living Wooden Deck Crew Row */}
+      <div
+        className="flex w-full items-end justify-center gap-1.5 sm:gap-2.5 overflow-x-auto px-2 pb-0.5"
+        aria-label={`리카호 갑판 승선 동물 ${crew.boardedCount}/${crew.totalCount}`}
+      >
+        {/* Boarded Mascots with Gentle Wave-Bobbing Motion */}
+        {effectiveBoarded.map((member, idx) => (
+          <div
+            key={member.id}
+            style={{ animationDelay: `${idx * 180}ms` }}
+            title={`${member.name} (${member.planetName}) · 승선 중`}
+            className="voyage-deck-bob flex shrink-0 flex-col items-center"
+          >
+            <div className={`relative flex items-end justify-center ${imgSizeClass}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={member.image}
+                alt={`${member.planetName} 마스코트 ${member.name}`}
+                className="h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(12,8,5,0.85)]"
+              />
+            </div>
+            <span className="mt-0.5 rounded-full border border-[#d4a657]/55 bg-[#17100a]/88 px-2 py-0.5 font-display text-[10px] font-bold text-[#f4ebdc] shadow-sm">
+              {member.name}
+            </span>
+          </div>
+        ))}
+
+        {/* Unboarded Planet Mascots as Dashed Brass Silhouette Slots */}
+        {waitingSlots.length > 0 && (
+          <div className="ml-1 flex shrink-0 items-end gap-1.5 border-l border-[#d4a657]/30 pl-2 sm:pl-2.5">
+            {waitingSlots.map((member) => (
+              <div
+                key={member.id}
+                title={`${member.name} · ${member.planetName} 마스터 시 승선`}
+                className="flex shrink-0 flex-col items-center"
+              >
+                <div className="relative flex h-11 w-11 sm:h-13 sm:w-13 items-center justify-center rounded-xl border border-dashed border-[#d4a657]/50 bg-[#17100a]/65 p-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={member.image}
+                    alt={`${member.planetName} 미승선 마스코트 슬롯`}
+                    className="h-full w-full object-contain brightness-0 opacity-38"
+                  />
+                  <Lock
+                    aria-hidden="true"
+                    className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-[#17100a] p-0.5 text-[#d4a657]/80"
+                  />
+                </div>
+                <span className="mt-1 font-mono text-[9px] text-[#b09d85]">
+                  {member.planetName.replace(" 행성", "")}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function VoyageSceneVisual({
   sceneId,
   selectedPlanet,
   onSelectPlanet,
+  crew,
+  onCloseModal,
 }: {
   sceneId: VoyageSceneId;
   selectedPlanet: VoyagePlanetTarget;
   onSelectPlanet: (key: VoyagePlanetKey) => void;
+  crew: RekcahCrewSummary;
+  onCloseModal: () => void;
 }) {
+  // Scene 1: Expedition Complete — Dawn Pier + Antique Brass Compass Seal
   if (sceneId === "expedition-complete") {
     return (
-      <div className="relative flex h-[210px] sm:h-[235px] w-full items-center justify-center overflow-hidden rounded-xl border border-[#d4a657]/35 bg-gradient-to-b from-[#0d1920] via-[#13252f] to-[#1a140e]">
-        <svg
-          viewBox="0 0 420 200"
-          className="h-full w-full max-w-[420px]"
-          role="img"
-          aria-label="지구 탐사 완주 황동 나침반 인장"
-        >
-          <defs>
-            <radialGradient id="voyage-seal-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#f0c97a" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#0d1920" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <circle cx="210" cy="100" r="88" fill="url(#voyage-seal-glow)" />
-          {/* Subtle starfield */}
-          {[
-            [42, 34],
-            [92, 52],
-            [140, 26],
-            [290, 30],
-            [348, 48],
-            [372, 134],
-            [68, 154],
-            [122, 168],
-            [316, 164],
-          ].map(([cx, cy], idx) => (
-            <circle
-              key={idx}
-              cx={cx}
-              cy={cy}
-              r={idx % 2 === 0 ? 1.6 : 1.1}
-              fill="#f0c97a"
-              opacity={0.7}
-            />
-          ))}
-          {/* Antique brass astrolabe medallion */}
-          <circle
-            cx="210"
-            cy="100"
-            r="68"
-            fill="#15100c"
-            stroke="#d4a657"
-            strokeWidth="2.5"
-          />
-          <circle
-            cx="210"
-            cy="100"
-            r="58"
-            fill="none"
-            stroke="#d4a657"
-            strokeWidth="1"
-            strokeDasharray="4 4"
-            opacity="0.7"
-          />
-          <circle
-            cx="210"
-            cy="100"
-            r="44"
-            fill="none"
-            stroke="#7ee3ca"
-            strokeWidth="1.2"
-            opacity="0.65"
-          />
-          {/* Compass rose */}
-          <polygon
-            points="210,44 218,92 210,100 202,92"
-            fill="#f0c97a"
-          />
-          <polygon
-            points="210,156 218,108 210,100 202,108"
-            fill="#9a6b2f"
-          />
-          <polygon
-            points="154,100 202,92 210,100 202,108"
-            fill="#c99a4a"
-          />
-          <polygon
-            points="266,100 218,92 210,100 218,108"
-            fill="#c99a4a"
-          />
-          <circle cx="210" cy="100" r="8" fill="#15100c" stroke="#f0c97a" strokeWidth="2.5" />
-          <text
-            x="210"
-            y="186"
-            textAnchor="middle"
-            fill="#f0c97a"
-            fontSize="11"
-            fontWeight="700"
-            letterSpacing="2"
-          >
-            EARTH EXPEDITION · TRAVELER RANK
-          </text>
-        </svg>
-      </div>
-    );
-  }
-
-  if (sceneId === "boarding") {
-    return (
-      <div className="relative flex min-h-[215px] sm:min-h-[235px] w-full flex-col items-center justify-between overflow-hidden rounded-xl border border-[#d4a657]/40 bg-gradient-to-b from-[#0d1c24] via-[#132833] to-[#1c140d] px-4 py-4">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 28% 48%, rgba(126,227,202,0.14), transparent 44%), radial-gradient(circle at 72% 48%, rgba(240,201,122,0.16), transparent 44%)",
-          }}
-        />
-        <div className="relative z-10 grid w-full max-w-lg grid-cols-2 gap-3 sm:gap-5">
-          {/* Pingu (South Pole Emperor Penguin) */}
-          <div className="flex flex-col items-center rounded-xl border border-[#7ee3ca]/40 bg-[#0e2027]/80 px-3 py-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
-            <div className="relative flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-full bg-[#7ee3ca]/15 blur-md"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/mascots/mascot-pingu.png"
-                alt="남극 Ping9 기지 마스코트 핑구"
-                className="relative z-10 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
-              />
-            </div>
-            <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#7ee3ca]/45 bg-[#12332f]/80 px-2 py-0.5 font-mono text-[10px] font-bold text-[#7ee3ca]">
-              남극 Ping9 기지
-            </div>
-            <div className="mt-1 font-display text-sm font-bold text-[#f5efe3]">
-              핑구 <span className="text-[11px] font-normal text-[#c9b48c]">· 꼬마 황제펭귄</span>
-            </div>
-          </div>
-
-          {/* Pully (North Pole Polar Bear) */}
-          <div className="flex flex-col items-center rounded-xl border border-[#d4a657]/45 bg-[#1c1610]/80 px-3 py-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
-            <div className="relative flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-full bg-[#f0c97a]/15 blur-md"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/mascots/mascot-pully.png"
-                alt="북극 Git 보관소 마스코트 풀리"
-                className="relative z-10 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]"
-              />
-            </div>
-            <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#d4a657]/50 bg-[#2b1f12]/85 px-2 py-0.5 font-mono text-[10px] font-bold text-[#f0c97a]">
-              북극 Git 보관소
-            </div>
-            <div className="mt-1 font-display text-sm font-bold text-[#f5efe3]">
-              풀리 <span className="text-[11px] font-normal text-[#c9b48c]">· 꼬마 북극곰</span>
-            </div>
-          </div>
+      <VoyageStageFrame
+        backgroundSrc={VOYAGE_BACKGROUNDS.dawnPier}
+        sceneKey="expedition-complete"
+      >
+        {/* Top Stamp */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f0c97a]/60 bg-[#17100a]/85 px-2.5 py-1 font-mono text-[10.5px] font-bold tracking-wider text-[#f0c97a]">
+            <Award className="h-3.5 w-3.5 text-[#f0c97a]" />
+            <span>초보 탐험가 증명서 · 여행자 승급</span>
+          </span>
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#57a998]/55 bg-[#122629]/85 px-2.5 py-1 font-mono text-[10px] font-bold text-[#7ee3ca]">
+            <Compass className="h-3 w-3" />
+            <span>WARP GATE CLEARANCE</span>
+          </span>
         </div>
 
-        <div className="relative z-10 mt-3 rounded-full border border-[#d4a657]/35 bg-[#14100c]/85 px-3 py-1 font-mono text-[10.5px] font-bold tracking-wide text-[#f0c97a]">
-          리카호 (REKCAH) 갑판 · 남극 핑구 &amp; 북극 풀리 승선 완료
-        </div>
-      </div>
-    );
-  }
-
-  if (sceneId === "departure") {
-    return (
-      <div className="relative flex h-[210px] sm:h-[235px] w-full items-center justify-center overflow-hidden rounded-xl border border-[#d4a657]/35 bg-gradient-to-b from-[#17232c] via-[#2b241c] to-[#12262e]">
-        <svg
-          viewBox="0 0 420 200"
-          className="h-full w-full max-w-[420px]"
-          role="img"
-          aria-label="여명 출항 부두에서 돛을 올리는 리카호"
-        >
-          <defs>
-            <linearGradient id="dawn-sky" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#12222c" />
-              <stop offset="55%" stopColor="#423222" />
-              <stop offset="100%" stopColor="#8b5e24" stopOpacity="0.65" />
-            </linearGradient>
-          </defs>
-          <rect x="0" y="0" width="420" height="140" fill="url(#dawn-sky)" />
-          {/* Dawn Sun */}
-          <circle cx="326" cy="116" r="30" fill="#f0c97a" opacity="0.32" />
-          <circle cx="326" cy="116" r="18" fill="#f0c97a" opacity="0.72" />
-          {/* Distant Stone Warp Gate Ring on Horizon */}
-          <circle
-            cx="326"
-            cy="128"
-            r="40"
-            fill="none"
-            stroke="#c2ae8c"
-            strokeWidth="5"
-            strokeDasharray="8 4"
-            opacity="0.7"
+        {/* Center Antique Brass Compass Seal Overlay */}
+        <div className="relative my-auto flex items-center justify-center">
+          <div
+            aria-hidden="true"
+            className="voyage-brass-pulse pointer-events-none absolute h-36 w-36 sm:h-40 sm:w-40 rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(240,201,122,0.34) 0%, rgba(209,159,84,0.08) 56%, transparent 74%)",
+            }}
           />
-          {/* Binaria Ocean */}
-          <rect x="0" y="138" width="420" height="62" fill="#102930" />
-          <path
-            d="M 0 144 Q 70 138 140 144 T 280 144 T 420 144"
-            stroke="#f0c97a"
-            strokeWidth="1.4"
-            fill="none"
-            opacity="0.45"
-          />
-          {/* Stone Pier on Left */}
-          <rect x="0" y="128" width="84" height="18" fill="#3a2e23" stroke="#8b7355" strokeWidth="1.2" />
-          {/* Rekcah Sailing Ship with Raised Sails */}
-          <g transform="translate(116, 46)">
-            <rect x="64" y="6" width="5" height="86" fill="#6b4626" />
-            {/* Main billowing sail */}
-            <path
-              d="M 69 14 Q 112 42 106 78 L 69 78 Z"
-              fill="#f5efe3"
-              stroke="#d4a657"
-              strokeWidth="1.8"
-            />
-            <path
-              d="M 64 22 Q 36 46 40 76 L 64 76 Z"
-              fill="#e6dac3"
-              stroke="#c2ae8c"
-              strokeWidth="1.4"
-            />
-            {/* Brass Compass Emblem on Sail */}
-            <circle cx="86" cy="50" r="8" fill="none" stroke="#9a6b2f" strokeWidth="1.5" />
-            <polygon points="86,43 88,50 86,57 84,50" fill="#9a6b2f" />
-            {/* Hull */}
-            <path
-              d="M 24 84 L 122 84 L 106 102 L 38 102 Z"
-              fill="#54361d"
-              stroke="#f0c97a"
-              strokeWidth="1.8"
-            />
-          </g>
-          <text
-            x="210"
-            y="186"
-            textAnchor="middle"
-            fill="#f0c97a"
-            fontSize="11"
-            fontWeight="700"
-          >
-            여명 출항 부두 → 비나리아 대양 워프게이트
-          </text>
-        </svg>
-      </div>
-    );
-  }
-
-  if (sceneId === "constellation") {
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-3 rounded-xl border border-[#d4a657]/40 bg-gradient-to-br from-[#0c1820] via-[#11212b] to-[#17120d] p-3">
-        {/* Interactive Brass Astrolabe Dial */}
-        <div className="flex flex-col items-center justify-center rounded-lg border border-[#d4a657]/30 bg-[#0b1318]/80 p-2">
           <svg
-            viewBox="0 0 200 200"
-            className="h-[180px] w-[180px]"
+            viewBox="0 0 180 180"
+            className="relative z-10 h-32 w-32 sm:h-40 sm:w-40 drop-shadow-[0_10px_24px_rgba(12,8,5,0.85)]"
             role="img"
-            aria-label={`${selectedPlanet.planetName} 별자리 아스트롤라베`}
+            aria-label="초보 탐험가 증명서 앤틱 황동 나침반 인장"
           >
-            {/* Outer Brass Rings */}
-            <circle cx="100" cy="100" r="88" fill="#0d1820" stroke="#d4a657" strokeWidth="2.5" />
             <circle
-              cx="100"
-              cy="100"
-              r="74"
-              fill="none"
+              cx="90"
+              cy="90"
+              r="76"
+              fill="#15100c"
+              fillOpacity="0.82"
               stroke="#d4a657"
+              strokeWidth="2.5"
+            />
+            <circle
+              cx="90"
+              cy="90"
+              r="65"
+              fill="none"
+              stroke="#f0c97a"
               strokeWidth="1"
-              strokeDasharray="3 4"
+              strokeDasharray="4 4"
+              opacity="0.78"
+            />
+            <circle
+              cx="90"
+              cy="90"
+              r="49"
+              fill="none"
+              stroke="#57a998"
+              strokeWidth="1.2"
               opacity="0.7"
             />
-            <circle cx="100" cy="100" r="56" fill="none" stroke="#48a894" strokeWidth="1" opacity="0.45" />
-            {/* Rotating Astrolabe Pointer */}
-            <g transform={`rotate(${selectedPlanet.angleDeg} 100 100)`}>
-              <line
-                x1="100"
-                y1="100"
-                x2="100"
-                y2="20"
-                stroke="#f0c97a"
-                strokeWidth="2"
-                strokeDasharray="4 2"
-              />
-              <polygon points="100,12 105,23 95,23" fill="#f0c97a" />
-            </g>
-            {/* Constellation lines inside inner dial */}
-            <polyline
-              points={selectedPlanet.stars
-                .map((st) => `${50 + st.x},${50 + st.y}`)
-                .join(" ")}
-              fill="none"
-              stroke={selectedPlanet.accentColor}
-              strokeWidth="1.6"
-              opacity="0.85"
+            {/* Compass Rose */}
+            <polygon points="90,26 98,81 90,90 82,81" fill="#f0c97a" />
+            <polygon points="90,154 98,99 90,90 82,99" fill="#9a6b2f" />
+            <polygon points="26,90 81,82 90,90 81,98" fill="#d19f54" />
+            <polygon points="154,90 99,82 90,90 99,98" fill="#d19f54" />
+            <circle
+              cx="90"
+              cy="90"
+              r="8.5"
+              fill="#15100c"
+              stroke="#f0c97a"
+              strokeWidth="2.4"
             />
-            {selectedPlanet.stars.map((st, idx) => (
-              <circle
-                key={idx}
-                cx={50 + st.x}
-                cy={50 + st.y}
-                r={idx === 0 ? 3.5 : 2.6}
-                fill="#fff4d4"
-                stroke={selectedPlanet.accentColor}
-                strokeWidth="1.2"
-              />
-            ))}
-            {/* 6 Planet Constellation Nodes on Outer Ring */}
-            {VOYAGE_PLANET_TARGETS.map((planet) => {
-              const rad = ((planet.angleDeg - 90) * Math.PI) / 180;
-              const cx = 100 + Math.cos(rad) * 74;
-              const cy = 100 + Math.sin(rad) * 74;
-              const isSelected = planet.key === selectedPlanet.key;
-              return (
-                <g
-                  key={planet.key}
-                  onClick={() => onSelectPlanet(planet.key)}
-                  className="cursor-pointer"
-                >
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={isSelected ? 8 : 5.5}
-                    fill={isSelected ? "#f0c97a" : "#1c1712"}
-                    stroke={isSelected ? "#fff8e6" : "#d4a657"}
-                    strokeWidth={isSelected ? 2 : 1.4}
-                  />
-                </g>
-              );
-            })}
-            <circle cx="100" cy="100" r="4" fill="#f0c97a" />
+            <circle cx="90" cy="90" r="3" fill="#f0c97a" />
           </svg>
-          <div className="mt-1 text-center">
-            <div className="text-[11px] font-mono text-[#7ee3ca]">
-              {selectedPlanet.constellationName}
-            </div>
-            <div className="text-xs font-display font-bold text-[#f0c97a]">
-              {selectedPlanet.planetName} 정렬됨
-            </div>
-          </div>
         </div>
 
-        {/* 6 Guild Planet Selection Grid */}
-        <div className="flex flex-col justify-between gap-2">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-            {VOYAGE_PLANET_TARGETS.map((planet) => {
-              const active = planet.key === selectedPlanet.key;
-              return (
-                <button
-                  key={planet.key}
-                  type="button"
-                  onClick={() => onSelectPlanet(planet.key)}
-                  className={`rounded-lg border px-2.5 py-2 text-left transition cursor-pointer ${
-                    active
-                      ? "border-[#f0c97a] bg-[#8b5e24]/35 shadow-[0_0_16px_rgba(240,201,122,0.2)]"
-                      : "border-[#d4a657]/25 bg-[#15100c]/80 hover:border-[#d4a657]/70"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-bold text-[#f5efe3]">
-                      {planet.planetName}
-                    </span>
-                    <span
-                      className="h-2 w-2 rounded-full shrink-0"
-                      style={{ backgroundColor: planet.accentColor }}
-                    />
-                  </div>
-                  <div className="mt-0.5 text-[10px] font-semibold text-[#7ee3ca]">
-                    {planet.guildName} · {planet.guildMaster}
-                  </div>
-                  <div className="mt-0.5 truncate text-[10px] text-[#b8a58b]">
-                    {planet.constellationName}
-                  </div>
-                </button>
-              );
-            })}
+        {/* Bottom Caption */}
+        <div className="text-center">
+          <div className="font-display text-base sm:text-lg font-bold text-[#f4ebdc] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            지구 탐사 완주 · 고대 워프게이트 출항 허가
           </div>
-
-          <div className="rounded-lg border border-[#48a894]/40 bg-[#122629]/75 px-3 py-2 text-[11px] text-[#dffaf3]">
-            <span className="font-bold text-[#f0c97a]">
-              {selectedPlanet.planetName} ({selectedPlanet.guildName})
-            </span>{" "}
-            — 관리 대륙: {selectedPlanet.continents.join(" · ")}
+          <div className="font-mono text-[10px] tracking-[0.18em] text-[#f0c97a]/90">
+            EARTH EXPEDITION COMPLETE · TRAVELER RANK SEALED
           </div>
         </div>
-      </div>
+      </VoyageStageFrame>
     );
   }
 
+  // Scene 2: Boarding — Dawn Pier + Living Rekcah Deck Crew Layer
+  if (sceneId === "boarding") {
+    return (
+      <VoyageStageFrame
+        backgroundSrc={VOYAGE_BACKGROUNDS.dawnPier}
+        sceneKey="boarding"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a657]/60 bg-[#17100a]/85 px-2.5 py-1 font-mono text-[10.5px] font-bold text-[#f0c97a]">
+            <Ship className="h-3.5 w-3.5 text-[#57a998]" />
+            <span>리카호 (REKCAH) 갑판 · 극지 동료 승선</span>
+          </span>
+          <span className="rounded-full border border-[#57a998]/55 bg-[#122629]/85 px-2.5 py-1 font-mono text-[10px] font-bold tabular-nums text-[#7ee3ca]">
+            승선 선원 {crew.boardedCount}/{crew.totalCount}
+          </span>
+        </div>
+
+        <div className="mt-auto">
+          <RekcahDeckCrewLayer crew={crew} variant="boarding" />
+        </div>
+      </VoyageStageFrame>
+    );
+  }
+
+  // Scene 3: Departure — Dawn Pier Setting Sail + Living Rekcah Deck Crew Layer
+  if (sceneId === "departure") {
+    return (
+      <VoyageStageFrame
+        backgroundSrc={VOYAGE_BACKGROUNDS.dawnPier}
+        sceneKey="departure"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f0c97a]/60 bg-[#17100a]/85 px-2.5 py-1 font-mono text-[10.5px] font-bold text-[#f0c97a]">
+            <Compass className="h-3.5 w-3.5 text-[#f0c97a]" />
+            <span>여명 출항 부두 → 비나리아 대양 워프게이트</span>
+          </span>
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#d4a657]/45 bg-[#17100a]/80 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#f4ebdc]">
+            <Anchor className="h-3 w-3 text-[#d4a657]" />
+            <span>닻 올림 · 돛 전개</span>
+          </span>
+        </div>
+
+        <div className="mt-auto">
+          <RekcahDeckCrewLayer crew={crew} variant="deck" />
+        </div>
+      </VoyageStageFrame>
+    );
+  }
+
+  // Scene 4: Constellation Alignment — 2D Star Sea Atlas + Rotating Antique Brass Astrolabe Dial
+  if (sceneId === "constellation") {
+    return (
+      <VoyageStageFrame
+        backgroundSrc={VOYAGE_BACKGROUNDS.starSeaAtlas}
+        sceneKey="constellation"
+        heightClass="min-h-[260px] sm:min-h-[310px]"
+      >
+        <div className="grid h-full grid-cols-1 items-center gap-3 md:grid-cols-[205px_1fr]">
+          {/* Rotating Antique Brass Astrolabe Dial Overlay */}
+          <div className="flex flex-col items-center justify-center rounded-xl border border-[#d4a657]/45 bg-[#15100c]/78 px-2.5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+            <svg
+              viewBox="0 0 200 200"
+              className="h-[168px] w-[168px] sm:h-[180px] sm:w-[180px]"
+              role="img"
+              aria-label={`${selectedPlanet.planetName} 별자리 아스트롤라베`}
+            >
+              {/* Outer Brass Rings */}
+              <circle
+                cx="100"
+                cy="100"
+                r="88"
+                fill="#0d1b24"
+                fillOpacity="0.88"
+                stroke="#d4a657"
+                strokeWidth="2.5"
+              />
+              <circle
+                cx="100"
+                cy="100"
+                r="74"
+                fill="none"
+                stroke="#d4a657"
+                strokeWidth="1"
+                strokeDasharray="3 4"
+                opacity="0.72"
+              />
+              <circle
+                cx="100"
+                cy="100"
+                r="56"
+                fill="none"
+                stroke="#57a998"
+                strokeWidth="1"
+                opacity="0.52"
+              />
+              {/* Smoothly Rotating Brass Pointer Needle */}
+              <g
+                className="transition-transform duration-700 ease-out"
+                style={{
+                  transform: `rotate(${selectedPlanet.angleDeg}deg)`,
+                  transformOrigin: "100px 100px",
+                }}
+              >
+                <line
+                  x1="100"
+                  y1="100"
+                  x2="100"
+                  y2="20"
+                  stroke="#f0c97a"
+                  strokeWidth="2.2"
+                  strokeDasharray="4 2"
+                />
+                <polygon points="100,11 106,23 94,23" fill="#f0c97a" />
+                <circle cx="100" cy="100" r="6" fill="#15100c" stroke="#f0c97a" strokeWidth="1.8" />
+              </g>
+              {/* Selected Constellation Stars inside Inner Dial */}
+              <polyline
+                points={selectedPlanet.stars
+                  .map((st) => `${50 + st.x},${50 + st.y}`)
+                  .join(" ")}
+                fill="none"
+                stroke={selectedPlanet.accentColor}
+                strokeWidth="1.7"
+                opacity="0.9"
+              />
+              {selectedPlanet.stars.map((st, idx) => (
+                <circle
+                  key={idx}
+                  cx={50 + st.x}
+                  cy={50 + st.y}
+                  r={idx === 0 ? 3.5 : 2.6}
+                  fill="#f4ebdc"
+                  stroke={selectedPlanet.accentColor}
+                  strokeWidth="1.2"
+                />
+              ))}
+              {/* 6 Interactive Planet Constellation Nodes on Outer Ring */}
+              {VOYAGE_PLANET_TARGETS.map((planet) => {
+                const rad = ((planet.angleDeg - 90) * Math.PI) / 180;
+                const cx = 100 + Math.cos(rad) * 74;
+                const cy = 100 + Math.sin(rad) * 74;
+                const isSelected = planet.key === selectedPlanet.key;
+                return (
+                  <g
+                    key={planet.key}
+                    onClick={() => onSelectPlanet(planet.key)}
+                    className="cursor-pointer"
+                  >
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={isSelected ? 8 : 5.5}
+                      fill={isSelected ? "#f0c97a" : "#1e1712"}
+                      stroke={isSelected ? "#f4ebdc" : "#d4a657"}
+                      strokeWidth={isSelected ? 2 : 1.4}
+                    />
+                  </g>
+                );
+              })}
+              <circle cx="100" cy="100" r="3.5" fill="#f0c97a" />
+            </svg>
+            <div className="mt-1 text-center">
+              <div className="font-mono text-[10.5px] font-semibold text-[#7ee3ca]">
+                {selectedPlanet.constellationName}
+              </div>
+              <div className="font-display text-xs font-bold text-[#f0c97a]">
+                {selectedPlanet.planetName} 정렬됨
+              </div>
+            </div>
+          </div>
+
+          {/* 6 Guild Planet Constellation Selector */}
+          <div className="flex flex-col justify-between gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              {VOYAGE_PLANET_TARGETS.map((planet) => {
+                const active = planet.key === selectedPlanet.key;
+                return (
+                  <button
+                    key={planet.key}
+                    type="button"
+                    onClick={() => onSelectPlanet(planet.key)}
+                    className={`rounded-lg border px-2.5 py-2 text-left transition cursor-pointer ${
+                      active
+                        ? "border-[#f0c97a] bg-[#2a1e11]/92 shadow-[0_0_16px_rgba(240,201,122,0.22)]"
+                        : "border-[#d4a657]/35 bg-[#15100c]/84 hover:border-[#f0c97a]/75"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-display text-xs font-bold text-[#f4ebdc]">
+                        {planet.planetName}
+                      </span>
+                      <span
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: planet.accentColor }}
+                      />
+                    </div>
+                    <div className="mt-0.5 text-[10px] font-semibold text-[#7ee3ca]">
+                      {planet.guildName} · {planet.guildMaster}
+                    </div>
+                    <div className="mt-0.5 truncate text-[10px] text-[#b09d85]">
+                      {planet.constellationName}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="rounded-lg border border-[#57a998]/45 bg-[#122629]/88 px-3 py-2 text-[11px] text-[#f4ebdc]">
+              <span className="font-bold text-[#f0c97a]">
+                {selectedPlanet.planetName} ({selectedPlanet.guildName})
+              </span>{" "}
+              — 관리 대륙: {selectedPlanet.continents.join(" · ")}
+            </div>
+          </div>
+        </div>
+      </VoyageStageFrame>
+    );
+  }
+
+  // Scene 5: Warp Gate Passage — Ancient Stone Gate + Antique Gold Breathing Glow + Crew Passing Through
   if (sceneId === "warp-gate") {
     return (
-      <div className="relative flex h-[210px] sm:h-[235px] w-full items-center justify-center overflow-hidden rounded-xl border border-[#f0c97a]/55 bg-gradient-to-b from-[#08131a] via-[#112430] to-[#1a140d]">
-        <svg
-          viewBox="0 0 420 200"
-          className="h-full w-full max-w-[420px]"
-          role="img"
-          aria-label="고대 석조 워프게이트를 통과해 별바다로 항해하는 리카호"
-        >
-          <defs>
-            <radialGradient id="warpgate-starlight" cx="50%" cy="52%" r="48%">
-              <stop offset="0%" stopColor="#fff3cf" stopOpacity="0.48" />
-              <stop offset="48%" stopColor="#7ee3ca" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#08131a" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <circle cx="210" cy="108" r="88" fill="url(#warpgate-starlight)" />
-          {/* Star sea trails */}
-          {[
-            [30, 38, 86, 56],
-            [42, 74, 98, 82],
-            [390, 36, 334, 54],
-            [378, 78, 324, 86],
-            [62, 22, 118, 42],
-            [358, 22, 302, 42],
-          ].map(([x1, y1, x2, y2], idx) => (
-            <line
-              key={idx}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke="#f0c97a"
-              strokeWidth="1.2"
-              opacity="0.65"
-              strokeLinecap="round"
-            />
-          ))}
-          {/* Ancient Carved Stone Warp Gate Ring (Half-Submerged) */}
-          <path
-            d="M 118 158 A 92 92 0 1 1 302 158"
-            fill="none"
-            stroke="#8b7a62"
-            strokeWidth="16"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 118 158 A 92 92 0 1 1 302 158"
-            fill="none"
-            stroke="#f0c97a"
-            strokeWidth="3.5"
-            strokeDasharray="10 8"
-          />
-          {/* Sea turning into Star Sea */}
-          <path
-            d="M 0 154 Q 105 146 210 154 T 420 154 L 420 200 L 0 200 Z"
-            fill="#0e222b"
-          />
-          {/* Rekcah passing through the gate with starlit sails */}
-          <g transform="translate(158, 72)">
-            <rect x="50" y="6" width="4.5" height="66" fill="#6b4626" />
-            <path
-              d="M 54 12 Q 86 34 80 62 L 54 62 Z"
-              fill="#fff7e2"
-              stroke="#f0c97a"
-              strokeWidth="1.8"
-            />
-            <path
-              d="M 50 18 Q 26 36 30 60 L 50 60 Z"
-              fill="#f0e4c6"
-              stroke="#d4a657"
-              strokeWidth="1.4"
-            />
-            <path
-              d="M 18 68 L 90 68 L 78 82 L 30 82 Z"
-              fill="#4d321c"
-              stroke="#f0c97a"
-              strokeWidth="1.6"
-            />
-            {/* Pingu at the bow & Pully near the mast */}
-            <circle cx="80" cy="63" r="4" fill="#1d2a33" stroke="#7ee3ca" strokeWidth="1.3" />
-            <circle cx="42" cy="63" r="4.5" fill="#f5efe3" stroke="#d96b59" strokeWidth="1.3" />
-          </g>
-          <text
-            x="210"
-            y="186"
-            textAnchor="middle"
-            fill="#f0c97a"
-            fontSize="11"
-            fontWeight="700"
-          >
-            고대 워프게이트 통과 → {selectedPlanet.planetName} ({selectedPlanet.constellationName})
-          </text>
-        </svg>
-      </div>
+      <VoyageStageFrame
+        backgroundSrc={VOYAGE_BACKGROUNDS.warpGate}
+        sceneKey="warp-gate"
+      >
+        {/* Center Antique Gold Breathing Glow (Strictly #f0c97a Antique Gold, Zero Neon) */}
+        <div
+          aria-hidden="true"
+          className="voyage-brass-pulse pointer-events-none absolute left-1/2 top-[44%] h-44 w-44 sm:h-52 sm:w-52 -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(240,201,122,0.46) 0%, rgba(209,159,84,0.18) 46%, transparent 72%)",
+          }}
+        />
+
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f0c97a]/70 bg-[#17100a]/85 px-2.5 py-1 font-mono text-[10.5px] font-bold text-[#f0c97a]">
+            <Sparkles className="h-3.5 w-3.5 text-[#f0c97a]" />
+            <span>
+              고대 워프게이트 통과 → {selectedPlanet.planetName} ({selectedPlanet.constellationName})
+            </span>
+          </span>
+        </div>
+
+        <div className="relative z-10 mt-auto">
+          <RekcahDeckCrewLayer crew={crew} variant="warp" />
+        </div>
+      </VoyageStageFrame>
     );
   }
 
-  // arrival
+  // Scene 6: Harbor Arrival — Planet Harbor Backdrop + Guild Master Welcome & Planet Mascot Welcoming Card
+  const mascotCrew = crew.roster.find((m) => m.id === selectedPlanet.mascot.id);
+  const isBoarded = Boolean(mascotCrew?.boarded);
+
   return (
-    <div className="relative overflow-hidden rounded-xl border border-[#7ee3ca]/50 bg-gradient-to-br from-[#0e1f26] via-[#152830] to-[#1d150e] p-4 sm:p-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <VoyageStageFrame
+      backgroundSrc={VOYAGE_BACKGROUNDS.harborArrival}
+      sceneKey={`arrival-${selectedPlanet.key}`}
+      heightClass="min-h-[260px] sm:min-h-[310px]"
+    >
+      {/* Top Harbor Banner & Continents */}
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#7ee3ca]/50 bg-[#153932]/70 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[#7ee3ca]">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#57a998]/60 bg-[#122629]/88 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[#7ee3ca]">
             <Anchor className="h-3 w-3" />
             <span>{selectedPlanet.englishName.toUpperCase()} HARBOR · 정박 완료</span>
           </div>
-          <h3 className="font-display text-xl sm:text-2xl font-bold text-[#f0c97a]">
+          <h3 className="font-display text-xl sm:text-2xl font-bold text-[#f0c97a] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
             {selectedPlanet.planetName} · {selectedPlanet.guildName}
           </h3>
-          <p className="text-xs text-[#cbbba4]">
-            길드장 <strong className="text-[#f5efe3]">{selectedPlanet.guildMaster}</strong> ({selectedPlanet.guildMasterTitle})
+          <p className="text-xs text-[#f4ebdc]/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+            길드장 <strong className="text-[#f0c97a]">{selectedPlanet.guildMaster}</strong> ({selectedPlanet.guildMasterTitle})
           </p>
         </div>
+
         <div className="flex flex-wrap gap-1.5">
           {selectedPlanet.continents.map((continent) => (
             <span
               key={continent}
-              className="rounded-lg border border-[#d4a657]/40 bg-[#1a130d]/85 px-2.5 py-1 text-[11px] font-semibold text-[#f5efe3]"
+              className="rounded-lg border border-[#d4a657]/50 bg-[#17100a]/88 px-2.5 py-1 text-[11px] font-semibold text-[#f4ebdc]"
             >
               {continent}
             </span>
@@ -553,39 +630,75 @@ function VoyageSceneVisual({
         </div>
       </div>
 
-      <blockquote className="mt-3 rounded-lg border-l-4 border-[#f0c97a] bg-[#120d09]/80 px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed text-[#f5efe3]">
+      {/* Guild Master Welcome Quote */}
+      <blockquote className="mt-2.5 rounded-lg border-l-4 border-[#f0c97a] bg-[#17100a]/88 px-3.5 py-2 text-xs sm:text-[13px] leading-relaxed text-[#f4ebdc]">
         “{selectedPlanet.welcomeQuote}”
       </blockquote>
 
       {/* Planet Mascot Welcoming Partner Card */}
-      <div className="mt-3 flex items-center gap-3.5 rounded-xl border border-[#d4a657]/40 bg-[#14100c]/88 p-3 shadow-[0_8px_20px_rgba(0,0,0,0.35)]">
-        <div className="relative flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl border border-[#d4a657]/35 bg-gradient-to-b from-[#16272f] to-[#1a130d] p-1">
+      <div className="mt-2.5 flex items-start gap-3 rounded-xl border border-[#d4a657]/55 bg-[#15100c]/90 p-3 shadow-[0_8px_22px_rgba(0,0,0,0.5)]">
+        <div className="relative flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl border border-[#d4a657]/40 bg-gradient-to-b from-[#0d1b24] to-[#1e1712] p-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={selectedPlanet.mascot.image}
             alt={`${selectedPlanet.planetName} 마스코트 ${selectedPlanet.mascot.name}`}
-            className="h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]"
+            className="h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)]"
           />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/45 bg-[#2a1f13] px-2 py-0.5 font-mono text-[10px] font-bold text-[#f0c97a]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/50 bg-[#282019] px-2 py-0.5 font-mono text-[10px] font-bold text-[#f0c97a]">
               <Sparkles className="h-2.5 w-2.5" />
-              리카호 마중 파트너
+              <span>행성 마중 파트너</span>
             </span>
-            <span className="font-display text-sm font-bold text-[#f5efe3]">
+            {isBoarded ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#57a998]/65 bg-[#122629] px-2 py-0.5 font-mono text-[10px] font-bold text-[#7ee3ca]">
+                <CheckCircle2 className="h-2.5 w-2.5" />
+                <span>리카호 승선 완료</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/40 bg-[#1e1712] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#b09d85]">
+                <Lock className="h-2.5 w-2.5" />
+                <span>장인 시험장(/guilds)에서 마스터 시 승선</span>
+              </span>
+            )}
+            <span className="font-display text-sm font-bold text-[#f4ebdc]">
               {selectedPlanet.mascot.name}
             </span>
-            <span className="text-[11px] text-[#cbbba4]">
+            <span className="text-[11px] text-[#b09d85]">
               · {selectedPlanet.mascot.species}
             </span>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-[#dffaf3]">
-            “{selectedPlanet.mascot.greeting}”
+
+          <p className="mt-1 text-xs leading-relaxed text-[#f4ebdc]/92">
+            “{isBoarded && mascotCrew ? mascotCrew.boardingLine : selectedPlanet.mascot.greeting}”
           </p>
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#534231] bg-[#15100c]/90 px-2.5 py-1.5 text-[11px]">
+            {isBoarded ? (
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#7ee3ca]">
+                <Ship className="h-3.5 w-3.5 shrink-0" />
+                <span>리카호 선원으로 별바다 항해에 동행 중입니다.</span>
+              </span>
+            ) : (
+              <>
+                <span className="text-[#b09d85]">
+                  이 행성을 장인 인증으로 마스터하면 리카호 갑판에 합류합니다.
+                </span>
+                <Link
+                  href="/guilds"
+                  onClick={onCloseModal}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#f0c97a]/65 bg-[#282019] px-2 py-0.5 text-[10.5px] font-bold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#3a2a17]"
+                >
+                  <span>장인 시험장 (/guilds)</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </VoyageStageFrame>
   );
 }
 
@@ -601,17 +714,28 @@ export function RekcahVoyageModal({
   const [selectedPlanetKey, setSelectedPlanetKey] = useState<VoyagePlanetKey>(
     getVoyageTarget(initialPlanetKey)?.key ?? "secura",
   );
+  const [crew, setCrew] = useState<RekcahCrewSummary>(() =>
+    computeRekcahCrew({ earthCompleted: false, masteredGuildKeys: [] }),
+  );
 
   useEffect(() => {
     if (!open) return;
+    let cancelled = false;
     const done = loadFirstVoyageDone();
     setHasCompletedFirst(done);
     setReplayFullIntro(forceFullIntro || !done);
     setSceneIndex(0);
+    setCrew(loadLocalRekcahCrewState());
+    void fetchRekcahCrewState().then((nextCrew) => {
+      if (!cancelled) setCrew(nextCrew);
+    });
     const initialTarget = getVoyageTarget(initialPlanetKey);
     if (initialTarget) {
       setSelectedPlanetKey(initialTarget.key);
     }
+    return () => {
+      cancelled = true;
+    };
   }, [open, initialPlanetKey, forceFullIntro]);
 
   useEffect(() => {
@@ -673,7 +797,7 @@ export function RekcahVoyageModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#070d11]/85 p-3 sm:p-5 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1114]/86 p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label="리카호 별바다 항해 — 워프게이트 출항"
@@ -681,15 +805,15 @@ export function RekcahVoyageModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-[#d4a657]/75 bg-gradient-to-b from-[#131d24] via-[#15120e] to-[#120d09] text-[#f5efe3] shadow-[0_24px_64px_rgba(0,0,0,0.78)]">
+      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#d4a657]/75 bg-gradient-to-b from-[#15100c] via-[#17120d] to-[#120d09] text-[#f4ebdc] shadow-[0_24px_64px_rgba(0,0,0,0.8)]">
         {/* Top Modal Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4a657]/35 bg-[#0e151a]/90 px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#f0c97a]/70 bg-[#281d11] text-[#f0c97a]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#534231] bg-[#15100c] px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#f0c97a]/70 bg-[#282019] text-[#f0c97a]">
               <Ship className="h-4 w-4" />
             </span>
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-widest text-[#7ee3ca]">
+              <div className="font-mono text-[10px] uppercase tracking-widest text-[#57a998]">
                 REKCAH · PROTOCOLA STAR SEA VOYAGE
               </div>
               <h2 className="font-display text-sm sm:text-base font-bold text-[#f0c97a]">
@@ -703,7 +827,7 @@ export function RekcahVoyageModal({
               <button
                 type="button"
                 onClick={handleToggleIntroMode}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/40 bg-[#1e1712] px-2.5 py-1 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-[#fff4d4] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#534231] bg-[#1e1712] px-2.5 py-1 text-[11px] font-semibold text-[#f4ebdc] transition hover:border-[#f0c97a] hover:text-[#f0c97a] cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3 text-[#f0c97a]" />
                 <span>{replayFullIntro ? "빠른 출항 (3장면)" : "첫 출항 다시 보기"}</span>
@@ -713,7 +837,7 @@ export function RekcahVoyageModal({
               <button
                 type="button"
                 onClick={handleSkip}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/30 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-[#b8a58b] transition hover:border-[#f0c97a] hover:text-[#f5efe3] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#534231] bg-[#1e1712] px-2.5 py-1 text-[11px] font-semibold text-[#b09d85] transition hover:border-[#f0c97a] hover:text-[#f4ebdc] cursor-pointer"
               >
                 <FastForward className="h-3 w-3" />
                 <span>건너뛰기</span>
@@ -723,35 +847,102 @@ export function RekcahVoyageModal({
               type="button"
               onClick={onClose}
               aria-label="항해 창 닫기"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#d4a657]/30 bg-white/[0.04] text-[#b8a58b] hover:border-[#f0c97a] hover:text-white cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#534231] bg-[#1e1712] text-[#b09d85] transition hover:border-[#f0c97a] hover:text-[#f4ebdc] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Scene Step Progress Dots */}
-        <div className="flex items-center gap-1.5 border-b border-[#d4a657]/20 bg-[#0d1216]/70 px-4 py-2 overflow-x-auto">
+        {/* Scene Step Progress Route Bar */}
+        <div className="flex items-center gap-1.5 border-b border-[#3a2e23] bg-[#120e0b] px-4 py-2 overflow-x-auto">
           {scenes.map((scene, idx) => {
             const active = idx === safeIndex;
             const passed = idx < safeIndex;
             return (
-              <button
-                key={scene.id}
-                type="button"
-                onClick={() => setSceneIndex(idx)}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold whitespace-nowrap transition cursor-pointer ${
-                  active
-                    ? "border-[#f0c97a] bg-[#8b5e24]/45 text-[#fff4d4]"
-                    : passed
-                      ? "border-[#48a894]/50 bg-[#153932]/50 text-[#7ee3ca]"
-                      : "border-[#d4a657]/20 bg-white/[0.03] text-[#b8a58b] hover:border-[#d4a657]/55"
-                }`}
-              >
-                <span>{scene.title}</span>
-              </button>
+              <div key={scene.id} className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSceneIndex(idx)}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold whitespace-nowrap transition cursor-pointer ${
+                    active
+                      ? "border-[#f0c97a] bg-[#282019] text-[#f0c97a]"
+                      : passed
+                        ? "border-[#57a998]/55 bg-[#122629] text-[#7ee3ca]"
+                        : "border-[#3a2e23] bg-[#15100c] text-[#b09d85] hover:border-[#d4a657]/55"
+                  }`}
+                >
+                  <span>{scene.title}</span>
+                </button>
+                {idx < scenes.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className={`h-px w-3 border-t border-dashed ${
+                      passed ? "border-[#57a998]" : "border-[#534231]"
+                    }`}
+                  />
+                )}
+              </div>
             );
           })}
+        </div>
+
+        {/* Rekcah Deck Crew Strip (n / 8 승선 중) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3a2e23] bg-[#18120e] px-4 py-2">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold text-[#f0c97a]">
+              <Ship className="h-3.5 w-3.5 text-[#57a998]" />
+              <span>리카호 선원</span>
+            </span>
+            <span className="rounded-full border border-[#534231] bg-[#1e1712] px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#f4ebdc]">
+              {crew.boardedCount} / {crew.totalCount} 승선 중
+            </span>
+            {crew.isFullCrew && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#f0c97a]/70 bg-[#282019] px-2 py-0.5 font-mono text-[10px] font-bold text-[#f0c97a]">
+                <Award className="h-3 w-3" />
+                <span>완전 선단 · 8/8 동행</span>
+              </span>
+            )}
+          </div>
+
+          <div
+            className="flex items-center gap-1.5 overflow-x-auto"
+            aria-label={`리카호 갑판 선원 ${crew.boardedCount}/${crew.totalCount}명 승선 중`}
+          >
+            {crew.roster.map((member) => {
+              const tooltip = member.boarded
+                ? `${member.name} (${member.planetName}) · 승선 완료`
+                : member.unlockSource === "earth"
+                  ? `${member.name} · 지구 탐사 완주 시 승선`
+                  : `${member.name} · ${member.planetName} 마스터 시 승선`;
+              return (
+                <div
+                  key={member.id}
+                  title={tooltip}
+                  className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border p-0.5 transition ${
+                    member.boarded
+                      ? "border-[#f0c97a] bg-[#282019] shadow-[0_0_10px_rgba(240,201,122,0.28)]"
+                      : "border-dashed border-[#534231] bg-[#15100c]"
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={member.image}
+                    alt={tooltip}
+                    className={`h-full w-full object-contain ${
+                      member.boarded ? "" : "brightness-0 opacity-35"
+                    }`}
+                  />
+                  {member.boarded && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border border-[#15100c] bg-[#57a998]"
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Main Scene Body */}
@@ -760,35 +951,37 @@ export function RekcahVoyageModal({
             sceneId={currentScene.id}
             selectedPlanet={selectedPlanet}
             onSelectPlanet={setSelectedPlanetKey}
+            crew={crew}
+            onCloseModal={onClose}
           />
 
-          {/* Narration & Speaker Card */}
-          <div className="rounded-xl border border-[#d4a657]/35 bg-[#19130e]/90 p-3.5 space-y-2">
+          {/* Narration & Speaker Subtitle Card */}
+          <div className="rounded-xl border border-[#534231] bg-[#1e1712] p-3.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="rounded border-l-2 border-[#f0c97a] bg-[#9a6b2f]/30 px-2 py-0.5 font-display text-xs font-bold text-[#f0c97a]">
+                <span className="rounded border-l-2 border-[#f0c97a] bg-[#9a6b2f]/28 px-2 py-0.5 font-display text-xs font-bold text-[#f0c97a]">
                   {currentScene.id === "arrival"
                     ? selectedPlanet.guildMaster
                     : currentScene.speaker}
                 </span>
-                <span className="text-[11px] text-[#b8a58b]">
+                <span className="text-[11px] text-[#b09d85]">
                   {currentScene.id === "arrival"
                     ? selectedPlanet.guildMasterTitle
                     : currentScene.speakerRole}
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/30 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-[#7ee3ca]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#534231] bg-[#15100c] px-2 py-0.5 font-mono text-[10px] text-[#7ee3ca]">
                 <Compass className="h-3 w-3" />
                 <span>{currentScene.badge}</span>
               </span>
             </div>
 
-            <p className="text-xs sm:text-[13px] leading-relaxed text-[#e6dac3]">
+            <p className="text-xs sm:text-[13px] leading-relaxed text-[#f4ebdc]">
               {currentScene.description}
             </p>
 
             {currentScene.companionLine && (
-              <div className="rounded-lg border border-[#7ee3ca]/35 bg-[#122a2a]/65 px-3 py-1.5 text-[11.5px] font-semibold text-[#d7fff5]">
+              <div className="rounded-lg border border-[#57a998]/40 bg-[#122629]/80 px-3 py-1.5 text-[11.5px] font-semibold text-[#f4ebdc]">
                 {currentScene.companionLine}
               </div>
             )}
@@ -796,12 +989,12 @@ export function RekcahVoyageModal({
         </div>
 
         {/* Footer Action Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d4a657]/30 bg-[#0e1318]/90 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#534231] bg-[#15100c] px-4 py-3">
           <button
             type="button"
             onClick={handlePrev}
             disabled={isFirstScene}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1b1510] px-3 py-1.5 text-xs font-bold text-[#e6dac3] transition hover:border-[#f0c97a] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#534231] bg-[#1e1712] px-3 py-1.5 text-xs font-bold text-[#f4ebdc] transition hover:border-[#f0c97a] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>이전</span>
@@ -812,7 +1005,7 @@ export function RekcahVoyageModal({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-4 py-1.5 text-xs font-bold text-[#fffaf0] shadow-lg transition hover:brightness-110 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#d19f54] to-[#9a6b2f] px-4 py-1.5 text-xs font-bold text-[#1b130c] shadow-lg transition hover:brightness-110 cursor-pointer"
               >
                 <span>
                   {currentScene.id === "constellation"
@@ -828,9 +1021,9 @@ export function RekcahVoyageModal({
                   markFirstVoyageDone();
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-1.5 text-xs font-bold text-[#fffaf0] shadow-lg transition hover:brightness-110"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#2d6a5e] to-[#1f4d44] px-4 py-1.5 text-xs font-bold text-[#f4ebdc] shadow-lg transition hover:brightness-110"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5 text-[#f0c97a]" />
                 <span>{selectedPlanet.planetName} 항구 상륙하기</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>

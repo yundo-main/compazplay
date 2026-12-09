@@ -17,11 +17,17 @@ import {
   RotateCcw,
   ScrollText,
   ShieldCheck,
+  Ship,
   Sparkles,
   UserCheck,
   XCircle,
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
+import {
+  computeRekcahCrew,
+  extractMasteredGuildKeys,
+  getCrewMemberByGuildKey,
+} from "@/lib/voyage";
 import {
   ARTISAN_EXAM_PASSING_SCORE,
   EMPTY_GUILD_HALL_STATE,
@@ -1016,6 +1022,47 @@ export function GuildHallClient({
                     </button>
                   </div>
                 </div>
+
+                {/* 행성 마스코트 리카호 승선 축하 배너 */}
+                {examResult.passed &&
+                  (() => {
+                    const boardedMascot = getCrewMemberByGuildKey(examResult.guildKey);
+                    if (!boardedMascot) return null;
+                    const rekcahCrew = computeRekcahCrew({
+                      earthCompleted: state.earthCertEarned,
+                      masteredGuildKeys: extractMasteredGuildKeys(state),
+                    });
+                    return (
+                      <div className="flex flex-col gap-3 rounded-xl border border-[#f0c97a]/55 bg-[#14100c]/88 p-3.5 sm:flex-row sm:items-center">
+                        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-[#f0c97a]/55 bg-gradient-to-b from-[#16292d] to-[#1a130d] p-1">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={boardedMascot.image}
+                            alt={`${boardedMascot.planetName} 마스코트 ${boardedMascot.name}`}
+                            className="h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#7ee3ca]/55 bg-[#14332c] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#9cf0da]">
+                              <Ship className="h-3 w-3" />
+                              리카호 선원 합류 ({rekcahCrew.boardedCount}/{rekcahCrew.totalCount})
+                            </span>
+                            <span className="text-[11px] text-[#c7b59b]">
+                              {boardedMascot.planetName} · {boardedMascot.species}
+                            </span>
+                          </div>
+                          <div className="inline-flex items-center gap-1.5 font-display text-sm sm:text-base font-bold text-[#fff3d2]">
+                            <Sparkles className="h-4 w-4 shrink-0 text-[#f0c97a]" />
+                            <span>{boardedMascot.name}가 리카호에 승선했습니다!</span>
+                          </div>
+                          <p className="text-xs leading-relaxed text-[#dffaf3]">
+                            “{boardedMascot.boardingLine}”
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
               </div>
             )}
 

@@ -1,10 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  computeRekcahCrew,
+  extractMasteredGuildKeys,
   FIRST_VOYAGE_SCENES,
   FIRST_VOYAGE_STORAGE_KEY,
+  getCrewMemberByGuildKey,
+  getCrewMemberByPlanetKey,
   getVoyageScenes,
   getVoyageTarget,
+  REKCAH_CREW_ROSTER,
   SHORT_VOYAGE_SCENES,
   VOYAGE_PLANET_TARGETS,
   type VoyagePlanetKey,
@@ -147,4 +152,85 @@ test("VOYAGE_PLANET_TARGETS defines all 6 planet mascots with standardized trans
     assert.ok(target.mascot.species.length > 0);
     assert.ok(target.mascot.greeting.length > 10);
   }
+});
+
+test("REKCAH_CREW_ROSTER defines all 8 partners with valid unlock sources, mascot paths, and boarding lines", () => {
+  assert.equal(REKCAH_CREW_ROSTER.length, 8);
+  assert.deepEqual(
+    REKCAH_CREW_ROSTER.map((m) => m.id),
+    ["pingu", "pully", "shelby", "hexy", "styley", "stacky", "query", "llama"],
+  );
+  assert.deepEqual(
+    REKCAH_CREW_ROSTER.map((m) => m.unlockSource),
+    ["earth", "earth", "security", "infra", "frontend", "fullstack", "data", "ai"],
+  );
+
+  for (const member of REKCAH_CREW_ROSTER) {
+    assert.equal(member.image, `/images/mascots/mascot-${member.id}.png`);
+    assert.ok(member.name.length > 0);
+    assert.ok(member.species.length > 0);
+    assert.ok(member.planetName.length > 0);
+    assert.ok(member.boardingLine.length > 10);
+  }
+
+  assert.equal(getCrewMemberByPlanetKey("secura")?.id, "shelby");
+  assert.equal(getCrewMemberByPlanetKey("langlia")?.id, "llama");
+  assert.equal(getCrewMemberByGuildKey("infra")?.id, "hexy");
+  assert.equal(getCrewMemberByGuildKey("data")?.id, "query");
+  assert.equal(getCrewMemberByGuildKey("unknown"), null);
+});
+
+test("computeRekcahCrew progresses from 0/8 -> 2/8 (earth) -> 3/8 (+1 planet) -> 8/8 full crew", () => {
+  const empty = computeRekcahCrew({
+    earthCompleted: false,
+    masteredGuildKeys: [],
+  });
+  assert.equal(empty.boardedCount, 0);
+  assert.equal(empty.totalCount, 8);
+  assert.equal(empty.waitingCrew.length, 8);
+  assert.equal(empty.isFullCrew, false);
+
+  const afterEarth = computeRekcahCrew({
+    earthCompleted: true,
+    masteredGuildKeys: [],
+  });
+  assert.equal(afterEarth.boardedCount, 2);
+  assert.deepEqual(
+    afterEarth.boardedCrew.map((m) => m.id),
+    ["pingu", "pully"],
+  );
+  assert.equal(afterEarth.waitingCrew.length, 6);
+  assert.equal(afterEarth.isFullCrew, false);
+
+  const afterOnePlanet = computeRekcahCrew({
+    earthCompleted: true,
+    masteredGuildKeys: ["security"],
+  });
+  assert.equal(afterOnePlanet.boardedCount, 3);
+  assert.deepEqual(
+    afterOnePlanet.boardedCrew.map((m) => m.id),
+    ["pingu", "pully", "shelby"],
+  );
+  assert.equal(afterOnePlanet.isFullCrew, false);
+
+  const fullCrew = computeRekcahCrew({
+    earthCompleted: true,
+    masteredGuildKeys: ["security", "infra", "frontend", "fullstack", "data", "ai"],
+  });
+  assert.equal(fullCrew.boardedCount, 8);
+  assert.equal(fullCrew.totalCount, 8);
+  assert.equal(fullCrew.waitingCrew.length, 0);
+  assert.equal(fullCrew.isFullCrew, true);
+
+  assert.deepEqual(
+    extractMasteredGuildKeys({
+      memberships: {
+        security: { rank: "artisan" },
+        infra: { rank: "journeyman" },
+        ai: { rank: "artisan" },
+        invalid: { rank: "artisan" },
+      },
+    }),
+    ["security", "ai"],
+  );
 });

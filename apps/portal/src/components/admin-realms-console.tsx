@@ -15,7 +15,6 @@ import {
   bulkSetRealmStatusAction,
   saveRealmConfigAction,
 } from "@/app/admin/realms/actions";
-import { REALM_REGIONS } from "@/lib/explorer-world";
 import {
   CONTROLLED_REALMS,
   DEFAULT_REALM_UNITS,
@@ -39,13 +38,62 @@ interface AdminRealmsConsoleProps {
   migrationReady: boolean;
 }
 
-const REGION_FILTERS = [
-  { id: "all", label: "전체 권역 (18)" },
-  { id: "hub", label: "아스트롤라베 환성 · 근교 답사" },
-  ...REALM_REGIONS.filter((r) => r.id !== "all").map((r) => ({
-    id: r.id,
-    label: r.shortLabel,
-  })),
+interface PlanetGroupMeta {
+  id: string;
+  label: string;
+  shortLabel: string;
+  realmKeys: readonly string[];
+}
+
+const PLANET_GROUPS: readonly PlanetGroupMeta[] = [
+  {
+    id: "hub",
+    label: "중앙 거점 · 지구 탐사",
+    shortLabel: "중앙 거점",
+    realmKeys: ["nearfield", "shelter", "python"],
+  },
+  {
+    id: "earth",
+    label: "지구 · 공통 기초",
+    shortLabel: "지구 · 기초",
+    realmKeys: ["git", "network"],
+  },
+  {
+    id: "secura",
+    label: "시큐라 행성 · 보안",
+    shortLabel: "시큐라 · 보안",
+    realmKeys: ["linux", "crypto"],
+  },
+  {
+    id: "hexaris",
+    label: "헥사리스 행성 · 인프라",
+    shortLabel: "헥사리스 · 인프라",
+    realmKeys: ["virtualization", "docker", "kubernetes", "cloud"],
+  },
+  {
+    id: "asciia",
+    label: "아스키아 행성 · 프론트엔드",
+    shortLabel: "아스키아 · 프론트",
+    realmKeys: ["hyperia", "componenta"],
+  },
+  {
+    id: "boolia",
+    label: "불리아 행성 · 풀스택",
+    shortLabel: "불리아 · 풀스택",
+    realmKeys: ["sweng", "cicd", "serva"],
+  },
+  {
+    id: "logica",
+    label: "로지카 행성 · 데이터",
+    shortLabel: "로지카 · 데이터",
+    realmKeys: ["data"],
+  },
+  {
+    id: "langlia",
+    label: "랑글리아 행성 · AI",
+    shortLabel: "랑글리아 · AI",
+    realmKeys: ["ml", "agent"],
+  },
 ];
 
 export function AdminRealmsConsole({
@@ -55,7 +103,7 @@ export function AdminRealmsConsole({
   classes,
   migrationReady,
 }: AdminRealmsConsoleProps) {
-  const [regionFilter, setRegionFilter] = useState<string>("all");
+  const [planetFilter, setPlanetFilter] = useState<string>("all");
   const [configsByKey, setConfigsByKey] = useState<Record<string, RealmConfigRow>>(() => {
     const map: Record<string, RealmConfigRow> = {};
     for (const row of initialConfigs) {
@@ -173,9 +221,35 @@ export function AdminRealmsConsole({
     });
   }
 
-  const visibleRealms = CONTROLLED_REALMS.filter(
-    (r) => regionFilter === "all" || r.regionId === regionFilter,
-  );
+  const realmByKey = new Map(CONTROLLED_REALMS.map((r) => [r.realmKey, r]));
+  const assignedKeys = new Set<string>();
+
+  const groupedPlanets = PLANET_GROUPS.map((group) => {
+    const realms = group.realmKeys
+      .map((key) => {
+        const found = realmByKey.get(key);
+        if (found) assignedKeys.add(key);
+        return found;
+      })
+      .filter((r): r is ControlledRealmMeta => Boolean(r));
+    return { ...group, realms };
+  }).filter((group) => group.realms.length > 0);
+
+  const unassignedRealms = CONTROLLED_REALMS.filter((r) => !assignedKeys.has(r.realmKey));
+  if (unassignedRealms.length > 0) {
+    groupedPlanets.push({
+      id: "other",
+      label: "기타 권역",
+      shortLabel: "기타",
+      realmKeys: unassignedRealms.map((r) => r.realmKey),
+      realms: unassignedRealms,
+    });
+  }
+
+  const visibleGroups =
+    planetFilter === "all"
+      ? groupedPlanets
+      : groupedPlanets.filter((g) => g.id === planetFilter);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
@@ -184,11 +258,11 @@ export function AdminRealmsConsole({
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--primary)]">
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>총괄 관리자 전용 · 전 권역 중앙 통제</span>
+            <span>총괄 관리자 전용 · 컴파즈 성해 7행성 중앙 통제</span>
           </div>
-          <h1 className="font-display text-2xl font-bold mt-2">전 권역 콘텐츠 통제 콘솔</h1>
+          <h1 className="font-display text-2xl font-bold mt-2">행성 · 대륙 콘텐츠 통제 콘솔</h1>
           <p className="text-sm text-[var(--fg-muted)] mt-1">
-            아스트롤라베 환성·근교 답사(피토니아 공방)·16대 대륙의 공개 상태, 반별 접근 권한,
+            중앙 거점·지구 탐사 및 컴파즈 성해 7행성 16대 대륙의 공개 상태, 반별 접근 권한,
             내부 챕터/미션을 코드 배포 없이 실시간으로 제어합니다.
           </p>
         </div>
@@ -252,156 +326,193 @@ export function AdminRealmsConsole({
         </div>
       )}
 
-      {/* Region Filter Pills */}
-      <div className="flex flex-wrap gap-1.5">
-        {REGION_FILTERS.map((f) => (
+      {/* Planet Filter Pills */}
+      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="행성별 권역 필터">
+        <button
+          type="button"
+          onClick={() => setPlanetFilter("all")}
+          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            planetFilter === "all"
+              ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+              : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:border-[var(--border-strong)]"
+          }`}
+        >
+          전체 권역 ({CONTROLLED_REALMS.length})
+        </button>
+        {groupedPlanets.map((group) => (
           <button
-            key={f.id}
+            key={group.id}
             type="button"
-            onClick={() => setRegionFilter(f.id)}
+            onClick={() => setPlanetFilter(group.id)}
             className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              regionFilter === f.id
+              planetFilter === group.id
                 ? "border-[var(--primary)] bg-[var(--primary)] text-white"
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:border-[var(--border-strong)]"
             }`}
           >
-            {f.label}
+            {group.shortLabel} ({group.realms.length})
           </button>
         ))}
       </div>
 
-      {/* Realms Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {visibleRealms.map((meta) => {
-          const row = getRowState(meta);
-          const defaultUnitCount = DEFAULT_REALM_UNITS[meta.realmKey]?.length ?? 0;
-          const dbUnitCount = unitCounts[meta.realmKey] ?? 0;
-          const detailHref =
-            meta.realmKey === "network" ? "/admin/ping9" : `/admin/realms/${meta.realmKey}`;
+      {/* Realms Grouped by 7 Planets */}
+      <div className="space-y-6">
+        {visibleGroups.map((group) => {
+          const openCount = group.realms.filter(
+            (meta) => getRowState(meta).status === "open",
+          ).length;
 
           return (
-            <div
-              key={meta.realmKey}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-3 shadow-sm"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Compass className="h-4 w-4 text-[var(--primary)] shrink-0" />
-                    <h2 className="font-display text-base font-bold">{meta.name}</h2>
-                    <span className="font-mono text-[10.5px] rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[var(--fg-muted)]">
-                      {meta.realmKey}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[var(--fg-muted)] mt-0.5">{meta.subject}</p>
-                </div>
-
-                <Link
-                  href={detailHref}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold hover:border-[var(--primary)] shrink-0"
-                >
-                  <span>
-                    {meta.realmKey === "network"
-                      ? "Ping9 콘솔"
-                      : `세부 콘텐츠 (${Math.max(defaultUnitCount, dbUnitCount)})`}
+            <section key={group.id} className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+                <div className="flex items-center gap-2">
+                  <h2 className="font-display text-base font-bold text-[var(--fg)]">
+                    {group.label}
+                  </h2>
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10.5px] font-bold tabular-nums text-[var(--fg-muted)]">
+                    {group.realms.length}개 권역
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-
-              {/* Controls */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <label className="text-xs space-y-1">
-                  <span className="text-[var(--fg-muted)] font-semibold block">공개 상태</span>
-                  <select
-                    value={row.status}
-                    onChange={(e) =>
-                      updateLocal(meta, { status: e.target.value as RealmControlStatus })
-                    }
-                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold"
-                  >
-                    {(Object.keys(REALM_STATUS_LABELS) as RealmControlStatus[]).map((st) => (
-                      <option key={st} value={st}>
-                        {REALM_STATUS_LABELS[st]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="text-xs space-y-1">
-                  <span className="text-[var(--fg-muted)] font-semibold block">접근 권한</span>
-                  <select
-                    value={row.accessPolicy}
-                    onChange={(e) =>
-                      updateLocal(meta, {
-                        access_policy: e.target.value as RealmAccessPolicy,
-                      })
-                    }
-                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold"
-                  >
-                    {(Object.keys(REALM_ACCESS_LABELS) as RealmAccessPolicy[]).map((ap) => (
-                      <option key={ap} value={ap}>
-                        {REALM_ACCESS_LABELS[ap]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              {/* Class Access Selector when class_only */}
-              {row.accessPolicy === "class_only" && (
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-2.5 space-y-1.5">
-                  <div className="text-[11px] font-semibold text-[var(--fg-muted)] flex items-center gap-1">
-                    <Lock className="h-3 w-3 text-[var(--primary)]" />
-                    <span>허용 반 선택 ({row.classIds.length}개 선택됨)</span>
-                  </div>
-                  {classes.length === 0 ? (
-                    <div className="text-[11px] text-[var(--fg-muted)]">등록된 반이 없습니다.</div>
-                  ) : (
-                    <div className="flex flex-wrap gap-1.5">
-                      {classes.map((cls) => {
-                        const checked = row.classIds.includes(cls.id);
-                        return (
-                          <button
-                            key={cls.id}
-                            type="button"
-                            onClick={() => toggleClassForRealm(meta.realmKey, cls.id)}
-                            className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold cursor-pointer ${
-                              checked
-                                ? "border-[var(--patina)] bg-[var(--patina)]/15 text-[var(--patina)]"
-                                : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)]"
-                            }`}
-                          >
-                            {checked ? "✓ " : ""}
-                            {cls.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
                 </div>
-              )}
-
-              {/* Notice Banner Input + Save */}
-              <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="text"
-                  value={row.noticeBanner}
-                  onChange={(e) => updateLocal(meta, { notice_banner: e.target.value })}
-                  placeholder="권역 상단 공지 배너 문구 (선택)"
-                  className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs"
-                />
-                <button
-                  type="button"
-                  disabled={isPending || !migrationReady}
-                  onClick={() => handleSaveRow(meta)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white hover:bg-[var(--primary-hover)] disabled:opacity-50 cursor-pointer shrink-0"
-                >
-                  <Save className="h-3.5 w-3.5" />
-                  <span>저장</span>
-                </button>
+                <span className="text-[11px] font-semibold tabular-nums text-[var(--patina)]">
+                  운영 중 {openCount} / {group.realms.length}
+                </span>
               </div>
-            </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {group.realms.map((meta) => {
+                  const row = getRowState(meta);
+                  const defaultUnitCount = DEFAULT_REALM_UNITS[meta.realmKey]?.length ?? 0;
+                  const dbUnitCount = unitCounts[meta.realmKey] ?? 0;
+                  const detailHref =
+                    meta.realmKey === "network" ? "/admin/ping9" : `/admin/realms/${meta.realmKey}`;
+
+                  return (
+                    <div
+                      key={meta.realmKey}
+                      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-col gap-3 shadow-sm"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Compass className="h-4 w-4 text-[var(--primary)] shrink-0" />
+                            <h3 className="font-display text-base font-bold">{meta.name}</h3>
+                            <span className="font-mono text-[10.5px] rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[var(--fg-muted)]">
+                              {meta.realmKey}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[var(--fg-muted)] mt-0.5">{meta.subject}</p>
+                        </div>
+
+                        <Link
+                          href={detailHref}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold hover:border-[var(--primary)] shrink-0"
+                        >
+                          <span>
+                            {meta.realmKey === "network"
+                              ? "Ping9 콘솔"
+                              : `세부 콘텐츠 (${Math.max(defaultUnitCount, dbUnitCount)})`}
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+
+                      {/* Controls */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <label className="text-xs space-y-1">
+                          <span className="text-[var(--fg-muted)] font-semibold block">공개 상태</span>
+                          <select
+                            value={row.status}
+                            onChange={(e) =>
+                              updateLocal(meta, { status: e.target.value as RealmControlStatus })
+                            }
+                            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold"
+                          >
+                            {(Object.keys(REALM_STATUS_LABELS) as RealmControlStatus[]).map((st) => (
+                              <option key={st} value={st}>
+                                {REALM_STATUS_LABELS[st]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+
+                        <label className="text-xs space-y-1">
+                          <span className="text-[var(--fg-muted)] font-semibold block">접근 권한</span>
+                          <select
+                            value={row.accessPolicy}
+                            onChange={(e) =>
+                              updateLocal(meta, {
+                                access_policy: e.target.value as RealmAccessPolicy,
+                              })
+                            }
+                            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold"
+                          >
+                            {(Object.keys(REALM_ACCESS_LABELS) as RealmAccessPolicy[]).map((ap) => (
+                              <option key={ap} value={ap}>
+                                {REALM_ACCESS_LABELS[ap]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+
+                      {/* Class Access Selector when class_only */}
+                      {row.accessPolicy === "class_only" && (
+                        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-2.5 space-y-1.5">
+                          <div className="text-[11px] font-semibold text-[var(--fg-muted)] flex items-center gap-1">
+                            <Lock className="h-3 w-3 text-[var(--primary)]" />
+                            <span>허용 반 선택 ({row.classIds.length}개 선택됨)</span>
+                          </div>
+                          {classes.length === 0 ? (
+                            <div className="text-[11px] text-[var(--fg-muted)]">등록된 반이 없습니다.</div>
+                          ) : (
+                            <div className="flex flex-wrap gap-1.5">
+                              {classes.map((cls) => {
+                                const checked = row.classIds.includes(cls.id);
+                                return (
+                                  <button
+                                    key={cls.id}
+                                    type="button"
+                                    onClick={() => toggleClassForRealm(meta.realmKey, cls.id)}
+                                    className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold cursor-pointer ${
+                                      checked
+                                        ? "border-[var(--patina)] bg-[var(--patina)]/15 text-[var(--patina)]"
+                                        : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)]"
+                                    }`}
+                                  >
+                                    {checked ? "✓ " : ""}
+                                    {cls.name}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Notice Banner Input + Save */}
+                      <div className="flex items-center gap-2 pt-1">
+                        <input
+                          type="text"
+                          value={row.noticeBanner}
+                          onChange={(e) => updateLocal(meta, { notice_banner: e.target.value })}
+                          placeholder="권역 상단 공지 배너 문구 (선택)"
+                          className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          disabled={isPending || !migrationReady}
+                          onClick={() => handleSaveRow(meta)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white hover:bg-[var(--primary-hover)] disabled:opacity-50 cursor-pointer shrink-0"
+                        >
+                          <Save className="h-3.5 w-3.5" />
+                          <span>저장</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
           );
         })}
       </div>

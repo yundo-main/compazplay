@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
   BookOpen,
+  CheckCircle2,
   Compass,
   Globe,
   Layers,
@@ -17,10 +18,18 @@ import {
   Quote,
   RotateCw,
   ScrollText,
+  Ship,
   Sparkles,
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
-import { getVoyageTarget } from "@/lib/voyage";
+import {
+  computeRekcahCrew,
+  fetchRekcahCrewState,
+  getCrewMemberByPlanetKey,
+  getVoyageTarget,
+  loadLocalRekcahCrewState,
+  type RekcahCrewSummary,
+} from "@/lib/voyage";
 
 export type LangliaContinentKey = "ml" | "agent";
 
@@ -184,9 +193,29 @@ export function LangliaPlanetClient({
   supabaseConfigured,
 }: LangliaPlanetClientProps) {
   const langliaMascot = getVoyageTarget("langlia")?.mascot ?? null;
+  const langliaCrewMember = getCrewMemberByPlanetKey("langlia");
+  const [crew, setCrew] = useState<RekcahCrewSummary>(() =>
+    computeRekcahCrew({ earthCompleted: false, masteredGuildKeys: [] })
+  );
   const [selectedKey, setSelectedKey] = useState<LangliaContinentKey>("ml");
   const [constellationAligned, setConstellationAligned] = useState<boolean>(true);
   const [manualDialOffset, setManualDialOffset] = useState<number>(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setCrew(loadLocalRekcahCrewState());
+    void fetchRekcahCrewState().then((nextCrew) => {
+      if (!cancelled) setCrew(nextCrew);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const isLlamaBoarded = Boolean(
+    langliaCrewMember &&
+      crew.boardedCrew.some((member) => member.id === langliaCrewMember.id)
+  );
 
   const activeContinent =
     LANGLIA_CONTINENTS.find((c) => c.key === selectedKey) ?? LANGLIA_CONTINENTS[0];
@@ -984,7 +1013,7 @@ export function LangliaPlanetClient({
             {/* Planet Mascot · Rekcah Welcoming Partner Card (Llama) */}
             {langliaMascot && (
               <div className="rounded-2xl border border-[#d4a657]/40 bg-gradient-to-br from-[#132423]/95 via-[#171614]/95 to-[#1a140e]/95 p-4 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-start gap-3.5">
                   <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-xl border border-[#d4a657]/35 bg-[#121f1f]/90 p-1.5">
                     <div
                       aria-hidden="true"
@@ -1003,6 +1032,17 @@ export function LangliaPlanetClient({
                         <Sparkles className="h-3 w-3" />
                         행성 마스코트 · 리카호 마중 파트너
                       </span>
+                      {isLlamaBoarded ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#7ee3ca]/60 bg-[#14332c] px-2 py-0.5 font-mono text-[10px] font-bold text-[#9cf0da]">
+                          <CheckCircle2 className="h-3 w-3" />
+                          리카호 승선 완료
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#d4a657]/35 bg-[#1e1711] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#d4c4a8]">
+                          <Ship className="h-3 w-3 text-[#f0c97a]" />
+                          랑글리아 행성 마스터 달성 시 리카호 승선
+                        </span>
+                      )}
                     </div>
                     <h3 className="mt-1.5 font-display text-base font-bold text-[#f5efe3]">
                       {langliaMascot.name}{" "}
@@ -1011,8 +1051,29 @@ export function LangliaPlanetClient({
                       </span>
                     </h3>
                     <blockquote className="mt-1.5 rounded-lg border-l-2 border-[#48a894] bg-[#120e0a]/85 px-2.5 py-1.5 text-xs leading-relaxed text-[#dffaf3]">
-                      “{langliaMascot.greeting}”
+                      “{isLlamaBoarded && langliaCrewMember ? langliaCrewMember.boardingLine : langliaMascot.greeting}”
                     </blockquote>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      {isLlamaBoarded ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#7ee3ca]">
+                          <Ship className="h-3.5 w-3.5" />
+                          <span>리카호 선원으로 함께 항해 중 ({crew.boardedCount}/{crew.totalCount})</span>
+                        </span>
+                      ) : (
+                        <>
+                          <span className="text-[#c9b48c]">
+                            AI 길드 장인 인증을 획득하면 승선합니다.
+                          </span>
+                          <Link
+                            href="/guilds"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#f0c97a]/55 bg-[#2a1f12] px-2.5 py-1 text-[11px] font-bold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#3a2a17]"
+                          >
+                            <span>장인 시험장 (/guilds)</span>
+                            <ArrowUpRight className="h-3 w-3" />
+                          </Link>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

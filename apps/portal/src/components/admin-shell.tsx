@@ -37,17 +37,47 @@ interface NavItem {
   exact?: boolean;
 }
 
-const ADMIN_NAV_ITEMS: readonly NavItem[] = [
-  { href: "/admin", label: "통합 관제 홈", icon: LayoutDashboard, exact: true },
-  { href: "/admin/ranking", label: "개인·길드 랭킹", icon: Trophy },
-  { href: "/admin/users", label: "사용자 · 승인", icon: Users },
-  { href: "/admin/classes", label: "원정대 (반)", icon: Flag },
-  { href: "/admin/realms", label: "전 권역 콘텐츠 통제", icon: SlidersHorizontal, adminOnly: true },
-  { href: "/admin/ping9", label: "Ping9 과제 · 레슨", icon: Network },
-  { href: "/admin/trainees", label: "전 대륙 교육생 관제", icon: Activity },
-  { href: "/admin/roadmaps", label: "로드맵 · 길드 인증", icon: Award },
-  { href: "/admin/community", label: "공지사항 · Q&A", icon: MessageSquare },
-  { href: "/admin/sites", label: "사이트 · 접속 로그", icon: Globe, adminOnly: true },
+interface NavGroup {
+  id: string;
+  label: string;
+  items: readonly NavItem[];
+}
+
+const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
+  {
+    id: "ops",
+    label: "관제 · 소통",
+    items: [
+      { href: "/admin", label: "통합 관제 홈", icon: LayoutDashboard, exact: true },
+      { href: "/admin/community", label: "공지사항 · Q&A", icon: MessageSquare },
+    ],
+  },
+  {
+    id: "members",
+    label: "원정대 · 회원",
+    items: [
+      { href: "/admin/classes", label: "원정대 · 정찰대", icon: Flag },
+      { href: "/admin/users", label: "회원 · 권한", icon: Users },
+      { href: "/admin/trainees", label: "교육생 관제", icon: Activity },
+    ],
+  },
+  {
+    id: "cms",
+    label: "행성 · 대륙 CMS",
+    items: [
+      { href: "/admin/realms", label: "행성 · 대륙 통제", icon: SlidersHorizontal, adminOnly: true },
+      { href: "/admin/ping9", label: "Ping9 과제 · 레슨", icon: Network },
+      { href: "/admin/sites", label: "사이트 · 접속 로그", icon: Globe, adminOnly: true },
+    ],
+  },
+  {
+    id: "guild",
+    label: "길드 · 인증 · 랭킹",
+    items: [
+      { href: "/admin/roadmaps", label: "로드맵 · 길드 인증", icon: Award },
+      { href: "/admin/ranking", label: "개인 · 길드 랭킹", icon: Trophy },
+    ],
+  },
 ];
 
 export function AdminShell({
@@ -59,7 +89,10 @@ export function AdminShell({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const visibleItems = ADMIN_NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+  const visibleGroups = ADMIN_NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.adminOnly || isAdmin),
+  })).filter((group) => group.items.length > 0);
   const roleLabel = isAdmin ? "총괄 관리자" : isTeacher ? "원정대장 (강사)" : "스태프";
 
   const isActive = (item: NavItem) => {
@@ -98,7 +131,7 @@ export function AdminShell({
             className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-xs font-semibold hover:border-[var(--primary)]"
           >
             <Compass className="w-3.5 h-3.5 text-[var(--primary)]" />
-            <span>세계 지도</span>
+            <span>성해 지도</span>
           </Link>
           <button
             type="button"
@@ -134,7 +167,7 @@ export function AdminShell({
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--fg-muted)] hover:text-[var(--primary)]"
           >
             <Compass className="w-3.5 h-3.5" />
-            <span>세계 지도 →</span>
+            <span>성해 지도 →</span>
           </Link>
         </div>
 
@@ -150,26 +183,33 @@ export function AdminShell({
           </button>
         </div>
 
-        <nav className="p-2.5 space-y-1 flex-1" aria-label="통합 관리자 메뉴">
-          {visibleItems.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                  active
-                    ? "border border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]"
-                    : "border border-transparent text-[var(--fg-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+        <nav className="p-2.5 space-y-3 flex-1 overflow-y-auto" aria-label="통합 관리자 메뉴">
+          {visibleGroups.map((group) => (
+            <div key={group.id} className="space-y-1">
+              <div className="px-3 pt-1 pb-0.5 text-[10.5px] font-bold tracking-wider text-[var(--fg-muted)]">
+                {group.label}
+              </div>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                      active
+                        ? "border border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]"
+                        : "border border-transparent text-[var(--fg-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       </aside>
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Pencil, RefreshCw, Search, Shield, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Activity, ArrowUpRight, Check, Pencil, RefreshCw, Search, Shield, Trash2 } from "lucide-react";
 import {
   changeUserRole,
   decideTeacherRequest,
@@ -123,19 +124,29 @@ export function AdminUsersConsole({
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">사용자 · 권한 · 가입 승인</h1>
+          <h1 className="font-display text-2xl font-bold">회원 · 권한 관리</h1>
           <p className="mt-1 text-xs text-[var(--fg-muted)]">
-            Ping9 및 포털 공용 회원의 역할 변경, 표시 이름 수정, 학생·교사 승인, 탈퇴 관리를 수행합니다.
+            Ping9 및 포털 공용 회원의 역할 변경, 표시 이름 수정, 교사 승인, 탈퇴 관리를 수행합니다.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void loadAll()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold hover:border-[var(--primary)] cursor-pointer"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>새로고침</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/trainees"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--primary)]/50 bg-[var(--primary)]/10 px-3 py-1.5 text-xs font-bold text-[var(--primary)] hover:bg-[var(--primary)]/20 transition"
+          >
+            <Activity className="w-3.5 h-3.5" />
+            <span>교육생 관제</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => void loadAll()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold hover:border-[var(--primary)] cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>새로고침</span>
+          </button>
+        </div>
       </header>
 
       {error && (

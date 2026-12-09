@@ -628,10 +628,62 @@ body {
   animation: compaz-star-twinkle 3.2s ease-in-out infinite;
 }
 
+/* ============================================================
+   Rekcah Cinematic Voyage Modal Animations
+   ============================================================ */
+@keyframes voyage-kenburns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes voyage-ship-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes voyage-brass-pulse {
+  0%,
+  100% {
+    opacity: 0.52;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.05);
+  }
+}
+
+.voyage-kenburns {
+  animation: voyage-kenburns 7s ease-out forwards;
+  will-change: transform;
+}
+
+.voyage-deck-bob {
+  animation: voyage-ship-bob 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.voyage-brass-pulse {
+  animation: voyage-brass-pulse 3.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .compaz-satellite-float,
   .compaz-armillary-orbit,
-  .compaz-star-twinkle {
+  .compaz-star-twinkle,
+  .voyage-kenburns,
+  .voyage-deck-bob,
+  .voyage-ship-bob,
+  .voyage-brass-pulse {
     animation: none;
   }
 }
