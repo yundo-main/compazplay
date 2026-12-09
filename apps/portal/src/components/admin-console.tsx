@@ -23,12 +23,14 @@ interface AdminConsoleProps {
   initialSites: PortalSite[];
   initialLogs: PortalAccessLog[];
   supabaseConfigured: boolean;
+  embeddedInShell?: boolean;
 }
 
 export function AdminConsole({
   initialSites,
   initialLogs,
   supabaseConfigured,
+  embeddedInShell = false,
 }: AdminConsoleProps) {
   const router = useRouter();
   const [sites, setSites] = useState<PortalSite[]>(initialSites);
@@ -139,55 +141,16 @@ export function AdminConsole({
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3.5">
-          <Link
-            href="/"
-            title="compazplay 메인 페이지로 돌아가기"
-            aria-label="compazplay 메인 페이지로 돌아가기"
-            className="shrink-0 rounded-full transition hover:opacity-85"
-          >
-            <CompassLogo className="w-10 h-10" />
-          </Link>
+      {embeddedInShell ? (
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
           <div>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>포털로 돌아가기</span>
-            </Link>
-            <h1 className="font-display text-2xl font-bold tracking-tight mt-0.5">
-              compazplay 관리자 콘솔
+            <h1 className="font-display text-2xl font-bold tracking-tight">
+              교육 사이트 · 접속 로그
             </h1>
-            <p className="text-xs text-[var(--fg-muted)] mt-0.5">
-              연결할 교육 사이트 등록, 노출/숨김 전환, 접속 로그를 관리합니다.
+            <p className="text-xs text-[var(--fg-muted)] mt-1">
+              포털에 연결할 교육 사이트를 등록·노출 전환하고 최근 접속 로그를 확인합니다.
             </p>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <nav
-            aria-label="관리자 섹션 전환"
-            className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs"
-          >
-            <Link
-              href="/admin/trainees"
-              className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
-            >
-              교육생 관제
-            </Link>
-            <Link
-              href="/admin/roadmaps"
-              className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
-            >
-              교육생 로드맵 관리
-            </Link>
-            <span className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">
-              교육 사이트 관리
-            </span>
-          </nav>
-
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
@@ -196,10 +159,70 @@ export function AdminConsole({
             <Plus className="w-4 h-4" />
             <span>{showForm ? "등록 폼 닫기" : "새 교육 사이트 등록"}</span>
           </button>
+        </header>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <Link
+              href="/"
+              title="compazplay 메인 페이지로 돌아가기"
+              aria-label="compazplay 메인 페이지로 돌아가기"
+              className="shrink-0 rounded-full transition hover:opacity-85"
+            >
+              <CompassLogo className="w-10 h-10" />
+            </Link>
+            <div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>포털로 돌아가기</span>
+              </Link>
+              <h1 className="font-display text-2xl font-bold tracking-tight mt-0.5">
+                compazplay 관리자 콘솔
+              </h1>
+              <p className="text-xs text-[var(--fg-muted)] mt-0.5">
+                연결할 교육 사이트 등록, 노출/숨김 전환, 접속 로그를 관리합니다.
+              </p>
+            </div>
+          </div>
 
-          {supabaseConfigured && <LogoutConfirmButton />}
+          <div className="flex flex-wrap items-center gap-2">
+            <nav
+              aria-label="관리자 섹션 전환"
+              className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 text-xs"
+            >
+              <Link
+                href="/admin/trainees"
+                className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+              >
+                교육생 관제
+              </Link>
+              <Link
+                href="/admin/roadmaps"
+                className="px-3 py-1.5 rounded-lg text-[var(--fg-muted)] hover:text-[var(--fg)] transition"
+              >
+                교육생 로드맵 관리
+              </Link>
+              <span className="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold">
+                교육 사이트 관리
+              </span>
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => setShowForm((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-fg)] text-xs font-semibold transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{showForm ? "등록 폼 닫기" : "새 교육 사이트 등록"}</span>
+            </button>
+
+            {supabaseConfigured && <LogoutConfirmButton />}
+          </div>
         </div>
-      </div>
+      )}
 
       {statusMessage && (
         <div

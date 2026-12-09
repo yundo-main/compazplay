@@ -15,6 +15,7 @@ import {
   Menu,
   MessageSquare,
   Network,
+  ShieldCheck,
   SlidersHorizontal,
   Trophy,
   Users,
@@ -78,6 +79,13 @@ const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { href: "/admin/roadmaps", label: "로드맵 · 길드 인증", icon: Award },
       { href: "/admin/ranking", label: "개인 · 길드 랭킹", icon: Trophy },
+    ],
+  },
+  {
+    id: "system",
+    label: "시스템 · 운영",
+    items: [
+      { href: "/admin/audit", label: "감사 · 권한", icon: ShieldCheck, adminOnly: true },
     ],
   },
 ];

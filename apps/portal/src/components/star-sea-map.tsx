@@ -678,6 +678,30 @@ export function StarSeaMap({
               <stop offset="56%" stopColor="#ede2cc" />
               <stop offset="100%" stopColor="#b8873c" />
             </radialGradient>
+            <radialGradient id="starsea-rekcah-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="rgba(244, 216, 140, 0.34)" />
+              <stop offset="54%" stopColor="rgba(201, 162, 82, 0.14)" />
+              <stop offset="100%" stopColor="rgba(13, 27, 36, 0)" />
+            </radialGradient>
+            <linearGradient id="starsea-rekcah-hull" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#9c6632" />
+              <stop offset="52%" stopColor="#653c19" />
+              <stop offset="100%" stopColor="#2e190a" />
+            </linearGradient>
+            <linearGradient id="starsea-rekcah-sail" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fbf4e3" />
+              <stop offset="58%" stopColor="#ebd9b7" />
+              <stop offset="100%" stopColor="#c5a46b" />
+            </linearGradient>
+            <linearGradient id="starsea-rekcah-sail-back" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#eee2ca" />
+              <stop offset="100%" stopColor="#ae8d57" />
+            </linearGradient>
+            <radialGradient id="starsea-rekcah-lantern" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#fff8d6" />
+              <stop offset="48%" stopColor="rgba(244, 200, 102, 0.72)" />
+              <stop offset="100%" stopColor="rgba(201, 162, 82, 0)" />
+            </radialGradient>
             <linearGradient id="starsea-parchment-band" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#f4ebd9" />
               <stop offset="100%" stopColor="#e5d6b8" />
@@ -1071,79 +1095,230 @@ export function StarSeaMap({
             </g>
           </g>
 
-          {/* Medieval Sailing Ship: 리카호 (Rekcah) on the active Protocola route */}
-          <g
-            role="button"
-            tabIndex={0}
-            aria-label={`리카호 (Rekcah) — ${shipTargetPlanet.name} 항로 항해 중`}
-            transform={`translate(${activeRoute.shipPt.x.toFixed(1)}, ${activeRoute.shipPt.y.toFixed(1)})`}
-            onClick={() => handleVoyageClick(shipTargetPlanet.key)}
-            onKeyDown={(e) =>
-              handleKeyActivate(e, () => handleVoyageClick(shipTargetPlanet.key))
-            }
-            className="cursor-pointer outline-none"
-          >
-            <title>{`리카호 (Rekcah) · 클릭하여 ${shipTargetPlanet.name}으로 출항`}</title>
-            <circle
-              r={18.5}
-              fill="rgba(13, 27, 36, 0.58)"
-              stroke="#c9a252"
-              strokeOpacity="0.72"
-              strokeWidth="1.1"
-              strokeDasharray="2.5 2.5"
-            />
-            {/* Wake Ripples */}
-            <path
-              d="M -13 10 Q -6 12.5 0 10.5 Q 6 12.5 13 10"
-              fill="none"
-              stroke="#ede2cc"
-              strokeOpacity="0.48"
-              strokeWidth="0.9"
-            />
-            {/* Wooden Caravel Hull */}
-            <path
-              d="M -13 2.5 L 13 2.5 L 9.5 9.5 L -9.5 9.5 Z"
-              fill="#7c4e24"
-              stroke="#c9a252"
-              strokeWidth="1.15"
-            />
-            <line x1={-10.5} y1={5.8} x2={10.5} y2={5.8} stroke="#4a2c12" strokeWidth="0.9" />
-            {/* Main Mast & Fore Mast */}
-            <line x1={0} y1={-12.5} x2={0} y2={2.5} stroke="#e6cc93" strokeWidth="1.35" />
-            <line x1={-5.5} y1={-8.5} x2={-5.5} y2={2.5} stroke="#c9a252" strokeWidth="1" />
-            {/* Billowing Parchment Sails */}
-            <path
-              d="M 1 -11.5 Q 11.5 -5 1.5 1.5 L 0.5 1.5 Q 5.5 -5 1 -11.5 Z"
-              fill="#f4ebd9"
-              stroke="#b8873c"
-              strokeWidth="0.85"
-            />
-            <path
-              d="M -1 -9.5 Q -9 -4 -1 1.5 L -2.2 1.5 Q -6 -4 -1 -9.5 Z"
-              fill="#ede2cc"
-              stroke="#b8873c"
-              strokeWidth="0.8"
-            />
-            {/* Patina Pennant Flag */}
-            <polygon points="0,-12.5 6.5,-10.2 0,-8" fill="#48a894" stroke="#f4ebd9" strokeWidth="0.4" />
-            {/* Mini Brass-Trimmed Nameplate */}
-            <g transform="translate(0, 21)" filter="url(#starsea-plate-shadow)">
-              <rect
-                x={-35}
-                y={-7.5}
-                width={70}
-                height={15}
-                rx={3.5}
-                fill="#0d1b24"
-                fillOpacity="0.95"
-                stroke="#c9a252"
-                strokeWidth="0.95"
-              />
-              <text textAnchor="middle" y={2.6} fill="#f4ebd9" fontSize="8" fontWeight="700">
-                리카호 Rekcah
-              </text>
-            </g>
-          </g>
+          {/* Medieval Star-Sea Sailing Ship: 리카호 (Rekcah) — Antique Celestial Cartography Medallion */}
+          {(() => {
+            const isRekcahHovered = hoveredKey === "rekcah";
+            const shipFacingLeft = shipTargetPlanet.cx < WARP_GATE_X;
+            return (
+              <g
+                role="button"
+                tabIndex={0}
+                aria-label={`리카호 (Rekcah) — ${shipTargetPlanet.name} 항로 항해 중`}
+                transform={`translate(${activeRoute.shipPt.x.toFixed(1)}, ${activeRoute.shipPt.y.toFixed(1)})`}
+                onClick={() => handleVoyageClick(shipTargetPlanet.key)}
+                onKeyDown={(e) =>
+                  handleKeyActivate(e, () => handleVoyageClick(shipTargetPlanet.key))
+                }
+                onMouseEnter={() => setHoveredKey("rekcah")}
+                onMouseLeave={() => setHoveredKey((k) => (k === "rekcah" ? null : k))}
+                className="cursor-pointer outline-none"
+              >
+                <title>{`리카호 (Rekcah) · 클릭하여 ${shipTargetPlanet.name}으로 출항`}</title>
+
+                {/* Warm Star-Sea Astrolabe Aura */}
+                <circle
+                  r={isRekcahHovered ? 31 : 27}
+                  fill="url(#starsea-rekcah-halo)"
+                  pointerEvents="none"
+                />
+
+                {/* Engraved Antique Brass Medallion Frame (Synced with Earth & Planets) */}
+                <circle
+                  r={20.5}
+                  fill="#0d1b24"
+                  fillOpacity={isRekcahHovered ? 0.84 : 0.72}
+                  stroke={isRekcahHovered ? "#f4d88c" : "#c9a252"}
+                  strokeOpacity={isRekcahHovered ? 0.96 : 0.78}
+                  strokeWidth={isRekcahHovered ? 1.5 : 1.05}
+                />
+                <circle
+                  r={17.6}
+                  fill="none"
+                  stroke="#c9a252"
+                  strokeOpacity={isRekcahHovered ? 0.68 : 0.42}
+                  strokeWidth="0.75"
+                  strokeDasharray="2 3"
+                />
+                {/* 4 Cardinal Astrolabe Ticks */}
+                <g pointerEvents="none" stroke={isRekcahHovered ? "#f4ebd9" : "#c9a252"} strokeOpacity="0.82" strokeWidth="1">
+                  <line x1={0} y1={-22.5} x2={0} y2={-19.5} />
+                  <line x1={0} y1={19.5} x2={0} y2={22.5} />
+                  <line x1={-22.5} y1={0} x2={-19.5} y2={0} />
+                  <line x1={19.5} y1={0} x2={22.5} y2={0} />
+                </g>
+
+                {/* Directional Caravel Engraving (Faces Target Guild Planet) */}
+                <g transform={shipFacingLeft ? "scale(-1, 1)" : undefined}>
+                  <g className="voyage-ship-bob">
+                    {/* Celestial Star-Dust Wake Trailing Aft */}
+                    <path
+                      d="M -15.5 9.8 Q -9 12.2 -1.5 10.6 Q 5 12 12 10"
+                      fill="none"
+                      stroke="#e8cf96"
+                      strokeOpacity="0.52"
+                      strokeWidth="0.95"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M -16.8 7.2 Q -12.5 8.8 -8.2 7.8"
+                      fill="none"
+                      stroke="#c9a252"
+                      strokeOpacity="0.45"
+                      strokeWidth="0.75"
+                      strokeLinecap="round"
+                    />
+                    {/* Twinkling Starlight Sparks in Wake */}
+                    <path
+                      d="M -15 4.2 L -14.4 2.8 L -13.8 4.2 L -12.4 4.8 L -13.8 5.4 L -14.4 6.8 L -15 5.4 L -16.4 4.8 Z"
+                      fill="#f4ebd9"
+                      className="compaz-star-twinkle"
+                    />
+                    <circle cx={-12} cy={11.5} r={0.9} fill="#f4d88c" opacity="0.78" />
+
+                    {/* Fine Antique Rigging & Stays */}
+                    <g stroke="#d8b97c" strokeOpacity="0.48" strokeWidth="0.6" fill="none">
+                      <line x1={0.5} y1={-13.5} x2={15.8} y2={-0.6} />
+                      <line x1={0.5} y1={-13.5} x2={-11.2} y2={1.2} />
+                      <line x1={6.8} y1={-9.6} x2={15.8} y2={-0.6} />
+                      <line x1={-6.4} y1={-7.8} x2={-11.8} y2={0.6} />
+                    </g>
+
+                    {/* Bowsprit & Masts */}
+                    <line x1={9.2} y1={3.2} x2={16.5} y2={-0.8} stroke="#d4af64" strokeWidth="1.15" strokeLinecap="round" />
+                    <line x1={-6.4} y1={-8.2} x2={-6.4} y2={2.6} stroke="#c9a252" strokeWidth="0.9" />
+                    <line x1={6.8} y1={-10} x2={6.8} y2={2.8} stroke="#d4af64" strokeWidth="1" />
+                    <line x1={0.5} y1={-14.2} x2={0.5} y2={3} stroke="#ebd39f" strokeWidth="1.25" />
+                    {/* Main Yardarm */}
+                    <line x1={-4.6} y1={-11.2} x2={5.8} y2={-11.2} stroke="#c9a252" strokeWidth="0.95" strokeLinecap="round" />
+
+                    {/* Aft Mizzen Sail */}
+                    <path
+                      d="M -9.2 -7.4 Q -4.6 -5.2 -5.2 1.8 Q -7.8 1.2 -10.2 2 Q -8.4 -3 -9.2 -7.4 Z"
+                      fill="url(#starsea-rekcah-sail-back)"
+                      stroke="#9e7334"
+                      strokeWidth="0.65"
+                    />
+                    {/* Fore Sail & Jib */}
+                    <path
+                      d="M 4.8 -9.2 Q 11.4 -5.4 9.8 1.8 Q 7.2 1.1 4.6 2 Q 6.4 -3.8 4.8 -9.2 Z"
+                      fill="url(#starsea-rekcah-sail-back)"
+                      stroke="#9e7334"
+                      strokeWidth="0.65"
+                    />
+                    <path
+                      d="M 9.6 -5.8 Q 14 -3 14.6 0.6 Q 11.6 0.2 9.4 1.4 Q 10.6 -2.2 9.6 -5.8 Z"
+                      fill="url(#starsea-rekcah-sail-back)"
+                      fillOpacity="0.92"
+                      stroke="#9e7334"
+                      strokeWidth="0.55"
+                    />
+
+                    {/* Grand Billowing Main Parchment Sail */}
+                    <path
+                      d="M -4.4 -11.2 Q 0.8 -12.1 5.4 -11.2 Q 9.2 -4.8 5.6 2.2 Q 0.6 1 -4.8 2.3 Q -1.6 -4.6 -4.4 -11.2 Z"
+                      fill="url(#starsea-rekcah-sail)"
+                      stroke="#9a6b2f"
+                      strokeWidth="0.8"
+                    />
+                    {/* Miniature Antique Brass Compass Rose Emblem on Main Sail */}
+                    <g transform="translate(1.2, -4.5)" pointerEvents="none">
+                      <circle r={2.45} fill="none" stroke="#9a6b2f" strokeOpacity="0.72" strokeWidth="0.55" />
+                      <path
+                        d="M 0 -3.4 L 0.75 -0.75 L 3.4 0 L 0.75 0.75 L 0 3.4 L -0.75 0.75 L -3.4 0 L -0.75 -0.75 Z"
+                        fill="#b8873c"
+                        stroke="#6e4a1b"
+                        strokeWidth="0.25"
+                      />
+                      <circle r={0.65} fill="#fbf4e3" />
+                    </g>
+
+                    {/* Antique Patina Pennant Flag */}
+                    <path
+                      d="M 0.5 -14.4 Q 4.4 -15.6 8.2 -13.9 Q 4.8 -12.8 0.5 -12.6 Z"
+                      fill="#3d8c7c"
+                      stroke="#d4af64"
+                      strokeWidth="0.45"
+                    />
+                    <circle cx={0.5} cy={-14.4} r={0.9} fill="#f4d88c" />
+
+                    {/* Carved Walnut & Antique Brass Caravel Hull */}
+                    <path
+                      d="M -13.4 0.6 L -8.4 1.3 L -6.6 2.9 L 9.8 2.9 L 13.6 1.5 L 10.6 8.9 Q 0 11.1 -10.8 8.9 Z"
+                      fill="url(#starsea-rekcah-hull)"
+                      stroke="#c9a252"
+                      strokeWidth="1.05"
+                      strokeLinejoin="round"
+                    />
+                    {/* Hull Brass Sheer Rail & Plank Ribbing */}
+                    <path
+                      d="M -11.6 4.8 Q 0 6.1 11.6 4.8"
+                      fill="none"
+                      stroke="#d8b263"
+                      strokeOpacity="0.72"
+                      strokeWidth="0.75"
+                    />
+                    <path
+                      d="M -10.6 7.1 Q 0 8.3 10.4 7.1"
+                      fill="none"
+                      stroke="#3b210d"
+                      strokeOpacity="0.75"
+                      strokeWidth="0.7"
+                    />
+                    {/* Brass Porthole Rivets */}
+                    <circle cx={-5.2} cy={5.8} r={0.8} fill="#f0c97a" />
+                    <circle cx={0.2} cy={6.2} r={0.8} fill="#f0c97a" />
+                    <circle cx={5.4} cy={5.8} r={0.8} fill="#f0c97a" />
+
+                    {/* Signature Glowing Brass Stern & Bow Lanterns */}
+                    <g className="voyage-lantern-glow" pointerEvents="none">
+                      <circle cx={-13} cy={-0.7} r={3.6} fill="url(#starsea-rekcah-lantern)" />
+                      <circle cx={-13} cy={-0.7} r={1.15} fill="#fff8d6" stroke="#c9a252" strokeWidth="0.4" />
+                      <circle cx={12.4} cy={0.3} r={2.8} fill="url(#starsea-rekcah-lantern)" />
+                      <circle cx={12.4} cy={0.3} r={0.95} fill="#fff8d6" stroke="#c9a252" strokeWidth="0.35" />
+                    </g>
+                  </g>
+                </g>
+
+                {/* Harmonized 2-Tier Antique Parchment / Deep-Navy Brass Nameplate */}
+                <g transform="translate(0, 31)" filter="url(#starsea-plate-shadow)">
+                  <rect
+                    x={-48}
+                    y={-11.5}
+                    width={96}
+                    height={24}
+                    rx={4.5}
+                    fill="#0d1b24"
+                    stroke={isRekcahHovered ? "#f4d88c" : "#c9a252"}
+                    strokeWidth={isRekcahHovered ? 1.45 : 1}
+                  />
+                  {/* Top Parchment Band */}
+                  <path
+                    d="M -47 -7.5 Q -47 -10.5 -44 -10.5 L 44 -10.5 Q 47 -10.5 47 -7.5 L 47 0.8 L -47 0.8 Z"
+                    fill="url(#starsea-parchment-band)"
+                  />
+                  <line x1={-47} y1={0.8} x2={47} y2={0.8} stroke="#b8873c" strokeWidth="0.75" />
+                  <text
+                    textAnchor="middle"
+                    y={-2.3}
+                    fill="#231911"
+                    fontSize="8.4"
+                    fontWeight="800"
+                  >
+                    리카호 · Rekcah
+                  </text>
+                  <text
+                    textAnchor="middle"
+                    y={9.4}
+                    fill="#ede2cc"
+                    fontSize="7.1"
+                    fontWeight="600"
+                  >
+                    {shipTargetPlanet.shortName} 항로 · 출항
+                  </text>
+                </g>
+              </g>
+            );
+          })()}
 
           {/* 6 Guild Planets — Illustrated Antique Celestial Orbs */}
           {STAR_SEA_PLANETS.map((planet) => {

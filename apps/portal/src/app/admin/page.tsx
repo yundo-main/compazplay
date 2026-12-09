@@ -12,11 +12,17 @@ import {
   Lock,
   MessageSquare,
   Network,
+  ScrollText,
   ShieldCheck,
   SlidersHorizontal,
   Trophy,
   Users,
 } from "lucide-react";
+import {
+  getAdminAuditActionLabel,
+  loadAdminAuditLogs,
+  type AdminAuditOverviewResult,
+} from "@/lib/admin/audit";
 import { getAdminSessionContext } from "@/lib/admin/session";
 import { loadAdminCmsOverview } from "@/lib/cms/server";
 import { computeCmsOverviewStats, type CmsOverviewResult } from "@/lib/cms/types";
@@ -74,6 +80,10 @@ export default async function UnifiedAdminOverviewPage() {
     migrationReady: false,
     stats: computeCmsOverviewStats([]),
   };
+  let auditOverview: AdminAuditOverviewResult = {
+    logs: [],
+    migrationReady: false,
+  };
 
   if (supabaseConfigured) {
     try {
@@ -93,6 +103,7 @@ export default async function UnifiedAdminOverviewPage() {
         qnaRes,
         sitesRes,
         cmsRes,
+        auditRes,
       ] = await Promise.allSettled([
         isAdmin ? supabase.rpc("admin_users") : Promise.resolve({ data: [], error: null }),
         supabase.from("classes").select("id", { count: "exact", head: true }),
@@ -121,6 +132,9 @@ export default async function UnifiedAdminOverviewPage() {
           .select("id", { count: "exact", head: true })
           .eq("is_active", true),
         loadAdminCmsOverview(supabase),
+        isAdmin
+          ? loadAdminAuditLogs(supabase, { limit: 5 })
+          : Promise.resolve({ logs: [], migrationReady: false }),
       ]);
 
       userCount = readSettledLength(usersRes);
@@ -137,6 +151,9 @@ export default async function UnifiedAdminOverviewPage() {
       activeSiteCount = readSettledCount(sitesRes);
       if (cmsRes.status === "fulfilled") {
         cmsOverview = cmsRes.value;
+      }
+      if (auditRes.status === "fulfilled") {
+        auditOverview = auditRes.value;
       }
     } catch {
       // Fallback-First: keep safe zero defaults if Supabase is temporarily unavailable
@@ -486,6 +503,78 @@ export default async function UnifiedAdminOverviewPage() {
           </div>
         ))}
       </section>
+      {/* 최근 운영 감사 로그 피드 */}
+      {isAdmin && (
+        <section
+          aria-label="최근 운영 감사 로그"
+          className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 space-y-3.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div className="flex items-center gap-2">
+              <ScrollText className="h-4 w-4 text-[var(--primary)]" />
+              <div>
+                <h2 className="font-display text-base font-bold text-[var(--fg)]">
+                  최근 운영 감사 로그
+                </h2>
+                <p className="text-xs text-[var(--fg-muted)]">
+                  CMS 배포, 권역 설정 변경, 관리자 권한 부여 이력을 최신순으로 확인합니다.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/admin/audit"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)] hover:underline"
+            >
+              <span>전체 보기 →</span>
+            </Link>
+          </div>
+
+          {!auditOverview.migrationReady ? (
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/60 px-4 py-3 text-xs text-[var(--fg-muted)]">
+              020 감사 로그 마이그레이션 대기 중입니다. 적용 완료 후 운영 변경 이력이 자동으로 표시됩니다.
+            </div>
+          ) : auditOverview.logs.length === 0 ? (
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 px-4 py-4 text-xs text-[var(--fg-muted)]">
+              아직 기록된 운영 감사 로그가 없습니다. CMS 저장·배포나 권역 설정 변경 시 자동 기록됩니다.
+            </div>
+          ) : (
+            <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--bg)]/60">
+              {auditOverview.logs.map((log) => (
+                <div
+                  key={log.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--primary)]">
+                      {getAdminAuditActionLabel(log.action)}
+                    </span>
+                    <span className="font-mono text-[11px] text-[var(--fg-muted)]">
+                      {log.target_key}
+                    </span>
+                    {log.summary && (
+                      <span className="text-[var(--fg)] truncate max-w-md">
+                        {log.summary}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2.5 text-[11px] text-[var(--fg-muted)] whitespace-nowrap">
+                    <span>{log.actor_email || "관리자"}</span>
+                    <span className="font-mono tabular-nums">
+                      {new Intl.DateTimeFormat("ko-KR", {
+                        month: "2-digit",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: false,
+                      }).format(new Date(log.created_at))}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </main>
   );
 }

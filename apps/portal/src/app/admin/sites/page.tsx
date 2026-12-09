@@ -20,6 +20,7 @@ export default async function AdminSitesPage() {
         initialSites={DRAFT_PORTAL_SITES}
         initialLogs={[]}
         supabaseConfigured={false}
+        embeddedInShell
       />
     );
   }
@@ -74,6 +75,7 @@ export default async function AdminSitesPage() {
       initialSites={normalizedSites}
       initialLogs={normalizedLogs}
       supabaseConfigured={true}
+      embeddedInShell
     />
   );
 }

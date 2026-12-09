@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { logAdminAuditEvent } from "@/lib/admin/audit";
 import { createClient } from "@/lib/supabase/server";
 import type {
   RealmAccessPolicy,
@@ -75,7 +76,23 @@ export async function saveRealmConfigAction(input: {
       }
     }
 
+    await logAdminAuditEvent(supabase, {
+      actorId: user.id,
+      actorEmail: user.email,
+      action: "realm.config_saved",
+      targetType: "realm_config",
+      targetKey: input.realmKey,
+      summary: `권역 '${input.realmKey}' 상태(${input.status}) · 접근 정책(${input.accessPolicy}) 저장`,
+      metadata: {
+        status: input.status,
+        accessPolicy: input.accessPolicy,
+        classCount: Array.isArray(input.classIds) ? input.classIds.length : undefined,
+      },
+    });
+
     revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath("/admin/audit");
     revalidatePath("/admin/realms");
     revalidatePath(`/admin/realms/${input.realmKey}`);
     revalidatePath("/expedition/nearfield");
@@ -107,7 +124,23 @@ export async function bulkSetRealmStatusAction(input: {
       .upsert(rows, { onConflict: "realm_key" });
     if (error) return { ok: false, error: error.message };
 
+    await logAdminAuditEvent(supabase, {
+      actorId: user.id,
+      actorEmail: user.email,
+      action: "realm.bulk_status",
+      targetType: "realm_config",
+      targetKey: `${input.realmKeys.length}개 권역`,
+      summary: `${input.realmKeys.length}개 권역 상태를 '${input.status}'로 일괄 변경`,
+      metadata: {
+        realmKeys: input.realmKeys,
+        status: input.status,
+        accessPolicy: input.accessPolicy ?? null,
+      },
+    });
+
     revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath("/admin/audit");
     revalidatePath("/admin/realms");
     revalidatePath("/expedition/nearfield");
     revalidatePath("/shelter");
@@ -176,7 +209,25 @@ export async function upsertRealmUnitAction(input: {
       }
     }
 
+    await logAdminAuditEvent(supabase, {
+      actorId: user.id,
+      actorEmail: user.email,
+      action: "realm.unit_saved",
+      targetType: "realm_unit",
+      targetKey: `${input.realmKey}:${input.unitKey.trim()}`,
+      summary: `거점 '${input.title.trim()}' 설정 저장 (${input.isVisible ? "노출" : "숨김"})`,
+      metadata: {
+        realmKey: input.realmKey,
+        unitKey: input.unitKey.trim(),
+        unitType: input.unitType,
+        isVisible: input.isVisible,
+        accessPolicy: input.accessPolicy,
+      },
+    });
+
     revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath("/admin/audit");
     revalidatePath("/admin/realms");
     revalidatePath(`/admin/realms/${input.realmKey}`);
     revalidatePath("/expedition/nearfield");
@@ -192,7 +243,7 @@ export async function deleteRealmUnitAction(input: {
   unitKey: string;
 }): Promise<{ ok: boolean; error?: string }> {
   try {
-    const { supabase } = await requireTotalAdmin();
+    const { supabase, user } = await requireTotalAdmin();
     const { error } = await supabase
       .from("portal_realm_units")
       .delete()
@@ -200,7 +251,22 @@ export async function deleteRealmUnitAction(input: {
       .eq("unit_key", input.unitKey);
     if (error) return { ok: false, error: error.message };
 
+    await logAdminAuditEvent(supabase, {
+      actorId: user.id,
+      actorEmail: user.email,
+      action: "realm.unit_deleted",
+      targetType: "realm_unit",
+      targetKey: `${input.realmKey}:${input.unitKey}`,
+      summary: `거점 '${input.unitKey}' 삭제`,
+      metadata: {
+        realmKey: input.realmKey,
+        unitKey: input.unitKey,
+      },
+    });
+
     revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath("/admin/audit");
     revalidatePath("/admin/realms");
     revalidatePath(`/admin/realms/${input.realmKey}`);
     revalidatePath("/expedition/nearfield");
