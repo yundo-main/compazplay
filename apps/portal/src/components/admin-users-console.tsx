@@ -1,16 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Pencil, RefreshCw, Search, Shield, Trash2, UserCheck, UserX } from "lucide-react";
+import { Check, Pencil, RefreshCw, Search, Shield, Trash2 } from "lucide-react";
 import {
   changeUserRole,
-  decideStudentRequest,
   decideTeacherRequest,
-  getSignupApprovalRequired,
   listAdminUsers,
-  listPendingStudentRequests,
   listPendingTeacherRequests,
-  setSignupApprovalRequired,
   setUserDisplayName,
   withdrawUserByAdmin,
   type AdminUserRow,
@@ -34,7 +30,6 @@ export function AdminUsersConsole({
   supabaseConfigured,
 }: AdminUsersConsoleProps) {
   const [users, setUsers] = useState<AdminUserRow[]>([]);
-  const [studentReqs, setStudentReqs] = useState<PendingRequestRow[]>([]);
   const [teacherReqs, setTeacherReqs] = useState<PendingRequestRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,8 +38,6 @@ export function AdminUsersConsole({
   const [roleFilter, setRoleFilter] = useState<"all" | AdminUserRow["role"]>("all");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
-  const [approvalRequired, setApprovalRequired] = useState(false);
-  const [togglingApproval, setTogglingApproval] = useState(false);
 
   const loadAll = useCallback(async () => {
     if (!supabaseConfigured) {
@@ -53,17 +46,13 @@ export function AdminUsersConsole({
     }
     setLoading(true);
     setError(null);
-    const [uRes, sReqs, tReqs, reqApproval] = await Promise.all([
+    const [uRes, tReqs] = await Promise.all([
       isAdmin ? listAdminUsers() : Promise.resolve({ users: [], error: null }),
-      listPendingStudentRequests(),
       isAdmin ? listPendingTeacherRequests() : Promise.resolve([]),
-      getSignupApprovalRequired(),
     ]);
     if (uRes.error) setError(uRes.error);
     setUsers(uRes.users);
-    setStudentReqs(sReqs);
     setTeacherReqs(tReqs);
-    setApprovalRequired(reqApproval);
     setLoading(false);
   }, [isAdmin, supabaseConfigured]);
 
@@ -120,16 +109,6 @@ export function AdminUsersConsole({
     await loadAll();
   }
 
-  async function handleDecideStudent(req: PendingRequestRow, approve: boolean) {
-    const err = await decideStudentRequest(req.id, approve);
-    if (err) {
-      setError(err);
-      return;
-    }
-    setNotice(`${req.name} 학생 신청을 ${approve ? "승인" : "거절"}했습니다.`);
-    await loadAll();
-  }
-
   async function handleDecideTeacher(req: PendingRequestRow, approve: boolean) {
     const err = await decideTeacherRequest(req.id, approve);
     if (err) {
@@ -138,26 +117,6 @@ export function AdminUsersConsole({
     }
     setNotice(`${req.name} 교사 신청을 ${approve ? "승인" : "거절"}했습니다.`);
     await loadAll();
-  }
-
-  async function handleToggleApproval() {
-    if (!isAdmin || togglingApproval) return;
-    setTogglingApproval(true);
-    setError(null);
-    setNotice(null);
-    const next = !approvalRequired;
-    const res = await setSignupApprovalRequired(next);
-    setTogglingApproval(false);
-    if (res.error) {
-      setError(res.error);
-      return;
-    }
-    setApprovalRequired(res.enabled);
-    setNotice(
-      res.enabled
-        ? "전체 사이트 회원가입 승인제가 활성화되었습니다. 미승인 계정은 승인 대기 화면으로 이동합니다."
-        : "전체 사이트 회원가입 승인제가 비활성화되었습니다. 모든 로그인 회원이 포털을 이용할 수 있습니다."
-    );
   }
 
   return (
@@ -191,95 +150,29 @@ export function AdminUsersConsole({
       )}
 
       {isAdmin && (
-        <section className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 flex flex-wrap items-center justify-between gap-4">
+        <section className="rounded-2xl border border-[var(--patina)]/40 bg-[var(--patina-soft)]/50 p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-[var(--primary)] shrink-0" />
+              <Shield className="w-4 h-4 text-[var(--patina)] shrink-0" />
               <h2 className="font-display text-sm font-bold">
-                가입 시 관리자 승인 필수 (전체 사이트 적용)
+                가입 시 무조건 자동 승인 (전체 사이트 통합 적용)
               </h2>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  approvalRequired
-                    ? "bg-[var(--patina-soft)] text-[var(--patina)] border border-[var(--patina)]/40"
-                    : "bg-[var(--surface-subtle)] text-[var(--fg-muted)] border border-[var(--border)]"
-                }`}
-              >
-                {approvalRequired ? "ON · 승인제 운영 중" : "OFF · 자유 가입"}
+              <span className="rounded-full px-2 py-0.5 text-[10px] font-bold bg-[var(--patina-soft)] text-[var(--patina)] border border-[var(--patina)]/40">
+                자동 승인 ON
               </span>
             </div>
             <p className="text-xs text-[var(--fg-muted)]">
-              활성화하면 관리자·교사 및 승인된 학생을 제외한 신규/미승인 회원은 포털과 연결된 모든 학습 사이트 접근이 제한되고 승인 대기 화면으로 이동합니다.
+              신규 가입자는 이메일·OAuth 구분 없이 DB 트리거로 즉시 승인 학생으로 등록되어 포털·Ping9·Linux 및 모든 대륙을 대기 없이 바로 이용할 수 있습니다.
             </p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={approvalRequired}
-            disabled={togglingApproval || !supabaseConfigured}
-            onClick={() => void handleToggleApproval()}
-            className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full border transition cursor-pointer disabled:opacity-50 ${
-              approvalRequired
-                ? "border-[var(--patina)] bg-[var(--patina)]"
-                : "border-[var(--border-strong)] bg-[var(--surface-subtle)]"
-            }`}
-          >
-            <span className="sr-only">가입 시 관리자 승인 필수 토글</span>
-            <span
-              className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
-                approvalRequired ? "translate-x-7" : "translate-x-1"
-              }`}
-            />
-          </button>
         </section>
       )}
 
-      {/* 대기 중인 승인 요청 */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* 교사 권한 신청 대기 (학생 가입은 자동 승인 통합) */}
+      {isAdmin && teacherReqs.length > 0 && (
+      <section className="grid grid-cols-1 gap-4">
         <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-bold">학생 가입 승인 대기 ({studentReqs.length})</h2>
-          </div>
-          {studentReqs.length === 0 ? (
-            <p className="text-xs text-[var(--fg-muted)]">대기 중인 학생 신청이 없습니다.</p>
-          ) : (
-            <ul className="space-y-2">
-              {studentReqs.map((r) => (
-                <li
-                  key={r.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-xs"
-                >
-                  <div className="min-w-0">
-                    <div className="font-bold truncate">{r.name}</div>
-                    <div className="text-[11px] text-[var(--fg-muted)] truncate">{r.email}</div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => void handleDecideStudent(r, true)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--patina)] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
-                    >
-                      <UserCheck className="w-3 h-3" />
-                      <span>승인</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDecideStudent(r, false)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
-                    >
-                      <UserX className="w-3 h-3" />
-                      <span>거절</span>
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {isAdmin && (
-          <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 space-y-3">
-            <h2 className="font-display text-sm font-bold">교사 권한 신청 대기 ({teacherReqs.length})</h2>
+          <h2 className="font-display text-sm font-bold">교사 권한 신청 대기 ({teacherReqs.length})</h2>
             {teacherReqs.length === 0 ? (
               <p className="text-xs text-[var(--fg-muted)]">대기 중인 교사 신청이 없습니다.</p>
             ) : (
@@ -315,8 +208,8 @@ export function AdminUsersConsole({
               </ul>
             )}
           </div>
-        )}
       </section>
+      )}
 
       {/* 전체 사용자 목록 (관리자 전용) */}
       {isAdmin && (

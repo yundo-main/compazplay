@@ -100,13 +100,6 @@ export function AuthForm({
           setError(signInError.message);
           return;
         }
-        const { data: accessRows } = await supabase.rpc("my_portal_access_status");
-        const accessStatus = Array.isArray(accessRows) ? accessRows[0] : null;
-        if (accessStatus?.approval_required && !accessStatus?.is_approved) {
-          router.push("/pending-approval");
-          router.refresh();
-          return;
-        }
 
         if (nextPath.startsWith("https://")) {
           window.location.assign(nextPath);
