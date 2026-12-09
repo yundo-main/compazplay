@@ -392,7 +392,6 @@ export function PortalDashboard({
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
   const [selectedRegion, setSelectedRegion] = useState<RealmRegionId>("all");
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>("starsea");
-  const [earthOnlyMode, setEarthOnlyMode] = useState<boolean>(true);
   const [openOnlyMode, setOpenOnlyMode] = useState(false);
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
@@ -429,15 +428,6 @@ export function PortalDashboard({
     setMapViewMode(mode);
     try {
       window.localStorage.setItem(MAP_VIEW_STORAGE_KEY, mode);
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
-
-  const handleSetOpenOnlyMode = useCallback((openOnly: boolean) => {
-    setOpenOnlyMode(openOnly);
-    try {
-      window.localStorage.setItem(OPEN_ONLY_STORAGE_KEY, openOnly ? "true" : "false");
     } catch {
       // Ignore storage access errors
     }
@@ -679,27 +669,14 @@ export function PortalDashboard({
     return openRealmStates.length > 0 ? openRealmStates : realmStates;
   }, [openOnlyMode, openRealmStates, realmStates]);
 
-  const atlasDisplayedRealmStates = useMemo(() => {
-    if (!earthOnlyMode) return displayedRealmStates;
-    return realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key));
-  }, [earthOnlyMode, displayedRealmStates, realmStates]);
+  const atlasDisplayedRealmStates = useMemo(
+    () => realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key)),
+    [realmStates]
+  );
 
   const displayedRealmKeySet = useMemo(
     () => new Set(atlasDisplayedRealmStates.map((st) => st.realm.key)),
     [atlasDisplayedRealmStates]
-  );
-
-  const handleToggleEarthOnlyMode = useCallback(
-    (nextEarthOnly: boolean) => {
-      setEarthOnlyMode(nextEarthOnly);
-      if (nextEarthOnly) {
-        setSelectedRegion("all");
-        if (!EARTH_ONLY_REALM_KEYS.has(selectedRealmKey)) {
-          setSelectedRealmKey("network");
-        }
-      }
-    },
-    [selectedRealmKey]
   );
 
   useEffect(() => {
@@ -711,22 +688,6 @@ export function PortalDashboard({
       setSelectedRealmKey(displayedRealmStates[0].realm.key);
     }
   }, [openOnlyMode, displayedRealmStates, selectedRealmKey]);
-
-  const regionCounts = useMemo(() => {
-    const counts: Record<RealmRegionId, number> = {
-      all: displayedRealmStates.length,
-      secura: 0,
-      hexaris: 0,
-      asciia: 0,
-      boolia: 0,
-      logica: 0,
-      langlia: 0,
-    };
-    for (const st of displayedRealmStates) {
-      counts[REALM_REGION_BY_KEY[st.realm.key]] += 1;
-    }
-    return counts;
-  }, [displayedRealmStates]);
 
   const filteredRealmStates = useMemo(() => {
     if (selectedRegion === "all") return displayedRealmStates;
@@ -753,22 +714,6 @@ export function PortalDashboard({
     },
     [clampPan]
   );
-
-  function handleSelectRegion(regionId: RealmRegionId) {
-    setSelectedRegion(regionId);
-    const meta = REALM_REGIONS.find((r) => r.id === regionId);
-    if (meta && mapViewMode === "atlas2d") {
-      focusMapPoint(meta.mapFocus.x, meta.mapFocus.y, meta.mapFocus.zoom);
-    }
-    if (regionId !== "all" && REALM_REGION_BY_KEY[selectedRealmKey] !== regionId) {
-      const firstInRegion = realmStates.find(
-        (st) => REALM_REGION_BY_KEY[st.realm.key] === regionId
-      );
-      if (firstInRegion) {
-        handleSelectRealm(firstInRegion.realm.key, false);
-      }
-    }
-  }
 
   const selectedRealmState =
     realmStates.find((r) => r.realm.key === selectedRealmKey) ?? realmStates[0];
@@ -1039,20 +984,9 @@ export function PortalDashboard({
             />
             <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
 
-            {/* Ocean Watermark Labels (비나리아 대양 · Earth-Only / 6대 길드 행성 해역 · Full 16) */}
+            {/* Ocean Watermark Label (비나리아 대양 · 지구 공통 기초) */}
             <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
-              {(earthOnlyMode
-                ? [{ label: "비나리아 대양", sub: "Binaria Ocean · 지구 공통 기초", x: 50, y: 63 }]
-                : [
-                    { label: "비나리아 대양", sub: "Binaria Ocean", x: 50, y: 62 },
-                    { label: "아스키아 권역", sub: "Asciia · 프론트", x: 60, y: 15 },
-                    { label: "불리아 권역", sub: "Boolia · 풀스택", x: 35, y: 33 },
-                    { label: "헥사리스 권역", sub: "Hexaris · 인프라", x: 33, y: 66 },
-                    { label: "로지카 권역", sub: "Logica · 데이터", x: 72, y: 38 },
-                    { label: "시큐라 권역", sub: "Secura · 보안", x: 62, y: 86 },
-                    { label: "프로토콜라 항로", sub: "Protocola Route", x: 50, y: 71 },
-                  ]
-              ).map((sea) => (
+              {[{ label: "비나리아 대양", sub: "Binaria Ocean · 지구 공통 기초", x: 50, y: 63 }].map((sea) => (
                 <div
                   key={sea.label}
                   style={{ left: `${sea.x}%`, top: `${sea.y}%`, transform: "translate(-50%, -50%)" }}
@@ -1525,10 +1459,9 @@ export function PortalDashboard({
               </span>
             </button>
 
-            {/* Earth-Only Quick Landmarks on 2D Atlas: 지구 탐사 (피토니아·타불라) & 앞바다 석조 워프게이트 */}
-            {earthOnlyMode && (
-              <>
-                <Link
+            {/* Earth Quick Landmarks on 2D Atlas: 지구 탐사 (피토니아·타불라) & 앞바다 석조 워프게이트 */}
+            <>
+              <Link
                   href="/expedition/nearfield"
                   style={{
                     left: "34%",
@@ -1571,7 +1504,6 @@ export function PortalDashboard({
                   </span>
                 </button>
               </>
-            )}
 
             {/* Zoom-In Stage 1 Earth Expedition 5-Spot Badges around Astrolabe Ring */}
             {mapZoom >= 1.35 &&
@@ -1720,10 +1652,10 @@ export function PortalDashboard({
       </section>
       )}
 
-      {/* Map View Mode Toggle (성해 지도 ⇄ 지구 지도) + 지구만 보기/전체 16대륙 토글 + 6대 길드 행성 권역 필터 */}
+      {/* Map View Mode Toggle (성해 지도 ⇄ 지구 지도) */}
       <div
         className="absolute left-1/2 top-[60px] z-25 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-2 max-w-[calc(100vw-24px)] pointer-events-none"
-        aria-label="지도 뷰 모드 및 권역 필터"
+        aria-label="성해 지도 및 지구 지도 전환"
       >
         <div
           className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
@@ -1757,112 +1689,6 @@ export function PortalDashboard({
             <span>지구 지도</span>
           </button>
         </div>
-
-        {mapViewMode !== "starsea" && (
-        <div
-          className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
-          role="group"
-          aria-label="지구만 보기 / 전체 16대륙 보기 전환"
-        >
-          <button
-            type="button"
-            onClick={() => handleToggleEarthOnlyMode(true)}
-            aria-pressed={earthOnlyMode}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
-              earthOnlyMode
-                ? "bg-[#48a894]/30 text-[#dffff7] border border-[#7ee3ca]/70"
-                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
-            }`}
-          >
-            <Globe2 className="h-3.5 w-3.5 text-[#7ee3ca]" />
-            <span>지구만 보기</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleToggleEarthOnlyMode(false)}
-            aria-pressed={!earthOnlyMode}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
-              !earthOnlyMode
-                ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
-                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
-            }`}
-          >
-            <Compass className="h-3.5 w-3.5 text-[#f0c97a]" />
-            <span>전체 16대륙 보기</span>
-          </button>
-        </div>
-        )}
-
-        {mapViewMode !== "starsea" && !earthOnlyMode && (
-        <div
-          className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
-          role="group"
-          aria-label="전체 권역 / 열린 대륙 전환"
-        >
-          <button
-            type="button"
-            onClick={() => handleSetOpenOnlyMode(false)}
-            aria-pressed={!openOnlyMode}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap tabular-nums ${
-              !openOnlyMode
-                ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
-                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
-            }`}
-          >
-            <Compass className="h-3.5 w-3.5 text-[#f0c97a]" />
-            <span>전체 권역 ({realmStates.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSetOpenOnlyMode(true)}
-            aria-pressed={openOnlyMode}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap tabular-nums ${
-              openOnlyMode
-                ? "bg-[#48a894]/30 text-[#dffff7] border border-[#7ee3ca]/70"
-                : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#7ee3ca]" />
-            <span>열린 대륙 ({openRealmStates.length})</span>
-          </button>
-        </div>
-        )}
-
-        {mapViewMode !== "starsea" && !earthOnlyMode && (
-        <div
-          className="pointer-events-auto inline-flex items-center gap-1 rounded-xl border border-[#d4a657]/38 bg-[#120d0a]/90 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.5)] backdrop-blur-md"
-          role="group"
-          aria-label="6대 길드 행성 권역 필터"
-        >
-          {REALM_REGIONS.map((region) => {
-            const active = selectedRegion === region.id;
-            return (
-              <button
-                key={region.id}
-                type="button"
-                onClick={() => handleSelectRegion(region.id)}
-                title={region.description}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
-                  active
-                    ? "border border-[#f0c97a]/65 bg-[#d4a657]/24 text-[#fff4d6]"
-                    : "border border-transparent text-[#cbb99e] hover:bg-white/[0.06] hover:text-[#f5efe3]"
-                }`}
-              >
-                {region.id !== "all" && (
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: region.accentColor }}
-                  />
-                )}
-                <span>{region.shortLabel}</span>
-                <span className="font-mono text-[9.5px] opacity-80">
-                  {regionCounts[region.id]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        )}
       </div>
 
       {/* Map Zoom Controls (Bottom-Right above dock — shown in 2D Atlas mode) */}
@@ -2083,8 +1909,8 @@ export function PortalDashboard({
         <PortalLeftGlobe
           realmStates={displayedRealmStates}
           selectedRealmKey={selectedRealmKey}
-          selectedRegion={earthOnlyMode ? "all" : selectedRegion}
-          earthOnly={earthOnlyMode}
+          selectedRegion="all"
+          earthOnly={true}
           onSelectRealm={(key) => handleSelectRealm(key, true)}
           onOpenFullGlobe={() => setActiveModal("globe")}
           onOpenShelter={() => router.push("/shelter")}
