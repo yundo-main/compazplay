@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { buildRealmManifestApiPayload } from "@/lib/realm-control";
 import { loadEffectiveRealmManifest } from "@/lib/realm-control-server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -45,14 +46,7 @@ export async function GET(req: NextRequest) {
   if (!isSupabaseConfigured()) {
     return withCorsHeaders(
       req,
-      NextResponse.json({
-        ok: true,
-        realmKey,
-        accessible: true,
-        noticeBanner: null,
-        hiddenUnitKeys: [],
-        units: [],
-      }),
+      NextResponse.json(buildRealmManifestApiPayload(null, realmKey)),
     );
   }
 
@@ -64,44 +58,8 @@ export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const manifest = await loadEffectiveRealmManifest(supabase, realmKey, simulateUser);
 
-  if (!manifest) {
-    return withCorsHeaders(
-      req,
-      NextResponse.json({
-        ok: true,
-        realmKey,
-        accessible: true,
-        noticeBanner: null,
-        hiddenUnitKeys: [],
-        units: [],
-      }),
-    );
-  }
-
-  const realmCfg = realmKey
-    ? manifest.realms.find((r) => r.realm_key === realmKey) ?? null
-    : null;
-  const accessible =
-    realmCfg === null
-      ? true
-      : realmCfg.effective_accessible ??
-        (realmCfg.status === "open" || realmCfg.status === "beta");
-  const hiddenUnitKeys = manifest.units
-    .filter((u) => (realmKey ? u.realm_key === realmKey : true))
-    .filter((u) => !(u.effective_visible ?? u.is_visible))
-    .map((u) => u.unit_key);
-
   return withCorsHeaders(
     req,
-    NextResponse.json({
-      ok: true,
-      realmKey,
-      isAdmin: manifest.is_admin,
-      accessible,
-      status: realmCfg?.status ?? "open",
-      noticeBanner: realmCfg?.notice_banner ?? null,
-      hiddenUnitKeys,
-      units: manifest.units,
-    }),
+    NextResponse.json(buildRealmManifestApiPayload(manifest, realmKey)),
   );
 }

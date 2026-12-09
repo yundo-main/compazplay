@@ -1,55 +1,19 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { PlanetGlobeClient } from "@/components/planet-globe-client";
-import type { StarSeaPlanetKey } from "@/components/star-sea-map";
 import { enforcePortalApproval } from "@/lib/approval-guard";
+import { isValidPlanetKey, PLANETS_CONFIG } from "@/lib/planets-config";
+import { loadEffectiveRealmManifest } from "@/lib/realm-control-server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
+import { isUserTestModeCookie, VIEW_MODE_COOKIE_NAME } from "@/lib/view-mode";
 
 export const dynamic = "force-dynamic";
 
-const PLANET_META_BY_KEY: Record<
-  StarSeaPlanetKey,
-  { title: string; description: string }
-> = {
-  secura: {
-    title: "시큐라 행성 · 보안 길드 | compazplay",
-    description:
-      "보안 길드(길드장 사이퍼)가 관리하는 시큐라 행성 지도. 쉘리아 대륙(리눅스)과 크립토스 요새섬(암호화·웹 보안)을 탐색합니다.",
-  },
-  hexaris: {
-    title: "헥사리스 행성 · 인프라 길드 | compazplay",
-    description:
-      "인프라 길드(길드장 헬름)가 관리하는 헥사리스 행성 지도. 미러포지 계곡·컨테이너 자유항·헬름스피어 군도·스트라투스 고원을 탐색합니다.",
-  },
-  asciia: {
-    title: "아스키아 행성 · 프론트엔드 길드 | compazplay",
-    description:
-      "프론트엔드 길드(길드장 마르카)가 관리하는 아스키아 행성 지도. 히페리아 대륙과 컴포넨타 군도를 탐색합니다.",
-  },
-  boolia: {
-    title: "불리아 행성 · 풀스택 길드 | compazplay",
-    description:
-      "풀스택 길드(길드장 아르킴)가 관리하는 불리아 행성 지도. 청사진 군도·톱니바퀴 조선소·세르바 대륙을 탐색합니다.",
-  },
-  logica: {
-    title: "로지카 행성 · 데이터 길드 | compazplay",
-    description:
-      "데이터 길드(길드장 케플러)가 관리하는 로지카 행성 지도. 메트리카 평원(데이터 분석)을 탐색합니다.",
-  },
-  langlia: {
-    title: "랑글리아 행성 · AI 길드 | compazplay",
-    description:
-      "AI 길드(길드장 아리아)가 관리하는 랑글리아 행성 지도. 그라디엔트 고원(ML)과 오라클 그래프 성채(Agent)를 탐색합니다.",
-  },
-};
-
-function isValidPlanetKey(value: string): value is StarSeaPlanetKey {
-  return Object.prototype.hasOwnProperty.call(PLANET_META_BY_KEY, value);
-}
-
 interface PlanetPageProps {
   params: Promise<{ planetKey: string }>;
+  searchParams?: Promise<{ continent?: string | string[] }>;
 }
 
 export async function generateMetadata({
@@ -61,23 +25,46 @@ export async function generateMetadata({
       title: "행성을 찾을 수 없습니다 | compazplay",
     };
   }
-  return PLANET_META_BY_KEY[planetKey];
+  const planet = PLANETS_CONFIG[planetKey];
+  return {
+    title: `${planet.name} · ${planet.guildName} | compazplay`,
+    description: planet.overview,
+  };
 }
 
-export default async function PlanetGlobePage({ params }: PlanetPageProps) {
+export default async function PlanetGlobePage({
+  params,
+  searchParams,
+}: PlanetPageProps) {
   const { planetKey } = await params;
   if (!isValidPlanetKey(planetKey)) {
     notFound();
   }
 
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const rawContinent = resolvedSearchParams?.continent;
+  const initialContinentKey =
+    typeof rawContinent === "string"
+      ? rawContinent
+      : Array.isArray(rawContinent)
+        ? rawContinent[0]
+        : undefined;
+
+  const cookieStore = await cookies();
+  const isUserTestMode = isUserTestModeCookie(
+    cookieStore.get(VIEW_MODE_COOKIE_NAME)?.value,
+  );
+
   if (!isSupabaseConfigured()) {
     return (
       <PlanetGlobeClient
         planetKey={planetKey}
+        initialContinentKey={initialContinentKey}
         displayName="탐험가 (미리보기)"
         isAdmin={false}
         isAuthenticated={false}
         supabaseConfigured={false}
+        realmManifest={null}
       />
     );
   }
@@ -91,18 +78,21 @@ export default async function PlanetGlobePage({ params }: PlanetPageProps) {
     return (
       <PlanetGlobeClient
         planetKey={planetKey}
+        initialContinentKey={initialContinentKey}
         displayName="방문 탐험가"
         isAdmin={false}
         isAuthenticated={false}
         supabaseConfigured={true}
+        realmManifest={null}
       />
     );
   }
 
   await enforcePortalApproval(supabase);
 
-  const [adminRes, profileRes] = await Promise.all([
+  const [adminRes, teacherRes, profileRes] = await Promise.all([
     supabase.rpc("is_admin"),
+    supabase.rpc("is_teacher"),
     supabase
       .from("profiles")
       .select("display_name")
@@ -110,7 +100,17 @@ export default async function PlanetGlobePage({ params }: PlanetPageProps) {
       .maybeSingle(),
   ]);
 
-  const isAdmin = !adminRes.error && Boolean(adminRes.data);
+  const rawIsAdmin = !adminRes.error && Boolean(adminRes.data);
+  const rawIsTeacher = !teacherRes.error && Boolean(teacherRes.data);
+  const canStaff = rawIsAdmin || rawIsTeacher;
+  const userTestMode = canStaff && isUserTestMode;
+  const isAdmin = userTestMode ? false : rawIsAdmin;
+
+  const realmManifest = await loadEffectiveRealmManifest(
+    supabase,
+    null,
+    userTestMode,
+  );
 
   const rawDisplayName =
     (!profileRes.error && profileRes.data?.display_name) ||
@@ -126,10 +126,12 @@ export default async function PlanetGlobePage({ params }: PlanetPageProps) {
   return (
     <PlanetGlobeClient
       planetKey={planetKey}
+      initialContinentKey={initialContinentKey}
       displayName={rawDisplayName}
       isAdmin={isAdmin}
       isAuthenticated={true}
       supabaseConfigured={true}
+      realmManifest={realmManifest}
     />
   );
 }

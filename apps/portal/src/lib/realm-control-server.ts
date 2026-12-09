@@ -1,8 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type {
-  EffectiveRealmManifest,
-  RealmConfigRow,
-  RealmUnitRow,
+import {
+  normalizeEffectiveRealmManifest,
+  type EffectiveRealmManifest,
+  type RealmConfigRow,
+  type RealmUnitRow,
 } from "./realm-control";
 
 export interface RealmClassAccessRow {
@@ -38,12 +39,10 @@ export async function loadEffectiveRealmManifest(
     if (error || !data || typeof data !== "object") {
       return null;
     }
-    const raw = data as Partial<EffectiveRealmManifest>;
-    return {
-      is_admin: Boolean(raw.is_admin),
-      realms: Array.isArray(raw.realms) ? (raw.realms as RealmConfigRow[]) : [],
-      units: Array.isArray(raw.units) ? (raw.units as RealmUnitRow[]) : [],
-    };
+    return normalizeEffectiveRealmManifest(
+      data as Partial<EffectiveRealmManifest>,
+      simulateUser,
+    );
   } catch {
     return null;
   }

@@ -50,7 +50,7 @@ const PLANET_GROUPS: readonly PlanetGroupMeta[] = [
     id: "hub",
     label: "중앙 거점 · 지구 탐사",
     shortLabel: "중앙 거점",
-    realmKeys: ["nearfield", "shelter", "python"],
+    realmKeys: ["nearfield", "shelter", "python", "sql"],
   },
   {
     id: "earth",

@@ -272,7 +272,7 @@ export const REALM_LANDFORM_BY_KEY: Record<RealmKey, RealmLandformAssignment> = 
   data: { landform: "continent" },
   hyperia: { landform: "continent" },
   serva: { landform: "continent" },
-  virtualization: { landform: "peninsula", parent: "linux" },
+  virtualization: { landform: "continent" },
   sweng: { landform: "archipelago" },
   kubernetes: { landform: "archipelago" },
   componenta: { landform: "archipelago" },

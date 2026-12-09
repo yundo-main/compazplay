@@ -46,7 +46,7 @@ test("VOYAGE_PLANET_TARGETS defines all 6 guild planets with valid guildmasters,
   assert.equal(getVoyageTarget("asciia")?.arrivalUrl, "/planets/asciia");
   assert.equal(getVoyageTarget("boolia")?.arrivalUrl, "/planets/boolia");
   assert.equal(getVoyageTarget("logica")?.arrivalUrl, "/planets/logica");
-  assert.equal(getVoyageTarget("langlia")?.arrivalUrl, "/langlia");
+  assert.equal(getVoyageTarget("langlia")?.arrivalUrl, "/planets/langlia");
 
   assert.equal(getVoyageTarget("secura")?.guildMaster, "사이퍼");
   assert.equal(getVoyageTarget("hexaris")?.guildMaster, "헬름");

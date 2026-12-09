@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { logAdminAuditEvent } from "@/lib/admin/audit";
+import { PLANET_ORDER } from "@/lib/planets-config";
 import {
   loadCmsRevisions,
   publishCmsItem,
@@ -126,9 +127,14 @@ export async function publishCmsItemAction(input: {
       },
     });
 
+    revalidatePath("/");
     revalidatePath("/admin/content");
     revalidatePath("/admin/audit");
     revalidatePath("/admin");
+    revalidatePath("/planets/[planetKey]", "page");
+    for (const planetKey of PLANET_ORDER) {
+      revalidatePath(`/planets/${planetKey}`);
+    }
     if (input.realmKey.trim()) {
       revalidatePath(`/api/cms/${input.realmKey.trim()}`);
     }
@@ -188,9 +194,14 @@ export async function rollbackCmsItemAction(input: {
       },
     });
 
+    revalidatePath("/");
     revalidatePath("/admin/content");
     revalidatePath("/admin/audit");
     revalidatePath("/admin");
+    revalidatePath("/planets/[planetKey]", "page");
+    for (const planetKey of PLANET_ORDER) {
+      revalidatePath(`/planets/${planetKey}`);
+    }
     if (input.realmKey.trim()) {
       revalidatePath(`/api/cms/${input.realmKey.trim()}`);
     }

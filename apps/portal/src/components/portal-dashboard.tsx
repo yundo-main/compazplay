@@ -635,6 +635,16 @@ export function PortalDashboard({
     [bundles, certifications, licensedRealms]
   );
 
+  const realmProgressByKey = useMemo(() => {
+    const map: Partial<Record<RealmKey, number>> = {};
+    for (const st of realmStates) {
+      if (st.progressPercent > 0) {
+        map[st.realm.key] = st.progressPercent;
+      }
+    }
+    return map;
+  }, [realmStates]);
+
   const activeSites = useMemo(() => sites.filter((s) => s.is_active), [sites]);
 
   const filteredSites = useMemo(() => {
@@ -900,6 +910,8 @@ export function PortalDashboard({
           <div className="w-full max-w-5xl my-auto">
             <StarSeaMap
               selectedPlanetKey={selectedStarSeaPlanet}
+              realmManifest={realmManifest}
+              realmProgressByKey={realmProgressByKey}
               onSelectPlanet={(planetKey) => {
                 setSelectedStarSeaPlanet(planetKey);
                 if (planetKey === "earth") {

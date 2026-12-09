@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { logAdminAuditEvent } from "@/lib/admin/audit";
+import { PLANET_ORDER } from "@/lib/planets-config";
 import { createClient } from "@/lib/supabase/server";
 import type {
   RealmAccessPolicy,
@@ -9,6 +10,23 @@ import type {
   RealmUnitType,
   UnitAccessPolicy,
 } from "@/lib/realm-control";
+
+function revalidateWorldMapPaths(realmKey?: string) {
+  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/admin/audit");
+  revalidatePath("/admin/realms");
+  if (realmKey) {
+    revalidatePath(`/admin/realms/${realmKey}`);
+  }
+  revalidatePath("/expedition/nearfield");
+  revalidatePath("/shelter");
+  revalidatePath("/python");
+  revalidatePath("/planets/[planetKey]", "page");
+  for (const planetKey of PLANET_ORDER) {
+    revalidatePath(`/planets/${planetKey}`);
+  }
+}
 
 async function requireTotalAdmin() {
   const supabase = await createClient();
@@ -90,13 +108,7 @@ export async function saveRealmConfigAction(input: {
       },
     });
 
-    revalidatePath("/");
-    revalidatePath("/admin");
-    revalidatePath("/admin/audit");
-    revalidatePath("/admin/realms");
-    revalidatePath(`/admin/realms/${input.realmKey}`);
-    revalidatePath("/expedition/nearfield");
-    revalidatePath("/shelter");
+    revalidateWorldMapPaths(input.realmKey);
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
@@ -138,12 +150,7 @@ export async function bulkSetRealmStatusAction(input: {
       },
     });
 
-    revalidatePath("/");
-    revalidatePath("/admin");
-    revalidatePath("/admin/audit");
-    revalidatePath("/admin/realms");
-    revalidatePath("/expedition/nearfield");
-    revalidatePath("/shelter");
+    revalidateWorldMapPaths();
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
@@ -225,13 +232,7 @@ export async function upsertRealmUnitAction(input: {
       },
     });
 
-    revalidatePath("/");
-    revalidatePath("/admin");
-    revalidatePath("/admin/audit");
-    revalidatePath("/admin/realms");
-    revalidatePath(`/admin/realms/${input.realmKey}`);
-    revalidatePath("/expedition/nearfield");
-    revalidatePath("/shelter");
+    revalidateWorldMapPaths(input.realmKey);
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
@@ -264,13 +265,7 @@ export async function deleteRealmUnitAction(input: {
       },
     });
 
-    revalidatePath("/");
-    revalidatePath("/admin");
-    revalidatePath("/admin/audit");
-    revalidatePath("/admin/realms");
-    revalidatePath(`/admin/realms/${input.realmKey}`);
-    revalidatePath("/expedition/nearfield");
-    revalidatePath("/shelter");
+    revalidateWorldMapPaths(input.realmKey);
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };

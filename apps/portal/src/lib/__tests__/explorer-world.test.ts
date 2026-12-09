@@ -254,7 +254,7 @@ test("every realm has a landform and peninsulas point to a continent parent", ()
     }
   }
   assert.equal(getRealmLandform("linux").label, "대륙");
-  assert.equal(getRealmLandform("virtualization").label, "반도");
+  assert.equal(getRealmLandform("virtualization").label, "대륙");
   assert.equal(getRealmLandform("docker").label, "섬");
   assert.equal(getRealmLandform("sweng").label, "군도");
   assert.equal(getRealmLandform("agent").label, "신대륙");

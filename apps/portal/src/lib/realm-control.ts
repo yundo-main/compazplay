@@ -96,9 +96,9 @@ export interface DefaultRealmUnitSeed {
 const HUB_REALMS: readonly ControlledRealmMeta[] = [
   {
     realmKey: "nearfield",
-    name: "근교 답사 (피토니아 공방 포함)",
+    name: "근교 답사 (여명 반도)",
     englishName: "Nearfield Expedition",
-    subject: "도보 입문 5대 거점 · 터미널 · Python 3 실습",
+    subject: "도보 입문 5대 거점 · 터미널 · 지구 탐사",
     regionId: "hub",
     defaultStatus: "open",
     defaultDirectUrl: "/expedition/nearfield",
@@ -111,6 +111,24 @@ const HUB_REALMS: readonly ControlledRealmMeta[] = [
     regionId: "hub",
     defaultStatus: "open",
     defaultDirectUrl: "/shelter",
+  },
+  {
+    realmKey: "python",
+    name: "피토니아 공방 (Python)",
+    englishName: "Pythonia Workshop",
+    subject: "학문 군도 · Python 3 기초 실습 (인덴타)",
+    regionId: "hub",
+    defaultStatus: "open",
+    defaultDirectUrl: "/python",
+  },
+  {
+    realmKey: "sql",
+    name: "타불라 서고 (SQL)",
+    englishName: "Tabula Archive",
+    subject: "학문 군도 · SQL 기초 실습 (셀렉타)",
+    regionId: "hub",
+    defaultStatus: "open",
+    defaultDirectUrl: "/expedition/nearfield#tabula",
   },
 ];
 
@@ -194,6 +212,195 @@ export const DEFAULT_REALM_UNITS: Record<string, readonly DefaultRealmUnitSeed[]
 
 export function getControlledRealmMeta(realmKey: string): ControlledRealmMeta | undefined {
   return CONTROLLED_REALMS.find((r) => r.realmKey === realmKey);
+}
+
+/**
+ * RPC 응답을 정규화하고 사용자 모드(simulateUser) 전환 시 관리자 플래그 누출을 방지합니다.
+ */
+export function normalizeEffectiveRealmManifest(
+  raw: Partial<EffectiveRealmManifest> | null | undefined,
+  simulateUser = false,
+): EffectiveRealmManifest | null {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const isAdmin = simulateUser ? false : Boolean(raw.is_admin);
+  const realms: RealmConfigRow[] = Array.isArray(raw.realms)
+    ? (raw.realms as RealmConfigRow[]).map((r) => ({
+        realm_key: r.realm_key,
+        status: r.status,
+        access_policy: r.access_policy,
+        display_name: r.display_name ?? null,
+        subtitle: r.subtitle ?? null,
+        notice_banner: r.notice_banner ?? null,
+        direct_site_url: r.direct_site_url ?? null,
+        open_at: r.open_at ?? null,
+        close_at: r.close_at ?? null,
+        sort_order: typeof r.sort_order === "number" ? r.sort_order : 0,
+        ...(typeof r.effective_accessible === "boolean"
+          ? { effective_accessible: r.effective_accessible }
+          : {}),
+      }))
+    : [];
+  const units: RealmUnitRow[] = Array.isArray(raw.units)
+    ? (raw.units as RealmUnitRow[]).map((u) => ({
+        ...(u.id ? { id: u.id } : {}),
+        realm_key: u.realm_key,
+        unit_key: u.unit_key,
+        unit_type: u.unit_type,
+        title: u.title,
+        summary: u.summary ?? null,
+        sort_order: typeof u.sort_order === "number" ? u.sort_order : 0,
+        is_visible: Boolean(u.is_visible),
+        access_policy: u.access_policy,
+        payload:
+          u.payload && typeof u.payload === "object"
+            ? (u.payload as Record<string, unknown>)
+            : {},
+        ...(typeof u.effective_visible === "boolean"
+          ? { effective_visible: u.effective_visible }
+          : {}),
+      }))
+    : [];
+
+  return {
+    is_admin: isAdmin,
+    realms,
+    units,
+  };
+}
+
+/**
+ * Fallback-First 원칙으로 전 권역(16대 기술 대륙 + nearfield + shelter + python + sql)의
+ * 직렬화 행을 구성합니다. DB 미등록 권역은 CONTROLLED_REALMS 기본값으로 채웁니다.
+ */
+export function buildEffectiveRealmRows(
+  manifest: EffectiveRealmManifest | null | undefined,
+  targetRealm: string | null = null,
+): readonly RealmConfigRow[] {
+  const isAdmin = Boolean(manifest?.is_admin);
+  const overrideByKey = new Map(
+    (manifest?.realms ?? []).map((row) => [row.realm_key, row]),
+  );
+  const rows: RealmConfigRow[] = [];
+  const seen = new Set<string>();
+
+  CONTROLLED_REALMS.forEach((meta, idx) => {
+    if (targetRealm && meta.realmKey !== targetRealm) return;
+    seen.add(meta.realmKey);
+    const ov = overrideByKey.get(meta.realmKey);
+    const status: RealmControlStatus = ov?.status ?? meta.defaultStatus;
+    const accessPolicy: RealmAccessPolicy = ov?.access_policy ?? "all";
+    const effectiveAccessible =
+      ov !== undefined && typeof ov.effective_accessible === "boolean"
+        ? ov.effective_accessible
+        : isAdmin || status === "open" || status === "beta";
+
+    rows.push({
+      realm_key: meta.realmKey,
+      status,
+      access_policy: accessPolicy,
+      display_name: ov?.display_name ?? null,
+      subtitle: ov?.subtitle ?? null,
+      notice_banner: ov?.notice_banner ?? null,
+      direct_site_url: ov?.direct_site_url ?? meta.defaultDirectUrl ?? null,
+      open_at: ov?.open_at ?? null,
+      close_at: ov?.close_at ?? null,
+      sort_order: ov?.sort_order ?? idx,
+      effective_accessible: effectiveAccessible,
+    });
+  });
+
+  // Preserve any extra custom DB rows not listed in CONTROLLED_REALMS
+  for (const ov of manifest?.realms ?? []) {
+    if (targetRealm && ov.realm_key !== targetRealm) continue;
+    if (seen.has(ov.realm_key)) continue;
+    rows.push({
+      realm_key: ov.realm_key,
+      status: ov.status,
+      access_policy: ov.access_policy,
+      display_name: ov.display_name ?? null,
+      subtitle: ov.subtitle ?? null,
+      notice_banner: ov.notice_banner ?? null,
+      direct_site_url: ov.direct_site_url ?? null,
+      open_at: ov.open_at ?? null,
+      close_at: ov.close_at ?? null,
+      sort_order: ov.sort_order ?? rows.length,
+      effective_accessible:
+        typeof ov.effective_accessible === "boolean"
+          ? ov.effective_accessible
+          : isAdmin || ov.status === "open" || ov.status === "beta",
+    });
+  }
+
+  return rows;
+}
+
+export interface RealmManifestApiPayload {
+  readonly ok: true;
+  readonly realmKey: string | null;
+  readonly isAdmin: boolean;
+  readonly accessible: boolean;
+  readonly status: RealmControlStatus;
+  readonly accessPolicy: RealmAccessPolicy | null;
+  readonly displayName: string | null;
+  readonly subtitle: string | null;
+  readonly noticeBanner: string | null;
+  readonly directSiteUrl: string | null;
+  readonly hiddenUnitKeys: readonly string[];
+  readonly realm: RealmConfigRow | null;
+  readonly realms: readonly RealmConfigRow[];
+  readonly units: readonly RealmUnitRow[];
+  readonly manifest: EffectiveRealmManifest;
+}
+
+/**
+ * `/api/realms/manifest` 공용 직렬화 빌더 (서브도메인 하위 호환 + 성해·7행성 전체 매니페스트 계약).
+ */
+export function buildRealmManifestApiPayload(
+  manifest: EffectiveRealmManifest | null | undefined,
+  realmKey: string | null = null,
+): RealmManifestApiPayload {
+  const isAdmin = Boolean(manifest?.is_admin);
+  const realms = buildEffectiveRealmRows(manifest, realmKey);
+  const units = (manifest?.units ?? []).filter((u) =>
+    realmKey ? u.realm_key === realmKey : true,
+  );
+  const realmCfg = realmKey
+    ? realms.find((r) => r.realm_key === realmKey) ?? null
+    : null;
+
+  const accessible =
+    realmCfg === null
+      ? true
+      : realmCfg.effective_accessible ??
+        (isAdmin || realmCfg.status === "open" || realmCfg.status === "beta");
+
+  const hiddenUnitKeys = units
+    .filter((u) => !(u.effective_visible ?? u.is_visible))
+    .map((u) => u.unit_key);
+
+  return {
+    ok: true,
+    realmKey,
+    isAdmin,
+    accessible,
+    status: realmCfg?.status ?? "open",
+    accessPolicy: realmCfg?.access_policy ?? null,
+    displayName: realmCfg?.display_name ?? null,
+    subtitle: realmCfg?.subtitle ?? null,
+    noticeBanner: realmCfg?.notice_banner ?? null,
+    directSiteUrl: realmCfg?.direct_site_url ?? null,
+    hiddenUnitKeys,
+    realm: realmCfg,
+    realms,
+    units,
+    manifest: {
+      is_admin: isAdmin,
+      realms,
+      units,
+    },
+  };
 }
 
 export interface NearfieldEffectiveContent {

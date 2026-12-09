@@ -199,7 +199,7 @@ export const VOYAGE_PLANET_TARGETS: readonly VoyagePlanetTarget[] = [
     guildMasterTitle: "에이전트 그래프 직조사 · AI 길드장",
     welcomeQuote:
       "랑글리아 성좌의 항구에 오신 것을 환영합니다. 상태와 분기와 기억을 엮는 순간 에이전트는 스스로 항로를 찾지요. 그라디엔트 고원과 오라클 그래프 성채로 안내하겠습니다.",
-    arrivalUrl: "/langlia",
+    arrivalUrl: "/planets/langlia",
     continents: ["그라디엔트 고원", "오라클 그래프 성채"],
     angleDeg: 300,
     accentColor: "#d9b06a",
