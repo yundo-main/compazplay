@@ -167,6 +167,37 @@
   </div>
 </div>
 
+<!-- compazplay 공용 Fallback-First CMS 로더 -->
+<script src="/shared/compaz-cms-loader.js"></script>
+<script>
+(function () {
+  if (!window.CompaZCmsLoader || typeof window.CompaZCmsLoader.loadRealmContent !== "function") {
+    return;
+  }
+  window.CompaZCmsLoader.loadRealmContent("docker").then(function (cmsResult) {
+    try {
+      window.__COMPAZ_CMS_DOCKER__ = cmsResult;
+      if (typeof window.CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("compaz:cms-loaded", { detail: { realm: "docker", result: cmsResult } }));
+      }
+      if (!cmsResult || cmsResult.fallback || !cmsResult.items || cmsResult.items.length === 0) {
+        return;
+      }
+      console.info("[CompaZ CMS] docker: loaded " + cmsResult.items.length + " published override(s)");
+      // Non-destructive hook: apply active stage title override if a matching slg_stage item is published
+      var firstStage = cmsResult.byUnitKey && cmsResult.byUnitKey["docker-01"];
+      if (firstStage && firstStage.title) {
+        var crumb = document.getElementById("territoryCrumb");
+        if (crumb && crumb.textContent && crumb.textContent.indexOf("제1부두") !== -1) {
+          crumb.setAttribute("data-cms-title", firstStage.title);
+        }
+      }
+    } catch (_err) {
+      // Fallback-first: never interrupt academy rendering
+    }
+  });
+})();
+</script>
 <!-- compazplay 공용 통합 인증 어댑터 -->
 <script type="module" src="./assets/compazplay-sso.js"></script>
 <script type="module" src="./assets/docker-slg-app.js"></script>

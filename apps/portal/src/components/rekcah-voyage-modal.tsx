@@ -32,6 +32,7 @@ import {
   type VoyagePlanetTarget,
   type VoyageSceneId,
 } from "@/lib/voyage";
+import { WarpGateCanvas } from "./warp-gate-canvas";
 
 export interface RekcahVoyageModalProps {
   open: boolean;
@@ -58,11 +59,13 @@ function VoyageStageFrame({
   backgroundSrc,
   sceneKey,
   heightClass = "h-[260px] sm:h-[310px]",
+  canvasOverlay,
   children,
 }: {
   backgroundSrc: string;
   sceneKey: string;
   heightClass?: string;
+  canvasOverlay?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -80,14 +83,24 @@ function VoyageStageFrame({
         className="voyage-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover select-none"
       />
 
+      {/* Optional 60fps HTML5 Canvas Overlay (Between Painterly Backdrop and Scrim/Foreground) */}
+      {canvasOverlay && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[5]"
+        >
+          {canvasOverlay}
+        </div>
+      )}
+
       {/* Dark Espresso Gradient Scrim for High Contrast Readability */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17100a]/88 via-[#17100a]/30 to-transparent"
+        className="pointer-events-none absolute inset-0 z-[6] bg-gradient-to-t from-[#17100a]/88 via-[#17100a]/30 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#17100a]/60 via-transparent to-transparent"
+        className="pointer-events-none absolute inset-0 z-[6] bg-gradient-to-b from-[#17100a]/60 via-transparent to-transparent"
       />
 
       {/* Antique 1px Inner Brass Hairline */}
@@ -132,6 +145,131 @@ function VoyageStageFrame({
       {/* Foreground Scene Content */}
       <div className="relative z-10 flex h-full w-full flex-col justify-between p-4 sm:p-5">
         {children}
+      </div>
+    </div>
+  );
+}
+
+function RekcahSailingShipStage({
+  crew,
+  mode,
+  accentColor = "#f0c97a",
+}: {
+  crew: RekcahCrewSummary;
+  mode: "departure" | "warp";
+  accentColor?: string;
+}) {
+  // Ensure Pingu & Pully stand aboard Rekcah even in guest preview
+  const effectiveBoarded: readonly RekcahCrewMemberStatus[] =
+    crew.boardedCrew.length > 0
+      ? crew.boardedCrew
+      : crew.roster.filter((m) => m.unlockSource === "earth");
+
+  const crewCount = effectiveBoarded.length;
+  const passengerSizeClass =
+    crewCount <= 2
+      ? "h-[64px] w-[64px] sm:h-[78px] sm:w-[78px]"
+      : crewCount <= 5
+        ? "h-[52px] w-[52px] sm:h-[64px] sm:w-[64px]"
+        : "h-[42px] w-[42px] sm:h-[52px] sm:w-[52px]";
+  const passengerGapClass =
+    crewCount <= 2
+      ? "gap-0.5 sm:gap-1.5"
+      : crewCount <= 5
+        ? "-space-x-2 sm:-space-x-1.5"
+        : "-space-x-3 sm:-space-x-2.5";
+
+  const isWarp = mode === "warp";
+  const crewNamesLabel = effectiveBoarded.map((m) => m.name).join(", ");
+
+  return (
+    <div className="flex w-full flex-col items-center">
+      {crew.isFullCrew && (
+        <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-[#f0c97a]/80 bg-[#1e150c]/90 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wide text-[#f0c97a] shadow-[0_0_16px_rgba(240,201,122,0.32)]">
+          <Award className="h-3 w-3 text-[#f0c97a]" />
+          <span>완전 선단 · 8/8 리카호 동승</span>
+        </div>
+      )}
+
+      {/* Unified Painterly Sailing Vessel Assembly (Ship + Animal Crew + Front Stern Railing roll as one rigid body) */}
+      <div
+        className={`relative mx-auto aspect-square h-[206px] w-[206px] sm:h-[252px] sm:w-[252px] select-none ${
+          isWarp ? "voyage-ship-warp-glide" : "voyage-ship-glide"
+        }`}
+        role="img"
+        aria-label={`리카호 목조 범선에 탑승한 동승자 (${crewNamesLabel})가 ${
+          isWarp ? "고대 워프게이트로 항해하는 장면" : "여명 부두에서 출항하는 장면"
+        }`}
+      >
+        {/* Layer 1: Waterline Contact Shadow & Golden Reflection */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[3%] left-1/2 z-[1] h-6 w-[86%] -translate-x-1/2 rounded-full blur-sm"
+          style={{
+            background: isWarp
+              ? `radial-gradient(ellipse at center, ${accentColor}58 0%, rgba(13,27,36,0.74) 58%, transparent 84%)`
+              : "radial-gradient(ellipse at center, rgba(13,27,36,0.82) 0%, rgba(201,162,82,0.22) 62%, transparent 86%)",
+          }}
+        />
+
+        {/* Layer 2 (Back): Watercolor & Oil Painterly Rekcah Ship (Mast, Compass Sail, Open Stern Deck) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/voyage/rekcah-ship-painterly.png"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`pointer-events-none absolute inset-0 z-[2] h-full w-full object-contain ${
+            isWarp
+              ? "drop-shadow-[0_0_18px_rgba(240,201,122,0.42)]"
+              : "drop-shadow-[0_10px_16px_rgba(13,27,36,0.7)]"
+          }`}
+        />
+
+        {/* Layer 3 (Middle): Boarded Animal Passengers Standing Inside the Oak Stern Deck */}
+        <div
+          className={`pointer-events-auto absolute inset-x-[17%] bottom-[25.5%] z-[3] flex items-end justify-center ${passengerGapClass}`}
+        >
+          {effectiveBoarded.map((member, idx) => (
+            <div
+              key={member.id}
+              title={`${member.name} (${member.planetName}) · 리카호 동승 중`}
+              style={{
+                transform: `translateY(${idx % 2 === 0 ? "0px" : "2px"})`,
+              }}
+              className={`relative flex shrink-0 items-end justify-center ${passengerSizeClass}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={member.image}
+                alt={`${member.planetName} 마스코트 ${member.name} (리카호 동승)`}
+                draggable={false}
+                className="h-full w-full object-contain drop-shadow-[0_4px_10px_rgba(12,8,5,0.88)]"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Layer 4 (Front): Pre-sliced Painterly Stern Railing & Hull Overlay (natural occlusion over crew feet) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/voyage/rekcah-ship-rail-front.png"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 z-[4] h-full w-full object-contain"
+        />
+
+        {/* Layer 5: Subtle Golden Waterline Wake Rim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[4%] left-1/2 z-[5] h-2 w-[66%] -translate-x-1/2 rounded-full blur-[2px]"
+          style={{
+            background: isWarp
+              ? "linear-gradient(90deg, transparent 0%, rgba(244,235,217,0.55) 28%, rgba(240,201,122,0.72) 50%, rgba(244,235,217,0.55) 72%, transparent 100%)"
+              : "linear-gradient(90deg, transparent 0%, rgba(244,235,217,0.34) 30%, rgba(201,162,82,0.45) 50%, rgba(244,235,217,0.34) 70%, transparent 100%)",
+          }}
+        />
       </div>
     </div>
   );
@@ -365,12 +503,13 @@ function VoyageSceneVisual({
     );
   }
 
-  // Scene 3: Departure — Dawn Pier Setting Sail + Living Rekcah Deck Crew Layer
+  // Scene 3: Departure — Dawn Pier Setting Sail + Rekcah Wooden Sailing Ship with Boarded Crew
   if (sceneId === "departure") {
     return (
       <VoyageStageFrame
         backgroundSrc={VOYAGE_BACKGROUNDS.dawnPier}
         sceneKey="departure"
+        canvasOverlay={<WarpGateCanvas mode="departure" />}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f0c97a]/60 bg-[#17100a]/85 px-2.5 py-1 font-mono text-[10.5px] font-bold text-[#f0c97a]">
@@ -384,7 +523,7 @@ function VoyageSceneVisual({
         </div>
 
         <div className="mt-auto">
-          <RekcahDeckCrewLayer crew={crew} variant="deck" />
+          <RekcahSailingShipStage crew={crew} mode="departure" />
         </div>
       </VoyageStageFrame>
     );
@@ -566,6 +705,12 @@ function VoyageSceneVisual({
       <VoyageStageFrame
         backgroundSrc={VOYAGE_BACKGROUNDS.warpGate}
         sceneKey="warp-gate"
+        canvasOverlay={
+          <WarpGateCanvas
+            mode="warp"
+            accentColor={selectedPlanet.accentColor}
+          />
+        }
       >
         {/* Center Antique Gold Breathing Glow (Strictly #f0c97a Antique Gold, Zero Neon) */}
         <div
@@ -587,7 +732,11 @@ function VoyageSceneVisual({
         </div>
 
         <div className="relative z-10 mt-auto">
-          <RekcahDeckCrewLayer crew={crew} variant="warp" />
+          <RekcahSailingShipStage
+            crew={crew}
+            mode="warp"
+            accentColor={selectedPlanet.accentColor}
+          />
         </div>
       </VoyageStageFrame>
     );

@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { getAdminSessionContext } from "@/lib/admin/session";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +9,9 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  if (!isSupabaseConfigured()) {
+  const { user, isAdmin, isTeacher, supabaseConfigured } = await getAdminSessionContext();
+
+  if (!supabaseConfigured) {
     return (
       <AdminShell isAdmin={true} isTeacher={true} userEmail="draft@compazplay.com">
         {children}
@@ -18,19 +19,9 @@ export default async function AdminLayout({
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   if (!user) {
     redirect("/login?next=/admin");
   }
-
-  const [{ data: isAdmin }, { data: isTeacher }] = await Promise.all([
-    supabase.rpc("is_admin"),
-    supabase.rpc("is_teacher"),
-  ]);
 
   if (!isAdmin && !isTeacher) {
     redirect("/");
@@ -38,8 +29,8 @@ export default async function AdminLayout({
 
   return (
     <AdminShell
-      isAdmin={Boolean(isAdmin)}
-      isTeacher={Boolean(isTeacher)}
+      isAdmin={isAdmin}
+      isTeacher={isTeacher}
       userEmail={user.email ?? ""}
     >
       {children}

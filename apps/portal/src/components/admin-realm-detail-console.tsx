@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowUp,
   BookOpen,
+  BookOpenCheck,
   CheckCircle2,
   Code2,
   Eye,
@@ -463,6 +464,14 @@ export function AdminRealmDetailConsole({
           </h1>
           <p className="text-xs text-[var(--fg-muted)] mt-0.5">{meta.subject}</p>
         </div>
+
+        <Link
+          href={`/admin/content?realm=${encodeURIComponent(meta.realmKey)}`}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--primary)] bg-[var(--primary)]/12 px-3.5 py-2 text-xs font-bold text-[var(--primary)] transition hover:bg-[var(--primary)]/20"
+        >
+          <BookOpenCheck className="h-3.5 w-3.5" />
+          <span>이 권역 콘텐츠 CMS 편집</span>
+        </Link>
       </div>
 
       {!migrationReady && (

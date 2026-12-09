@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   Award,
+  BookOpenCheck,
   Compass,
   Eye,
   Flag,
@@ -66,6 +67,7 @@ const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
     label: "행성 · 대륙 CMS",
     items: [
       { href: "/admin/realms", label: "행성 · 대륙 통제", icon: SlidersHorizontal, adminOnly: true },
+      { href: "/admin/content", label: "콘텐츠 CMS", icon: BookOpenCheck, adminOnly: true },
       { href: "/admin/ping9", label: "Ping9 과제 · 레슨", icon: Network },
       { href: "/admin/sites", label: "사이트 · 접속 로그", icon: Globe, adminOnly: true },
     ],

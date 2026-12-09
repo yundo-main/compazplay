@@ -650,6 +650,60 @@ body {
   }
 }
 
+@keyframes voyage-ship-glide {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.15deg);
+  }
+  25% {
+    transform: translateY(-3.5px) rotate(0.45deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1.15deg);
+  }
+  75% {
+    transform: translateY(-2px) rotate(-0.35deg);
+  }
+}
+
+@keyframes voyage-ship-warp-glide {
+  0% {
+    transform: translateY(4px) scale(1.02) rotate(-1.2deg);
+  }
+  25% {
+    transform: translateY(-1px) scale(0.995) rotate(1.1deg);
+  }
+  50% {
+    transform: translateY(-5px) scale(0.965) rotate(-1.05deg);
+  }
+  75% {
+    transform: translateY(-7.5px) scale(0.945) rotate(1.15deg);
+  }
+  100% {
+    transform: translateY(4px) scale(1.02) rotate(-1.2deg);
+  }
+}
+
+@keyframes voyage-sail-billow {
+  0%,
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+  50% {
+    transform: scaleX(1.025) scaleY(0.985);
+  }
+}
+
+@keyframes voyage-lantern-glow {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @keyframes voyage-brass-pulse {
   0%,
   100% {
@@ -672,6 +726,28 @@ body {
   will-change: transform;
 }
 
+.voyage-ship-glide {
+  animation: voyage-ship-glide 4.6s ease-in-out infinite;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.voyage-ship-warp-glide {
+  animation: voyage-ship-warp-glide 6.8s ease-in-out infinite;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.voyage-sail-billow {
+  animation: voyage-sail-billow 3.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+.voyage-lantern-glow {
+  animation: voyage-lantern-glow 2.4s ease-in-out infinite;
+}
+
 .voyage-brass-pulse {
   animation: voyage-brass-pulse 3.6s ease-in-out infinite;
 }
@@ -683,6 +759,10 @@ body {
   .voyage-kenburns,
   .voyage-deck-bob,
   .voyage-ship-bob,
+  .voyage-ship-glide,
+  .voyage-ship-warp-glide,
+  .voyage-sail-billow,
+  .voyage-lantern-glow,
   .voyage-brass-pulse {
     animation: none;
   }

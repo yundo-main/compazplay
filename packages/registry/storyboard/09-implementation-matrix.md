@@ -61,6 +61,7 @@
 - `016_guild_hall_artisan_and_ranks_additive.sql`: 길드 등록·실무 의뢰·장인 온라인 시험·탐험 등급 영속화 4개 테이블(`portal_guild_memberships`, `portal_guild_quest_submissions`, `portal_artisan_exam_attempts`, `portal_explorer_ranks`) 및 자동 승급 RPC 5종 추가
 - `017_seed_docker_site_additive.sql`: 컨테이너 자유항 Docker 아카데미 정식 개방 시드(`portal_sites` `docker-academy` → `https://www.compazplay.com/docker`, `portal_realm_configs` `docker=open`, `portal_realm_units` 6거점 SLG + 심화 도감 6종)
 - `018_auto_approve_on_signup_additive.sql`: 신규 가입자(이메일·OAuth) 무조건 자동 승인 트리거(`trg_portal_auto_approve_new_user`) 등록 및 기존 미승인·대기 계정 일괄 승인 처리
+- `019_content_cms_additive.sql`: 7개 행성 · 16개 대륙 통합 콘텐츠 CMS(`portal_content_items`, `portal_content_revisions`), 원자적 배포·공개 조회 RPC(`publish_portal_content_revision`, `get_published_realm_contents`), `/admin/content` 3-Pane 스튜디오 · `/api/cms/[realmKey]` · `compaz-cms-loader.js` Fallback-First 연동 (로컬 구현 완료 · 프로덕션 DB 적용 대기)
 
 ---
 

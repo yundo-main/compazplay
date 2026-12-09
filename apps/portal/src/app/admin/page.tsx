@@ -1,11 +1,15 @@
 import Link from "next/link";
 import {
   Activity,
+  AlertTriangle,
   ArrowUpRight,
   Award,
+  BookOpenCheck,
+  CheckCircle2,
   Compass,
   Flag,
   Globe,
+  Lock,
   MessageSquare,
   Network,
   ShieldCheck,
@@ -13,7 +17,9 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getAdminSessionContext } from "@/lib/admin/session";
+import { loadAdminCmsOverview } from "@/lib/cms/server";
+import { computeCmsOverviewStats, type CmsOverviewResult } from "@/lib/cms/types";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +55,7 @@ function readSettledLength(
 }
 
 export default async function UnifiedAdminOverviewPage() {
-  const configured = isSupabaseConfigured();
+  const { isAdmin, supabaseConfigured } = await getAdminSessionContext();
 
   let userCount = 0;
   let classCount = 0;
@@ -57,18 +63,21 @@ export default async function UnifiedAdminOverviewPage() {
   let guildMembershipCount = 0;
   let artisanCount = 0;
   let openRealmCount = 0;
+  let restrictedRealmCount = 0;
   let pendingStudents = 0;
   let pendingTeachers = 0;
   let noticeCount = 0;
   let qnaCount = 0;
   let activeSiteCount = 0;
-  let isAdmin = true;
+  let cmsOverview: CmsOverviewResult = {
+    items: [],
+    migrationReady: false,
+    stats: computeCmsOverviewStats([]),
+  };
 
-  if (configured) {
+  if (supabaseConfigured) {
     try {
       const supabase = await createClient();
-      const { data: adminFlag } = await supabase.rpc("is_admin");
-      isAdmin = Boolean(adminFlag);
 
       const [
         usersRes,
@@ -77,11 +86,13 @@ export default async function UnifiedAdminOverviewPage() {
         guildMembersRes,
         artisansRes,
         openRealmsRes,
+        restrictedRealmsRes,
         studentReqRes,
         teacherReqRes,
         noticesRes,
         qnaRes,
         sitesRes,
+        cmsRes,
       ] = await Promise.allSettled([
         isAdmin ? supabase.rpc("admin_users") : Promise.resolve({ data: [], error: null }),
         supabase.from("classes").select("id", { count: "exact", head: true }),
@@ -95,6 +106,10 @@ export default async function UnifiedAdminOverviewPage() {
           .from("portal_realm_configs")
           .select("realm_key", { count: "exact", head: true })
           .eq("status", "open"),
+        supabase
+          .from("portal_realm_configs")
+          .select("realm_key", { count: "exact", head: true })
+          .in("status", ["locked", "hidden", "coming_soon"]),
         supabase.rpc("pending_student_requests"),
         isAdmin
           ? supabase.rpc("pending_teacher_requests")
@@ -105,6 +120,7 @@ export default async function UnifiedAdminOverviewPage() {
           .from("portal_sites")
           .select("id", { count: "exact", head: true })
           .eq("is_active", true),
+        loadAdminCmsOverview(supabase),
       ]);
 
       userCount = readSettledLength(usersRes);
@@ -113,11 +129,15 @@ export default async function UnifiedAdminOverviewPage() {
       guildMembershipCount = readSettledCount(guildMembersRes);
       artisanCount = readSettledCount(artisansRes);
       openRealmCount = readSettledCount(openRealmsRes);
+      restrictedRealmCount = readSettledCount(restrictedRealmsRes);
       pendingStudents = readSettledLength(studentReqRes);
       pendingTeachers = readSettledLength(teacherReqRes);
       noticeCount = readSettledCount(noticesRes);
       qnaCount = readSettledCount(qnaRes);
       activeSiteCount = readSettledCount(sitesRes);
+      if (cmsRes.status === "fulfilled") {
+        cmsOverview = cmsRes.value;
+      }
     } catch {
       // Fallback-First: keep safe zero defaults if Supabase is temporarily unavailable
     }
@@ -155,6 +175,19 @@ export default async function UnifiedAdminOverviewPage() {
       icon: Compass,
       accent: "text-[var(--patina)]",
     },
+    ...(isAdmin
+      ? [
+          {
+            label: "CMS 발행 현황",
+            value: `배포 ${cmsOverview.stats.published} · 초안 ${cmsOverview.stats.draft}`,
+            sub: cmsOverview.migrationReady
+              ? `총 등록 콘텐츠 ${cmsOverview.stats.total}건`
+              : "019 CMS 마이그레이션 대기 중",
+            icon: BookOpenCheck,
+            accent: "text-[var(--primary)]",
+          },
+        ]
+      : []),
   ];
 
   const actionGroups: ActionGroup[] = [
@@ -203,7 +236,7 @@ export default async function UnifiedAdminOverviewPage() {
     {
       id: "cms",
       title: "행성 · 대륙 CMS",
-      subtitle: "컴파즈 성해 7행성 권역 공개 정책과 외부 교육 사이트를 제어합니다.",
+      subtitle: "컴파즈 성해 7행성 권역 공개 정책, 콘텐츠 CMS 및 외부 교육 사이트를 제어합니다.",
       items: [
         {
           href: "/admin/realms",
@@ -211,6 +244,14 @@ export default async function UnifiedAdminOverviewPage() {
           title: "행성 · 대륙 통제",
           metric: `운영 중 ${openRealmCount}개`,
           desc: "7행성·16대 대륙 공개 상태, 반별 접근 제한, 세부 챕터/미션 제어",
+          adminOnly: true,
+        },
+        {
+          href: "/admin/content",
+          icon: BookOpenCheck,
+          title: "콘텐츠 CMS 스튜디오",
+          metric: `배포 ${cmsOverview.stats.published} · 초안 ${cmsOverview.stats.draft}`,
+          desc: "SLG 스테이지·심화 도감·실습 퀘스트·권역 브리핑 초안 편집 및 버전 배포/롤백",
           adminOnly: true,
         },
         {
@@ -272,27 +313,101 @@ export default async function UnifiedAdminOverviewPage() {
             컴파즈 통합 관리자 관제실
           </h1>
           <p className="mt-1 text-xs text-[var(--fg-muted)]">
-            컴파즈 성해 7행성·권역 통제, 원정대·정찰대, 길드 인증, Ping9 과제·공지·Q&amp;A를 한곳에서 통합 관제합니다.
+            컴파즈 성해 7행성·권역 통제, 콘텐츠 CMS, 원정대·정찰대, 길드 인증, Ping9 과제·공지·Q&amp;A를 한곳에서 통합 관제합니다.
           </p>
         </div>
 
-        {(pendingStudents > 0 || pendingTeachers > 0) && (
-          <Link
-            href="/admin/users"
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--primary)] bg-[var(--primary)]/12 px-3.5 py-2 text-xs font-bold text-[var(--primary)] hover:bg-[var(--primary)]/20"
-          >
-            <span>
-              미승인 요청 {pendingStudents + pendingTeachers}건 처리하기
-            </span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {isAdmin && (
+            <Link
+              href="/admin/content"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[var(--primary-hover)]"
+            >
+              <BookOpenCheck className="w-3.5 h-3.5" />
+              <span>콘텐츠 CMS 스튜디오</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
+          {(pendingStudents > 0 || pendingTeachers > 0) && (
+            <Link
+              href="/admin/users"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--primary)] bg-[var(--primary)]/12 px-3.5 py-2 text-xs font-bold text-[var(--primary)] hover:bg-[var(--primary)]/20"
+            >
+              <span>
+                미승인 요청 {pendingStudents + pendingTeachers}건 처리하기
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
+        </div>
       </header>
+
+      {/* Operational Alert Strip */}
+      {isAdmin && (
+        <section
+          aria-label="운영 경보 스트립"
+          className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span className="font-display font-bold text-[var(--fg)]">운영 경보</span>
+
+            <Link
+              href="/admin/content"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                cmsOverview.stats.draft > 0
+                  ? "border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
+                  : "border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg-muted)] hover:border-[var(--primary)]"
+              }`}
+            >
+              <BookOpenCheck className="h-3.5 w-3.5" />
+              <span className="tabular-nums">CMS 초안 대기 {cmsOverview.stats.draft}건</span>
+            </Link>
+
+            <Link
+              href="/admin/realms"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] font-semibold text-[var(--fg-muted)] hover:border-[var(--primary)]"
+            >
+              <Lock className="h-3.5 w-3.5 text-[var(--primary)]" />
+              <span className="tabular-nums">비공개 · 잠금 권역 {restrictedRealmCount}개</span>
+            </Link>
+
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                cmsOverview.migrationReady
+                  ? "border-[var(--patina)]/45 bg-[var(--patina)]/10 text-[var(--patina)]"
+                  : "border-amber-500/45 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+              }`}
+            >
+              {cmsOverview.migrationReady ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>019 CMS DB 정상 연동</span>
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  <span>019 CMS 마이그레이션 미적용 (Fallback)</span>
+                </>
+              )}
+            </span>
+          </div>
+
+          <Link
+            href="/admin/content"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)] hover:underline"
+          >
+            <span>CMS 관리 바로가기</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </section>
+      )}
 
       {/* KPI Summary Strip */}
       <section
         aria-label="컴파즈 성해 핵심 지표"
-        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5"
+        className={`grid grid-cols-1 sm:grid-cols-2 gap-3.5 ${
+          kpiCards.length >= 5 ? "xl:grid-cols-5" : "xl:grid-cols-4"
+        }`}
       >
         {kpiCards.map((kpi) => {
           const Icon = kpi.icon;
@@ -311,7 +426,7 @@ export default async function UnifiedAdminOverviewPage() {
                   <Icon className="w-4 h-4" />
                 </span>
               </div>
-              <div className="font-display text-xl font-bold tabular-nums text-[var(--fg)]">
+              <div className="font-display text-lg font-bold tabular-nums text-[var(--fg)]">
                 {kpi.value}
               </div>
               <div className="text-[11px] text-[var(--fg-muted)]">{kpi.sub}</div>
