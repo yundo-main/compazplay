@@ -912,8 +912,39 @@ export function StarSeaMap({
               strokeWidth={isEarthSelected ? 2.6 : 1.9}
             />
 
-            {/* Painterly Earth 2D Atlas Texture (IMP-04) + Graticule + Spherical Shading */}
+            {/* Painterly Earth 2D Atlas Texture (IMP-04) + Fallback Terrain + Spherical Shading */}
             <g clipPath="url(#starsea-earth-clip)">
+              {/* Fallback Polar & Vector Continents (underneath image texture) */}
+              <ellipse
+                cx={0}
+                cy={-42}
+                rx={27}
+                ry={10}
+                fill="#ebe7dc"
+                fillOpacity="0.82"
+              />
+              <ellipse
+                cx={0}
+                cy={43}
+                rx={29}
+                ry={10}
+                fill="#ebe7dc"
+                fillOpacity="0.82"
+              />
+              <path
+                d="M -36 -18 C -25 -30, -8 -28, -4 -14 C -2 -2, -14 14, -29 12 C -38 8, -41 -6, -36 -18 Z"
+                fill="#548269"
+                stroke="#ede2cc"
+                strokeWidth="1.1"
+              />
+              <path
+                d="M 10 -20 C 26 -24, 38 -10, 34 8 C 28 22, 12 22, 7 6 C 4 -4, 4 -15, 10 -20 Z"
+                fill="#688255"
+                stroke="#ede2cc"
+                strokeWidth="1.1"
+              />
+
+              {/* Primary Earth 2D Atlas Map Texture */}
               <image
                 href={PLANETS_CONFIG.earth.atlas2d.mapImage}
                 x={-EARTH_R * 1.16}
@@ -921,7 +952,7 @@ export function StarSeaMap({
                 width={EARTH_R * 2.32}
                 height={EARTH_R * 2.32}
                 preserveAspectRatio="xMidYMid slice"
-                opacity="0.92"
+                opacity="0.96"
               />
               <ellipse
                 cx={0}
@@ -963,62 +994,13 @@ export function StarSeaMap({
               />
               <circle r={EARTH_R} fill="url(#starsea-sphere-highlight)" />
               <circle r={EARTH_R} fill="url(#starsea-sphere-terminator)" />
+              <circle r={EARTH_R} fill="url(#starsea-sphere-shade)" />
               <circle
                 r={EARTH_R - 1.2}
                 fill="none"
                 stroke="#7ee3ca"
-                strokeOpacity={isEarthSelected || hoveredKey === "earth" ? 0.55 : 0.32}
+                strokeOpacity={isEarthSelected || hoveredKey === "earth" ? 0.55 : 0.34}
                 strokeWidth="2.2"
-              />
-
-              {/* Polar Ice Caps (북극 Git · 남극 Ping9) */}
-              <ellipse
-                cx={0}
-                cy={-42}
-                rx={27}
-                ry={10}
-                fill="#ebe7dc"
-                fillOpacity="0.82"
-              />
-              <ellipse
-                cx={0}
-                cy={43}
-                rx={29}
-                ry={10}
-                fill="#ebe7dc"
-                fillOpacity="0.82"
-              />
-
-              {/* Western Parchment-Emerald Continents */}
-              <path
-                d="M -36 -18 C -25 -30, -8 -28, -4 -14 C -2 -2, -14 14, -29 12 C -38 8, -41 -6, -36 -18 Z"
-                fill="#548269"
-                stroke="#ede2cc"
-                strokeWidth="1.1"
-              />
-              <path
-                d="M -29 -13 C -21 -21, -11 -18, -10 -10 C -11 -2, -19 5, -27 2 Z"
-                fill="#d8c394"
-                fillOpacity="0.48"
-              />
-              {/* Eastern Parchment-Olive Continents */}
-              <path
-                d="M 10 -20 C 26 -24, 38 -10, 34 8 C 28 22, 12 22, 7 6 C 4 -4, 4 -15, 10 -20 Z"
-                fill="#688255"
-                stroke="#ede2cc"
-                strokeWidth="1.1"
-              />
-              <path
-                d="M 15 -12 C 25 -14, 31 -4, 27 8 C 23 14, 14 12, 13 2 Z"
-                fill="#dfd0a8"
-                fillOpacity="0.46"
-              />
-              {/* Southern Archipelago */}
-              <path
-                d="M -14 20 C -4 16, 12 18, 16 27 C 6 32, -10 31, -14 20 Z"
-                fill="#5c846b"
-                stroke="#ede2cc"
-                strokeWidth="0.9"
               />
 
               {/* Astrolabe Ring Center Mark */}
