@@ -2077,7 +2077,7 @@ export function PortalDashboard({
                     : "text-[#b8a58b] hover:text-[#f5efe3]"
                 }`}
               >
-                열린 대륙 ({activeSites.length})
+                바로가기 ({activeSites.length})
               </button>
               <button
                 type="button"
@@ -2095,7 +2095,7 @@ export function PortalDashboard({
               type="button"
               onClick={() => setRightPanelOpen(false)}
               title="패널 접기"
-              aria-label="열린 대륙 및 권역 패널 접기"
+              aria-label="바로가기 및 권역 패널 접기"
               className="mx-1.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-[#d4a657]/30 bg-white/[0.04] text-[#b8a58b] transition hover:border-[#f0c97a] hover:text-white cursor-pointer"
             >
               <Minimize2 className="h-2.5 w-2.5" />
@@ -2125,14 +2125,14 @@ export function PortalDashboard({
                 </span>
               </Link>
               <Link
-                href="/langlia"
+                href="/planets/langlia"
                 className="flex items-center justify-between gap-2 rounded-lg border border-[#d4a657]/45 bg-gradient-to-r from-[#251a2b]/90 to-[#17121b]/90 px-2.5 py-2 text-left transition hover:border-[#e6b86a] hover:brightness-110"
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <Sparkles className="h-3.5 w-3.5 text-[#e6b86a] shrink-0" />
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-bold text-[#f5efe3]">
-                      워프게이트 · 랑글리아
+                      랑글리아 행성 · AI 길드
                     </span>
                     <span className="block truncate text-[10px] text-[#cbb695]">
                       AI 길드 행성 · ML &amp; LangGraph
@@ -2314,7 +2314,7 @@ export function PortalDashboard({
           >
             <Compass className="h-4 w-4 text-[#7ee3ca]" />
             <span>
-              열린 대륙 ({activeSites.length}) · 권역 ({filteredRealmStates.length})
+              바로가기 ({activeSites.length}) · 권역 ({filteredRealmStates.length})
             </span>
           </button>
         </aside>

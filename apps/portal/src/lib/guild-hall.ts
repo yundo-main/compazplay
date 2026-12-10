@@ -233,7 +233,7 @@ export const GUILD_RANKS: readonly GuildRankMeta[] = [
     name: "장인",
     englishName: "Artisan",
     venue: "장인 시험장",
-    condition: "온라인 실무 인증 시험 80%(4/5) 이상 합격",
+    condition: "길드별 5문항 (6대 길드 총 30문항 풀) · 80%(4/5) 이상 합격",
     role: "공식 길드 장인 · 후배 멘토 · 생츄어리 마스터 응시 자격",
   },
 ] as const;
