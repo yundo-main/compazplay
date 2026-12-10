@@ -264,9 +264,7 @@ export function PlanetAtlas2DStage({
     handlers: zoomPanHandlers,
   } = useAtlasZoomPan({ minZoom: 1, maxZoom: 2.5 });
 
-  const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
-  const mapImgRef = useRef<HTMLImageElement | null>(null);
 
   const [leftWidgetOpen, setLeftWidgetOpen] = useState(true);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
@@ -278,15 +276,9 @@ export function PlanetAtlas2DStage({
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [portraitImgFailed, setPortraitImgFailed] = useState(false);
 
-  // Reset image load state when planet map changes
+  // Reset image error state when planet map changes
   useEffect(() => {
     setImgError(false);
-    const imgEl = mapImgRef.current;
-    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
-      setImgLoaded(true);
-    } else {
-      setImgLoaded(false);
-    }
     resetMapView();
     setCurriculumOpen(false);
   }, [atlas2d.mapImage, resetMapView]);
@@ -530,40 +522,35 @@ export function PlanetAtlas2DStage({
               aspectRatio: "1376 / 768",
             }}
           >
-            {/* Layer 1A: Painterly SVG Fallback (visible while loading or on error) */}
-            <div
-              className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
-                imgLoaded && !imgError ? "opacity-0" : "opacity-100"
-              }`}
-              aria-hidden="true"
-            >
-              <PlanetAtlasFallbackSvg
-                planetKey={planetKey}
-                palette={planet.palette}
-                nodes={fallbackNodes}
-                harbor={{
-                  xPct: atlas2d.harborPos.x,
-                  yPct: atlas2d.harborPos.y,
-                }}
-              />
-            </div>
+            {/* Layer 1A: Painterly SVG Fallback (only when WebP image fails to load) */}
+            {imgError && (
+              <div
+                className="pointer-events-none absolute inset-0"
+                aria-hidden="true"
+              >
+                <PlanetAtlasFallbackSvg
+                  planetKey={planetKey}
+                  palette={planet.palette}
+                  nodes={fallbackNodes}
+                  harbor={{
+                    xPct: atlas2d.harborPos.x,
+                    yPct: atlas2d.harborPos.y,
+                  }}
+                />
+              </div>
+            )}
 
-            {/* Layer 1B: 16:9 Painted Antique Atlas Illustration */}
+            {/* Layer 1B: 16:9 Painted Antique Atlas Illustration (instant WebP paint) */}
             {!imgError && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                ref={mapImgRef}
                 src={atlas2d.mapImage}
                 alt={`${planet.name} (${planet.guildName}) 2D 대항해 고지도`}
                 draggable={false}
-                onLoad={() => setImgLoaded(true)}
-                onError={() => {
-                  setImgError(true);
-                  setImgLoaded(false);
-                }}
-                className={`pointer-events-none absolute inset-0 h-full w-full object-fill transition-opacity duration-300 ${
-                  imgLoaded ? "opacity-100" : "opacity-0"
-                }`}
+                fetchPriority="high"
+                decoding="sync"
+                onError={() => setImgError(true)}
+                className="pointer-events-none absolute inset-0 h-full w-full object-fill"
               />
             )}
 

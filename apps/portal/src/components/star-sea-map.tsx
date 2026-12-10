@@ -546,10 +546,12 @@ export function StarSeaMap({
         {/* Illustrated Medieval Celestial Atlas Background */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/star-sea-atlas-bg.jpg"
+          src="/images/star-sea-atlas-bg.webp"
           alt=""
           aria-hidden="true"
           draggable={false}
+          fetchPriority="high"
+          decoding="sync"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover select-none"
         />
 
@@ -1606,7 +1608,19 @@ export function StarSeaMap({
                 onKeyDown={(e) =>
                   handleKeyActivate(e, () => handleSelect(key))
                 }
-                onMouseEnter={() => setHoveredKey(key)}
+                onMouseEnter={() => {
+                  setHoveredKey(key);
+                  if (typeof window !== "undefined") {
+                    const img = new window.Image();
+                    img.src = `/images/planets/planet-map-${key}.webp`;
+                  }
+                }}
+                onFocus={() => {
+                  if (typeof window !== "undefined") {
+                    const img = new window.Image();
+                    img.src = `/images/planets/planet-map-${key}.webp`;
+                  }
+                }}
                 onMouseLeave={() =>
                   setHoveredKey((k) => (k === key ? null : k))
                 }

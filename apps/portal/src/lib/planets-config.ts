@@ -903,7 +903,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       routeCtrlOffset: { dx: -26, dy: 52 },
     },
     atlas2d: {
-      mapImage: "/images/planets/planet-map-secura.jpg",
+      mapImage: "/images/planets/planet-map-secura.webp",
       harborPos: { x: 23, y: 46 },
       warpGatePos: { x: 20, y: 62 },
       oceanLabel: {
@@ -1037,7 +1037,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       routeCtrlOffset: { dx: -22, dy: -56 },
     },
     atlas2d: {
-      mapImage: "/images/planets/planet-map-hexaris.jpg",
+      mapImage: "/images/planets/planet-map-hexaris.webp",
       harborPos: { x: 75, y: 30 },
       warpGatePos: { x: 76, y: 58 },
       oceanLabel: {
@@ -1241,7 +1241,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       routeCtrlOffset: { dx: -44, dy: -26 },
     },
     atlas2d: {
-      mapImage: "/images/planets/planet-map-asciia.jpg",
+      mapImage: "/images/planets/planet-map-asciia.webp",
       harborPos: { x: 22, y: 44 },
       warpGatePos: { x: 22, y: 60 },
       oceanLabel: {
@@ -1375,7 +1375,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       routeCtrlOffset: { dx: 46, dy: -26 },
     },
     atlas2d: {
-      mapImage: "/images/planets/planet-map-boolia.jpg",
+      mapImage: "/images/planets/planet-map-boolia.webp",
       harborPos: { x: 50, y: 42 },
       warpGatePos: { x: 23, y: 56 },
       oceanLabel: {
@@ -1575,7 +1575,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       routeCtrlOffset: { dx: 24, dy: -48 },
     },
     atlas2d: {
-      mapImage: "/images/planets/planet-map-logica.jpg",
+      mapImage: "/images/planets/planet-map-logica.webp",
       harborPos: { x: 27, y: 56 },
       warpGatePos: { x: 75, y: 52 },
       oceanLabel: {
@@ -1706,7 +1706,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       routeCtrlOffset: { dx: 36, dy: 44 },
     },
     atlas2d: {
-      mapImage: "/images/planets/planet-map-langlia.jpg",
+      mapImage: "/images/planets/planet-map-langlia.webp",
       harborPos: { x: 24, y: 56 },
       warpGatePos: { x: 22, y: 34 },
       oceanLabel: {

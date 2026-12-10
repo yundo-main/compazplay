@@ -43,7 +43,7 @@ export interface RekcahVoyageModalProps {
 
 const VOYAGE_BACKGROUNDS = {
   dawnPier: "/images/voyage/voyage-dawn-pier.jpg",
-  starSeaAtlas: "/images/star-sea-atlas-bg.jpg",
+  starSeaAtlas: "/images/star-sea-atlas-bg.webp",
   warpGate: "/images/voyage/voyage-warp-gate.jpg",
   harborArrival: "/images/voyage/voyage-harbor-arrival.jpg",
 } as const;
