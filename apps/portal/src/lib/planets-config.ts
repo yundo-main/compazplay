@@ -750,7 +750,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       routeCtrlOffset: { dx: 0, dy: 0 },
     },
     atlas2d: {
-      mapImage: "/images/portal-world-map-v2.jpg",
+      mapImage: "/images/portal-world-map-v2.webp",
       harborPos: { x: 50, y: 50 },
       warpGatePos: { x: 50, y: 58 },
       oceanLabel: {

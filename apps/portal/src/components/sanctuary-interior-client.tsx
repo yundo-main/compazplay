@@ -201,7 +201,7 @@ export function SanctuaryInteriorClient({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 opacity-25"
         style={{
-          backgroundImage: "url('/images/portal-world-map-v2.jpg')",
+          backgroundImage: "url('/images/portal-world-map-v2.webp')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           filter: "saturate(0.85) brightness(0.7) blur(1px)",

@@ -981,7 +981,7 @@ export function NorthPoleTestClient({ userEmail }: NorthPoleTestClientProps) {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 opacity-28"
         style={{
-          backgroundImage: "url('/images/portal-world-map-v2.jpg')",
+          backgroundImage: "url('/images/portal-world-map-v2.webp')",
           backgroundSize: "cover",
           backgroundPosition: "center top",
           filter: "saturate(0.82) brightness(0.74) blur(1px)",

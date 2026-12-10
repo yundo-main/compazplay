@@ -884,7 +884,7 @@ export function PortalDashboard({
             }}
           >
             <img
-              src="/images/portal-world-map-v2.jpg"
+              src="/images/portal-world-map-v2.webp"
               alt="compazplay 대항해 세계 지도"
               draggable={false}
               className="absolute inset-0 h-full w-full object-fill pointer-events-none"

@@ -10,7 +10,7 @@
  * - localhost / file:// / *.vercel.app 프리뷰 호스트:
  *   로컬 미리보기 허용 (?requireAuth=1 로 강제 테스트 가능)
  */
-import { createBrowserClient } from "https://esm.sh/@supabase/ssr@0.12.7";
+import { createBrowserClient } from "/shared/vendor/supabase-ssr.mjs";
 
 const SUPABASE_URL = "https://sqyamqlvrhignebhtazb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_50UNM65oui_kMlOopjMjew_2zgVxRu-";

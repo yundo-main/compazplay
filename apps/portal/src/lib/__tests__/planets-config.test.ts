@@ -316,7 +316,7 @@ test("all 7 planets define atlas2d metadata and continents have valid 2D atlas c
     assert.ok(atlas2d, `${planet.key} missing atlas2d`);
 
     if (planet.isEarth) {
-      assert.equal(atlas2d.mapImage, "/images/portal-world-map-v2.jpg");
+      assert.equal(atlas2d.mapImage, "/images/portal-world-map-v2.webp");
     } else {
       assert.equal(atlas2d.mapImage, `/images/planets/planet-map-${planet.key}.webp`);
     }

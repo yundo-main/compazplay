@@ -164,6 +164,29 @@
   </div>
 </div>
 
+<!-- compazplay 공용 Fallback-First CMS 로더 -->
+<script src="/shared/compaz-cms-loader.js"></script>
+<script>
+(function () {
+  if (!window.CompaZCmsLoader || typeof window.CompaZCmsLoader.loadRealmContent !== "function") {
+    return;
+  }
+  window.CompaZCmsLoader.loadRealmContent("sweng").then(function (cmsResult) {
+    try {
+      window.__COMPAZ_CMS_SWENG__ = cmsResult;
+      if (typeof window.CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("compaz:cms-loaded", { detail: { realm: "sweng", result: cmsResult } }));
+      }
+      if (!cmsResult || cmsResult.fallback || !cmsResult.items || cmsResult.items.length === 0) {
+        return;
+      }
+      console.info("[CompaZ CMS] sweng: loaded " + cmsResult.items.length + " published override(s)");
+    } catch (_err) {
+      // Fallback-first: never interrupt academy rendering
+    }
+  });
+})();
+</script>
 <!-- compazplay 공용 Google SSO 어댑터 -->
 <script type="module" src="/assets/compazplay-sso.js"></script>
 <script type="module" src="/assets/sw-strategy.js"></script>
