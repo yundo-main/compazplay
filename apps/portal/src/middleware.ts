@@ -19,6 +19,7 @@ const PUBLIC_ROUTES = [
   "/auth/callback",
   "/auth/signout",
   "/api/realms/manifest",
+  "/api/cms",
 ];
 const SHARED_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 400;
 

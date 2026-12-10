@@ -13,7 +13,6 @@ import {
   Eye,
   Flag,
   Footprints,
-  Globe2,
   LampDesk,
   Map as MapIcon,
   Minimize2,
@@ -71,7 +70,6 @@ import {
   EXPLORER_REALMS,
   matchBundleToRealmKey,
   REALM_ORDER,
-  REALM_REGIONS,
   REALM_REGION_BY_KEY,
   REALM_LANDFORM_BY_KEY,
   getRealmLandform,
@@ -454,7 +452,6 @@ export function PortalDashboard({
     isPanning,
     applyZoom,
     resetView: resetMapView,
-    focusPoint: focusMapPoint,
     wasDragged: wasMapDragged,
     handlers: mapZoomPanHandlers,
   } = useAtlasZoomPan();
