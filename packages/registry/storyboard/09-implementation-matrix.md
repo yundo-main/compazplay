@@ -2,7 +2,7 @@
 
 [← 스토리보드 목차](../STORYBOARD.md)
 
-> **기준일**: 2026-12-10  
+> **기준일**: 2026-12-11  
 > 이 문서는 스토리보드의 모든 장소·권역·시스템이 실제 코드·DB·관리자 통제에 어떻게 매핑되어 있는지 추적하는 **공식 개발 기준표**입니다. 새로운 기능을 구현하거나 권역을 개방할 때마다 이 표를 함께 갱신합니다.
 
 ---
@@ -11,9 +11,9 @@
 
 | 스토리보드 항목 | 구현 상태 | 경로 / 앱 | 관리자 통제 | 비고 / 다음 목표 |
 | :--- | :---: | :--- | :--- | :--- |
-| **아스트롤라베 환성** (성해 2D 고지도 · 지구 지도 · 항해 혼천의) | `운영 중` | `apps/portal` (`/`) | `/admin/realms` 실시간 반영 | 지구 + 6대 행성 · 16대 대륙 숨김·잠금·URL/공지 오버라이드 지원 · **SPEC-003 완료**: 성해 지도 6행성 고유 지형·황동 별자리·클릭 가능한 석조 워프게이트·`리카호 선원 (N/8)` 8파트너 승선 명부 팝오버·`EffectiveRealmManifest` 실시간 통제 연동 |
-| **지구 탐사** (공통 기초 · 입문 거점 · 피토니아·타불라 · 북극 Git · 남극 Ping9) | `운영 중` | `apps/portal` (`/expedition/nearfield`) · `apps/python` (`www.compazplay.com/python` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/nearfield` · `/admin/realms/python` | 입문 거점 + `피토니아 공방`(Python 3 Pyodide + `/python` 심화 6거점) + `타불라 서고`(브라우저 SQL 실행·3미션 자동 채점) + 북극 Git · 남극 Ping9 공통 기초 |
-| **컴파즈 쉘터** (성좌의 틈 · 3단계 힌트) | `운영 중` | `apps/portal` (`/shelter`) | `/admin/realms/shelter` | 귀환 포털(`?from=...&return=...`) 연동 |
+| **아스트롤라베 환성** (성해 2D 고지도 · 지구 지도 · 항해 혼천의) | `운영 중` | `apps/portal` (`/`, `/?view=atlas2d\|starsea`) | `/admin/realms` 실시간 반영 | 지구 + 6대 행성 · 16대 대륙 숨김·잠금·URL/공지 오버라이드 지원 · **SPEC-003 & IMP-02/03/04 완료**: 성해 100% 풀블리드 캔버스·`useAtlasZoomPan` 줌/팬·지구 및 6대 행성 2D 고지도 단일 소스 텍스처 구체(`IMP-04`)·클릭 가능한 최상위 석조 워프게이트·8파트너 승선 명부 팝오버·지구 2D 지도 7대 영지+극지 2곳(`IMP-03`)·상단 통합 지도 전환 바 |
+| **지구 탐사** (공통 기초 · 입문 거점 · 피토니아·타불라 · 북극 Git · 남극 Ping9) | `운영 중` | `apps/portal` (`/expedition/nearfield`) · `apps/python` (`www.compazplay.com/python` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/nearfield` · `/admin/realms/python` | 입문 거점 + `피토니아 공방`(Python 3 Pyodide + `/python` 심화 6거점) + `타불라 서고`(브라우저 SQL 실행·3미션 자동 채점) + 북극 Git · 남극 Ping9 공통 기초 · 전 거점 즉시 이동 및 워크벤치 스크롤 정상화 |
+| **쉘터** (성좌의 틈 · 3단계 힌트) | `운영 중` | `apps/portal` (`/shelter`) | `/admin/realms/shelter` | 귀환 포털(`?from=...&return=...`) 연동 · Docker·Git·Python·ML·Web 포함 전 권역 3단계 힌트 및 출발 권역 자동 선택·펼침 완료 |
 | **생츄어리** (마스터 ★1~★3 · 그랜드마스터) | `운영 중` | `apps/portal` (`/sanctuary` 내부 지도 · `/admin/roadmaps` 인증 발급) | `/admin/roadmaps` | 3구역 인터랙티브 내부 지도(`마스터 인증실` · `별의 회랑` · `그랜드마스터 전당`) 구현 완료 |
 | **워프게이트 · 리카호 · 6대 행성** (성간 항로 프로토콜라) | `운영 중` | `apps/portal` (`/planets/[planetKey]` · `/planets/earth` → `/?view=atlas2d` 리다이렉트 · `/langlia` → `/planets/langlia` 영구 리다이렉트) | `/admin/realms/*` | 환성 앞바다 고대 석조 워프게이트 → 리카호 출항 → **SPEC-004 완료**(단일 SSOT `planets-config.ts` · 7대 지형 등급 · 길드 마스터리 HUD · `/langlia` 영구 리다이렉트) · **SPEC-005 완료**: 6대 길드 행성 100dvh 6-Zone 풀스크린 2D 대항해 고지도 SLG 스테이지 + 6종 16:9 고지도 일러스트 + SVG 폴백 + 2D↔천문 구체 뷰 전환 + `/planets/earth` → `/?view=atlas2d` 리다이렉트 통합 및 쉘터 소환·지구 귀환 연동 |
 | **원정대 · 아스트롤라베 집결소** (반 · Class) | `운영 중` | `apps/portal` (`/muster` 집결소 · `/admin/classes` 원정대 콘솔) | `/admin/classes` | 집결 코드 합류(`join_expedition_by_code`), 원정대 깃발·문장·모토·공동 목표 문장(`여명의 문장` 등), 원정 일지 순위 구현 완료 (`014_expedition_banners_and_muster_additive.sql`) |
