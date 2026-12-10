@@ -159,7 +159,7 @@ function flashResourceDeltas(delta) {
 function renderHud() {
   const rank = getRankInfo(state.xp, state.conquered.length);
   el.commanderRank.textContent = rank.title;
-  el.commanderLevel.textContent = `Lv.${rank.level} · 청사진 길드`;
+  el.commanderLevel.textContent = `Lv.${rank.level} · 풀스택 길드 · 불리아 행성`;
   el.xpValue.textContent = String(state.xp);
   el.conqueredValue.textContent = `${state.conquered.length}/${TERRITORIES.length}`;
 
@@ -533,7 +533,7 @@ function advanceDialogue() {
 // ── 하단 독 모달 렌더링 ──
 function openModal(kind) {
   if (kind === "mentors") {
-    el.modalTitle.textContent = "조언자 도감 · 청사진 길드 전략가 4인";
+    el.modalTitle.textContent = "조언자 도감 · 풀스택 길드 · 불리아 행성 전략가 4인";
     el.modalBody.innerHTML = `
       <div class="mentor-grid">
         ${Object.values(MENTORS)

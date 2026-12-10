@@ -144,7 +144,7 @@ function flashResourceDeltas(delta) {
 function renderHud() {
   const rank = getRankInfo(state.xp, state.conquered.length);
   el.commanderRank.textContent = rank.title;
-  el.commanderLevel.textContent = `Lv.${rank.level} · 아스트롤라베 근교`;
+  el.commanderLevel.textContent = `Lv.${rank.level} · 지구 · 학문 군도`;
   el.xpValue.textContent = String(state.xp);
   el.conqueredValue.textContent = `${state.conquered.length}/${TERRITORIES.length}`;
 

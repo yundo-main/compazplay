@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type RefObject,
 } from "react";
 import {
   Anchor,
@@ -33,6 +34,11 @@ import {
   StarSeaWarpGate,
 } from "@/components/star-sea-planet-glyphs";
 import { playCompassClick } from "@/lib/audio/compaz-sfx";
+import {
+  useAtlasZoomPan,
+  type AtlasPanOffset,
+  type AtlasZoomPanHandlers,
+} from "@/hooks/use-atlas-zoom-pan";
 import type { RealmKey } from "@/lib/explorer-world";
 import {
   EARTH_DOMAINS,
@@ -191,6 +197,15 @@ export interface StarSeaMapProps {
   realmProgressByKey?: Partial<Record<RealmKey, number>>;
   /** 학습자 소속 길드 및 등급 맵 (선택) */
   guildRanksByPlanet?: Partial<Record<GuildPlanetKey, GuildRankKey>>;
+  /** 외부 줌/팬 컨트롤 연동 (PortalDashboard useAtlasZoomPan) */
+  zoomPan?: {
+    viewportRef: RefObject<HTMLElement | null>;
+    zoom: number;
+    pan: AtlasPanOffset;
+    isPanning: boolean;
+    wasDragged: () => boolean;
+    handlers: AtlasZoomPanHandlers;
+  };
 }
 
 function evalQuadBezier(
@@ -235,7 +250,10 @@ export function StarSeaMap({
   realmManifest = null,
   realmProgressByKey,
   guildRanksByPlanet,
+  zoomPan,
 }: StarSeaMapProps) {
+  const internalZoomPan = useAtlasZoomPan();
+  const activeZoomPan = zoomPan ?? internalZoomPan;
   const [internalSelected, setInternalSelected] = useState<string>(
     selectedPlanetKey ?? "earth",
   );
@@ -304,6 +322,7 @@ export function StarSeaMap({
   const shipTargetPlanetState = activeGuildState ?? fallbackGuildState;
 
   function handleSelect(key: PlanetKey) {
+    if (activeZoomPan.wasDragged()) return;
     playCompassClick();
     setInternalSelected(key);
     onSelectPlanet?.(key);
@@ -320,6 +339,7 @@ export function StarSeaMap({
   }
 
   function handleShelterClick() {
+    if (activeZoomPan.wasDragged()) return;
     if (onOpenShelter) {
       onOpenShelter();
     } else {
@@ -328,6 +348,7 @@ export function StarSeaMap({
   }
 
   function handleVoyageClick(planetKey?: GuildPlanetKey | string) {
+    if (activeZoomPan.wasDragged()) return;
     const resolvedTarget = isGuildPlanetKey(planetKey)
       ? planetKey
       : (shipTargetPlanetState.planet.key as GuildPlanetKey);
@@ -546,7 +567,26 @@ export function StarSeaMap({
       </div>
 
       {/* 16:9 Illustrated 2D Astronomical Atlas Canvas */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0d1b24]">
+      <div
+        ref={activeZoomPan.viewportRef as RefObject<HTMLDivElement | null>}
+        {...activeZoomPan.handlers}
+        className={`relative aspect-[16/9] w-full overflow-hidden bg-[#0d1b24] touch-none select-none ${
+          activeZoomPan.zoom > 1
+            ? activeZoomPan.isPanning
+              ? "cursor-grabbing"
+              : "cursor-grab"
+            : ""
+        }`}
+      >
+        <div
+          className={`absolute inset-0 ${
+            activeZoomPan.isPanning ? "" : "transition-transform duration-200 ease-out"
+          }`}
+          style={{
+            transform: `translate3d(${activeZoomPan.pan.x}px, ${activeZoomPan.pan.y}px, 0) scale(${activeZoomPan.zoom})`,
+            transformOrigin: "center center",
+          }}
+        >
         {/* Illustrated Medieval Celestial Atlas Background */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -572,46 +612,6 @@ export function StarSeaMap({
           aria-hidden="true"
           className="pointer-events-none absolute inset-2 rounded-lg border border-[#c9a252]/38 shadow-[inset_0_0_24px_rgba(13,27,36,0.45)] sm:inset-3"
         />
-
-        {/* Four Ornate Antique Brass Corner Brackets */}
-        {(
-          [
-            "top-1.5 left-1.5 sm:top-2.5 sm:left-2.5",
-            "top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 -scale-x-100",
-            "bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 -scale-y-100",
-            "bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 -scale-x-100 -scale-y-100",
-          ] as const
-        ).map((posClass, idx) => (
-          <svg
-            key={idx}
-            aria-hidden="true"
-            viewBox="0 0 36 36"
-            className={`pointer-events-none absolute z-10 h-6 w-6 sm:h-8 sm:w-8 ${posClass}`}
-          >
-            <path
-              d="M 2 30 L 2 4 C 2 2.9 2.9 2 4 2 L 30 2"
-              fill="none"
-              stroke="#c9a252"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 6 22 L 6 6 L 22 6"
-              fill="none"
-              stroke="#f4ebd9"
-              strokeOpacity="0.65"
-              strokeWidth="1"
-            />
-            <circle
-              cx="6.5"
-              cy="6.5"
-              r="2.2"
-              fill="#c9a252"
-              stroke="#122633"
-              strokeWidth="0.8"
-            />
-          </svg>
-        ))}
 
         {/* Interactive Celestial & Cartographic SVG Layer */}
         <svg
@@ -1834,6 +1834,47 @@ export function StarSeaMap({
             />
           </g>
         </svg>
+        </div>
+
+        {/* Four Ornate Antique Brass Corner Brackets (pinned to viewport frame) */}
+        {(
+          [
+            "top-1.5 left-1.5 sm:top-2.5 sm:left-2.5",
+            "top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 -scale-x-100",
+            "bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 -scale-y-100",
+            "bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 -scale-x-100 -scale-y-100",
+          ] as const
+        ).map((posClass, idx) => (
+          <svg
+            key={idx}
+            aria-hidden="true"
+            viewBox="0 0 36 36"
+            className={`pointer-events-none absolute z-20 h-6 w-6 sm:h-8 sm:w-8 ${posClass}`}
+          >
+            <path
+              d="M 2 30 L 2 4 C 2 2.9 2.9 2 4 2 L 30 2"
+              fill="none"
+              stroke="#c9a252"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 6 22 L 6 6 L 22 6"
+              fill="none"
+              stroke="#f4ebd9"
+              strokeOpacity="0.65"
+              strokeWidth="1"
+            />
+            <circle
+              cx="6.5"
+              cy="6.5"
+              r="2.2"
+              fill="#c9a252"
+              stroke="#122633"
+              strokeWidth="0.8"
+            />
+          </svg>
+        ))}
       </div>
 
       {/* Mobile Quick Planet Selector Chip Bar (< 768px) */}

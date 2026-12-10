@@ -141,10 +141,14 @@ test("8 partner mascots and full Langlia character roster match 07-characters.md
     assert.ok(PLANETS_CONFIG[guildPlanet].constellation!.stars.length >= 4);
   }
 
-  // Langlia must include all 6 characters per SPEC-004 & 07-characters.md
+  // Langlia must include all 6 characters per SPEC-004 & 07-characters.md (BUG-17)
   assert.deepEqual(
     PLANETS_CONFIG.langlia.characters.map((c) => c.id),
     ["aria", "descen", "gemmius", "qianwong", "clodi", "codes"],
+  );
+  assert.deepEqual(
+    PLANETS_CONFIG.langlia.characters.map((c) => c.name),
+    ["아리아", "데센", "제미우스", "치엔웡", "클로디", "코데스"],
   );
   assert.equal(PLANETS_CONFIG.langlia.mascots[0]?.id, "llama");
 });

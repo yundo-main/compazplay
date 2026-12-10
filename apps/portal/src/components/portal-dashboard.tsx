@@ -54,8 +54,10 @@ import {
   setSfxMuted,
 } from "@/lib/audio/compaz-sfx";
 import {
+  EARTH_DOMAINS,
   GUILD_PLANET_ORDER,
   resolveAllPlanetsWithManifest,
+  type EarthDomainConfig,
 } from "@/lib/planets-config";
 import type { VoyagePlanetKey } from "@/lib/voyage";
 import {
@@ -245,6 +247,26 @@ const MAP_VIEW_STORAGE_KEY = "compaz_map_view_mode_v2";
 const OPEN_ONLY_STORAGE_KEY = "compazplay-portal-open-only-v1";
 const EARTH_ONLY_REALM_KEYS = new Set<RealmKey>(["git", "network"]);
 
+const EARTH_TERRITORY_2D_LAYOUT: Record<
+  Exclude<EarthDomainConfig["id"], "astrolabe-ring">,
+  { readonly x: number; readonly y: number; readonly badge: string }
+> = {
+  "dawn-peninsula": { x: 33, y: 48, badge: "입문 4거점" },
+  "scholar-archipelago": { x: 68, y: 44, badge: "Python · SQL" },
+  "guild-continent": { x: 25, y: 65, badge: "길드 전당" },
+  "expedition-plains": { x: 75, y: 66, badge: "집결소" },
+  "sanctuary-isle": { x: 50, y: 72, badge: "마스터 인증" },
+  "mercenary-harbor": { x: 28, y: 31, badge: "준비 중" },
+};
+
+const EARTH_SURROUNDING_DOMAINS = EARTH_DOMAINS.filter(
+  (
+    domain,
+  ): domain is EarthDomainConfig & {
+    id: Exclude<EarthDomainConfig["id"], "astrolabe-ring">;
+  } => domain.id !== "astrolabe-ring",
+);
+
 const REALM_MAP_COORDS: Record<RealmKey, { x: number; y: number; shortLabel: string }> = {
   git: { x: 50, y: 11, shortLabel: "북극 Git" },
   network: { x: 50, y: 89, shortLabel: "남극 Ping9" },
@@ -381,7 +403,6 @@ export function PortalDashboard({
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
   const [selectedRegion, setSelectedRegion] = useState<RealmRegionId>("all");
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>(initialMapView ?? "starsea");
-  const [atlasEarthOnly, setAtlasEarthOnly] = useState<boolean>(false);
   const [openOnlyMode, setOpenOnlyMode] = useState(false);
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
@@ -424,16 +445,7 @@ export function PortalDashboard({
     }
   }, [initialMapView]);
 
-  const handleSetMapViewMode = useCallback((mode: MapViewMode) => {
-    setMapViewMode(mode);
-    try {
-      window.localStorage.setItem(MAP_VIEW_STORAGE_KEY, mode);
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
-
-  // Interactive Map Zoom & Pan (1.0x ~ 2.5x)
+  // Interactive Map Zoom & Pan (1.0x ~ 2.5x) — shared across Star Sea & Earth 2D Atlas
   const {
     viewportRef: mapViewportRef,
     zoom: mapZoom,
@@ -444,6 +456,19 @@ export function PortalDashboard({
     wasDragged: wasMapDragged,
     handlers: mapZoomPanHandlers,
   } = useAtlasZoomPan();
+
+  const handleSetMapViewMode = useCallback(
+    (mode: MapViewMode) => {
+      setMapViewMode(mode);
+      resetMapView();
+      try {
+        window.localStorage.setItem(MAP_VIEW_STORAGE_KEY, mode);
+      } catch {
+        // Ignore storage access errors
+      }
+    },
+    [resetMapView],
+  );
 
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
@@ -572,11 +597,8 @@ export function PortalDashboard({
   }, [openOnlyMode, openRealmStates, realmStates]);
 
   const atlasDisplayedRealmStates = useMemo(
-    () =>
-      atlasEarthOnly
-        ? realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key))
-        : displayedRealmStates,
-    [atlasEarthOnly, displayedRealmStates, realmStates]
+    () => realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key)),
+    [realmStates]
   );
 
   const displayedRealmKeySet = useMemo(
@@ -809,6 +831,14 @@ export function PortalDashboard({
               selectedPlanetKey={selectedStarSeaPlanet}
               realmManifest={realmManifest}
               realmProgressByKey={realmProgressByKey}
+              zoomPan={{
+                viewportRef: mapViewportRef,
+                zoom: mapZoom,
+                pan: mapPan,
+                isPanning,
+                wasDragged: wasMapDragged,
+                handlers: mapZoomPanHandlers,
+              }}
               onSelectPlanet={(planetKey) => {
                 setSelectedStarSeaPlanet(planetKey);
                 if (planetKey === "earth") {
@@ -887,7 +917,7 @@ export function PortalDashboard({
 
             {/* Ocean Watermark Label (비나리아 대양 · 지구 공통 기초) */}
             <div className="pointer-events-none absolute inset-0 select-none" aria-hidden="true">
-              {[{ label: "비나리아 대양", sub: "Binaria Ocean · 지구 공통 기초", x: 50, y: 63 }].map((sea) => (
+              {[{ label: "비나리아 대양", sub: "Binaria Ocean · 지구 공통 기초", x: 50, y: 29 }].map((sea) => (
                 <div
                   key={sea.label}
                   style={{ left: `${sea.x}%`, top: `${sea.y}%`, transform: "translate(-50%, -50%)" }}
@@ -946,7 +976,29 @@ export function PortalDashboard({
                 );
               })}
 
-              {/* Hub Nautical Routes (Astrolabe -> Displayed Realms) */}
+              {/* Earth Territory Nautical Routes (Astrolabe -> 6 Surrounding Earth Domains) */}
+              {EARTH_SURROUNDING_DOMAINS.map((domain) => {
+                const pos = EARTH_TERRITORY_2D_LAYOUT[domain.id];
+                const sx = toMapSvgX(pos.x);
+                const sy = toMapSvgY(pos.y);
+                const mx = (ASTROLABE_CX + sx) / 2;
+                const my = (ASTROLABE_CY + sy) / 2 - 14;
+                const isPlanned = domain.status === "coming_soon" || !domain.href;
+                return (
+                  <path
+                    key={`earth-route-${domain.id}`}
+                    d={`M ${ASTROLABE_CX} ${ASTROLABE_CY} Q ${mx} ${my} ${sx} ${sy}`}
+                    fill="none"
+                    stroke={isPlanned ? "rgba(212, 166, 87, 0.28)" : "rgba(126, 227, 202, 0.45)"}
+                    strokeWidth={isPlanned ? 1.2 : 1.7}
+                    strokeDasharray={isPlanned ? "4 6" : "6 4"}
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                );
+              })}
+
+              {/* Hub Nautical Routes (Astrolabe -> Earth Polar Bases) */}
               {atlasDisplayedRealmStates.map((st) => {
                 const key = st.realm.key;
                 const pt = REALM_MAP_COORDS[key];
@@ -1217,6 +1269,7 @@ export function PortalDashboard({
             {/* Central CompaZ HQ (Astrolabe Ring Center) Marker */}
             <button
               type="button"
+              data-qa="ui-earth-territory-astrolabe-ring"
               onClick={() => {
                 if (wasMapDragged()) return;
                 setActiveModal("hq");
@@ -1226,24 +1279,26 @@ export function PortalDashboard({
                 top: "50%",
                 transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
               }}
-              title="아스트롤라베 환성 · 세계의 중심 거점 (길드 전당 · 생츄어리 · 지구 탐사)"
-              className="absolute z-10 flex flex-col items-center gap-1 cursor-pointer group"
+              title="아스트롤라베 환성 · 세계의 중심 거점 (출항 부두 · 워프게이트)"
+              className="absolute z-15 flex flex-col items-center gap-1 cursor-pointer group"
             >
               <span className="rounded-full p-0.5 border-2 border-[#f0c97a] bg-[#16100b]/92 shadow-[0_6px_18px_rgba(0,0,0,0.65)] transition group-hover:scale-105">
                 <CompassLogo className="w-10 h-10" />
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-md border border-[#d4a657]/60 bg-[#140f0b]/92 px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] shadow-lg whitespace-nowrap">
                 <span>아스트롤라베 환성</span>
-                <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">중심 거점 · 생츄어리</span>
+                <span className="rounded bg-[#d4a657]/25 px-1 text-[9.5px] text-[#fff2c6]">중심 항구</span>
               </span>
             </button>
 
             {/* Orbiting Shelter Satellite Marker (성좌의 틈 · 이면 차원 궤도 위성) */}
-            <button
-              type="button"
-              onClick={() => {
-                if (wasMapDragged()) return;
-                setActiveModal("shelter");
+            <Link
+              href="/shelter"
+              data-qa="ui-earth-territory-shelter"
+              onClick={(e) => {
+                if (wasMapDragged()) {
+                  e.preventDefault();
+                }
               }}
               style={{
                 left: `${CELESTIAL_SATELLITE_PCT.x.toFixed(2)}%`,
@@ -1358,53 +1413,121 @@ export function PortalDashboard({
                   </span>
                 </span>
               </span>
-            </button>
+            </Link>
 
-            {/* Earth Quick Landmarks on 2D Atlas: 지구 탐사 (피토니아·타불라) & 앞바다 석조 워프게이트 */}
+            {/* Earth 6 Surrounding Territories (06-earth.md SSOT) + Stone Warp Gate */}
             <>
-              <Link
-                  href="/expedition/nearfield"
-                  style={{
-                    left: "34%",
-                    top: "50%",
-                    transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
-                  }}
-                  title="지구 탐사 · 입문 거점 · 피토니아 공방(Python) · 타불라 서고(SQL)"
-                  className="absolute z-15 flex flex-col items-center gap-1 group"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#7ee3ca] bg-[#13322c]/95 text-[#7ee3ca] shadow-lg transition group-hover:scale-105">
-                    <Footprints className="h-4 w-4" />
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-md border border-[#7ee3ca]/65 bg-[#0e1917]/95 px-2 py-0.5 text-[10.5px] font-bold text-[#dffef6] shadow-lg whitespace-nowrap">
-                    <span>지구 탐사</span>
-                    <span className="text-[9px] text-[#9ee8d5]">피토니아 · 타불라</span>
-                  </span>
-                </Link>
+              {EARTH_SURROUNDING_DOMAINS.map((domain) => {
+                const pos = EARTH_TERRITORY_2D_LAYOUT[domain.id];
+                const isPlanned = domain.status === "coming_soon" || !domain.href;
+                const scaleStyle = {
+                  left: `${pos.x}%`,
+                  top: `${pos.y}%`,
+                  transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
+                };
+                const iconEl =
+                  domain.id === "dawn-peninsula" ? (
+                    <Footprints className="h-3.5 w-3.5" />
+                  ) : domain.id === "scholar-archipelago" ? (
+                    <BookOpen className="h-3.5 w-3.5" />
+                  ) : domain.id === "guild-continent" ? (
+                    <ScrollText className="h-3.5 w-3.5" />
+                  ) : domain.id === "expedition-plains" ? (
+                    <Flag className="h-3.5 w-3.5" />
+                  ) : domain.id === "sanctuary-isle" ? (
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                  ) : (
+                    <Compass className="h-3.5 w-3.5 opacity-80" />
+                  );
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (wasMapDragged()) return;
-                    setVoyagePlanetKey(null);
-                    setVoyageModalOpen(true);
-                  }}
-                  style={{
-                    left: "66%",
-                    top: "50%",
-                    transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
-                  }}
-                  title="환성 앞바다 고대 석조 워프게이트 · 리카호 출항 및 6대 길드 행성 이동"
-                  className="absolute z-15 flex flex-col items-center gap-1 cursor-pointer group"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#f0c97a] bg-[#21180f]/95 text-[#f0c97a] shadow-lg transition group-hover:scale-105">
-                    <Orbit className="h-4 w-4" />
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-md border border-[#f0c97a]/70 bg-[#140f0b]/95 px-2 py-0.5 text-[10.5px] font-bold text-[#fff3d2] shadow-lg whitespace-nowrap">
-                    <span>석조 워프게이트</span>
-                    <span className="text-[9px] text-[#f0c97a]">리카호 출항</span>
-                  </span>
-                </button>
-              </>
+                if (isPlanned || !domain.href) {
+                  return (
+                    <button
+                      key={domain.id}
+                      type="button"
+                      data-qa={`ui-earth-territory-${domain.id}`}
+                      aria-disabled="true"
+                      onClick={() => {
+                        if (wasMapDragged()) return;
+                        setFeedbackBanner(
+                          `${domain.name} (${domain.facilities})는 추후 개방 예정입니다.`,
+                        );
+                      }}
+                      style={scaleStyle}
+                      title={`${domain.name} · ${domain.facilities} (준비 중)`}
+                      className="absolute z-15 flex flex-col items-center gap-1 opacity-80 hover:opacity-100 cursor-not-allowed group"
+                    >
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-dashed border-[#c9a252]/65 bg-[#1a1510]/92 text-[#c9b798] shadow-lg">
+                        {iconEl}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-md border border-[#c9a252]/45 bg-[#14100c]/94 px-2 py-0.5 text-[10.5px] font-bold text-[#dfd2bc] shadow-lg whitespace-nowrap">
+                        <span aria-hidden="true" className="text-[9.5px] text-[#c9a252]">
+                          {domain.landformIcon}
+                        </span>
+                        <span>{domain.name}</span>
+                        <span className="rounded bg-[#c9a252]/20 px-1 text-[8.5px] font-bold text-[#e6c47e]">
+                          {pos.badge}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={domain.id}
+                    href={domain.href}
+                    data-qa={`ui-earth-territory-${domain.id}`}
+                    onClick={(e) => {
+                      if (wasMapDragged()) {
+                        e.preventDefault();
+                      }
+                    }}
+                    style={scaleStyle}
+                    title={`${domain.name} (${domain.englishName}) · ${domain.facilities}`}
+                    className="absolute z-15 flex flex-col items-center gap-1 group"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#7ee3ca] bg-[#13322c]/95 text-[#7ee3ca] shadow-lg transition group-hover:scale-105 group-hover:border-[#f0c97a]">
+                      {iconEl}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-md border border-[#7ee3ca]/65 bg-[#0e1917]/95 px-2 py-0.5 text-[10.5px] font-bold text-[#dffef6] shadow-lg whitespace-nowrap transition group-hover:border-[#f0c97a]">
+                      <span aria-hidden="true" className="text-[9.5px] text-[#f0c97a]">
+                        {domain.landformIcon}
+                      </span>
+                      <span>{domain.name}</span>
+                      <span className="rounded bg-[#48a894]/30 px-1 text-[8.5px] font-bold text-[#9ee8d5]">
+                        {pos.badge}
+                      </span>
+                    </span>
+                  </Link>
+                );
+              })}
+
+              <button
+                type="button"
+                data-qa="ui-earth-territory-warp-gate"
+                onClick={() => {
+                  if (wasMapDragged()) return;
+                  setVoyagePlanetKey(null);
+                  setVoyageModalOpen(true);
+                }}
+                style={{
+                  left: "63%",
+                  top: "57%",
+                  transform: `translate(-50%, -50%) scale(${(1 / Math.pow(mapZoom, 0.55)).toFixed(3)})`,
+                }}
+                title="환성 앞바다 고대 석조 워프게이트 · 리카호 출항 및 6대 길드 행성 이동"
+                className="absolute z-15 flex flex-col items-center gap-1 cursor-pointer group"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#f0c97a] bg-[#21180f]/95 text-[#f0c97a] shadow-lg transition group-hover:scale-105">
+                  <Orbit className="h-4 w-4" />
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-md border border-[#f0c97a]/70 bg-[#140f0b]/95 px-2 py-0.5 text-[10.5px] font-bold text-[#fff3d2] shadow-lg whitespace-nowrap">
+                  <span>석조 워프게이트</span>
+                  <span className="text-[9px] text-[#f0c97a]">리카호 출항</span>
+                </span>
+              </button>
+            </>
 
             {/* Zoom-In Stage 1 Earth Expedition 5-Spot Badges around Astrolabe Ring */}
             {mapZoom >= 1.35 &&
@@ -1618,26 +1741,21 @@ export function PortalDashboard({
                 className="mx-1 h-4 w-px shrink-0 bg-[#d4a657]/30"
                 aria-hidden="true"
               />
-              <button
-                type="button"
-                onClick={() => setAtlasEarthOnly((v) => !v)}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
-                  atlasEarthOnly
-                    ? "border-[#7ee3ca]/55 bg-[#15322d] text-[#a7f2df]"
-                    : "border-[#d4a657]/35 bg-[#1b140d] text-[#f0c97a]"
-                }`}
-                title="2D 지도 표시 범위 전환 (16대륙 전체 / 지구 극지만)"
+              <span
+                data-qa="ui-earth-map-scope-chip"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#7ee3ca]/55 bg-[#15322d] px-2 py-1 text-[10.5px] font-semibold text-[#a7f2df] whitespace-nowrap"
+                title="지구 7대 영지 · 쉘터 달 · 남북 극지 기초 기지 표시"
               >
-                <span>{atlasEarthOnly ? "지구만" : "전체 16대륙"}</span>
-              </button>
+                <span>지구 영지 · 극지</span>
+              </span>
             </>
           )}
         </div>
       </div>
 
-      {/* Map Zoom Controls (Bottom-Right above dock — shown in 2D Atlas mode) */}
-      {mapViewMode === "atlas2d" && (
+      {/* Map Zoom Controls (Bottom-Right above dock — available on both Star Sea & 2D Earth Atlas) */}
       <div
+        data-qa="ui-portal-zoom-controls"
         className="absolute right-3.5 bottom-[78px] z-30 flex flex-col items-center gap-1 rounded-xl border border-[#d4a657]/45 bg-[#140f0b]/92 p-1.5 shadow-[0_10px_24px_rgba(0,0,0,0.6)] backdrop-blur-md"
         role="group"
         aria-label="지도 확대 축소"
@@ -1656,10 +1774,10 @@ export function PortalDashboard({
           type="button"
           onClick={resetMapView}
           title="지도 배율 100% 초기화 (0)"
-          aria-label="지도 배율 초기화"
+          aria-label="초기화"
           className="w-10 rounded-md py-0.5 text-center font-mono text-[10px] font-bold text-[#f0c97a] hover:bg-white/[0.08] cursor-pointer"
         >
-          {Math.round(mapZoom * 100)}%
+          {mapZoom > 1 ? "초기화" : `${Math.round(mapZoom * 100)}%`}
         </button>
         <button
           type="button"
@@ -1675,7 +1793,7 @@ export function PortalDashboard({
           <button
             type="button"
             onClick={resetMapView}
-            title="원래 화면으로 복귀"
+            title="원래 화면으로 복귀 (100%)"
             aria-label="원래 화면으로 복귀"
             className="inline-flex h-7 w-8 items-center justify-center rounded-lg border border-[#48a894]/40 bg-[#245b50]/35 text-[#7ee3ca] transition hover:border-[#7ee3ca] cursor-pointer"
           >
@@ -1683,7 +1801,6 @@ export function PortalDashboard({
           </button>
         )}
       </div>
-      )}
 
       {/* 2. Top Commander & Explorer Metrics HUD Bar */}
       <header
@@ -1839,10 +1956,12 @@ export function PortalDashboard({
           </button>
           <button
             type="button"
+            data-qa="ui-portal-briefing-toggle"
+            aria-expanded={dialogueVisible}
             onClick={() => setDialogueVisible((v) => !v)}
             className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white cursor-pointer whitespace-nowrap"
           >
-            <span>{dialogueVisible ? "지도 크게 보기" : "브리핑 열기"}</span>
+            <span>{dialogueVisible ? "브리핑 접기" : "오리온 브리핑"}</span>
           </button>
           {supabaseConfigured ? (
             <LogoutConfirmButton
@@ -1876,36 +1995,46 @@ export function PortalDashboard({
         </div>
       </header>
 
-      {/* 2.5 Left Interactive 2D Astrolabe Mini-Atlas Widget */}
-      {mapViewMode === "atlas2d" && (
-        <PortalLeftGlobe
-          realmStates={displayedRealmStates}
-          selectedRealmKey={selectedRealmKey}
-          selectedRegion="all"
-          earthOnly={true}
-          onSelectRealm={(key) => handleSelectRealm(key, true)}
-          onOpenFullGlobe={() => setActiveModal("globe")}
-          onOpenShelter={() => router.push("/shelter")}
-          onOpenLanglia={() => router.push("/langlia")}
-          onOpenStarSea={() => handleSetMapViewMode("starsea")}
-          onOpenVoyage={(planetKey) => {
-            const validKeys: readonly string[] = [
-              "secura",
-              "hexaris",
-              "asciia",
-              "boolia",
-              "logica",
-              "langlia",
-            ];
-            setVoyagePlanetKey(
-              planetKey && validKeys.includes(planetKey)
-                ? (planetKey as VoyagePlanetKey)
-                : null
-            );
-            setVoyageModalOpen(true);
-          }}
-        />
-      )}
+      {/* 2.5 Left Interactive 2D Astrolabe Mini-Atlas Widget (available on both Star Sea & Earth Atlas) */}
+      <PortalLeftGlobe
+        realmStates={displayedRealmStates}
+        selectedRealmKey={selectedRealmKey}
+        selectedRegion={mapViewMode === "starsea" ? selectedRegion : "all"}
+        earthOnly={mapViewMode === "atlas2d"}
+        onSelectRealm={(key) => {
+          handleSelectRealm(key, true);
+          if (mapViewMode === "starsea") {
+            const derivedRegion = REALM_REGION_BY_KEY[key];
+            if (EARTH_ONLY_REALM_KEYS.has(key)) {
+              setSelectedStarSeaPlanet("earth");
+              setSelectedRegion("all");
+            } else if (derivedRegion) {
+              setSelectedStarSeaPlanet(derivedRegion);
+              setSelectedRegion(derivedRegion);
+            }
+          }
+        }}
+        onOpenFullGlobe={() => setActiveModal("globe")}
+        onOpenShelter={() => router.push("/shelter")}
+        onOpenLanglia={() => router.push("/langlia")}
+        onOpenStarSea={() => handleSetMapViewMode("starsea")}
+        onOpenVoyage={(planetKey) => {
+          const validKeys: readonly string[] = [
+            "secura",
+            "hexaris",
+            "asciia",
+            "boolia",
+            "logica",
+            "langlia",
+          ];
+          setVoyagePlanetKey(
+            planetKey && validKeys.includes(planetKey)
+              ? (planetKey as VoyagePlanetKey)
+              : null
+          );
+          setVoyageModalOpen(true);
+        }}
+      />
 
       {/* 3. Right Tactical Panel (열린 대륙 / 16대 권역) */}
       {rightPanelOpen ? (
@@ -2169,13 +2298,14 @@ export function PortalDashboard({
         </aside>
       )}
 
-      {/* 4. Bottom-Left Transparent Navigator Portrait (오리온) + Dark Dialogue Box */}
-      {mapViewMode !== "starsea" && (
+      {/* 4. Bottom-Left Transparent Navigator Portrait (오리온) + Collapsible Briefing Bar (Star Sea & Earth Atlas) */}
       <section
+        data-qa="ui-portal-orion-briefing"
+        aria-hidden={!dialogueVisible}
         className={`absolute left-0 right-0 bottom-[70px] z-20 flex justify-center px-3 sm:px-5 pointer-events-none transition duration-200 ${
           dialogueVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
         }`}
-        aria-label="총괄 항해관 브리핑"
+        aria-label="오리온 브리핑"
       >
         <div className="relative w-full max-w-[1040px] flex items-end pointer-events-none">
           {/* Cutout Mentor Portrait overlapping dialogue box */}
@@ -2480,7 +2610,6 @@ export function PortalDashboard({
           </div>
         </div>
       </section>
-      )}
 
       {/* 5. Bottom Strategy Action Dock */}
       <nav
