@@ -637,6 +637,27 @@ export function StarSeaMap({
             <clipPath id="starsea-earth-clip">
               <circle cx={0} cy={0} r={EARTH_R} />
             </clipPath>
+            <radialGradient
+              id="starsea-sphere-highlight"
+              cx="30%"
+              cy="26%"
+              r="58%"
+            >
+              <stop offset="0%" stopColor="#fff4d6" stopOpacity="0.30" />
+              <stop offset="48%" stopColor="#f0c97a" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#f0c97a" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient
+              id="starsea-sphere-terminator"
+              cx="34%"
+              cy="30%"
+              r="72%"
+            >
+              <stop offset="0%" stopColor="#070d12" stopOpacity="0" />
+              <stop offset="60%" stopColor="#070d12" stopOpacity="0.14" />
+              <stop offset="86%" stopColor="#050a0e" stopOpacity="0.46" />
+              <stop offset="100%" stopColor="#03070a" stopOpacity="0.68" />
+            </radialGradient>
             <clipPath id="starsea-mascot-medal-clip">
               <circle cx={0} cy={0} r={8.5} />
             </clipPath>
@@ -891,8 +912,17 @@ export function StarSeaMap({
               strokeWidth={isEarthSelected ? 2.6 : 1.9}
             />
 
-            {/* Painterly Parchment & Emerald Continents + Graticule */}
+            {/* Painterly Earth 2D Atlas Texture (IMP-04) + Graticule + Spherical Shading */}
             <g clipPath="url(#starsea-earth-clip)">
+              <image
+                href={PLANETS_CONFIG.earth.atlas2d.mapImage}
+                x={-EARTH_R * 1.16}
+                y={-EARTH_R * 1.16}
+                width={EARTH_R * 2.32}
+                height={EARTH_R * 2.32}
+                preserveAspectRatio="xMidYMid slice"
+                opacity="0.92"
+              />
               <ellipse
                 cx={0}
                 cy={0}
@@ -900,7 +930,7 @@ export function StarSeaMap({
                 ry={17}
                 fill="none"
                 stroke="#f4ebd9"
-                strokeOpacity="0.16"
+                strokeOpacity="0.18"
                 strokeWidth="0.7"
               />
               <ellipse
@@ -910,7 +940,7 @@ export function StarSeaMap({
                 ry={EARTH_R}
                 fill="none"
                 stroke="#f4ebd9"
-                strokeOpacity="0.14"
+                strokeOpacity="0.16"
                 strokeWidth="0.7"
               />
               <line
@@ -930,6 +960,15 @@ export function StarSeaMap({
                 stroke="#c9a252"
                 strokeOpacity="0.24"
                 strokeWidth="0.7"
+              />
+              <circle r={EARTH_R} fill="url(#starsea-sphere-highlight)" />
+              <circle r={EARTH_R} fill="url(#starsea-sphere-terminator)" />
+              <circle
+                r={EARTH_R - 1.2}
+                fill="none"
+                stroke="#7ee3ca"
+                strokeOpacity={isEarthSelected || hoveredKey === "earth" ? 0.55 : 0.32}
+                strokeWidth="2.2"
               />
 
               {/* Polar Ice Caps (북극 Git · 남극 Ping9) */}
@@ -1555,7 +1594,7 @@ export function StarSeaMap({
                   strokeWidth={highlight ? 2.2 : 1.5}
                 />
 
-                {/* Clipped Unique 6-Planet Surface Terrain + Spherical Shading */}
+                {/* Clipped Planet 2D Atlas Texture (IMP-04) + Fallback Terrain + Spherical Shading */}
                 <g clipPath={`url(#starsea-clip-${key})`}>
                   <StarSeaPlanetSurface
                     planetKey={key}
@@ -1566,7 +1605,46 @@ export function StarSeaMap({
                     accent={planet.palette.accent}
                     highlighted={highlight}
                   />
+                  <image
+                    href={planet.atlas2d.mapImage}
+                    x={-radius * 1.14}
+                    y={-radius * 1.14}
+                    width={radius * 2.28}
+                    height={radius * 2.28}
+                    preserveAspectRatio="xMidYMid slice"
+                    opacity="0.94"
+                  />
+                  {/* Subtle Cartographic Graticule */}
+                  <ellipse
+                    cx={0}
+                    cy={0}
+                    rx={radius}
+                    ry={radius * 0.34}
+                    fill="none"
+                    stroke="#f4ebd9"
+                    strokeOpacity="0.14"
+                    strokeWidth="0.6"
+                  />
+                  <ellipse
+                    cx={0}
+                    cy={0}
+                    rx={radius * 0.36}
+                    ry={radius}
+                    fill="none"
+                    stroke="#f4ebd9"
+                    strokeOpacity="0.12"
+                    strokeWidth="0.6"
+                  />
+                  <circle r={radius} fill="url(#starsea-sphere-highlight)" />
+                  <circle r={radius} fill="url(#starsea-sphere-terminator)" />
                   <circle r={radius} fill="url(#starsea-sphere-shade)" />
+                  <circle
+                    r={radius - 1.1}
+                    fill="none"
+                    stroke={planet.palette.accent}
+                    strokeOpacity={highlight ? 0.62 : 0.36}
+                    strokeWidth="2.1"
+                  />
                 </g>
 
                 {/* Front Half of Tilted Brass Orbit Ring */}
