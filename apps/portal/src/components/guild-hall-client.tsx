@@ -573,7 +573,9 @@ export function GuildHallClient({
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs font-semibold text-[#9cf0da]">
-                    {rank.condition}
+                    {rank.key === "artisan"
+                      ? `길드별 5문항 (6대 길드 총 30문항 풀) · 80%(${ARTISAN_EXAM_PASSING_SCORE}/5) 이상 합격`
+                      : rank.condition}
                   </p>
                   <p className="mt-1 text-[11px] text-[#b9a68c]">{rank.role}</p>
                 </div>
@@ -937,9 +939,9 @@ export function GuildHallClient({
                     장인 시험장 · 온라인 실무 인증
                   </h2>
                   <p className="text-xs text-[#b9a68c]">
-                    응시할 길드를 선택해 5문항 실무 시험을 풀어 보세요.{" "}
+                    응시할 길드를 선택해 실무 시험을 풀어 보세요.{" "}
                     <strong className="text-[#f0c97a]">
-                      {ARTISAN_EXAM_PASSING_SCORE}/5문항 (80%) 이상 합격
+                      길드별 5문항 (6대 길드 총 30문항 풀) · 80%({ARTISAN_EXAM_PASSING_SCORE}/5) 이상 합격
                     </strong>
                     시 공식 장인(Artisan) 인증 배지가 발급됩니다.
                   </p>
@@ -1202,7 +1204,7 @@ export function GuildHallClient({
                   <strong className="font-mono text-[#f0c97a]">
                     {answeredCount}/{examQuestions.length}문항
                   </strong>{" "}
-                  · 4문항 이상 정답 시 「{examGuild.name}」 장인 인증 획득
+                  · 80%({ARTISAN_EXAM_PASSING_SCORE}/5) 이상 정답 시 「{examGuild.name}」 장인 인증 획득
                 </div>
                 <button
                   type="button"

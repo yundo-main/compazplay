@@ -507,7 +507,7 @@ export function PlanetAtlas2DStage({
         ref={viewportRef}
         data-qa="ui-planet-01-map-stage"
         {...zoomPanHandlers}
-        className={`absolute inset-0 overflow-hidden touch-none select-none ${
+        className={`absolute inset-0 overflow-x-auto overflow-y-hidden sm:overflow-hidden touch-pan-x sm:touch-none select-none ${
           mapZoom > 1 ? (isPanning ? "cursor-grabbing" : "cursor-grab") : ""
         }`}
         style={{
@@ -516,7 +516,7 @@ export function PlanetAtlas2DStage({
         aria-label={`${planet.name} 2D 대항해 고지도`}
       >
         <div
-          className={`absolute inset-0 flex items-center justify-center ${
+          className={`relative flex min-h-full min-w-full w-max sm:w-full items-center justify-start sm:justify-center px-3 sm:px-0 ${
             isPanning ? "" : "transition-transform duration-200 ease-out"
           }`}
           style={{
@@ -524,14 +524,9 @@ export function PlanetAtlas2DStage({
             transformOrigin: "center center",
           }}
         >
-          {/* Centered 1376/768 Aspect-Locked Stage (100% matching Earth 2D Atlas) */}
+          {/* Centered 1376/768 Aspect-Locked Stage (scrollable min-w-[680px] on mobile so continent pins & labels never overlap) */}
           <div
-            className="relative shrink-0 shadow-[0_18px_60px_rgba(0,0,0,0.65)] ring-1 ring-[#d4a657]/30"
-            style={{
-              width: "min(98vw, calc((100dvh - 56px) * 1376 / 768))",
-              height: "min(calc(100dvh - 56px), calc(98vw * 768 / 1376))",
-              aspectRatio: "1376 / 768",
-            }}
+            className="relative shrink-0 aspect-[1376/768] min-w-[680px] w-[680px] sm:min-w-0 sm:w-[min(98vw,calc((100dvh-56px)*1376/768))] shadow-[0_18px_60px_rgba(0,0,0,0.65)] ring-1 ring-[#d4a657]/30"
           >
             {/* Layer 1A: Painterly SVG Fallback (only when WebP image fails to load) */}
             {imgError && (

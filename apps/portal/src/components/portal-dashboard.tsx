@@ -397,6 +397,9 @@ export function PortalDashboard({
   useEffect(() => {
     setNearfieldDoneCount(loadNearfieldState().completedSpots.length);
     setSfxMutedState(isSfxMuted());
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
+      setDialogueVisible(false);
+    }
     try {
       if (initialMapView) {
         setMapViewMode(initialMapView);
@@ -755,7 +758,14 @@ export function PortalDashboard({
   }
 
   const totalSteps = studySummary.totalAssignedSteps || 1;
-  const stepPct = Math.min(100, Math.round((studySummary.totalCompletedSteps / totalSteps) * 100));
+  const hasAssignedSteps = studySummary.totalAssignedSteps > 0;
+  const nearfieldPct = Math.min(
+    100,
+    Math.round((nearfieldDoneCount / Math.max(1, NEARFIELD_SPOTS.length)) * 100)
+  );
+  const stepPct = hasAssignedSteps
+    ? Math.min(100, Math.round((studySummary.totalCompletedSteps / totalSteps) * 100))
+    : nearfieldPct;
   const openPct = Math.round((openRealmStates.length / REALM_ORDER.length) * 100);
   const stagePct = Math.min(100, studySummary.stageCertCount * 20);
   const offlinePct = Math.min(100, studySummary.offlineCertCount * 25);
@@ -765,9 +775,9 @@ export function PortalDashboard({
       {userTestMode && (
         <div
           role="status"
-          className="fixed top-2 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 rounded-full border border-amber-400/70 bg-[#1a130b]/95 px-3.5 py-1.5 text-xs font-semibold text-amber-200 shadow-[0_8px_28px_rgba(0,0,0,0.65)] backdrop-blur-md whitespace-nowrap"
+          className="fixed top-0 left-0 right-0 z-50 flex h-9 items-center justify-center gap-2.5 border-b border-amber-400/65 bg-[#1a130b]/96 px-3 text-xs font-semibold text-amber-200 shadow-[0_6px_20px_rgba(0,0,0,0.65)] backdrop-blur-md whitespace-nowrap overflow-x-auto"
         >
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 shrink-0">
             <Eye className="h-3.5 w-3.5 text-amber-400 shrink-0" />
             <span>사용자 모드 테스트 중 (일반 학생 시점)</span>
           </span>
@@ -778,7 +788,7 @@ export function PortalDashboard({
               disableUserTestMode();
               window.location.assign("/admin");
             }}
-            className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-[#1a130b] transition hover:bg-amber-300 cursor-pointer"
+            className="shrink-0 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-[#1a130b] transition hover:bg-amber-300 cursor-pointer whitespace-nowrap"
           >
             관리자 모드로 복귀
           </button>
@@ -787,10 +797,14 @@ export function PortalDashboard({
       {/* 1. Full-Bleed Main World Canvas: Star Sea Atlas / 2D Earth Atlas */}
       {mapViewMode === "starsea" ? (
         <section
-          className="absolute inset-0 overflow-y-auto bg-[#0d1b24] pt-[112px] pb-[88px] px-3 sm:px-6 flex flex-col items-center"
+          className={`absolute inset-0 overflow-y-auto bg-[#0d1b24] ${
+            userTestMode ? "pt-[148px]" : "pt-[112px]"
+          } pb-[88px] px-2 sm:px-4 ${
+            rightPanelOpen ? "md:pr-[268px]" : ""
+          } flex flex-col items-center`}
           aria-label="컴파즈 성해 지도"
         >
-          <div className="w-full max-w-5xl my-auto">
+          <div className="w-full max-w-none my-auto">
             <StarSeaMap
               selectedPlanetKey={selectedStarSeaPlanet}
               realmManifest={realmManifest}
@@ -1541,7 +1555,9 @@ export function PortalDashboard({
 
       {/* Map View Mode Toggle (성해 지도 | 지구 지도 | 6대 행성 지도) */}
       <div
-        className="absolute left-1/2 top-[60px] z-25 -translate-x-1/2 flex items-center justify-center px-2 max-w-[calc(100vw-24px)] pointer-events-none"
+        className={`absolute left-1/2 ${
+          userTestMode ? "top-[96px]" : "top-[60px]"
+        } z-25 -translate-x-1/2 flex items-center justify-center px-2 max-w-[calc(100vw-24px)] pointer-events-none`}
         aria-label="성해 지도 · 지구 지도 · 행성별 지도 전환"
       >
         <div
@@ -1670,7 +1686,11 @@ export function PortalDashboard({
       )}
 
       {/* 2. Top Commander & Explorer Metrics HUD Bar */}
-      <header className="absolute top-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#d4a657]/40 bg-gradient-to-b from-[#110c08]/95 to-[#18120d]/86 px-3.5 py-2 backdrop-blur-md">
+      <header
+        className={`absolute ${
+          userTestMode ? "top-9" : "top-0"
+        } left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#d4a657]/40 bg-gradient-to-b from-[#110c08]/95 to-[#18120d]/86 px-3.5 py-2 backdrop-blur-md`}
+      >
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
             href="/"
@@ -1683,29 +1703,34 @@ export function PortalDashboard({
             }}
             title="compazplay 메인 지도실로 돌아가기"
             aria-label="compazplay 메인 지도실로 돌아가기"
-            className="inline-flex items-center gap-2 rounded-full border border-[#d4a657]/45 bg-[#221a13]/90 py-0.5 pl-0.5 pr-3 transition hover:border-[#f0c97a]"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#d4a657]/45 bg-[#221a13]/90 py-0.5 pl-0.5 pr-3 transition hover:border-[#f0c97a]"
           >
             <CompassLogo className="w-8 h-8" />
             <span className="flex flex-col leading-tight">
-              <span className="font-display text-[13px] font-bold text-[#f0c97a]">컴파즈 (CompaZ)</span>
-              <span className="text-[10px] text-[#b8a58b]">컴파즈 성해 · 아스트롤라베 환성</span>
+              <span className="font-display text-[13px] font-bold text-[#f0c97a] whitespace-nowrap">컴파즈 (CompaZ)</span>
+              <span className="text-[10px] text-[#b8a58b] whitespace-nowrap">컴파즈 성해 · 아스트롤라베 환성</span>
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-2.5 border-l border-[#d4a657]/25 pl-2.5">
-            <div className="flex flex-col leading-tight">
-              <strong className="text-xs text-[#f5efe3]">{studySummary.currentLevel.title}</strong>
-              <span className="font-mono text-[10px] text-[#d4a657] max-w-[150px] truncate">
-                {userEmail}
-              </span>
-            </div>
+          <div className="flex items-center gap-2 border-l border-[#d4a657]/25 pl-2.5 min-w-0">
+            <span
+              data-qa="ui-portal-hud-rank"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#f0c97a]/55 bg-[#2a1f12]/90 px-2 py-0.5 text-[10.5px] font-bold text-[#f0c97a] whitespace-nowrap"
+              title={`탐험가 등급: ${studySummary.currentLevel.title}`}
+            >
+              <Award className="h-3 w-3 text-[#f0c97a]" />
+              <span>{studySummary.currentLevel.title}</span>
+            </span>
+            <span className="hidden md:inline font-mono text-[10px] text-[#d4a657] max-w-[150px] truncate">
+              {userEmail}
+            </span>
           </div>
         </div>
 
         {/* 4 Explorer Metrics (matching SLG Resource Strip) */}
         <div className="hidden lg:flex items-center gap-2" aria-label="탐험가 4대 지표">
           <div className="min-w-[88px] rounded-lg border border-[#d4a657]/25 bg-[#0e0a07]/70 px-2.5 py-1">
-            <div className="flex items-center justify-between gap-2 text-[10px]">
+            <div className="flex items-center justify-between gap-2 text-[10px] whitespace-nowrap">
               <span className="text-[#b8a58b] font-semibold">열린 대륙</span>
               <span className="font-mono font-bold text-[#f5efe3] tabular-nums">
                 {openRealmStates.length}/{REALM_ORDER.length}
@@ -1716,11 +1741,15 @@ export function PortalDashboard({
             </div>
           </div>
 
-          <div className="min-w-[88px] rounded-lg border border-[#d4a657]/25 bg-[#0e0a07]/70 px-2.5 py-1">
-            <div className="flex items-center justify-between gap-2 text-[10px]">
-              <span className="text-[#b8a58b] font-semibold">완료 단계</span>
+          <div className="min-w-[96px] rounded-lg border border-[#d4a657]/25 bg-[#0e0a07]/70 px-2.5 py-1">
+            <div className="flex items-center justify-between gap-2 text-[10px] whitespace-nowrap">
+              <span className="text-[#b8a58b] font-semibold">
+                {hasAssignedSteps ? "완료 단계" : "완료 거점"}
+              </span>
               <span className="font-mono font-bold text-[#f5efe3] tabular-nums">
-                {studySummary.totalCompletedSteps}/{studySummary.totalAssignedSteps || 0}
+                {hasAssignedSteps
+                  ? `${studySummary.totalCompletedSteps}/${studySummary.totalAssignedSteps}`
+                  : `${nearfieldDoneCount}/${NEARFIELD_SPOTS.length}`}
               </span>
             </div>
             <div className="mt-1 h-1 w-full rounded-full bg-white/10 overflow-hidden">
@@ -1802,16 +1831,16 @@ export function PortalDashboard({
           <button
             type="button"
             onClick={() => setIntroOpen(true)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white cursor-pointer"
-            title="시작 인트로 다시 보기"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white cursor-pointer whitespace-nowrap"
+            title="프롤로그 다시 보기"
           >
-            <Play className="h-3 w-3 text-[#f0c97a]" />
-            <span className="hidden sm:inline">인트로</span>
+            <Play className="h-3 w-3 text-[#f0c97a] shrink-0" />
+            <span className="hidden sm:inline">프롤로그</span>
           </button>
           <button
             type="button"
             onClick={() => setDialogueVisible((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white cursor-pointer whitespace-nowrap"
           >
             <span>{dialogueVisible ? "지도 크게 보기" : "브리핑 열기"}</span>
           </button>
@@ -1881,7 +1910,9 @@ export function PortalDashboard({
       {/* 3. Right Tactical Panel (열린 대륙 / 16대 권역) */}
       {rightPanelOpen ? (
         <aside
-          className="hidden md:block absolute top-[62px] right-3.5 z-20 w-[248px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/90 shadow-2xl backdrop-blur-md"
+          className={`hidden md:block absolute ${
+            userTestMode ? "top-[98px]" : "top-[62px]"
+          } right-3.5 z-20 w-[248px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/90 shadow-2xl backdrop-blur-md`}
           aria-label="대륙 및 교육 사이트 바로가기"
         >
           <div className="flex items-center border-b border-[#d4a657]/35 bg-[#0e0a07]/60">
@@ -2120,7 +2151,9 @@ export function PortalDashboard({
       </aside>
       ) : (
         <aside
-          className="hidden md:block absolute top-[62px] right-3.5 z-20"
+          className={`hidden md:block absolute ${
+            userTestMode ? "top-[98px]" : "top-[62px]"
+          } right-3.5 z-20`}
           aria-label="대륙 및 교육 사이트 바로가기 열기"
         >
           <button
@@ -2339,52 +2372,52 @@ export function PortalDashboard({
                 })}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href="/shelter"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#f0c97a]/55 bg-[#2d2011]/92 px-3 py-1.5 text-xs font-semibold text-[#fff1cb] transition hover:border-[#f0c97a]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#f0c97a]/55 bg-[#2d2011]/92 px-3 py-1.5 text-xs font-semibold text-[#fff1cb] transition hover:border-[#f0c97a] whitespace-nowrap"
                 >
-                  <LampDesk className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <LampDesk className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
                   <span>쉘터 힌트</span>
                 </Link>
 
                 <Link
                   href="/expedition/nearfield"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/50 bg-[#2a1d11]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/50 bg-[#2a1d11]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] whitespace-nowrap"
                 >
-                  <Footprints className="h-3.5 w-3.5" />
+                  <Footprints className="h-3.5 w-3.5 shrink-0" />
                   <span>지구 탐사 ({nearfieldDoneCount}/{NEARFIELD_SPOTS.length})</span>
                 </Link>
 
                 <Link
                   href="/langlia"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#231928]/90 px-3 py-1.5 text-xs font-semibold text-[#f0d8a8] transition hover:border-[#f0c97a]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#231928]/90 px-3 py-1.5 text-xs font-semibold text-[#f0d8a8] transition hover:border-[#f0c97a] whitespace-nowrap"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-[#e6b86a]" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#e6b86a] shrink-0" />
                   <span>워프게이트 · 랑글리아</span>
                 </Link>
 
                 <Link
                   href="/guilds"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#231b12]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#231b12]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] whitespace-nowrap"
                 >
-                  <ScrollText className="h-3.5 w-3.5" />
+                  <ScrollText className="h-3.5 w-3.5 shrink-0" />
                   <span>길드 전당 · 장인 시험장</span>
                 </Link>
 
                 <Link
                   href="/sanctuary"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/40 bg-[#231a12]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/40 bg-[#231a12]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] whitespace-nowrap"
                 >
-                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                   <span>생츄어리</span>
                 </Link>
 
                 <Link
                   href="/muster"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#251b11]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#251b11]/90 px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] whitespace-nowrap"
                 >
-                  <Flag className="h-3.5 w-3.5" />
+                  <Flag className="h-3.5 w-3.5 shrink-0" />
                   <span>집결소 · 원정대</span>
                 </Link>
 
@@ -2392,9 +2425,9 @@ export function PortalDashboard({
                   <button
                     type="button"
                     onClick={() => setActiveModal("roadmap")}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#261c14] px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] cursor-pointer"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#261c14] px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] cursor-pointer whitespace-nowrap"
                   >
-                    <MapIcon className="h-3.5 w-3.5" />
+                    <MapIcon className="h-3.5 w-3.5 shrink-0" />
                     <span>로드맵 ({selectedRealmState.progressPercent}%)</span>
                   </button>
                 )}
@@ -2402,9 +2435,9 @@ export function PortalDashboard({
                 {selectedRealmState.realm.key === "git" && selectedRealmState.realm.directSiteUrl && (
                   <Link
                     href="/north-pole"
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#7ee3ca]/45 bg-[#132c2b]/85 px-3 py-1.5 text-xs font-semibold text-[#b5f8e5] transition hover:border-[#7ee3ca]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#7ee3ca]/45 bg-[#132c2b]/85 px-3 py-1.5 text-xs font-semibold text-[#b5f8e5] transition hover:border-[#7ee3ca] whitespace-nowrap"
                   >
-                    <Snowflake className="h-3.5 w-3.5 text-[#7ee3ca]" />
+                    <Snowflake className="h-3.5 w-3.5 text-[#7ee3ca] shrink-0" />
                     <span>테스트 UI</span>
                   </Link>
                 )}
@@ -2414,31 +2447,31 @@ export function PortalDashboard({
                     href={selectedRealmState.realm.directSiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110 whitespace-nowrap"
                   >
                     <span>
                       {selectedRealmState.realm.key === "git"
                         ? "북극 Git 보관소 입장"
                         : getRealmLaunchLabel(selectedRealmState.realm.key, selectedRealmState.realm.name)}
                     </span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                   </a>
                 ) : selectedRealmState.realm.key === "git" ? (
                   <Link
                     href="/north-pole"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#2f7c6c] to-[#1e5248] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#2f7c6c] to-[#1e5248] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110 whitespace-nowrap"
                   >
-                    <Snowflake className="h-3.5 w-3.5 text-[#b5f8e5]" />
+                    <Snowflake className="h-3.5 w-3.5 text-[#b5f8e5] shrink-0" />
                     <span>북극 테스트 UI 열기</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                   </Link>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleSetMapViewMode("starsea")}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110 cursor-pointer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#b8843b] to-[#8b5e24] px-4 py-1.5 text-xs sm:text-[13px] font-bold text-[#fffaf0] shadow-md transition hover:brightness-110 cursor-pointer whitespace-nowrap"
                   >
-                    <Orbit className="h-3.5 w-3.5" />
+                    <Orbit className="h-3.5 w-3.5 shrink-0" />
                     <span>성해 지도에서 보기</span>
                   </button>
                 )}

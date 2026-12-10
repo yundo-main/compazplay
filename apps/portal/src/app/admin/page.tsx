@@ -26,6 +26,9 @@ import {
 import { getAdminSessionContext } from "@/lib/admin/session";
 import { loadAdminCmsOverview } from "@/lib/cms/server";
 import { computeCmsOverviewStats, type CmsOverviewResult } from "@/lib/cms/types";
+import { REALM_ORDER } from "@/lib/explorer-world";
+import { mergePortalSites, type PortalSite } from "@/lib/portal-types";
+import { buildEffectiveRealmRows, type RealmConfigRow } from "@/lib/realm-control";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -68,13 +71,12 @@ export default async function UnifiedAdminOverviewPage() {
   let scoutPartyCount = 0;
   let guildMembershipCount = 0;
   let artisanCount = 0;
-  let openRealmCount = 0;
-  let restrictedRealmCount = 0;
+  let dbRealmRows: RealmConfigRow[] = [];
+  let dbSites: PortalSite[] = [];
   let pendingStudents = 0;
   let pendingTeachers = 0;
   let noticeCount = 0;
   let qnaCount = 0;
-  let activeSiteCount = 0;
   let cmsOverview: CmsOverviewResult = {
     items: [],
     migrationReady: false,
@@ -95,8 +97,7 @@ export default async function UnifiedAdminOverviewPage() {
         scoutPartiesRes,
         guildMembersRes,
         artisansRes,
-        openRealmsRes,
-        restrictedRealmsRes,
+        realmsRes,
         studentReqRes,
         teacherReqRes,
         noticesRes,
@@ -115,12 +116,9 @@ export default async function UnifiedAdminOverviewPage() {
           .eq("rank", "artisan"),
         supabase
           .from("portal_realm_configs")
-          .select("realm_key", { count: "exact", head: true })
-          .eq("status", "open"),
-        supabase
-          .from("portal_realm_configs")
-          .select("realm_key", { count: "exact", head: true })
-          .in("status", ["locked", "hidden", "coming_soon"]),
+          .select(
+            "realm_key, status, access_policy, display_name, subtitle, notice_banner, direct_site_url, open_at, close_at, sort_order",
+          ),
         supabase.rpc("pending_student_requests"),
         isAdmin
           ? supabase.rpc("pending_teacher_requests")
@@ -129,8 +127,9 @@ export default async function UnifiedAdminOverviewPage() {
         supabase.from("qna_posts").select("id", { count: "exact", head: true }),
         supabase
           .from("portal_sites")
-          .select("id", { count: "exact", head: true })
-          .eq("is_active", true),
+          .select(
+            "id, slug, title, description, url, category, badge, visibility, auth_mode, sort_order, is_active",
+          ),
         loadAdminCmsOverview(supabase),
         isAdmin
           ? loadAdminAuditLogs(supabase, { limit: 5 })
@@ -142,13 +141,16 @@ export default async function UnifiedAdminOverviewPage() {
       scoutPartyCount = readSettledCount(scoutPartiesRes);
       guildMembershipCount = readSettledCount(guildMembersRes);
       artisanCount = readSettledCount(artisansRes);
-      openRealmCount = readSettledCount(openRealmsRes);
-      restrictedRealmCount = readSettledCount(restrictedRealmsRes);
+      if (realmsRes.status === "fulfilled" && !realmsRes.value.error && Array.isArray(realmsRes.value.data)) {
+        dbRealmRows = realmsRes.value.data as RealmConfigRow[];
+      }
       pendingStudents = readSettledLength(studentReqRes);
       pendingTeachers = readSettledLength(teacherReqRes);
       noticeCount = readSettledCount(noticesRes);
       qnaCount = readSettledCount(qnaRes);
-      activeSiteCount = readSettledCount(sitesRes);
+      if (sitesRes.status === "fulfilled" && !sitesRes.value.error && Array.isArray(sitesRes.value.data)) {
+        dbSites = sitesRes.value.data as PortalSite[];
+      }
       if (cmsRes.status === "fulfilled") {
         cmsOverview = cmsRes.value;
       }
@@ -156,9 +158,28 @@ export default async function UnifiedAdminOverviewPage() {
         auditOverview = auditRes.value;
       }
     } catch {
-      // Fallback-First: keep safe zero defaults if Supabase is temporarily unavailable
+      // Fallback-First: keep safe builtin/zero defaults if Supabase is temporarily unavailable
     }
   }
+
+  // Fallback-First: merge builtin catalog + DB overrides so Admin KPIs match the learner portal
+  const effectiveRealms = buildEffectiveRealmRows({
+    is_admin: false,
+    realms: dbRealmRows,
+    units: [],
+  });
+  const continentKeySet = new Set<string>(REALM_ORDER);
+  const totalContinentCount = REALM_ORDER.length;
+  const openContinentCount = effectiveRealms.filter(
+    (r) => continentKeySet.has(r.realm_key) && (r.status === "open" || r.status === "beta"),
+  ).length;
+  const openRealmCount = effectiveRealms.filter(
+    (r) => r.status === "open" || r.status === "beta",
+  ).length;
+  const restrictedRealmCount = effectiveRealms.filter(
+    (r) => r.status === "locked" || r.status === "hidden" || r.status === "coming_soon",
+  ).length;
+  const activeSiteCount = mergePortalSites(dbSites).filter((s) => s.is_active).length;
 
   const kpiCards: Array<{
     label: string;
@@ -193,9 +214,9 @@ export default async function UnifiedAdminOverviewPage() {
       accent: "text-[var(--patina)]",
     },
     {
-      label: "운영 중 권역",
-      value: `${openRealmCount}개 권역`,
-      sub: `연결 활성 사이트 ${activeSiteCount}개 · 공지 ${noticeCount}건`,
+      label: "개방 대륙 · 운영 권역",
+      value: `${openContinentCount}/${totalContinentCount} 대륙`,
+      sub: `운영 권역 ${openRealmCount}개 · 활성 사이트 ${activeSiteCount}개`,
       icon: Compass,
       accent: "text-[var(--patina)]",
     },
@@ -267,7 +288,7 @@ export default async function UnifiedAdminOverviewPage() {
           href: "/admin/realms",
           icon: SlidersHorizontal,
           title: "행성 · 대륙 통제",
-          metric: `운영 중 ${openRealmCount}개`,
+          metric: `개방 ${openContinentCount}/${totalContinentCount} · ${openRealmCount}권역`,
           desc: "7행성·16대 대륙 공개 상태, 반별 접근 제한, 세부 챕터/미션 제어",
           adminOnly: true,
         },
@@ -337,7 +358,7 @@ export default async function UnifiedAdminOverviewPage() {
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>UNIFIED ADMIN CONSOLE</span>
           </div>
-          <h1 className="mt-1.5 font-display text-2xl font-bold">
+          <h1 className="mt-1.5 font-display text-2xl font-bold break-keep">
             컴파즈 통합 관리자 관제실
           </h1>
           <p className="mt-1 text-xs text-[var(--fg-muted)]">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -56,7 +56,7 @@ export function NearfieldExpeditionClient({
   userEmail,
   manifest = null,
 }: NearfieldExpeditionClientProps) {
-  const resolved = resolveNearfieldContent(manifest);
+  const resolved = useMemo(() => resolveNearfieldContent(manifest), [manifest]);
   const spots = resolved.spots;
   const pythonMissions = resolved.pythonMissions;
   const displayName = userEmail.includes("@") ? userEmail.split("@")[0] : userEmail || "탐험가";
@@ -69,6 +69,8 @@ export function NearfieldExpeditionClient({
   const [voyageModalOpen, setVoyageModalOpen] = useState(false);
   const [voyageForceFull, setVoyageForceFull] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const initializedRef = useRef(false);
+  const briefingRef = useRef<HTMLDivElement | null>(null);
 
   // Spot 1: Plaza quiz state
   const [plazaQ1, setPlazaQ1] = useState<string | null>(null);
@@ -87,6 +89,9 @@ export function NearfieldExpeditionClient({
   const [dataPicked, setDataPicked] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+
     const saved = loadNearfieldState();
     setProgress(saved);
     if (saved.completedSpots.length > 0) {
@@ -94,12 +99,39 @@ export function NearfieldExpeditionClient({
         spots.length > 0 && spots.every((s) => saved.completedSpots.includes(s.id));
       void syncExplorerRank(saved.completedSpots, allDone);
     }
-    // Focus first uncompleted spot if any
-    const nextUncompleted = NEARFIELD_SPOTS.find((s) => !saved.completedSpots.includes(s.id));
+
+    // Support direct hash links such as /expedition/nearfield#tabula or #pythonia
+    const rawHash =
+      typeof window !== "undefined"
+        ? window.location.hash.replace(/^#/, "").trim().toLowerCase()
+        : "";
+    const hashSpot = rawHash ? spots.find((s) => s.id === rawHash) : undefined;
+    if (hashSpot) {
+      setActiveSpotId(hashSpot.id);
+      setDialogueOpen(true);
+      return;
+    }
+
+    // Focus first uncompleted spot on initial load only (non-linear free exploration thereafter)
+    const nextUncompleted = spots.find((s) => !saved.completedSpots.includes(s.id));
     if (nextUncompleted) {
       setActiveSpotId(nextUncompleted.id);
     }
   }, [spots]);
+
+  function handleSelectSpot(spotId: NearfieldSpotId) {
+    setActiveSpotId(spotId);
+    setDialogueOpen(true);
+    const targetSpot = spots.find((s) => s.id === spotId);
+    if (targetSpot) {
+      showToast(`「${targetSpot.name}」 거점으로 이동했습니다.`);
+    }
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        briefingRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+  }
 
   function showToast(msg: string) {
     setToastMsg(msg);
@@ -338,10 +370,7 @@ export function NearfieldExpeditionClient({
             <button
               key={spot.id}
               type="button"
-              onClick={() => {
-                setActiveSpotId(spot.id);
-                setDialogueOpen(true);
-              }}
+              onClick={() => handleSelectSpot(spot.id)}
               style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
               aria-label={`${spot.name} (${spot.terrainLabel}) 답사`}
               className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 cursor-pointer transition hover:scale-105 ${
@@ -457,7 +486,7 @@ export function NearfieldExpeditionClient({
           </button>
           <Link
             href="/shelter?from=nearfield&return=%2Fexpedition%2Fnearfield"
-            title="탐험 중 막혔을 때 컴파즈 쉘터를 소환해 힌트 확인"
+            title="탐험 중 막혔을 때 쉘터를 소환해 힌트 확인"
             className="inline-flex items-center gap-1 rounded-lg border border-[#f0c97a]/65 bg-[#332312]/90 px-2.5 py-1.5 text-[11px] font-bold text-[#fff1cb] transition hover:border-[#f0c97a] hover:bg-[#473119]"
           >
             <LampDesk className="h-3.5 w-3.5 text-[#f0c97a]" />
@@ -473,7 +502,7 @@ export function NearfieldExpeditionClient({
           <button
             type="button"
             onClick={handleResetNearfield}
-            title="근교 답사 초기화"
+            title="지구 탐사 초기화"
             className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/30 bg-[#1e1712]/85 px-2 py-1.5 text-[11px] text-[#b8a58b] hover:border-[#f0c97a] hover:text-white cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -538,10 +567,7 @@ export function NearfieldExpeditionClient({
                   <button
                     key={spot.id}
                     type="button"
-                    onClick={() => {
-                      setActiveSpotId(spot.id);
-                      setDialogueOpen(true);
-                    }}
+                    onClick={() => handleSelectSpot(spot.id)}
                     className={`w-full flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition cursor-pointer ${
                       active
                         ? "border-[#f0c97a] bg-[#d4a657]/18"
@@ -560,10 +586,12 @@ export function NearfieldExpeditionClient({
                       className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
                         done
                           ? "bg-[#48a894]/28 text-[#7ee3ca]"
-                          : "bg-[#d4a657]/18 text-[#f0c97a]"
+                          : active
+                            ? "bg-[#e29d47]/28 text-[#ffe3a8]"
+                            : "bg-[#d4a657]/18 text-[#f0c97a]"
                       }`}
                     >
-                      {done ? "완료" : "이동"}
+                      {done ? "완료" : active ? "탐사 중" : "이동"}
                     </span>
                   </button>
                 );
@@ -635,7 +663,7 @@ export function NearfieldExpeditionClient({
         className={`absolute left-0 right-0 bottom-[70px] z-20 flex justify-center px-3 sm:px-5 pointer-events-none transition duration-200 ${
           dialogueOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
         }`}
-        aria-label="근교 답사 미션 브리핑"
+        aria-label="지구 탐사 미션 브리핑"
       >
         <div className="relative w-full max-w-[1040px] flex items-end pointer-events-none">
           <div
@@ -644,7 +672,7 @@ export function NearfieldExpeditionClient({
           >
             <img
               src="/images/guide-orion.png"
-              alt="오리온 컴파즈 쉘터 수석 안내관"
+              alt="오리온 쉘터 수석 안내관"
               className="h-full w-full object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.68)]"
               style={{
                 WebkitMaskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
@@ -654,6 +682,7 @@ export function NearfieldExpeditionClient({
           </div>
 
           <div
+            ref={briefingRef}
             className={`relative z-10 flex-1 min-w-0 rounded-xl border border-[#d4a657]/45 bg-gradient-to-r from-[#110c09]/95 via-[#18120d]/93 to-[#140f0b]/88 p-4 sm:py-4 sm:pr-5 sm:pl-14 shadow-[0_18px_44px_rgba(0,0,0,0.65)] backdrop-blur-md flex flex-col gap-2.5 ${
               dialogueOpen ? "pointer-events-auto" : "pointer-events-none"
             }`}
@@ -664,7 +693,7 @@ export function NearfieldExpeditionClient({
                 <span className="rounded px-2.5 py-0.5 border-l-3 border-[#f0c97a] bg-[#9a6b2f]/30 font-display text-sm sm:text-base font-bold text-[#f0c97a]">
                   오리온
                 </span>
-                <span className="text-[11.5px] text-[#b8a58b]">컴파즈 쉘터 수석 안내관</span>
+                <span className="text-[11.5px] text-[#b8a58b]">쉘터 수석 안내관</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 rounded border border-[#d4a657]/25 bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#e6dac3]">
@@ -1042,12 +1071,13 @@ export function NearfieldExpeditionClient({
                     <span>초보 탐험가 증명서</span>
                   </button>
                 )}
-                {activeSpot.order < totalSpotCount ? (
+                {spots.findIndex((s) => s.id === activeSpot.id) < totalSpotCount - 1 ? (
                   <button
                     type="button"
                     onClick={() => {
-                      const next = spots[activeSpot.order];
-                      if (next) setActiveSpotId(next.id);
+                      const currentIdx = spots.findIndex((s) => s.id === activeSpot.id);
+                      const next = currentIdx >= 0 ? spots[currentIdx + 1] : undefined;
+                      if (next) handleSelectSpot(next.id);
                     }}
                     className="inline-flex items-center gap-1 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-3.5 py-1 text-xs font-bold text-[#fffaf0] hover:brightness-110 cursor-pointer"
                   >
@@ -1072,12 +1102,12 @@ export function NearfieldExpeditionClient({
       {/* Zone 5: Bottom Action Dock */}
       <nav
         className="absolute left-0 right-0 bottom-0 z-30 flex items-end justify-center px-3 pb-2.5 pointer-events-none"
-        aria-label="근교 답사 메뉴"
+        aria-label="지구 탐사 메뉴"
       >
         <div className="flex items-center gap-2 pointer-events-auto">
           <Link
             href="/"
-            title="컴파즈 쉘터 (세계 지도)로 돌아가기"
+            title="쉘터 (세계 지도)로 돌아가기"
             className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] flex-col items-center justify-center rounded-full border-2 border-[#f0c97a] bg-gradient-to-b from-[#c99244] via-[#7c501d] to-[#3c240c] text-[#fff9eb] font-display text-xs sm:text-[13px] font-bold shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 shrink-0"
           >
             <Compass className="h-4 w-4 mb-0.5" />
@@ -1092,10 +1122,7 @@ export function NearfieldExpeditionClient({
                 <button
                   key={`dock-${spot.id}`}
                   type="button"
-                  onClick={() => {
-                    setActiveSpotId(spot.id);
-                    setDialogueOpen(true);
-                  }}
+                  onClick={() => handleSelectSpot(spot.id)}
                   className={`inline-flex items-center gap-1 rounded-lg border px-2.5 sm:px-3 py-2 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                     active
                       ? "border-[#f0c97a] bg-[#d4a657]/24 text-[#fff4d4]"
@@ -1123,10 +1150,7 @@ export function NearfieldExpeditionClient({
             type="button"
             onClick={() => {
               if (allCleared) setCertModalOpen(true);
-              else {
-                setActiveSpotId(nextSpot.id);
-                setDialogueOpen(true);
-              }
+              else handleSelectSpot(nextSpot.id);
             }}
             title={allCleared ? "초보 탐험가 증명서 보기" : `다음 미답사 거점: ${nextSpot.name}`}
             className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] flex-col items-center justify-center rounded-full border-2 border-[#7ee3ca] bg-gradient-to-b from-[#429d8b] via-[#1e574c] to-[#10322b] text-[#fff9eb] font-display text-xs sm:text-[13px] font-bold shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 cursor-pointer shrink-0"

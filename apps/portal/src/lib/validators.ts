@@ -106,7 +106,7 @@ export function isSafeExternalUrl(rawUrl: string): boolean {
 export type SupportedOAuthProvider = "google" | "github";
 
 export function parseOAuthProviders(raw: string | undefined): SupportedOAuthProvider[] {
-  if (!raw) return ["google", "github"];
+  if (!raw) return ["google"];
   const allowed: SupportedOAuthProvider[] = ["google", "github"];
   return raw
     .split(",")

@@ -393,6 +393,7 @@ function VoyageSceneVisual({
 }) {
   // Scene 1: Expedition Complete — Dawn Pier + Antique Brass Compass Seal
   if (sceneId === "expedition-complete") {
+    const hasEarthCompletion = crew.boardedCrew.length > 0;
     return (
       <VoyageStageFrame
         backgroundSrc={VOYAGE_BACKGROUNDS.dawnPier}
@@ -402,11 +403,17 @@ function VoyageSceneVisual({
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f0c97a]/60 bg-[#17100a]/85 px-2.5 py-1 font-mono text-[10.5px] font-bold tracking-wider text-[#f0c97a]">
             <Award className="h-3.5 w-3.5 text-[#f0c97a]" />
-            <span>초보 탐험가 증명서 · 여행자 승급</span>
+            <span>
+              {hasEarthCompletion
+                ? "초보 탐험가 증명서 · 여행자 승급"
+                : "출항 시뮬레이션 미리보기 · 지구 탐사 진행 중"}
+            </span>
           </span>
           <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#57a998]/55 bg-[#122629]/85 px-2.5 py-1 font-mono text-[10px] font-bold text-[#7ee3ca]">
             <Compass className="h-3 w-3" />
-            <span>WARP GATE CLEARANCE</span>
+            <span>
+              {hasEarthCompletion ? "WARP GATE CLEARANCE" : "VOYAGE PREVIEW MODE"}
+            </span>
           </span>
         </div>
 
@@ -474,10 +481,14 @@ function VoyageSceneVisual({
         {/* Bottom Caption */}
         <div className="text-center">
           <div className="font-display text-base sm:text-lg font-bold text-[#f4ebdc] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            지구 탐사 완주 · 고대 워프게이트 출항 허가
+            {hasEarthCompletion
+              ? "지구 탐사 완주 · 고대 워프게이트 출항 허가"
+              : "출항 시뮬레이션 미리보기 · 지구 탐사 완주 시 여행자 승급"}
           </div>
           <div className="font-mono text-[10px] tracking-[0.18em] text-[#f0c97a]/90">
-            EARTH EXPEDITION COMPLETE · TRAVELER RANK SEALED
+            {hasEarthCompletion
+              ? "EARTH EXPEDITION COMPLETE · TRAVELER RANK SEALED"
+              : "VOYAGE PREVIEW · EARTH EXPEDITION IN PROGRESS"}
           </div>
         </div>
       </VoyageStageFrame>
@@ -912,6 +923,9 @@ export function RekcahVoyageModal({
     getVoyageTarget(selectedPlanetKey) ?? VOYAGE_PLANET_TARGETS[0]!;
   const isFirstScene = safeIndex === 0;
   const isLastScene = safeIndex === scenes.length - 1;
+  const hasEarthCompletion = crew.boardedCrew.length > 0;
+  const isPreviewExpeditionScene =
+    currentScene.id === "expedition-complete" && !hasEarthCompletion;
 
   useEffect(() => {
     if (!open) return;
@@ -1135,17 +1149,25 @@ export function RekcahVoyageModal({
               </div>
               <span className="inline-flex items-center gap-1 rounded-full border border-[#534231] bg-[#15100c] px-2 py-0.5 font-mono text-[10px] text-[#7ee3ca]">
                 <Compass className="h-3 w-3" />
-                <span>{currentScene.badge}</span>
+                <span>
+                  {isPreviewExpeditionScene
+                    ? "출항 시뮬레이션 미리보기"
+                    : currentScene.badge}
+                </span>
               </span>
             </div>
 
             <p className="text-xs sm:text-[13px] leading-relaxed text-[#f4ebdc]">
-              {currentScene.description}
+              {isPreviewExpeditionScene
+                ? "출항 시뮬레이션 미리보기 · 지구 탐사를 완주하면 '여행자' 승급과 함께 핑구·풀리가 정식 승선합니다."
+                : currentScene.description}
             </p>
 
-            {currentScene.companionLine && (
+            {(isPreviewExpeditionScene || currentScene.companionLine) && (
               <div className="rounded-lg border border-[#57a998]/40 bg-[#122629]/80 px-3 py-1.5 text-[11.5px] font-semibold text-[#f4ebdc]">
-                {currentScene.companionLine}
+                {isPreviewExpeditionScene
+                  ? "아직 지구 탐사 거점을 완주하지 않아 미리보기 항해로 안내합니다. 지구 탐사를 완료하면 정식 여행자 인장이 발급됩니다."
+                  : currentScene.companionLine}
               </div>
             )}
           </div>

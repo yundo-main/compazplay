@@ -431,7 +431,7 @@ export function StarSeaMap({
     <section
       data-qa="scr-portal-01-starsea"
       aria-label="컴파즈 성해 지도 (CompaZ Star Sea Map)"
-      className="relative flex flex-col rounded-2xl border-2 border-[#c9a252]/65 bg-[#0d1b24] shadow-[0_24px_56px_rgba(0,0,0,0.68)] ring-1 ring-[#f4ebd9]/15 select-none"
+      className="relative flex w-full max-w-none flex-col rounded-2xl border-2 border-[#c9a252]/65 bg-[#0d1b24] shadow-[0_24px_56px_rgba(0,0,0,0.68)] ring-1 ring-[#f4ebd9]/15 select-none"
     >
       {/* Top Astronomical Atlas Header */}
       <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 rounded-t-[14px] border-b border-[#c9a252]/40 bg-gradient-to-r from-[#122633]/96 via-[#0d1b24]/96 to-[#17120c]/96 px-4 py-2.5">
@@ -929,7 +929,7 @@ export function StarSeaMap({
             <title>
               지구 (Earth · 공통 기초 · 비나리아 대양 · 아스트롤라베 환성)
             </title>
-            <circle r={76} fill="url(#starsea-earth-halo)" />
+            <circle r={76} fill="url(#starsea-earth-halo)" pointerEvents="none" />
 
             {/* Outer Engraved Brass Armillary Ring & Degree Ticks */}
             <circle
@@ -1166,22 +1166,6 @@ export function StarSeaMap({
               </text>
             </g>
           </g>
-
-          {/* Layer 5: Interactive Ancient Stone Warp Gate */}
-          <StarSeaWarpGate
-            x={WARP_GATE_X}
-            y={WARP_GATE_Y}
-            active={
-              warpGateHovered ||
-              hoveredKey === "rekcah" ||
-              !isEarthSelected
-            }
-            targetPlanetName={shipTargetPlanetState.planet.name}
-            onActivate={() =>
-              handleVoyageClick(shipTargetPlanetState.planet.key)
-            }
-            onHoverChange={setWarpGateHovered}
-          />
 
           {/* Layer 6: Orbiting Shelter Moon: 성좌의 틈 (Astral Fold) */}
           <g
@@ -1818,6 +1802,37 @@ export function StarSeaMap({
               </g>
             );
           })}
+
+          {/* Topmost Interactive Layer: Ancient Stone Warp Gate (rendered AFTER Earth/Shelter/Rekcah/Planets so nothing intercepts clicks) */}
+          <g style={{ pointerEvents: "all" }}>
+            <circle
+              cx={WARP_GATE_X}
+              cy={WARP_GATE_Y}
+              r={42}
+              fill="transparent"
+              pointerEvents="all"
+              className="cursor-pointer"
+              onClick={() =>
+                handleVoyageClick(shipTargetPlanetState.planet.key)
+              }
+              onMouseEnter={() => setWarpGateHovered(true)}
+              onMouseLeave={() => setWarpGateHovered(false)}
+            />
+            <StarSeaWarpGate
+              x={WARP_GATE_X}
+              y={WARP_GATE_Y}
+              active={
+                warpGateHovered ||
+                hoveredKey === "rekcah" ||
+                !isEarthSelected
+              }
+              targetPlanetName={shipTargetPlanetState.planet.name}
+              onActivate={() =>
+                handleVoyageClick(shipTargetPlanetState.planet.key)
+              }
+              onHoverChange={setWarpGateHovered}
+            />
+          </g>
         </svg>
       </div>
 

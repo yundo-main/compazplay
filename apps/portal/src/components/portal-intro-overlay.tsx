@@ -38,20 +38,20 @@ export function PortalIntroOverlay({
   const slides: IntroSlide[] = [
     {
       act: "PROLOGUE · I",
-      title: "탐험의 세계, 컴파즈(CompaZ)에 오신 것을 환영합니다",
+      title: "컴파즈 성해 (CompaZ Star Sea)에 오신 것을 환영합니다",
       speaker: null,
       role: null,
-      body: "여기는 중세의 나침반과 현대의 네트워크·코드·데이터 대륙이 하나의 바다로 이어진 세계, 컴파즈(CompaZ)입니다. 세계 정중앙에는 모든 항로가 뻗어 나가는 아스트롤라베 환성이 있고, 세계 밖 별도 차원에는 잠시 숨을 고르고 힌트를 얻는 컴파즈 쉘터가 떠 있습니다.",
-      highlight: "WORLD OF COMPAZ · 아스트롤라베 환성 ↔ 별도 차원 쉘터",
+      body: "여기는 중세의 나침반과 현대의 네트워크·코드·데이터 기술이 지구와 6대 길드 행성으로 이어진 별바다, 컴파즈 성해 (CompaZ Star Sea)입니다. 지구 정중앙에는 모든 항로가 뻗어 나가는 아스트롤라베 환성이 있고, 이면 차원 '성좌의 틈'에는 잠시 숨을 고르고 힌트를 얻는 쉘터가 떠 있습니다.",
+      highlight: "COMPAZ STAR SEA · 아스트롤라베 환성 ↔ 성좌의 틈 쉘터",
       showPortrait: false,
     },
     {
       act: "PROLOGUE · II",
-      title: `컴파즈 세계에 어서 오세요, ${greetingName}`,
+      title: `컴파즈 성해에 어서 오세요, ${greetingName}`,
       speaker: "오리온",
-      role: "컴파즈 쉘터 수석 안내관",
-      body: "저는 컴파즈 세계 밖 별도 차원의 안식처 '컴파즈 쉘터'를 지키는 수석 안내관 오리온입니다. 여기서 나침반을 받아 아스트롤라베 환성으로 출항하거나, 공부가 어려울 때 언제든 쉘터로 소환돼 잠시 숨을 고르고 3단계 힌트를 얻어 가실 수 있습니다.",
-      highlight: `컴파즈 세계 ${openRealmCount}개 대륙 탐험 대기`,
+      role: "쉘터 수석 안내관",
+      body: "저는 성해 밖 이면 차원 '성좌의 틈'의 안식처 '쉘터'를 지키는 수석 안내관 오리온입니다. 여기서 나침반을 받아 아스트롤라베 환성으로 출항하거나, 공부가 어려울 때 언제든 쉘터로 소환돼 잠시 숨을 고르고 3단계 힌트를 얻어 가실 수 있습니다.",
+      highlight: `컴파즈 성해 ${openRealmCount}개 대륙 탐험 대기`,
       showPortrait: true,
     },
     isPrelogin
@@ -59,18 +59,18 @@ export function PortalIntroOverlay({
           act: "PROLOGUE · III",
           title: "아스트롤라베 관문을 통과해 세계 지도를 열어 보세요",
           speaker: "오리온",
-          role: "컴파즈 쉘터 수석 안내관",
-          body: "탐험가 로그인을 마치면 컴파즈 세계의 전체 지도와 3D 지구본, 그리고 당신만의 [탐험가의 서재]가 열립니다. 지금 로그인 관문으로 입장해 첫 항해를 준비해 보세요.",
-          highlight: "로그인 완료 시 컴파즈 세계 지도 개방",
+          role: "쉘터 수석 안내관",
+          body: "탐험가 로그인을 마치면 컴파즈 성해의 전체 지도와 3D 지구본, 그리고 당신만의 [탐험가의 서재]가 열립니다. 지금 로그인 관문으로 입장해 첫 항해를 준비해 보세요.",
+          highlight: "로그인 완료 시 컴파즈 성해 지도 개방",
           showPortrait: true,
         }
       : {
           act: "PROLOGUE · III",
-          title: "컴파즈 세계의 지도를 펼치고 출항하세요",
+          title: "컴파즈 성해의 지도를 펼치고 출항하세요",
           speaker: "오리온",
-          role: "컴파즈 쉘터 수석 안내관",
-          body: "지도를 확대·축소하거나 좌측 3D 지구본으로 컴파즈 세계 전체를 둘러보고 원하는 대륙을 클릭해 보세요. 당신이 개척한 모든 단계와 인증서는 언제든 이곳 컴파즈 쉘터의 [나의 서재]에 안전하게 기록됩니다.",
-          highlight: "컴파즈 세계로의 첫 항해를 시작합니다",
+          role: "쉘터 수석 안내관",
+          body: "지도를 확대·축소하거나 좌측 3D 지구본으로 지구와 6대 길드 행성을 둘러보고 원하는 대륙을 클릭해 보세요. 당신이 개척한 모든 단계와 인증서는 언제든 이곳 쉘터의 [나의 서재]에 안전하게 기록됩니다.",
+          highlight: "컴파즈 성해로의 첫 항해를 시작합니다",
           showPortrait: true,
         },
   ];
@@ -169,7 +169,7 @@ export function PortalIntroOverlay({
             <div className="relative z-20 w-52 h-64 sm:w-72 sm:h-96 sm:-mr-10 sm:-mb-3 shrink-0 pointer-events-none flex items-end justify-center">
               <img
                 src="/images/guide-orion.png"
-                alt="오리온 컴파즈 쉘터 수석 안내관"
+                alt="오리온 쉘터 수석 안내관"
                 className="w-full h-full object-contain object-bottom drop-shadow-[0_14px_26px_rgba(0,0,0,0.7)]"
                 style={{
                   WebkitMaskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
