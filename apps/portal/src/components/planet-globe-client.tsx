@@ -721,11 +721,7 @@ function ContinentBriefingContent({
 }) {
   const [curriculumOpen, setCurriculumOpen] = useState(true);
   const mentor = getPlanetCharacterById(planet.key, continent.leadCharacterId);
-  const canEnter =
-    continent.accessible &&
-    Boolean(continent.href) &&
-    continent.status !== "locked" &&
-    continent.status !== "coming_soon";
+  const canEnter = continent.accessible && Boolean(continent.href);
 
   const ctaLabel = `${continent.landformIcon} ${continent.name} ${continent.travelVerb}`;
 
@@ -1345,7 +1341,10 @@ function toObservatoryLandform(landform: RealmLandform): ObservatoryLandform {
         {/* 7-Planet Quick Switcher Bar */}
         <div className="border-t border-[#d4a657]/15 bg-[#0e0b08]/80">
           <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6">
-            {PLANET_ORDER.map((key) => {
+            {PLANET_ORDER.filter(
+              (key) =>
+                !allPlanetsResolved[key].isPlanetHidden || key === planetKey,
+            ).map((key) => {
               const item = allPlanetsResolved[key];
               const isCurrent = key === planetKey;
               const boarded = hasPlanetMascotBoarded(key);
