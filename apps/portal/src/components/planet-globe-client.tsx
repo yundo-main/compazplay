@@ -1338,9 +1338,20 @@ function toObservatoryLandform(landform: RealmLandform): ObservatoryLandform {
           </div>
         </div>
 
-        {/* 7-Planet Quick Switcher Bar */}
+        {/* Star Sea + 7-Planet Quick Switcher Bar */}
         <div className="border-t border-[#d4a657]/15 bg-[#0e0b08]/80">
           <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6">
+            <Link
+              href="/"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d4a657]/30 bg-[#17120d]/90 px-3 py-1 text-xs font-semibold text-[#e6d6bc] transition-colors hover:border-[#f0c97a]/65 hover:text-[#fff6e5]"
+            >
+              <Orbit className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <span>성해 지도</span>
+            </Link>
+            <span
+              className="mx-0.5 h-4 w-px shrink-0 bg-[#d4a657]/25"
+              aria-hidden="true"
+            />
             {PLANET_ORDER.filter(
               (key) =>
                 !allPlanetsResolved[key].isPlanetHidden || key === planetKey,

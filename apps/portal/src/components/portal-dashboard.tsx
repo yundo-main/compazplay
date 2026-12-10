@@ -59,6 +59,10 @@ import { RekcahVoyageModal } from "@/components/rekcah-voyage-modal";
 import { RoadmapVoyageMap } from "@/components/roadmap-voyage-map";
 import { RoadmapWorldMap } from "@/components/roadmap-world-map";
 import { StarSeaMap } from "@/components/star-sea-map";
+import {
+  GUILD_PLANET_ORDER,
+  resolveAllPlanetsWithManifest,
+} from "@/lib/planets-config";
 import type { VoyagePlanetKey } from "@/lib/voyage";
 import {
   buildExplorerPreviewData,
@@ -392,6 +396,7 @@ export function PortalDashboard({
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
   const [selectedRegion, setSelectedRegion] = useState<RealmRegionId>("all");
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>("starsea");
+  const [atlasEarthOnly, setAtlasEarthOnly] = useState<boolean>(false);
   const [openOnlyMode, setOpenOnlyMode] = useState(false);
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
@@ -645,6 +650,19 @@ export function PortalDashboard({
     return map;
   }, [realmStates]);
 
+  const allPlanetsResolved = useMemo(
+    () => resolveAllPlanetsWithManifest(realmManifest, realmProgressByKey),
+    [realmManifest, realmProgressByKey]
+  );
+
+  const visibleGuildPlanetTabs = useMemo(
+    () =>
+      GUILD_PLANET_ORDER.map((key) => allPlanetsResolved[key]).filter(
+        (item) => !item.isPlanetHidden
+      ),
+    [allPlanetsResolved]
+  );
+
   const activeSites = useMemo(() => sites.filter((s) => s.is_active), [sites]);
 
   const filteredSites = useMemo(() => {
@@ -680,8 +698,11 @@ export function PortalDashboard({
   }, [openOnlyMode, openRealmStates, realmStates]);
 
   const atlasDisplayedRealmStates = useMemo(
-    () => realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key)),
-    [realmStates]
+    () =>
+      atlasEarthOnly
+        ? realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key))
+        : displayedRealmStates,
+    [atlasEarthOnly, displayedRealmStates, realmStates]
   );
 
   const displayedRealmKeySet = useMemo(
@@ -985,6 +1006,7 @@ export function PortalDashboard({
             className="relative shrink-0 shadow-[0_18px_60px_rgba(0,0,0,0.65)] ring-1 ring-[#d4a657]/30"
             style={{
               width: "min(98vw, calc((100dvh - 56px) * 1376 / 768))",
+              height: "min(calc(100dvh - 56px), calc(98vw * 768 / 1376))",
               aspectRatio: "1376 / 768",
             }}
           >
@@ -1664,21 +1686,21 @@ export function PortalDashboard({
       </section>
       )}
 
-      {/* Map View Mode Toggle (성해 지도 ⇄ 지구 지도) */}
+      {/* Map View Mode Toggle (성해 지도 | 지구 지도 | 6대 행성 지도) */}
       <div
-        className="absolute left-1/2 top-[60px] z-25 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 px-2 max-w-[calc(100vw-24px)] pointer-events-none"
-        aria-label="성해 지도 및 지구 지도 전환"
+        className="absolute left-1/2 top-[60px] z-25 -translate-x-1/2 flex items-center justify-center px-2 max-w-[calc(100vw-24px)] pointer-events-none"
+        aria-label="성해 지도 · 지구 지도 · 행성별 지도 전환"
       >
         <div
-          className="pointer-events-auto inline-flex items-center rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
+          className="pointer-events-auto inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-[#d4a657]/50 bg-[#120d0a]/92 p-1 shadow-[0_8px_24px_rgba(0,0,0,0.55)] backdrop-blur-md"
           role="group"
-          aria-label="성해 지도 / 지구 지도 전환"
+          aria-label="성해 지도 / 지구 지도 / 행성별 지도 전환"
         >
           <button
             type="button"
             onClick={() => handleSetMapViewMode("starsea")}
             aria-pressed={mapViewMode === "starsea"}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
               mapViewMode === "starsea"
                 ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
                 : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
@@ -1691,7 +1713,7 @@ export function PortalDashboard({
             type="button"
             onClick={() => handleSetMapViewMode("atlas2d")}
             aria-pressed={mapViewMode === "atlas2d"}
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
               mapViewMode === "atlas2d"
                 ? "bg-[#d4a657]/28 text-[#fff3d2] border border-[#f0c97a]/70"
                 : "text-[#b8a58b] hover:text-[#f5efe3] border border-transparent"
@@ -1700,6 +1722,47 @@ export function PortalDashboard({
             <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
             <span>지구 지도</span>
           </button>
+
+          <span
+            className="mx-1 h-4 w-px shrink-0 bg-[#d4a657]/30"
+            aria-hidden="true"
+          />
+
+          {visibleGuildPlanetTabs.map((item) => (
+            <Link
+              key={item.planet.key}
+              href={`/planets/${item.planet.key}`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-transparent px-2 py-1 text-[11px] font-semibold text-[#cbb89b] transition hover:border-[#d4a657]/45 hover:bg-[#d4a657]/12 hover:text-[#fff3d2] whitespace-nowrap"
+              title={`${item.planet.name} (${item.planet.guildName}) 지도 열기`}
+            >
+              <span
+                className="h-2 w-2 rounded-full shrink-0"
+                style={{ backgroundColor: item.planet.palette.accent }}
+              />
+              <span>{item.planet.shortName}</span>
+            </Link>
+          ))}
+
+          {mapViewMode === "atlas2d" && (
+            <>
+              <span
+                className="mx-1 h-4 w-px shrink-0 bg-[#d4a657]/30"
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                onClick={() => setAtlasEarthOnly((v) => !v)}
+                className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                  atlasEarthOnly
+                    ? "border-[#7ee3ca]/55 bg-[#15322d] text-[#a7f2df]"
+                    : "border-[#d4a657]/35 bg-[#1b140d] text-[#f0c97a]"
+                }`}
+                title="2D 지도 표시 범위 전환 (16대륙 전체 / 지구 극지만)"
+              >
+                <span>{atlasEarthOnly ? "지구만" : "전체 16대륙"}</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
