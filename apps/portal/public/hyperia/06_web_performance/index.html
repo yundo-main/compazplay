@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · 전령 회랑 — 웹 성능 최적화 &amp; Core Web Vitals · 히페리아 대륙</title>
+<link rel="icon" type="image/png" href="/hyperia/assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/hyperia/assets/hyperia-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/hyperia" title="compazplay 성해 지도로 돌아가기">
+        <img src="/hyperia/assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/asciia">아스키아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/hyperia">← 히페리아 대륙</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">06 · 전령 회랑</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=hyperia&return=/hyperia">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/hyperia">대륙 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">WEB 06 · RENDERING PIPELINE &amp; CORE WEB VITALS</div>
+  <h1>06 · 전령 회랑 — 웹 성능 최적화 &amp; Core Web Vitals</h1>
+  <p>브라우저 렌더링 파이프라인을 이해하고, Core Web Vitals 3대 지표(<strong>LCP · CLS · INP</strong>)를 모두 녹색 기준 안으로 끌어올리는 실무 최적화 기법을 익힙니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. Core Web Vitals 3대 지표와 개선 전략</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>지표</th><th>양호 기준</th><th>측정 대상</th><th>핵심 개선 처방</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>LCP</strong> (Largest Contentful Paint)</td><td>≤ 2.5초</td><td>첫 화면 최대 콘텐츠 로딩 속도</td><td>WebP/AVIF 경량화, <code>fetchpriority="high"</code>, 렌더링 차단 JS 제거</td></tr>
+          <tr><td><strong>CLS</strong> (Cumulative Layout Shift)</td><td>≤ 0.1</td><td>시각적 레이아웃 밀림 정도</td><td>이미지 <code>width</code>/<code>height</code> 예약, 웹폰트 <code>font-display: swap</code></td></tr>
+          <tr><td><strong>INP</strong> (Interaction to Next Paint)</td><td>≤ 200ms</td><td>클릭·입력 반응성</td><td>긴 메인 스레드 작업 분할, 불필요한 리플로우 제거</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 이미지 우선순위 &amp; GPU 합성 애니메이션 예시</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>히어로 LCP 최적화 + transform/opacity 애니메이션</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>&lt;!-- 첫 화면 핵심 이미지: lazy 금지, 치수 명시 + 우선 로딩 --&gt;
+&lt;img
+  src="/images/hero.webp"
+  alt="히페리아 대륙 전경"
+  width="1280"
+  height="720"
+  fetchpriority="high"
+  decoding="async"
+&gt;
+
+&lt;!-- 화면 하단 이미지: 지연 로딩 --&gt;
+&lt;img src="/images/gallery-01.webp" alt="공방 스케치" width="640" height="400" loading="lazy"&gt;
+
+&lt;style&gt;
+/* top/left 대신 transform/opacity만 변경해 Layout 리플로우 차단 */
+.toast {
+  transform: translateY(12px);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+&lt;/style&gt;</code></pre>
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../05_accessibility_a11y/index.html">
+      <small>← PREV WEB 05</small>
+      <strong>05 · 접근성 등대 (웹 접근성 A11y)</strong>
+    </a>
+    <a class="next" href="/hyperia">
+      <small>COMPLETE · RETURN →</small>
+      <strong>히페리아 대륙 전략 지도 (/hyperia)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/hyperia/assets/compazplay-sso.js"></script>
+</body>
+</html>

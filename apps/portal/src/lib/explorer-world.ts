@@ -579,6 +579,8 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     stageCertTitle: "웹 프론트엔드 기초 탐험 자격",
     offlineCertTitle: "컴파즈플레이 웹 표준 공인인증",
     bookSpineColor: "#3b768f",
+    directSiteUrl: "/hyperia",
+    directSiteLabel: "히페리아 대륙 열기",
   },
   componenta: {
     key: "componenta",
@@ -739,6 +741,8 @@ export const EXPLORER_REALMS: Record<RealmKey, ExplorerRealmConfig> = {
     stageCertTitle: "머신러닝 탐험 자격",
     offlineCertTitle: "컴파즈플레이 머신러닝 공인인증",
     bookSpineColor: "#784932",
+    directSiteUrl: "/ml",
+    directSiteLabel: "그라디엔트 고원 열기",
   },
   virtualization: {
     key: "virtualization",

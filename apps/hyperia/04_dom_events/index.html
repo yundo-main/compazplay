@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · 태엽 무대 — 모던 JS DOM &amp; 이벤트 위임 · 히페리아 대륙</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/hyperia-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/" title="compazplay 성해 지도로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/asciia">아스키아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/hyperia">← 히페리아 대륙</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">04 · 태엽 무대</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=hyperia&return=/hyperia">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/hyperia">대륙 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">WEB 04 · MODERN JS DOM &amp; EVENT DELEGATION</div>
+  <h1>04 · 태엽 무대 — 모던 JS DOM &amp; 이벤트 위임</h1>
+  <p>이벤트 버블링을 활용한 위임 패턴(<code>closest()</code>)으로 수백 개의 동적 요소를 단일 리스너로 처리하고, <code>textContent</code>와 <code>AbortController</code>로 안전하고 깔끔한 인터랙션을 구현합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 이벤트 위임 &amp; XSS 안전 노드 생성</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>부모 리스너 1개 + textContent로 안전한 DOM 추가</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>const listEl = document.getElementById("commentList");
+
+// 1) 이벤트 위임: 동적으로 추가되는 버튼에도 자동으로 동작
+listEl.addEventListener("click", (event) => {
+  const deleteBtn = event.target.closest("button[data-action='delete']");
+  if (!deleteBtn) return;
+  const item = deleteBtn.closest("li");
+  item?.remove();
+});
+
+// 2) 사용자 입력은 반드시 textContent로 삽입 (XSS 원천 차단)
+function appendComment(author, body) {
+  const li = document.createElement("li");
+  const strong = document.createElement("strong");
+  strong.textContent = author;
+
+  const p = document.createElement("p");
+  p.textContent = body;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.dataset.action = "delete";
+  btn.textContent = "삭제";
+
+  li.append(strong, p, btn);
+  listEl.appendChild(li);
+}</code></pre>
+    </div>
+    <div class="callout warn">
+      <strong>보안 주의:</strong> 사용자 입력이나 외부 API 문자열을 <code>innerHTML</code>에 그대로 조합하면 XSS(Cross-Site Scripting) 취약점이 발생합니다. 항상 <code>textContent</code>를 사용하세요.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 비동기 Fetch 경합 방지 (AbortController)</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>검색어 변경 시 이전 요청 자동 취소</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>let activeController = null;
+
+async function searchItems(query) {
+  activeController?.abort();
+  activeController = new AbortController();
+
+  const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`, {
+    signal: activeController.signal,
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}</code></pre>
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../03_responsive_tokens/index.html">
+      <small>← PREV WEB 03</small>
+      <strong>03 · 색 잉크 공방 (반응형 &amp; 디자인 토큰)</strong>
+    </a>
+    <a class="next" href="../05_accessibility_a11y/index.html">
+      <small>NEXT WEB 05 →</small>
+      <strong>05 · 접근성 등대 (웹 접근성 A11y)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

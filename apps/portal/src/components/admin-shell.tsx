@@ -32,6 +32,7 @@ interface AdminShellProps {
 }
 
 interface NavItem {
+  qaKey: string;
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -50,42 +51,42 @@ const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
     id: "ops",
     label: "관제 · 소통",
     items: [
-      { href: "/admin", label: "통합 관제 홈", icon: LayoutDashboard, exact: true },
-      { href: "/admin/community", label: "공지사항 · Q&A", icon: MessageSquare },
+      { qaKey: "dashboard", href: "/admin", label: "통합 관제 홈", icon: LayoutDashboard, exact: true },
+      { qaKey: "community", href: "/admin/community", label: "공지사항 · Q&A", icon: MessageSquare },
     ],
   },
   {
     id: "members",
     label: "원정대 · 회원",
     items: [
-      { href: "/admin/classes", label: "원정대 · 정찰대", icon: Flag },
-      { href: "/admin/users", label: "회원 · 권한", icon: Users },
-      { href: "/admin/trainees", label: "교육생 관제", icon: Activity },
+      { qaKey: "classes", href: "/admin/classes", label: "원정대 · 정찰대", icon: Flag },
+      { qaKey: "users", href: "/admin/users", label: "회원 · 권한", icon: Users },
+      { qaKey: "trainees", href: "/admin/trainees", label: "교육생 관제", icon: Activity },
     ],
   },
   {
     id: "cms",
     label: "행성 · 대륙 CMS",
     items: [
-      { href: "/admin/realms", label: "행성 · 대륙 통제", icon: SlidersHorizontal, adminOnly: true },
-      { href: "/admin/content", label: "콘텐츠 CMS", icon: BookOpenCheck, adminOnly: true },
-      { href: "/admin/ping9", label: "Ping9 과제 · 레슨", icon: Network },
-      { href: "/admin/sites", label: "사이트 · 접속 로그", icon: Globe, adminOnly: true },
+      { qaKey: "realms", href: "/admin/realms", label: "행성 · 대륙 통제", icon: SlidersHorizontal, adminOnly: true },
+      { qaKey: "content", href: "/admin/content", label: "콘텐츠 CMS", icon: BookOpenCheck, adminOnly: true },
+      { qaKey: "ping9", href: "/admin/ping9", label: "Ping9 과제 · 레슨", icon: Network },
+      { qaKey: "sites", href: "/admin/sites", label: "사이트 · 접속 로그", icon: Globe, adminOnly: true },
     ],
   },
   {
     id: "guild",
     label: "길드 · 인증 · 랭킹",
     items: [
-      { href: "/admin/roadmaps", label: "로드맵 · 길드 인증", icon: Award },
-      { href: "/admin/ranking", label: "개인 · 길드 랭킹", icon: Trophy },
+      { qaKey: "roadmaps", href: "/admin/roadmaps", label: "로드맵 · 길드 인증", icon: Award },
+      { qaKey: "ranking", href: "/admin/ranking", label: "개인 · 길드 랭킹", icon: Trophy },
     ],
   },
   {
     id: "system",
     label: "시스템 · 운영",
     items: [
-      { href: "/admin/audit", label: "감사 · 권한", icon: ShieldCheck, adminOnly: true },
+      { qaKey: "audit", href: "/admin/audit", label: "감사 · 권한", icon: ShieldCheck, adminOnly: true },
     ],
   },
 ];
@@ -129,6 +130,7 @@ export function AdminShell({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            data-qa="ui-admin-01-student-preview"
             onClick={handleEnterUserTestMode}
             className="inline-flex items-center gap-1 rounded-lg border border-amber-500/45 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-500 hover:bg-amber-500/20 cursor-pointer"
             title="일반 학생 시점으로 포털·실습 앱 테스트"
@@ -138,6 +140,7 @@ export function AdminShell({
           </button>
           <Link
             href="/"
+            data-qa="ui-admin-02-portal-keep"
             className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-xs font-semibold hover:border-[var(--primary)]"
           >
             <Compass className="w-3.5 h-3.5 text-[var(--primary)]" />
@@ -156,6 +159,7 @@ export function AdminShell({
 
       {/* Sidebar */}
       <aside
+        data-qa="zone-admin-01-sidebar"
         className={`${
           mobileOpen ? "block" : "hidden"
         } lg:block w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[var(--border)] bg-[var(--surface)] flex flex-col`}
@@ -174,6 +178,7 @@ export function AdminShell({
           </span>
           <Link
             href="/"
+            data-qa="ui-admin-02-portal-keep"
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--fg-muted)] hover:text-[var(--primary)]"
           >
             <Compass className="w-3.5 h-3.5" />
@@ -184,6 +189,7 @@ export function AdminShell({
         <div className="px-3 pt-2 hidden lg:block">
           <button
             type="button"
+            data-qa="ui-admin-01-student-preview"
             onClick={handleEnterUserTestMode}
             className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-500 transition hover:bg-amber-500/20 cursor-pointer"
             title="일반 학생 시점으로 포털·실습 앱 테스트"
@@ -206,6 +212,7 @@ export function AdminShell({
                   <Link
                     key={item.href}
                     href={item.href}
+                    data-qa={`ui-admin-nav-${item.qaKey}`}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                       active

@@ -158,15 +158,30 @@ test("resolveAllPlanetsWithManifest falls back cleanly when manifest is null", (
   assert.equal(resolved.secura.totalCount, 2);
   assert.equal(resolved.hexaris.openCount, 1);
   assert.equal(resolved.hexaris.totalCount, 4);
-  assert.equal(resolved.asciia.openCount, 0);
+  assert.equal(resolved.asciia.openCount, 1);
   assert.equal(resolved.boolia.openCount, 1);
   assert.equal(resolved.logica.openCount, 1);
-  assert.equal(resolved.langlia.openCount, 0);
+  assert.equal(resolved.langlia.openCount, 1);
 
   const totalOpen = PLANET_ORDER.reduce((sum, key) => sum + resolved[key].openCount, 0);
-  assert.equal(totalOpen, 6);
+  assert.equal(totalOpen, 8);
   assert.equal(resolved.secura.isAdminView, false);
   assert.equal(resolved.logica.isPlanetHidden, false);
+
+  // Verify all 6 Guildmasters define real transparent portrait paths
+  const expectedPortraits: Record<string, string> = {
+    secura: "/images/mentors/mentor-cipher.png",
+    hexaris: "/images/mentors/mentor-helm.png",
+    asciia: "/images/mentors/mentor-marka.png",
+    boolia: "/images/mentors/mentor-archim.png",
+    logica: "/images/mentors/mentor-kepler.png",
+    langlia: "/images/mentors/mentor-aria.png",
+  };
+  for (const key of GUILD_PLANET_ORDER) {
+    const planet = PLANETS_CONFIG[key];
+    const gm = planet.characters.find((c) => c.id === planet.guildMasterId);
+    assert.equal(gm?.image, expectedPortraits[key], `${key} guildmaster portrait mismatch`);
+  }
 });
 
 test("resolvePlanetRealmsWithManifest applies admin overrides (hidden, locked, beta, display_name, URL, notice, units)", () => {

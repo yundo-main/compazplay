@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · 앙상블 능선 — 교차검증 · 평가지표 · 튜닝 &amp; SHAP · 그라디엔트 고원</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/ml-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/" title="compazplay 성해 지도로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/langlia">랑글리아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/ml">← 그라디엔트 고원</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">04 · 앙상블 능선</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=ml&return=/ml">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/ml">고원 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">ML 04 · EVALUATION, TUNING &amp; EXPLAINABILITY (SHAP)</div>
+  <h1>04 · 앙상블 능선 — 교차검증 · 평가지표 · 튜닝 &amp; SHAP</h1>
+  <p>Accuracy 99.5%의 착시를 깨고 Precision·Recall·PR-AUC로 비즈니스 목표를 측정하며, 체계적 하이퍼파라미터 탐색과 SHAP 설명 가능성을 결합합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 분류 평가지표 선택 기준</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>지표</th><th>공식 / 의미</th><th>적합한 상황</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Precision (정밀도)</td><td><code>TP / (TP + FP)</code></td><td>오탐(정상 고객 차단) 비용이 큰 경우</td></tr>
+          <tr><td>Recall (재현율)</td><td><code>TP / (TP + FN)</code></td><td>미탐(암·사기 놓침) 비용이 치명적인 경우</td></tr>
+          <tr><td>F1 / F-beta</td><td>Precision과 Recall의 조화평균</td><td>두 지표의 균형 또는 가중 균형 필요 시</td></tr>
+          <tr><td>PR-AUC</td><td>Precision-Recall 곡선 아래 면적</td><td>양성 비율 1~5% 이하 극단적 불균형</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. RandomizedSearchCV &amp; Permutation Importance 예시</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>CV 기반 튜닝 + 검증 세트 피처 중요도 해석</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold
+from sklearn.inspection import permutation_importance
+
+param_dist = {
+    "learning_rate": [0.02, 0.05, 0.1],
+    "max_leaf_nodes": [15, 31, 63],
+    "min_samples_leaf": [10, 20, 50],
+    "l2_regularization": [0.0, 0.5, 2.0],
+}
+
+search = RandomizedSearchCV(
+    estimator=base_gbdt,
+    param_distributions=param_dist,
+    n_iter=20,
+    scoring="average_precision",
+    cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=42),
+    random_state=42,
+    n_jobs=-1,
+)
+search.fit(X_train, y_train)
+
+# 검증 데이터 기준 피처 기여도 측정 (SHAP과 병행 권장)
+imp = permutation_importance(search.best_estimator_, X_val, y_val, scoring="average_precision", n_repeats=10, random_state=42)</code></pre>
+    </div>
+    <div class="callout brass">
+      <strong>아리아 길드장의 조언:</strong>
+      SHAP(SHapley Additive exPlanations)은 "왜 이 고객의 이탈 확률이 82%인가?"를 개별 피처 기여도의 합으로 투명하게 설명해 주어 규제 산업과 현업 설득에 필수입니다.
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../03_supervised_learning/index.html">
+      <small>← PREV ML 03</small>
+      <strong>03 · 경사 관측소 (지도학습 &amp; 앙상블)</strong>
+    </a>
+    <a class="next" href="../05_neural_networks/index.html">
+      <small>NEXT ML 05 →</small>
+      <strong>05 · 프리즘 정상 (신경망 &amp; 임베딩)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

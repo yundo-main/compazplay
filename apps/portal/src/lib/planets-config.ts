@@ -932,6 +932,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         quote: "열쇠 없이 열리는 문은 문이 아니라 구멍입니다.",
         realmKey: "crypto",
         isGuildMaster: true,
+        image: "/images/mentors/mentor-cipher.png",
       },
       {
         id: "root",
@@ -1066,6 +1067,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         quote: "배 한 척이 파도에 흔들려도 함대의 진형은 스스로 복구되어야 합니다.",
         realmKey: "kubernetes",
         isGuildMaster: true,
+        image: "/images/mentors/mentor-helm.png",
       },
       {
         id: "vern",
@@ -1270,6 +1272,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         quote: "구조가 탄탄해야 꾸밈도 빛납니다. 먼저 뼈대를, 그다음 옷을.",
         realmKey: "hyperia",
         isGuildMaster: true,
+        image: "/images/mentors/mentor-marka.png",
       },
       {
         id: "kit",
@@ -1404,6 +1407,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         quote: "견고한 성채는 벽돌을 쌓기 전, 제도판 위의 청사진에서 이미 결정됩니다.",
         realmKey: "sweng",
         isGuildMaster: true,
+        image: "/images/mentors/mentor-archim.png",
       },
       {
         id: "sera",
@@ -1604,6 +1608,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         quote: "좋은 질문 없이 수집한 수백만 건의 로그는 통찰이 아니라 소음일 뿐입니다.",
         realmKey: "data",
         isGuildMaster: true,
+        image: "/images/mentors/mentor-kepler.png",
       },
       {
         id: "yuna",
@@ -1736,6 +1741,7 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         quote: "단순한 문답을 넘어, 상태와 분기와 기억을 엮는 순간 에이전트는 스스로 항로를 찾습니다.",
         realmKey: "agent",
         isGuildMaster: true,
+        image: "/images/mentors/mentor-aria.png",
       },
       {
         id: "descen",

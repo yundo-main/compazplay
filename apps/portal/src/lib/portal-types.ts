@@ -1,6 +1,6 @@
 import {
-  BUILTIN_SSO_SITES,
-  mergePortalSites,
+  BUILTIN_SSO_SITES as REGISTRY_BUILTIN_SSO_SITES,
+  mergePortalSites as mergeRegistryPortalSites,
   normalizePortalSiteUrl,
   type PortalSite,
   type SiteAuthMode,
@@ -8,9 +8,80 @@ import {
   type SiteVisibility,
 } from "@compazplay/registry";
 
+const EXTRA_PORTAL_SSO_SITES: PortalSite[] = [
+  {
+    id: "builtin-hyperia",
+    slug: "hyperia",
+    title: "프론트엔드 아카데미 · 히페리아 대륙",
+    description:
+      "시맨틱 HTML, 반응형 CSS(Flexbox·Grid), 모던 JavaScript와 DOM·비동기 통신까지 전략 대화형으로 익히는 웹 표준 아카데미입니다.",
+    url: "https://www.compazplay.com/hyperia",
+    category: "course",
+    badge: "Web",
+    visibility: "authenticated",
+    auth_mode: "supabase_sso",
+    sort_order: 45,
+    is_active: true,
+  },
+  {
+    id: "builtin-ml",
+    slug: "ml",
+    title: "머신러닝 아카데미 · 그라디엔트 고원",
+    description:
+      "회귀·분류 모델, 경사 하강법, 교차 검증, 피처 엔지니어링과 앙상블 튜닝까지 전략 대화형으로 익히는 머신러닝 아카데미입니다.",
+    url: "https://www.compazplay.com/ml",
+    category: "course",
+    badge: "ML",
+    visibility: "authenticated",
+    auth_mode: "supabase_sso",
+    sort_order: 50,
+    is_active: true,
+  },
+];
+
+function extractPortalEndpointKey(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    const cleanPath = parsed.pathname.replace(/\/+$/, "").toLowerCase();
+    return `${parsed.hostname.toLowerCase()}${cleanPath}`;
+  } catch {
+    return rawUrl.trim().toLowerCase().replace(/\/+$/, "");
+  }
+}
+
+export const BUILTIN_SSO_SITES: PortalSite[] = [
+  ...REGISTRY_BUILTIN_SSO_SITES,
+  ...EXTRA_PORTAL_SSO_SITES.filter(
+    (extra) =>
+      !REGISTRY_BUILTIN_SSO_SITES.some(
+        (base) =>
+          base.slug.toLowerCase() === extra.slug.toLowerCase() ||
+          extractPortalEndpointKey(base.url) === extractPortalEndpointKey(extra.url),
+      ),
+  ),
+];
+
+export function mergePortalSites(dbSites: PortalSite[]): PortalSite[] {
+  const baseMerged = mergeRegistryPortalSites(dbSites);
+  const seenSlugs = new Set(baseMerged.map((s) => s.slug.toLowerCase()));
+  const seenEndpoints = new Set(baseMerged.map((s) => extractPortalEndpointKey(s.url)));
+  const merged = [...baseMerged];
+
+  for (const extra of EXTRA_PORTAL_SSO_SITES) {
+    const slugKey = extra.slug.toLowerCase();
+    const endpointKey = extractPortalEndpointKey(extra.url);
+    if (seenSlugs.has(slugKey) || seenEndpoints.has(endpointKey)) {
+      continue;
+    }
+    seenSlugs.add(slugKey);
+    seenEndpoints.add(endpointKey);
+    merged.push(extra);
+  }
+
+  return merged.sort((a, b) => a.sort_order - b.sort_order);
+}
+
 export {
-  BUILTIN_SSO_SITES,
-  mergePortalSites,
   normalizePortalSiteUrl,
   type PortalSite,
   type SiteAuthMode,

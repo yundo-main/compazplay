@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · 격자 전당 — CSS 박스 모델 · Flexbox &amp; Grid · 히페리아 대륙</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/hyperia-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/" title="compazplay 성해 지도로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/asciia">아스키아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/hyperia">← 히페리아 대륙</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">02 · 격자 전당</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=hyperia&return=/hyperia">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/hyperia">대륙 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">WEB 02 · CSS BOX MODEL, FLEXBOX &amp; GRID</div>
+  <h1>02 · 격자 전당 — CSS 박스 모델 · Flexbox &amp; Grid</h1>
+  <p><code>box-sizing: border-box</code>를 기본 규격으로 삼고, 1차원 정렬(Flexbox)과 2차원 격자(CSS Grid)를 상황에 맞게 선택해 깨지지 않는 레이아웃을 구축합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. Flexbox vs CSS Grid 선택 기준</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>기준</th><th>Flexbox (1차원)</th><th>CSS Grid (2차원)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>배치 축</td><td>가로(row) 또는 세로(column) 한 방향</td><td>행(row)과 열(column) 동시 제어</td></tr>
+          <tr><td>대표 사례</td><td>네비게이션 바, 버튼 그룹, 카드 내부 수직 정렬</td><td>카드 목록 그리드, 대시보드 전체 페이지 틀</td></tr>
+          <tr><td>핵심 속성</td><td><code>justify-content</code>, <code>align-items</code>, <code>flex: 1</code></td><td><code>grid-template-columns</code>, <code>minmax()</code>, <code>gap</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 미디어 쿼리 없이 반응하는 카드 그리드 &amp; Flex 헤더</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>border-box + auto-fit Grid + Flexbox 헤더</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}</code></pre>
+    </div>
+    <div class="callout brass">
+      <strong>스타일리의 팁:</strong>
+      <code>minmax(min(260px, 100%), 1fr)</code>처럼 <code>min()</code>으로 감싸면 260px보다 좁은 초소형 화면에서도 가로 스크롤 오버플로우가 발생하지 않아요!
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../01_semantic_html/index.html">
+      <small>← PREV WEB 01</small>
+      <strong>01 · 뼈대 제도실 (시맨틱 HTML5)</strong>
+    </a>
+    <a class="next" href="../03_responsive_tokens/index.html">
+      <small>NEXT WEB 03 →</small>
+      <strong>03 · 색 잉크 공방 (반응형 &amp; 디자인 토큰)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

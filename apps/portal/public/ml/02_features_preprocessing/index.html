@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · 불균형 협곡 — 피처 전처리 &amp; 불균형 데이터 · 그라디엔트 고원</title>
+<link rel="icon" type="image/png" href="/ml/assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/ml/assets/ml-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/ml" title="compazplay 성해 지도로 돌아가기">
+        <img src="/ml/assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/langlia">랑글리아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/ml">← 그라디엔트 고원</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">02 · 불균형 협곡</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=ml&return=/ml">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/ml">고원 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">ML 02 · FEATURE ENGINEERING &amp; IMBALANCED DATA</div>
+  <h1>02 · 불균형 협곡 — 피처 전처리 &amp; 불균형 데이터</h1>
+  <p><code>ColumnTransformer</code>로 수치형·범주형 피처를 안전하게 정제하고, 0.5% 소수 클래스가 존재하는 불균형 환경에서 손실 가중치와 임계치 조정을 설계합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. ColumnTransformer 기반 전처리 파이프라인</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>수치형(결측·스케일링) + 범주형(결측·원핫 인코딩) 통합</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.pipeline import Pipeline
+
+num_cols = ["amount", "tx_count_7d", "account_age_days"]
+cat_cols = ["country", "device_type", "merchant_category"]
+
+num_pipe = Pipeline([
+    ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
+    ("scaler", StandardScaler()),
+])
+
+cat_pipe = Pipeline([
+    ("imputer", SimpleImputer(strategy="most_frequent")),
+    ("ohe", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+])
+
+preprocessor = ColumnTransformer([
+    ("num", num_pipe, num_cols),
+    ("cat", cat_pipe, cat_cols),
+])</code></pre>
+    </div>
+    <div class="callout brass">
+      <strong>라마의 보급 메모:</strong>
+      <code>handle_unknown="ignore"</code>를 설정해 두면 운영 중 처음 등장하는 신규 범주값이 들어와도 추론 서버가 예외로 죽지 않습니다.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 불균형 클래스 대응 전략 비교</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>전략</th><th>동작 방식</th><th>장점</th><th>주의점</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>class_weight="balanced"</code></td><td>소수 클래스 오분류 손실에 높은 가중치 부여</td><td>데이터 변형·누수 없이 즉시 적용 가능</td><td>확률 보정(Calibration)이 약간 왜곡될 수 있음</td></tr>
+          <tr><td>임계치(Threshold) 조정</td><td>기본 0.5 대신 검증 PR 곡선 기준 최적 임계치 선택</td><td>비즈니스 오탐/미탐 비용 직접 반영</td><td>검증 세트에서 결정 후 테스트에 고정 적용</td></tr>
+          <tr><td>폴드 내부 SMOTE</td><td>학습 폴드 내에서만 소수 클래스 합성 증강</td><td>선형 경계 보완</td><td>분할 전 적용 시 심각한 CV 누수 발생</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 실무 피처 정제 체크리스트</h2>
+    <ul class="checklist">
+      <li><strong>[결측 자체의 신호]</strong> 결측 여부가 중요한 도메인(예: 소득 미기재)에서는 <code>add_indicator=True</code>로 결측 플래그 피처를 함께 생성합니다.</li>
+      <li><strong>[이상치·왜도]</strong> 결제 금액처럼 오른쪽 꼬리가 긴 분포는 <code>np.log1p()</code> 또는 <code>RobustScaler</code>를 검토합니다.</li>
+      <li><strong>[도메인 파생 피처]</strong> 원시 로그보다 비율·증감률(예: 최근 7일 평균 대비 오늘 결제 배수)이 트리 모델 성능을 크게 끌어올립니다.</li>
+    </ul>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../01_ml_foundations/index.html">
+      <small>← PREV ML 01</small>
+      <strong>01 · 등고선 기지 (ML 기초 &amp; 누수 방지)</strong>
+    </a>
+    <a class="next" href="../03_supervised_learning/index.html">
+      <small>NEXT ML 03 →</small>
+      <strong>03 · 경사 관측소 (지도학습 &amp; 앙상블)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/ml/assets/compazplay-sso.js"></script>
+</body>
+</html>

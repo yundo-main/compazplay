@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · 색 잉크 공방 — 반응형 설계 &amp; 디자인 토큰 · 히페리아 대륙</title>
+<link rel="icon" type="image/png" href="/hyperia/assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/hyperia/assets/hyperia-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/hyperia" title="compazplay 성해 지도로 돌아가기">
+        <img src="/hyperia/assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/asciia">아스키아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/hyperia">← 히페리아 대륙</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">03 · 색 잉크 공방</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=hyperia&return=/hyperia">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/hyperia">대륙 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">WEB 03 · RESPONSIVE DESIGN &amp; DESIGN TOKENS</div>
+  <h1>03 · 색 잉크 공방 — 반응형 설계 &amp; 디자인 토큰</h1>
+  <p>CSS Custom Properties로 색상·간격·타이포그래피를 단일 진실 공급원으로 관리하고, 모바일 퍼스트 미디어 쿼리와 <code>clamp()</code>로 매끄러운 반응형 UI를 완성합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 시맨틱 디자인 토큰 &amp; 다크 모드 전환 패턴</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>:root 토큰 + prefers-color-scheme + 유동 타이포그래피</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>:root {
+  --surface-bg: #f7f1e5;
+  --surface-card: #fffdf8;
+  --text-primary: #231b13;
+  --accent-brass: #c99648;
+  --space-md: 16px;
+  --radius-card: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-bg: #161920;
+    --surface-card: #1f242e;
+    --text-primary: #f7f1e5;
+    --accent-brass: #f0c97a;
+  }
+}
+
+.hero-title {
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.5rem);
+  color: var(--text-primary);
+}</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 모바일 퍼스트 브레이크포인트 &amp; 유지보수 원칙</h2>
+    <ul class="checklist">
+      <li><strong>[Mobile-First]</strong> 기본 스타일을 작은 화면(1열)으로 작성하고 <code>@media (min-width: 768px)</code>, <code>1024px</code>로 점진 확장합니다.</li>
+      <li><strong>[시맨틱 토큰명]</strong> <code>--color-brown-100</code> 대신 역할 기반 이름(<code>--surface-bg</code>, <code>--text-muted</code>)을 쓰면 테마 변경이 1줄로 끝납니다.</li>
+      <li><strong>[명시도 최소화]</strong> <code>!important</code>와 깊은 중첩 선택자를 피하고 단일 클래스 선택자를 유지하세요.</li>
+    </ul>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../02_css_layout/index.html">
+      <small>← PREV WEB 02</small>
+      <strong>02 · 격자 전당 (CSS 레이아웃)</strong>
+    </a>
+    <a class="next" href="../04_dom_events/index.html">
+      <small>NEXT WEB 04 →</small>
+      <strong>04 · 태엽 무대 (DOM &amp; 이벤트 위임)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/hyperia/assets/compazplay-sso.js"></script>
+</body>
+</html>

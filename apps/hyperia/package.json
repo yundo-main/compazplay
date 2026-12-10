@@ -1,0 +1,10 @@
+{
+  "name": "@compazplay/hyperia",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node --check assets/hyperia-campaign-data.js && node --check assets/hyperia-slg-app.js && node --check assets/compazplay-sso.js && node --check assets/realm-gate.js",
+    "typecheck": "node --check assets/hyperia-campaign-data.js && node --check assets/hyperia-slg-app.js && node --check assets/compazplay-sso.js && node --check assets/realm-gate.js",
+    "test": "node --check assets/hyperia-campaign-data.js && node --check assets/hyperia-slg-app.js && node --check assets/compazplay-sso.js && node --check assets/realm-gate.js"
+  }
+}

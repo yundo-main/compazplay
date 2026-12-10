@@ -160,7 +160,14 @@ export default async function UnifiedAdminOverviewPage() {
     }
   }
 
-  const kpiCards = [
+  const kpiCards: Array<{
+    label: string;
+    value: string;
+    sub: string;
+    icon: React.ComponentType<{ className?: string }>;
+    accent: string;
+    qaId?: string;
+  }> = [
     {
       label: isAdmin ? "통합 회원" : "승인 대기",
       value: isAdmin ? `${userCount}명` : `${pendingStudents}건`,
@@ -202,6 +209,7 @@ export default async function UnifiedAdminOverviewPage() {
               : "019 CMS 마이그레이션 대기 중",
             icon: BookOpenCheck,
             accent: "text-[var(--primary)]",
+            qaId: "ui-admin-04-cms-kpi",
           },
         ]
       : []),
@@ -319,7 +327,10 @@ export default async function UnifiedAdminOverviewPage() {
     .filter((group) => group.items.length > 0);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+    <main
+      data-qa="scr-admin-01-dashboard"
+      className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6"
+    >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--primary)]">
@@ -363,6 +374,7 @@ export default async function UnifiedAdminOverviewPage() {
       {isAdmin && (
         <section
           aria-label="운영 경보 스트립"
+          data-qa="ui-admin-03-alert-strip"
           className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
@@ -431,6 +443,7 @@ export default async function UnifiedAdminOverviewPage() {
           return (
             <div
               key={kpi.label}
+              data-qa={kpi.qaId}
               className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 flex flex-col justify-between gap-2"
             >
               <div className="flex items-center justify-between gap-2">

@@ -33,6 +33,11 @@ import {
   type VoyageSceneId,
 } from "@/lib/voyage";
 import { WarpGateCanvas } from "./warp-gate-canvas";
+import {
+  playCompassClick,
+  playVoyageHorn,
+  playWarpWhoosh,
+} from "@/lib/audio/compaz-sfx";
 
 export interface RekcahVoyageModalProps {
   open: boolean;
@@ -909,7 +914,12 @@ export function RekcahVoyageModal({
   const isLastScene = safeIndex === scenes.length - 1;
 
   useEffect(() => {
-    if (open && currentScene.id === "arrival") {
+    if (!open) return;
+    if (currentScene.id === "departure") {
+      playVoyageHorn();
+    } else if (currentScene.id === "warp-gate") {
+      playWarpWhoosh();
+    } else if (currentScene.id === "arrival") {
       markFirstVoyageDone();
       setHasCompletedFirst(true);
     }
@@ -946,6 +956,7 @@ export function RekcahVoyageModal({
 
   return (
     <div
+      data-qa="ui-portal-05-voyage-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1114]/86 p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
@@ -1099,7 +1110,10 @@ export function RekcahVoyageModal({
           <VoyageSceneVisual
             sceneId={currentScene.id}
             selectedPlanet={selectedPlanet}
-            onSelectPlanet={setSelectedPlanetKey}
+            onSelectPlanet={(planetKey) => {
+              playCompassClick();
+              setSelectedPlanetKey(planetKey);
+            }}
             crew={crew}
             onCloseModal={onClose}
           />

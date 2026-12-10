@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · 등고선 기지 — ML 문제 정의 &amp; 누수 방지 파이프라인 · 그라디엔트 고원</title>
+<link rel="icon" type="image/png" href="/ml/assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/ml/assets/ml-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/ml" title="compazplay 성해 지도로 돌아가기">
+        <img src="/ml/assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/langlia">랑글리아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/ml">← 그라디엔트 고원</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">01 · 등고선 기지</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=ml&return=/ml">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/ml">고원 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">ML 01 · FOUNDATIONS &amp; LEAKAGE-FREE PIPELINE</div>
+  <h1>01 · 등고선 기지 — ML 문제 정의 &amp; 누수 방지 파이프라인</h1>
+  <p>지도·비지도·시계열 문제를 정확히 분류하고, <code>Train/Validation/Test</code> 분할과 <code>sklearn.pipeline.Pipeline</code>으로 데이터 누수(Data Leakage)를 원천 차단합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 머신러닝 문제 유형과 데이터 분할 원칙</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>유형</th><th>대표 과제</th><th>권장 분할 전략</th><th>핵심 주의점</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>분류 (Classification)</td><td>이탈 예측, 사기 탐지</td><td><code>StratifiedShuffleSplit</code> / <code>StratifiedKFold</code></td><td>클래스 비율 보존 필수</td></tr>
+          <tr><td>회귀 (Regression)</td><td>매출 예측, 수요 예측</td><td>랜덤 분할 또는 그룹별 <code>GroupKFold</code></td><td>동일 고객/매장 중복 누수 주의</td></tr>
+          <tr><td>시계열 (Time Series)</td><td>내일 트래픽·주가 예측</td><td><code>TimeSeriesSplit</code> (과거 → 미래)</td><td>미래 정보가 과거 학습에 섞이면 안 됨</td></tr>
+          <tr><td>비지도 (Unsupervised)</td><td>고객 군집화, 이상 탐지</td><td>도메인 검증 + 홀드아웃 안정성</td><td>정답 레이블 없이 군집 일관성 평가</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout brass">
+      <strong>디센 탐사대장의 노트:</strong>
+      <strong>테스트 세트(Test Set)</strong>는 최종 배포 직전 단 한 번만 열어보는 봉인 금고입니다. 스케일링·결측 대체·피처 선택의 <code>fit()</code>은 오직 학습(Train) 데이터에만 적용해야 합니다.
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 데이터 누수 없는 scikit-learn Pipeline 뼈대</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>분할 → Pipeline 내부 fit/transform → 최종 평가</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score
+
+# 1) 반드시 전처리보다 먼저 분할 (stratify로 클래스 비율 유지)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=42
+)
+
+# 2) 전처리와 모델을 단일 Pipeline으로 봉인
+pipe = Pipeline([
+    ("scaler", StandardScaler()),
+    ("clf", LogisticRegression(max_iter=1000, class_weight="balanced")),
+])
+
+# 3) fit은 오직 X_train에만 수행 → X_test에는 train 통계로 transform만 적용
+pipe.fit(X_train, y_train)
+proba = pipe.predict_proba(X_test)[:, 1]
+print(f"Test PR-AUC: {average_precision_score(y_test, proba):.4f}")</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 실무 체크리스트 (누수 방지 4대 원칙)</h2>
+    <div class="callout warn">
+      <strong>주의:</strong> 결제 완료 후에만 생성되는 컬럼(예: <code>refund_reason</code>, <code>churn_confirmed_date</code>)을 예측 피처로 넣으면 타깃 누수(Target Leakage)가 발생해 운영 환경에서 즉시 실패합니다.
+    </div>
+    <ul class="checklist">
+      <li><strong>[분할 선행]</strong> 결측치 대체, 스케일링, 타깃 인코딩, SMOTE 모두 반드시 <code>train_test_split</code> 및 CV 폴드 분할 이후에 수행합니다.</li>
+      <li><strong>[시간축 엄수]</strong> 시계열 데이터에서 무작위 셔플 분할 대신 <code>TimeSeriesSplit</code>을 사용해 미래 누수를 차단합니다.</li>
+      <li><strong>[시드 고정]</strong> <code>random_state=42</code> 등 난수 시드를 고정해 실험 재현성을 보장합니다.</li>
+      <li><strong>[단순 베이스라인 우선]</strong> 복잡한 모델 전에 <code>DummyClassifier</code>·선형 모델 기준선을 먼저 기록합니다.</li>
+    </ul>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="/ml">
+      <small>← STRATEGY MAP</small>
+      <strong>그라디엔트 고원 전략 지도 (/ml)</strong>
+    </a>
+    <a class="next" href="../02_features_preprocessing/index.html">
+      <small>NEXT ML 02 →</small>
+      <strong>02 · 불균형 협곡 (피처 전처리 &amp; 불균형)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/ml/assets/compazplay-sso.js"></script>
+</body>
+</html>

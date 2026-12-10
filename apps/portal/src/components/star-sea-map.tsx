@@ -32,6 +32,7 @@ import {
   StarSeaPlanetSurface,
   StarSeaWarpGate,
 } from "@/components/star-sea-planet-glyphs";
+import { playCompassClick } from "@/lib/audio/compaz-sfx";
 import type { RealmKey } from "@/lib/explorer-world";
 import {
   EARTH_DOMAINS,
@@ -303,6 +304,7 @@ export function StarSeaMap({
   const shipTargetPlanetState = activeGuildState ?? fallbackGuildState;
 
   function handleSelect(key: PlanetKey) {
+    playCompassClick();
     setInternalSelected(key);
     onSelectPlanet?.(key);
   }
@@ -427,6 +429,7 @@ export function StarSeaMap({
 
   return (
     <section
+      data-qa="scr-portal-01-starsea"
       aria-label="컴파즈 성해 지도 (CompaZ Star Sea Map)"
       className="relative flex flex-col rounded-2xl border-2 border-[#c9a252]/65 bg-[#0d1b24] shadow-[0_24px_56px_rgba(0,0,0,0.68)] ring-1 ring-[#f4ebd9]/15 select-none"
     >
@@ -463,6 +466,7 @@ export function StarSeaMap({
             <button
               ref={crewTriggerRef}
               type="button"
+              data-qa="ui-portal-04-rekcah-crew-trigger"
               aria-expanded={crewPopoverOpen}
               aria-haspopup="dialog"
               onClick={() => setCrewPopoverOpen((prev) => !prev)}
@@ -1601,6 +1605,8 @@ export function StarSeaMap({
                 key={key}
                 role="button"
                 tabIndex={0}
+                data-qa="ui-portal-01-planet-node"
+                data-qa-key={key}
                 aria-label={`${planet.name} (${planet.guildName} · 길드장 ${guildMasterName} · ${totalCount}개 대륙 중 ${openCount}개 운영 중)`}
                 aria-pressed={isSelected}
                 transform={`translate(${cx}, ${cy})`}

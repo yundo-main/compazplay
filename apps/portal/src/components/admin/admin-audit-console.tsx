@@ -220,7 +220,10 @@ export function AdminAuditConsole({
   const migrationPending = !supabaseConfigured || !auditMigrationReady || !rbacMigrationReady;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+    <main
+      data-qa="scr-admin-05-audit"
+      className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6"
+    >
       {/* Header */}
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
         <div>
@@ -376,7 +379,10 @@ export function AdminAuditConsole({
           </div>
 
           {/* Audit Log Table */}
-          <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] overflow-hidden">
+          <div
+            data-qa="ui-admin-09-audit-table"
+            className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] overflow-hidden"
+          >
             {filteredLogs.length === 0 ? (
               <div className="px-6 py-12 text-center space-y-1.5">
                 <ScrollText className="mx-auto h-6 w-6 text-[var(--fg-muted)]" />
@@ -574,6 +580,7 @@ export function AdminAuditConsole({
 
           {/* Assign / Update Role Form */}
           <form
+            data-qa="ui-admin-10-rbac-form"
             onSubmit={handleAssignRole}
             className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 space-y-4"
           >

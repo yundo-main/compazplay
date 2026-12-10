@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · 뼈대 제도실 — 시맨틱 HTML5 &amp; 문서 구조 · 히페리아 대륙</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/hyperia-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/" title="compazplay 성해 지도로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/asciia">아스키아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/hyperia">← 히페리아 대륙</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">01 · 뼈대 제도실</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=hyperia&return=/hyperia">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/hyperia">대륙 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">WEB 01 · SEMANTIC HTML5 &amp; DOCUMENT OUTLINE</div>
+  <h1>01 · 뼈대 제도실 — 시맨틱 HTML5 &amp; 문서 구조</h1>
+  <p><code>&lt;div&gt;</code> 남용을 멈추고 <code>&lt;header&gt; · &lt;nav&gt; · &lt;main&gt; · &lt;article&gt; · &lt;button&gt; · &lt;label&gt;</code>로 검색엔진과 보조기기가 모두 이해하는 탄탄한 문서 뼈대를 설계합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 핵심 시맨틱 랜드마크 &amp; 상호작용 태그</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>태그</th><th>의미 / 역할</th><th>흔한 오용 사례</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>&lt;main&gt;</code></td><td>페이지의 핵심 본문 (페이지당 1개)</td><td><code>&lt;div class="main"&gt;</code>로 대체</td></tr>
+          <tr><td><code>&lt;nav&gt;</code></td><td>주요 탐색 링크 묶음</td><td>모든 링크 목록에 무분별하게 사용</td></tr>
+          <tr><td><code>&lt;button&gt;</code></td><td>현재 페이지 내 상태 변경·동작 실행</td><td><code>&lt;div onclick&gt;</code> 또는 <code>&lt;a href="#"&gt;</code> 사용</td></tr>
+          <tr><td><code>&lt;a href&gt;</code></td><td>다른 URL·섹션으로 이동</td><td>페이지 이동에 <code>&lt;button&gt;</code> 사용</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 표준 시맨틱 문서 &amp; 접근 가능한 폼 마크업</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>랜드마크 + 제목 계층(h1→h2) + label 연결</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>&lt;header&gt;
+  &lt;nav aria-label="주 메뉴"&gt;
+    &lt;a href="/"&gt;홈&lt;/a&gt;
+    &lt;a href="/guides"&gt;도감&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+  &lt;article&gt;
+    &lt;h1&gt;히페리아 대륙 제도 안내&lt;/h1&gt;
+    &lt;form action="/subscribe" method="post"&gt;
+      &lt;label for="explorer-email"&gt;탐험가 이메일&lt;/label&gt;
+      &lt;input id="explorer-email" name="email" type="email" required autocomplete="email"&gt;
+      &lt;button type="submit"&gt;소식 받기&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/article&gt;
+&lt;/main&gt;</code></pre>
+    </div>
+    <div class="callout brass">
+      <strong>마르카 길드장의 노트:</strong>
+      <code>&lt;button&gt;</code>의 기본 <code>type</code>은 <code>submit</code>입니다. 폼 제출이 아닌 일반 동작 버튼에는 반드시 <code>type="button"</code>을 명시하세요.
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="/hyperia">
+      <small>← STRATEGY MAP</small>
+      <strong>히페리아 대륙 전략 지도 (/hyperia)</strong>
+    </a>
+    <a class="next" href="../02_css_layout/index.html">
+      <small>NEXT WEB 02 →</small>
+      <strong>02 · 격자 전당 (CSS 박스 모델 · Flexbox &amp; Grid)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

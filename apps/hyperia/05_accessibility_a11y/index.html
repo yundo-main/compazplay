@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · 접근성 등대 — 웹 접근성 (A11y · WCAG AA) · 히페리아 대륙</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/hyperia-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/" title="compazplay 성해 지도로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/asciia">아스키아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/hyperia">← 히페리아 대륙</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">05 · 접근성 등대</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=hyperia&return=/hyperia">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/hyperia">대륙 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">WEB 05 · WEB ACCESSIBILITY (A11Y &amp; WCAG AA)</div>
+  <h1>05 · 접근성 등대 — 웹 접근성 (A11y · WCAG AA)</h1>
+  <p>키보드 탐색(<code>:focus-visible</code>), 명도 대비 4.5:1, 대체 텍스트, 그리고 ARIA 최소 사용 원칙으로 모든 사용자가 장벽 없이 이용할 수 있는 웹을 설계합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 키보드 포커스 &amp; 접근 가능한 모달 패턴</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>:focus-visible 고대비 링 + role="dialog"</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>/* outline: none 금지 — 키보드 탐색 시 선명한 포커스 링 제공 */
+:is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #c99648;
+  outline-offset: 2px;
+}
+
+/* 모달 마크업 기본 규격 */
+&lt;div role="dialog" aria-modal="true" aria-labelledby="dialog-title"&gt;
+  &lt;h2 id="dialog-title"&gt;저장 확인&lt;/h2&gt;
+  &lt;button type="button" aria-label="창 닫기"&gt;✕&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 실무 WCAG AA 접근성 5대 검수표</h2>
+    <ul class="checklist">
+      <li><strong>[명도 대비]</strong> 일반 본문 텍스트는 최소 <strong>4.5:1</strong>, 큰 텍스트(18pt/14pt bold 이상)와 UI 경계선은 <strong>3:1</strong> 이상의 명도 대비를 확보합니다.</li>
+      <li><strong>[키보드 완주]</strong> 마우스 없이 <code>Tab</code> / <code>Shift+Tab</code> / <code>Enter</code> / <code>Space</code> / <code>Esc</code>만으로 모든 핵심 흐름을 완료할 수 있어야 합니다.</li>
+      <li><strong>[이미지 alt]</strong> 의미를 전달하는 이미지는 핵심 내용을 <code>alt</code>에 서술하고, 순수 장식 이미지는 <code>alt=""</code>로 비워 스크린리더 소음을 줄입니다.</li>
+      <li><strong>[ARIA 제1원칙]</strong> 네이티브 HTML 요소(<code>&lt;button&gt;</code>, <code>&lt;select&gt;</code>)로 해결할 수 있다면 ARIA 대신 네이티브 태그를 우선 사용합니다.</li>
+      <li><strong>[색상 단독 전달 금지]</strong> 오류 상태를 빨간색만으로 표시하지 말고 아이콘·텍스트 메시지를 함께 제공합니다.</li>
+    </ul>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../04_dom_events/index.html">
+      <small>← PREV WEB 04</small>
+      <strong>04 · 태엽 무대 (DOM &amp; 이벤트 위임)</strong>
+    </a>
+    <a class="next" href="../06_web_performance/index.html">
+      <small>NEXT WEB 06 →</small>
+      <strong>06 · 전령 회랑 (웹 성능 최적화)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

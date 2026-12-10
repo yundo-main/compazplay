@@ -35,13 +35,13 @@
 | **헥사리스 행성** (인프라) | **컨테이너 자유항** (`docker`) | `정식 운영` | `apps/docker` (`www.compazplay.com/docker` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/docker` (6개 거점 숨김·권역 잠금·공지 게이트) |
 | **헥사리스 행성** (인프라) | **헬름스피어 군도** (`kubernetes`) | `예정` | — | `/admin/realms/kubernetes` |
 | **헥사리스 행성** (인프라) | **스트라투스 고원** (`cloud`) | `예정` | — | `/admin/realms/cloud` |
-| **아스키아 행성** (프론트엔드) | **히페리아 대륙** (`hyperia`) | `예정` | — | `/admin/realms/hyperia` |
+| **아스키아 행성** (프론트엔드) | **히페리아 대륙** (`hyperia`) | `운영 중` | `apps/hyperia` (`www.compazplay.com/hyperia` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/hyperia` (6개 거점 숨김·권역 잠금·공지 게이트) |
 | **아스키아 행성** (프론트엔드) | **컴포넨타 군도** (`componenta`) | `예정` | — | `/admin/realms/componenta` |
 | **불리아 행성** (풀스택) | **청사진 군도** (`sweng`) | `운영 중` | `apps/sw` (`www.compazplay.com/sw`) | `/admin/realms/sweng` (6개 영지 숨김·권역 잠금·공지 게이트) |
 | **불리아 행성** (풀스택) | **톱니바퀴 조선소** (`cicd`) | `예정` | — | `/admin/realms/cicd` |
 | **불리아 행성** (풀스택) | **세르바 대륙** (`serva`) | `예정` | — | `/admin/realms/serva` |
 | **로지카 행성** (데이터) | **메트리카 평원** (`data`) | `운영 중` | `apps/data` (`www.compazplay.com/data`) | `/admin/realms/data` (6개 영지 숨김·권역 잠금·공지 게이트) |
-| **랑글리아 행성** (AI) | **그라디엔트 고원** (`ml`) | `예정` | — | `/admin/realms/ml` |
+| **랑글리아 행성** (AI) | **그라디엔트 고원** (`ml`) | `운영 중` | `apps/ml` (`www.compazplay.com/ml` · 6거점 SLG + 심화 도감 6종) | `/admin/realms/ml` (6개 거점 숨김·권역 잠금·공지 게이트) |
 | **랑글리아 행성** (AI) | **오라클 그래프 성채** (`agent`) | `예정` | — | `/admin/realms/agent` |
 
 ---
@@ -63,11 +63,15 @@
 - `018_auto_approve_on_signup_additive.sql`: 신규 가입자(이메일·OAuth) 무조건 자동 승인 트리거(`trg_portal_auto_approve_new_user`) 등록 및 기존 미승인·대기 계정 일괄 승인 처리
 - `019_content_cms_additive.sql`: 7개 행성 · 16개 대륙 통합 콘텐츠 CMS(`portal_content_items`, `portal_content_revisions`), 원자적 배포·공개 조회 RPC(`publish_portal_content_revision`, `get_published_realm_contents`), `/admin/content` 3-Pane 스튜디오 · `/api/cms/[realmKey]` · `compaz-cms-loader.js` Fallback-First 연동 (프로덕션 DB `sqyamqlvrhignebhtazb` 적용 완료)
 - `020_admin_audit_rbac_additive.sql`: 불변 관리자 운영 감사 로그(`portal_admin_audit_logs`) · 3단계 RBAC(`portal_admin_roles`, `get_my_admin_role`) · `/admin/audit` 콘솔 · CMS/권역 액션 자동 감사 로깅 · `/admin/sites` 이중 헤더 정리 (프로덕션 DB `sqyamqlvrhignebhtazb` 적용 완료)
+- `021_seed_ml_and_hyperia_additive.sql`: 그라디엔트 고원 ML(`ml-academy` → `https://www.compazplay.com/ml`) · 히페리아 대륙 Web(`hyperia-academy` → `https://www.compazplay.com/hyperia`) 정식 개방 시드(`portal_sites`, `portal_realm_configs`, `portal_realm_units` 각 6거점 SLG)
+- `022_scout_season_settlement_additive.sql`: 정찰대 리그 시즌 관리(`portal_scout_seasons`) · 수상 스냅샷(`portal_scout_season_awards`) 및 원자적 시즌 정산(Settlement) RPC 확장
 
 ---
 
 ## 4. 다음 개발 우선순위 (스토리보드 기준)
 
-1. **예정 대륙 순차 개방**: 랑글리아 행성 `그라디엔트 고원(ml)` · 아스키아 행성 `히페리아 대륙(hyperia)` · 시큐라 행성 `크립토스 요새섬(crypto)` 순차 개방
-2. **정적 아카데미 공용 SSO 단일 번들화 & `esm.sh` 제거**: `apps/{git,sw,data,python,docker}` 공용 SSO 스크립트를 단일 번들로 통합하고 외부 CDN(`esm.sh`) 런타임 의존 제거
-3. **정찰대 시즌 자동 마감·정산 & CI/E2E 스모크 구축**: 정찰대 시즌 종료 자동 정산 파이프라인 및 PR/배포 전 자동 CI·E2E 스모크 검증 체계 구축
+> **Sprint 3 완료 반영**: 랑글리아 `그라디엔트 고원(ml)` · 아스키아 `히페리아 대륙(hyperia)` 2대 대륙 개방, 정적 아카데미 공용 SSO 단일 번들화 및 `esm.sh` 외부 CDN 의존 제거, 6대 길드장 포트레이트 일러스트 적용, Web Audio SFX 사운드 엔진 탑재, `data-qa` 셀렉터 및 Playwright E2E 스모크 체계 구축, 정찰대 시즌 정산(Settlement) DB/RPC 기반 구축 완료.
+
+1. **잔여 예정 대륙 순차 개방**: 시큐라 행성 `크립토스 요새섬(crypto)` · 헥사리스 행성 `미러포지 계곡(virtualization)` · `헬름스피어 군도(kubernetes)` · `스트라투스 고원(cloud)` 및 아스키아/불리아/랑글리아 잔여 대륙 순차 개방
+2. **정찰대 시즌 자동 마감 스케줄러 & 수상 명예의 전당 UI**: `022_scout_season_settlement_additive.sql` 기반 관리자 시즌 정산 콘솔 및 `/muster` 시즌 수상 배지·명예의 전당 노출 고도화
+3. **CI/CD 게이트 자동화 & 프로덕션 관측성 강화**: GitHub Actions 기반 `pnpm harness` · Playwright E2E 자동 검증 파이프라인 연동 및 전 권역 CMS 배포 자동 검증 고도화

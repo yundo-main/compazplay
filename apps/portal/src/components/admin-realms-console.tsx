@@ -252,7 +252,10 @@ export function AdminRealmsConsole({
       : groupedPlanets.filter((g) => g.id === planetFilter);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div
+      data-qa="scr-admin-02-realms"
+      className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6"
+    >
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
         <div>
@@ -421,6 +424,8 @@ export function AdminRealmsConsole({
                         <label className="text-xs space-y-1">
                           <span className="text-[var(--fg-muted)] font-semibold block">공개 상태</span>
                           <select
+                            data-qa="ui-admin-05-realm-status"
+                            data-qa-key={meta.realmKey}
                             value={row.status}
                             onChange={(e) =>
                               updateLocal(meta, { status: e.target.value as RealmControlStatus })

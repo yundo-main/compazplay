@@ -56,6 +56,18 @@ const nextConfig: NextConfig = {
             "/docker/:stage(01_containers|02_dockerfile|03_layers|04_volumes|05_network|06_compose)",
           destination: "/docker/:stage/index.html",
         },
+        { source: "/ml", destination: "/ml/index.html" },
+        {
+          source:
+            "/ml/:stage(01_ml_foundations|02_features_preprocessing|03_supervised_learning|04_evaluation_tuning|05_neural_networks|06_mlops_deployment)",
+          destination: "/ml/:stage/index.html",
+        },
+        { source: "/hyperia", destination: "/hyperia/index.html" },
+        {
+          source:
+            "/hyperia/:stage(01_semantic_html|02_css_layout|03_responsive_tokens|04_dom_events|05_accessibility_a11y|06_web_performance)",
+          destination: "/hyperia/:stage/index.html",
+        },
       ],
     };
   },

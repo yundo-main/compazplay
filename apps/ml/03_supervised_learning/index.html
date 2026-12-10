@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · 경사 관측소 — 지도학습 · 경사하강 &amp; 트리 앙상블 · 그라디엔트 고원</title>
+<link rel="icon" type="image/png" href="../assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../assets/ml-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/" title="compazplay 성해 지도로 돌아가기">
+        <img src="../assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/langlia">랑글리아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/ml">← 그라디엔트 고원</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">03 · 경사 관측소</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=ml&return=/ml">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/ml">고원 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">ML 03 · SUPERVISED LEARNING &amp; TREE ENSEMBLES</div>
+  <h1>03 · 경사 관측소 — 지도학습 · 경사하강 &amp; 트리 앙상블</h1>
+  <p>손실 함수를 줄여 가는 경사하강법과 편향-분산 트레이드오프를 이해하고, 선형 베이스라인에서 RandomForest(배깅)·GBDT(부스팅)로 체계적으로 도약합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. 선형 모델 vs 배깅(RandomForest) vs 부스팅(GBDT)</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>모델군</th><th>핵심 원리</th><th>강점</th><th>주요 제어 파라미터</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>선형 / 로지스틱</td><td>가중합 + L1/L2 정규화</td><td>빠른 베이스라인, 높은 해석력</td><td><code>C</code>, <code>penalty</code></td></tr>
+          <tr><td>RandomForest (배깅)</td><td>독립 트리 다수 평균 → 분산 감소</td><td>튜닝 민감도 낮음, 안정적</td><td><code>n_estimators</code>, <code>max_depth</code>, <code>min_samples_leaf</code></td></tr>
+          <tr><td>LightGBM / XGBoost (부스팅)</td><td>이전 트리의 잔차(오차)를 순차 보정 → 편향 감소</td><td>정형 데이터 최고 수준 정확도</td><td><code>learning_rate</code>, <code>num_leaves</code>, <code>early_stopping</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 베이스라인 대비 GBDT 실험 비교 예시</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>HistGradientBoostingClassifier + 조기 종료</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+models = {
+    "rf": RandomForestClassifier(
+        n_estimators=300, max_depth=12, min_samples_leaf=5,
+        class_weight="balanced", random_state=42, n_jobs=-1
+    ),
+    "gbdt": HistGradientBoostingClassifier(
+        learning_rate=0.05, max_leaf_nodes=31, min_samples_leaf=20,
+        l2_regularization=1.0, early_stopping=True, random_state=42
+    ),
+}
+
+for name, model in models.items():
+    scores = cross_val_score(model, X_train, y_train, cv=cv, scoring="average_precision")
+    print(f"{name:6s} | CV PR-AUC: {scores.mean():.4f} ± {scores.std():.4f}")</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>3. 편향(Bias) vs 분산(Variance) 진단 가이드</h2>
+    <div class="callout brass">
+      <strong>디센의 진단법:</strong>
+      <strong>과소적합(고편향)</strong>은 훈련·검증 점수가 모두 낮습니다 → 더 표현력 있는 모델·파생 피처 추가.
+      <strong>과적합(고분산)</strong>은 훈련 점수만 높고 검증 점수가 낮습니다 → <code>max_depth</code> 제한, L2 정규화 강화, 데이터 증강.
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../02_features_preprocessing/index.html">
+      <small>← PREV ML 02</small>
+      <strong>02 · 불균형 협곡 (피처 전처리 &amp; 불균형)</strong>
+    </a>
+    <a class="next" href="../04_evaluation_tuning/index.html">
+      <small>NEXT ML 04 →</small>
+      <strong>04 · 앙상블 능선 (평가 · 교차검증 · 튜닝)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="../assets/compazplay-sso.js"></script>
+</body>
+</html>

@@ -70,6 +70,30 @@ const ACADEMIES = [
       "06_compose",
     ],
   },
+  {
+    slug: "ml",
+    sourceDir: path.join(ROOT, "apps/ml"),
+    subdirs: [
+      "01_ml_foundations",
+      "02_features_preprocessing",
+      "03_supervised_learning",
+      "04_evaluation_tuning",
+      "05_neural_networks",
+      "06_mlops_deployment",
+    ],
+  },
+  {
+    slug: "hyperia",
+    sourceDir: path.join(ROOT, "apps/hyperia"),
+    subdirs: [
+      "01_semantic_html",
+      "02_css_layout",
+      "03_responsive_tokens",
+      "04_dom_events",
+      "05_accessibility_a11y",
+      "06_web_performance",
+    ],
+  },
 ];
 
 const SKIP_NAMES = new Set([

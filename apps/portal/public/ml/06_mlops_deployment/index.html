@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · 보석 관측소 — MLOps · 모델 서빙 &amp; 드리프트 모니터링 · 그라디엔트 고원</title>
+<link rel="icon" type="image/png" href="/ml/assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/ml/assets/ml-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/ml" title="compazplay 성해 지도로 돌아가기">
+        <img src="/ml/assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/langlia">랑글리아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/ml">← 그라디엔트 고원</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">06 · 보석 관측소</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=ml&return=/ml">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/ml">고원 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">ML 06 · MLOPS, SERVING &amp; DRIFT MONITORING</div>
+  <h1>06 · 보석 관측소 — MLOps · 모델 서빙 &amp; 드리프트 모니터링</h1>
+  <p>전처리와 모델을 단일 아티팩트로 버전 고정하고, 카나리(Canary) 점진 배포와 입력 데이터 드리프트(Data Drift) 감시 체계를 완성합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. Training-Serving Skew 차단 &amp; 모델 서빙 스키마</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>FastAPI 추론 엔드포인트 + 아티팩트 버전 헤더</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>import joblib
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+MODEL_VERSION = "churn-gbdt-v1.4.2"
+pipeline = joblib.load("artifacts/churn-gbdt-v1.4.2.joblib")  # 전처리+모델 일체형
+
+app = FastAPI(title="Gradient Highlands Inference API")
+
+class PredictRequest(BaseModel):
+    amount: float = Field(ge=0)
+    tx_count_7d: int = Field(ge=0)
+    country: str
+
+@app.post("/predict")
+def predict(req: PredictRequest):
+    proba = float(pipeline.predict_proba([req.model_dump()])[0, 1])
+    return {"model_version": MODEL_VERSION, "risk_score": round(proba, 4)}</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 배포 후 운영 모니터링 4대 지표</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>감시 영역</th><th>핵심 지표</th><th>이상 징후 &amp; 대응</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>서비스 지연</td><td>p95 / p99 Latency, 에러율</td><td>임계치 초과 시 이전 안정 버전으로 즉시 롤백</td></tr>
+          <tr><td>입력 품질</td><td>결측률 급증, 스키마 위반, OOV 비율</td><td>업스트림 ETL 변경 감지 및 알림 발송</td></tr>
+          <tr><td>데이터 드리프트</td><td>PSI(Population Stability Index), KS 검정</td><td>PSI &gt; 0.2 지속 시 최신 데이터로 재학습 트리거</td></tr>
+          <tr><td>예측·비즈니스 성과</td><td>예측 점수 분포 이동, 지연 레이블 PR-AUC</td><td>섀도우/카나리 비교 평가 후 승격</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout warn">
+      <strong>주의:</strong> 모델 가중치만 저장하고 전처리 코드를 별도로 재구현하면 학습과 서빙 결과가 어긋나는 <strong>Training-Serving Skew</strong>가 발생합니다. 반드시 전처리 파이프라인·버전 해시·의존성 lockfile을 함께 배포하세요.
+    </div>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../05_neural_networks/index.html">
+      <small>← PREV ML 05</small>
+      <strong>05 · 프리즘 정상 (신경망 &amp; 임베딩)</strong>
+    </a>
+    <a class="next" href="/ml">
+      <small>COMPLETE · RETURN →</small>
+      <strong>그라디엔트 고원 전략 지도 (/ml)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/ml/assets/compazplay-sso.js"></script>
+</body>
+</html>

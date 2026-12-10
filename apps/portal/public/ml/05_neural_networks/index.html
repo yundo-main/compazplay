@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · 프리즘 정상 — 신경망 · 과적합 제어 &amp; 임베딩 · 그라디엔트 고원</title>
+<link rel="icon" type="image/png" href="/ml/assets/compaz-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/ml/assets/ml-guide.css">
+</head>
+<body>
+
+<div class="cp-dk-strip">
+  <div class="cp-dk-strip-inner">
+    <div class="cp-dk-breadcrumb">
+      <a class="cp-dk-portal-link" href="/ml" title="compazplay 성해 지도로 돌아가기">
+        <img src="/ml/assets/compaz-icon.png" alt="compazplay">
+        <span>compazplay</span>
+      </a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/planets/langlia">랑글리아 행성</a>
+      <span class="cp-dk-sep">/</span>
+      <a class="cp-dk-map-link" href="/ml">← 그라디엔트 고원</a>
+      <span class="cp-dk-sep">/</span>
+      <span class="cp-dk-current">05 · 프리즘 정상</span>
+    </div>
+    <div class="cp-dk-strip-actions">
+      <a class="cp-dk-pill-btn primary" href="/shelter?from=ml&return=/ml">✦ 쉘터 소환</a>
+      <a class="cp-dk-pill-btn" href="/ml">고원 지도 복귀</a>
+    </div>
+  </div>
+</div>
+
+<header class="guide-hero">
+  <div class="guide-eyebrow">ML 05 · NEURAL NETWORKS, REGULARIZATION &amp; EMBEDDINGS</div>
+  <h1>05 · 프리즘 정상 — 신경망 · 과적합 제어 &amp; 임베딩</h1>
+  <p>역전파와 AdamW·학습률 스케줄러·Early Stopping으로 신경망의 일반화 성능을 지키고, 텍스트·이미지를 벡터 임베딩 공간에 투영해 의미 검색을 구현합니다.</p>
+</header>
+
+<main class="guide-main">
+
+  <section class="guide-card">
+    <h2>1. PyTorch 학습 루프 &amp; 과적합 제어 패턴</h2>
+    <div class="codebox">
+      <div class="codebox-head"><span>AdamW + CosineAnnealingLR + Gradient Clipping + Early Stopping</span><button class="copybtn" type="button">복사</button></div>
+      <pre><code>import torch
+import torch.nn as nn
+
+optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=1e-2)
+scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=20)
+criterion = nn.BCEWithLogitsLoss()
+
+best_val_loss = float("inf")
+patience, wait = 4, 0
+
+for epoch in range(20):
+    model.train()
+    for xb, yb in train_loader:
+        optimizer.zero_grad()
+        loss = criterion(model(xb), yb)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        optimizer.step()
+    scheduler.step()
+
+    val_loss = evaluate(model, val_loader, criterion)
+    if val_loss < best_val_loss:
+        best_val_loss, wait = val_loss, 0
+        torch.save(model.state_dict(), "best_model.pt")
+    else:
+        wait += 1
+        if wait >= patience:
+            break  # 검증 손실 정체 시 조기 종료</code></pre>
+    </div>
+  </section>
+
+  <section class="guide-card">
+    <h2>2. 멀티모달 임베딩 &amp; 코사인 유사도 검색</h2>
+    <div class="callout brass">
+      <strong>제미우스 관측사의 노트:</strong>
+      임베딩(Embedding)은 텍스트·이미지·음성의 의미를 고정 차원 실수 벡터로 압축한 좌표입니다. L2 정규화된 벡터끼리의 내적(Dot Product)은 곧 코사인 유사도(Cosine Similarity)가 됩니다.
+    </div>
+    <ul class="checklist">
+      <li><strong>[정규화 삼총사]</strong> <code>Weight Decay</code>(가중치 감쇠), <code>Dropout</code>, <code>Early Stopping</code>을 함께 적용해 검증 손실 최저점을 확보합니다.</li>
+      <li><strong>[학습률 진단]</strong> 손실이 NaN으로 발산하면 학습률을 낮추고 Gradient Clipping을 적용하세요.</li>
+      <li><strong>[임베딩 평가]</strong> 검색 품질은 Recall@K, MRR, nDCG 같은 순위 지표로 정량 검증합니다.</li>
+    </ul>
+  </section>
+
+  <nav class="stage-pager" aria-label="단계 이동">
+    <a href="../04_evaluation_tuning/index.html">
+      <small>← PREV ML 04</small>
+      <strong>04 · 앙상블 능선 (평가 · 교차검증 · 튜닝)</strong>
+    </a>
+    <a class="next" href="../06_mlops_deployment/index.html">
+      <small>NEXT ML 06 →</small>
+      <strong>06 · 보석 관측소 (MLOps &amp; 배포 모니터링)</strong>
+    </a>
+  </nav>
+
+</main>
+
+<script>
+document.querySelectorAll('.copybtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.codebox')?.querySelector('pre')?.innerText || '';
+    navigator.clipboard?.writeText(code).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+<script type="module" src="/ml/assets/compazplay-sso.js"></script>
+</body>
+</html>

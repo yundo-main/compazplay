@@ -719,6 +719,7 @@ export function StarSeaWarpGate({
     <g
       role="button"
       tabIndex={0}
+      data-qa="ui-portal-03-warp-gate"
       aria-label={ariaLabel}
       transform={`translate(${x}, ${y})`}
       onClick={() => onActivate?.()}

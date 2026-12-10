@@ -800,7 +800,10 @@ export function AdminContentStudio({
   }
 
   return (
-    <div className="p-4 sm:p-6 max-w-[1600px] mx-auto space-y-4">
+    <div
+      data-qa="scr-admin-04-cms"
+      className="p-4 sm:p-6 max-w-[1600px] mx-auto space-y-4"
+    >
       {/* Top Header */}
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
         <div>
@@ -872,7 +875,10 @@ export function AdminContentStudio({
       {/* 3-Pane Studio Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         {/* LEFT PANE: 7 Planets & Realms Tree */}
-        <aside className="xl:col-span-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-3.5 space-y-3">
+        <aside
+          data-qa="zone-admin-02-planet-tree"
+          className="xl:col-span-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-3.5 space-y-3"
+        >
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-sm font-bold text-[var(--fg)]">
               7행성 · 권역 트리
@@ -956,7 +962,10 @@ export function AdminContentStudio({
         </aside>
 
         {/* CENTER PANE: Unit List + Structured Content Editor */}
-        <section className="xl:col-span-5 space-y-4">
+        <section
+          data-qa="zone-admin-03-editor"
+          className="xl:col-span-5 space-y-4"
+        >
           {/* Realm Unit List */}
           <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
@@ -1215,7 +1224,10 @@ export function AdminContentStudio({
         </section>
 
         {/* RIGHT PANE: Live Preview + Publish / Rollback Controls */}
-        <aside className="xl:col-span-4 space-y-4">
+        <aside
+          data-qa="zone-admin-04-preview"
+          className="xl:col-span-4 space-y-4"
+        >
           {/* Live Preview Card */}
           <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
@@ -1258,6 +1270,7 @@ export function AdminContentStudio({
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
+                data-qa="ui-admin-07-save-draft"
                 disabled={isPending || !parsedPayload.ok}
                 onClick={handleSaveDraft}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-xs font-bold text-[var(--fg)] hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50 cursor-pointer"
@@ -1272,6 +1285,7 @@ export function AdminContentStudio({
 
               <button
                 type="button"
+                data-qa="ui-admin-08-publish"
                 disabled={isPending || !parsedPayload.ok || !migrationReady}
                 onClick={handlePublish}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-2 text-xs font-bold text-white hover:bg-[var(--primary-hover)] disabled:opacity-50 cursor-pointer"

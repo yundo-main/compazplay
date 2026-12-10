@@ -42,6 +42,7 @@ import {
   type ObservatoryRoute,
 } from "@/components/planet-observatory-svg";
 import { useAtlasZoomPan } from "@/hooks/use-atlas-zoom-pan";
+import { playCompassClick } from "@/lib/audio/compaz-sfx";
 import {
   EXPLORER_REALMS,
   type RealmKey,
@@ -207,7 +208,7 @@ function CharacterAvatar({
         <img
           src={character.image}
           alt={character.name}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover object-top"
         />
       </div>
     );
@@ -390,13 +391,18 @@ export function PlanetAtlas2DStage({
     );
   }, [guildMaster, planet.key, selectedContinent]);
 
+  const portraitOwner = selectedMentor?.image
+    ? selectedMentor
+    : guildMaster?.image
+      ? guildMaster
+      : null;
   const hasMentorPortrait =
-    Boolean(selectedMentor?.image) && !portraitImgFailed;
+    Boolean(portraitOwner?.image) && !portraitImgFailed;
   const portraitSrc = hasMentorPortrait
-    ? selectedMentor!.image!
+    ? portraitOwner!.image!
     : (primaryMascot?.image ?? "/images/guide-orion.png");
   const portraitAlt = hasMentorPortrait
-    ? `${selectedMentor!.name} (${selectedMentor!.role})`
+    ? `${portraitOwner!.name} (${portraitOwner!.role})`
     : primaryMascot
       ? `${primaryMascot.name} (${primaryMascot.species}) · ${selectedMentor?.name ?? planet.name} 동행`
       : planet.name;
@@ -481,6 +487,7 @@ export function PlanetAtlas2DStage({
 
   function handleMarkerClick(realmKey: RealmKey) {
     if (wasDragged()) return;
+    playCompassClick();
     onSelectNode(realmKey);
     setBriefingVisible(true);
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -489,12 +496,16 @@ export function PlanetAtlas2DStage({
   }
 
   return (
-    <div className="portal-slg-stage relative text-[#f4ebdc]">
+    <div
+      data-qa="scr-planet-01-atlas2d"
+      className="portal-slg-stage relative text-[#f4ebdc]"
+    >
       {/* ================================================================
           ZONE 1: 1376×768 Full-Bleed 2D Painterly Antique Atlas Canvas
       ================================================================ */}
       <section
         ref={viewportRef}
+        data-qa="ui-planet-01-map-stage"
         {...zoomPanHandlers}
         className={`absolute inset-0 overflow-hidden touch-none select-none ${
           mapZoom > 1 ? (isPanning ? "cursor-grabbing" : "cursor-grab") : ""
@@ -799,6 +810,7 @@ export function PlanetAtlas2DStage({
             {/* Layer 5B: Stone Warp Gate Marker */}
             <button
               type="button"
+              data-qa="ui-planet-05-warp-gate"
               onClick={() => {
                 if (wasDragged()) return;
                 onOpenVoyage();
@@ -839,6 +851,8 @@ export function PlanetAtlas2DStage({
                 <button
                   key={c.realmKey}
                   type="button"
+                  data-qa="ui-planet-01-continent-pin"
+                  data-qa-key={c.realmKey}
                   onClick={() => handleMarkerClick(c.realmKey)}
                   onMouseEnter={() => onHoverNode(c.realmKey)}
                   onMouseLeave={() => onHoverNode(null)}
@@ -1802,6 +1816,7 @@ export function PlanetAtlas2DStage({
                         href={selectedContinent.href}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-qa="ui-planet-11-enter-continent"
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-1.5 text-xs font-bold text-[#fffaf0] shadow-md transition hover:brightness-110"
                       >
                         <span>{selectedCtaLabel}</span>
@@ -1810,6 +1825,7 @@ export function PlanetAtlas2DStage({
                     ) : (
                       <Link
                         href={selectedContinent.href}
+                        data-qa="ui-planet-11-enter-continent"
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-1.5 text-xs font-bold text-[#fffaf0] shadow-md transition hover:brightness-110"
                       >
                         <span>{selectedCtaLabel}</span>
@@ -1972,6 +1988,7 @@ export function PlanetAtlas2DStage({
                     href={selectedContinent.href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-qa="ui-planet-11-enter-continent"
                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-3 text-sm font-bold text-[#fffaf0]"
                   >
                     <span>{selectedCtaLabel}</span>
@@ -1980,6 +1997,7 @@ export function PlanetAtlas2DStage({
                 ) : (
                   <Link
                     href={selectedContinent.href}
+                    data-qa="ui-planet-11-enter-continent"
                     className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#7ee3ca] bg-gradient-to-b from-[#327e6f] to-[#22584d] px-4 py-3 text-sm font-bold text-[#fffaf0]"
                   >
                     <span>{selectedCtaLabel}</span>

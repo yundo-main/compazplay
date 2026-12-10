@@ -23,6 +23,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
+import { playCompassClick, playExamPass, playStageClear } from "@/lib/audio/compaz-sfx";
 import {
   computeRekcahCrew,
   extractMasteredGuildKeys,
@@ -59,6 +60,15 @@ interface GuildHallClientProps {
 }
 
 type GuildHallTab = "guilds" | "quests" | "exam";
+
+const GUILD_MASTER_PORTRAIT_BY_KEY: Record<GuildHallKey, string> = {
+  security: "/images/mentors/mentor-cipher.png",
+  infra: "/images/mentors/mentor-helm.png",
+  frontend: "/images/mentors/mentor-marka.png",
+  fullstack: "/images/mentors/mentor-archim.png",
+  data: "/images/mentors/mentor-kepler.png",
+  ai: "/images/mentors/mentor-aria.png",
+};
 
 const DIFFICULTY_LABELS: Record<GuildQuestDifficulty, { label: string; style: string }> = {
   basic: {
@@ -189,6 +199,7 @@ export function GuildHallClient({
     const res = await registerGuildMembership(guildKey);
     setState(res.state);
     setBusyKey(null);
+    playCompassClick();
     showToast(res.message);
   }
 
@@ -204,6 +215,7 @@ export function GuildHallClient({
     });
     setState(res.state);
     setBusyKey(null);
+    playCompassClick();
     showToast(res.message);
   }
 
@@ -223,6 +235,7 @@ export function GuildHallClient({
     });
     setState(res.state);
     setBusyKey(null);
+    playStageClear();
     showToast(res.message);
   }
 
@@ -244,6 +257,9 @@ export function GuildHallClient({
     setExamResult(res.grade);
     setState(res.state);
     setSubmittingExam(false);
+    if (res.grade.passed) {
+      playExamPass();
+    }
     showToast(res.message);
   }
 
@@ -583,19 +599,32 @@ export function GuildHallClient({
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span
-                              className="h-2.5 w-2.5 rounded-full"
-                              style={{ backgroundColor: guild.accentHex }}
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border bg-[#120e0a] shadow-inner"
+                            style={{ borderColor: `${guild.accentHex}88` }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={GUILD_MASTER_PORTRAIT_BY_KEY[guild.key]}
+                              alt={`${guild.name} 길드장 ${guild.guildMaster}`}
+                              className="h-full w-full object-cover object-top"
                             />
-                            <h2 className="font-display text-lg font-bold text-[#fff4dc]">
-                              {guild.name}
-                            </h2>
                           </div>
-                          <p className="font-mono text-[11px] text-[#a9967c]">
-                            {guild.englishName} · 길드장 {guild.guildMaster}
-                          </p>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: guild.accentHex }}
+                              />
+                              <h2 className="truncate font-display text-lg font-bold text-[#fff4dc]">
+                                {guild.name}
+                              </h2>
+                            </div>
+                            <p className="truncate font-mono text-[11px] text-[#a9967c]">
+                              {guild.englishName} · 길드장 {guild.guildMaster}
+                            </p>
+                          </div>
                         </div>
                         {renderGuildRankBadge(membership?.rank)}
                       </div>
