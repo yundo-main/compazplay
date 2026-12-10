@@ -722,7 +722,11 @@ export function StarSeaWarpGate({
       data-qa="ui-portal-03-warp-gate"
       aria-label={ariaLabel}
       transform={`translate(${x}, ${y})`}
-      onClick={() => onActivate?.()}
+      style={{ pointerEvents: "all" }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onActivate?.();
+      }}
       onKeyDown={handleKeyDown}
       onMouseEnter={() => onHoverChange?.(true)}
       onMouseLeave={() => onHoverChange?.(false)}
@@ -732,8 +736,8 @@ export function StarSeaWarpGate({
     >
       <title>{ariaLabel}</title>
 
-      {/* 투명 히트 영역 (터치/클릭 편의성 확보) */}
-      <circle r={24} fill="transparent" />
+      {/* 충분한 크기의 투명 클릭 히트 영역 (터치/마우스 클릭 편의성 확보) */}
+      <circle r={42} fill="transparent" pointerEvents="all" />
 
       {/* 호버 시 은은한 양피지-황동 아우라 (비네온) */}
       <circle

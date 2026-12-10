@@ -15,6 +15,7 @@ import {
   Bell,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
   Footprints,
   GitBranch,
   Globe2,
@@ -22,10 +23,13 @@ import {
   Map as MapIcon,
   Orbit,
   Radio,
+  RotateCcw,
   Sailboat,
   Shield,
   Sparkles,
   Users,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { RekcahCrewPopover } from "@/components/rekcah-crew-popover";
 import {
@@ -162,8 +166,8 @@ const EARTH_X = PLANETS_CONFIG.earth.starSea.cx;
 const EARTH_Y = PLANETS_CONFIG.earth.starSea.cy;
 const EARTH_R = 46;
 
-const WARP_GATE_X = 544;
-const WARP_GATE_Y = 244;
+const WARP_GATE_X = 568;
+const WARP_GATE_Y = 236;
 
 const SHELTER_X = 404;
 const SHELTER_Y = 198;
@@ -205,6 +209,12 @@ export interface StarSeaMapProps {
     isPanning: boolean;
     wasDragged: () => boolean;
     handlers: AtlasZoomPanHandlers;
+    applyZoom?: (
+      nextRawZoom: number,
+      focalClientX?: number,
+      focalClientY?: number,
+    ) => void;
+    resetView?: () => void;
   };
 }
 
@@ -252,14 +262,16 @@ export function StarSeaMap({
   guildRanksByPlanet,
   zoomPan,
 }: StarSeaMapProps) {
-  const internalZoomPan = useAtlasZoomPan();
+  const internalZoomPan = useAtlasZoomPan({ minZoom: 1, maxZoom: 2.5 });
   const activeZoomPan = zoomPan ?? internalZoomPan;
+  const showInternalZoomControls = !zoomPan;
   const [internalSelected, setInternalSelected] = useState<string>(
     selectedPlanetKey ?? "earth",
   );
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [warpGateHovered, setWarpGateHovered] = useState(false);
   const [crewPopoverOpen, setCrewPopoverOpen] = useState(false);
+  const [briefingExpanded, setBriefingExpanded] = useState(false);
   const crewTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const [crew, setCrew] = useState<RekcahCrewSummary>(() =>
@@ -452,125 +464,13 @@ export function StarSeaMap({
     <section
       data-qa="scr-portal-01-starsea"
       aria-label="컴파즈 성해 지도 (CompaZ Star Sea Map)"
-      className="relative flex w-full max-w-none flex-col rounded-2xl border-2 border-[#c9a252]/65 bg-[#0d1b24] shadow-[0_24px_56px_rgba(0,0,0,0.68)] ring-1 ring-[#f4ebd9]/15 select-none"
+      className="absolute inset-0 h-full w-full overflow-hidden bg-[#0d1b24] select-none"
     >
-      {/* Top Astronomical Atlas Header */}
-      <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 rounded-t-[14px] border-b border-[#c9a252]/40 bg-gradient-to-r from-[#122633]/96 via-[#0d1b24]/96 to-[#17120c]/96 px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#c9a252]/70 bg-[#1a140d] text-[#f4ebd9] shadow-[inset_0_0_8px_rgba(201,162,82,0.28)]">
-            <Orbit className="h-4 w-4 text-[#c9a252]" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="truncate font-display text-sm font-bold text-[#f4ebd9] sm:text-base">
-              컴파즈 성해 고지도 · CompaZ Star Sea Atlas
-            </h2>
-            <p className="truncate font-mono text-[10.5px] tracking-wide text-[#c9b798]">
-              EARTH · 6 GUILD PLANETS · PROTOCOLA STAR ROUTES · REKCAH
-            </p>
-          </div>
-        </div>
-
-        <div className="relative flex flex-wrap items-center gap-1.5 text-[11px]">
-          {/* Live Admin Manifest Counter Chip (Desktop) */}
-          <span
-            title="관리자 통제 기준 현재 개방된 대륙 수"
-            className="hidden items-center gap-1 rounded-full border border-[#48a894]/45 bg-[#102724]/90 px-2.5 py-1 font-mono text-[10.5px] font-semibold tabular-nums text-[#8de8d2] md:inline-flex"
-          >
-            <span>운영 중 대륙</span>
-            <strong className="text-[#e7fff8]">
-              {totalOpenContinents}/{totalVisibleContinents}
-            </strong>
-          </span>
-
-          {/* Rekcah Crew Popover Trigger */}
-          <div className="relative">
-            <button
-              ref={crewTriggerRef}
-              type="button"
-              data-qa="ui-portal-04-rekcah-crew-trigger"
-              aria-expanded={crewPopoverOpen}
-              aria-haspopup="dialog"
-              onClick={() => setCrewPopoverOpen((prev) => !prev)}
-              title="리카호 8파트너 승선 명부 열기"
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-semibold transition cursor-pointer ${
-                crewPopoverOpen
-                  ? "border-[#f0c97a] bg-[#2a2013] text-[#fff3d2]"
-                  : "border-[#c9a252]/65 bg-[#1b150e]/95 text-[#f0c97a] hover:border-[#f0c97a] hover:bg-[#2a2013]"
-              }`}
-            >
-              <Sailboat className="h-3 w-3 text-[#7ee3ca]" />
-              <span className="font-mono tabular-nums">
-                리카호 선원 ({crew.boardedCount}/{crew.totalCount})
-              </span>
-              {crew.boardedCrew.length > 0 && (
-                <span className="flex items-center -space-x-1.5 pl-0.5">
-                  {crew.boardedCrew.slice(0, 5).map((member) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={member.id}
-                      src={member.image}
-                      alt={member.name}
-                      title={`${member.name} 승선 완료`}
-                      className="h-4 w-4 rounded-full border border-[#f0c97a] bg-[#121c21] object-contain"
-                    />
-                  ))}
-                  {crew.boardedCrew.length > 5 && (
-                    <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-[#c9a252]/60 bg-[#261c11] px-1 font-mono text-[8.5px] font-bold text-[#f0c97a]">
-                      +{crew.boardedCrew.length - 5}
-                    </span>
-                  )}
-                </span>
-              )}
-              <ChevronDown
-                className={`h-3 w-3 transition-transform ${
-                  crewPopoverOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            <RekcahCrewPopover
-              open={crewPopoverOpen}
-              onClose={() => setCrewPopoverOpen(false)}
-              crew={crew}
-              triggerRef={crewTriggerRef}
-              onLaunchVoyage={() =>
-                handleVoyageClick(
-                  activeGuildState?.planet.key ??
-                    shipTargetPlanetState.planet.key,
-                )
-              }
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleSelect("earth")}
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-semibold transition cursor-pointer ${
-              isEarthSelected
-                ? "border-[#c9a252] bg-[#f4ebd9] text-[#231911] shadow-sm"
-                : "border-[#c9a252]/45 bg-[#122633]/90 text-[#ede2cc] hover:border-[#c9a252]"
-            }`}
-          >
-            <Globe2 className="h-3 w-3 text-[#2d6a5e]" />
-            <span>지구 (공통 기초)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleShelterClick}
-            className="inline-flex items-center gap-1 rounded-full border border-[#c9a252]/55 bg-[#1d160e]/92 px-2.5 py-1 font-semibold text-[#f4ebd9] transition hover:border-[#f0c97a] hover:bg-[#2a2014] cursor-pointer"
-          >
-            <Sparkles className="h-3 w-3 text-[#c9a252]" />
-            <span>성좌의 틈 · 쉘터</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 16:9 Illustrated 2D Astronomical Atlas Canvas */}
+      {/* 100% Full-Bleed Zoom/Pan 16:9 Astronomical Atlas Canvas Stage */}
       <div
         ref={activeZoomPan.viewportRef as RefObject<HTMLDivElement | null>}
         {...activeZoomPan.handlers}
-        className={`relative aspect-[16/9] w-full overflow-hidden bg-[#0d1b24] touch-none select-none ${
+        className={`absolute inset-0 overflow-hidden bg-[#0d1b24] touch-none select-none ${
           activeZoomPan.zoom > 1
             ? activeZoomPan.isPanning
               ? "cursor-grabbing"
@@ -579,7 +479,7 @@ export function StarSeaMap({
         }`}
       >
         <div
-          className={`absolute inset-0 ${
+          className={`absolute inset-0 flex items-center justify-center ${
             activeZoomPan.isPanning ? "" : "transition-transform duration-200 ease-out"
           }`}
           style={{
@@ -587,39 +487,48 @@ export function StarSeaMap({
             transformOrigin: "center center",
           }}
         >
-        {/* Illustrated Medieval Celestial Atlas Background */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/star-sea-atlas-bg.webp"
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          fetchPriority="high"
-          decoding="sync"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover select-none"
-        />
+          {/* Single Centered 1376/768 Aspect-Locked Stage (80%+ viewport utilization matching Earth/Planet 2D Atlas) */}
+          <div
+            className="relative shrink-0 overflow-hidden bg-[#0d1b24] shadow-[0_18px_60px_rgba(0,0,0,0.68)] ring-1 ring-[#c9a252]/38"
+            style={{
+              width: "min(98vw, calc((100dvh - 56px) * 1376 / 768))",
+              height: "min(calc(100dvh - 56px), calc(98vw * 768 / 1376))",
+              aspectRatio: "1376 / 768",
+            }}
+          >
+            {/* Illustrated Medieval Celestial Atlas Background */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/star-sea-atlas-bg.webp"
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              fetchPriority="high"
+              decoding="sync"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover select-none"
+            />
 
-        {/* Subtle Parchment-Ink Vignette & Antique Inner Brass Hairline */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 50%, rgba(13, 27, 36, 0.04) 48%, rgba(13, 20, 26, 0.38) 100%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-2 rounded-lg border border-[#c9a252]/38 shadow-[inset_0_0_24px_rgba(13,27,36,0.45)] sm:inset-3"
-        />
+            {/* Subtle Parchment-Ink Vignette & Antique Inner Brass Hairline */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 50%, rgba(13, 27, 36, 0.04) 48%, rgba(13, 20, 26, 0.38) 100%)",
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2 rounded-lg border border-[#c9a252]/38 shadow-[inset_0_0_24px_rgba(13,27,36,0.45)] sm:inset-3"
+            />
 
-        {/* Interactive Celestial & Cartographic SVG Layer */}
-        <svg
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-          className="relative z-10 block h-full w-full"
-          role="img"
-          aria-label="중앙 지구와 고대 석조 워프게이트, 성좌의 틈 달, 6대 길드 행성과 성간 항로 프로토콜라, 범선 리카호가 표시된 컴파즈 성해 2D 천문 고지도"
-        >
+            {/* Interactive Celestial & Cartographic SVG Layer */}
+            <svg
+              viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+              className="relative z-10 block h-full w-full"
+              role="img"
+              aria-label="중앙 지구와 고대 석조 워프게이트, 성좌의 틈 달, 6대 길드 행성과 성간 항로 프로토콜라, 범선 리카호가 표시된 컴파즈 성해 2D 천문 고지도"
+            >
           <defs>
             {/* Earth Painterly Ocean & Spherical Limb Shadow */}
             <radialGradient id="starsea-earth-ocean" cx="34%" cy="30%" r="74%">
@@ -1804,445 +1713,653 @@ export function StarSeaMap({
           })}
 
           {/* Topmost Interactive Layer: Ancient Stone Warp Gate (rendered AFTER Earth/Shelter/Rekcah/Planets so nothing intercepts clicks) */}
-          <g style={{ pointerEvents: "all" }}>
-            <circle
-              cx={WARP_GATE_X}
-              cy={WARP_GATE_Y}
-              r={42}
-              fill="transparent"
-              pointerEvents="all"
-              className="cursor-pointer"
-              onClick={() =>
-                handleVoyageClick(shipTargetPlanetState.planet.key)
-              }
-              onMouseEnter={() => setWarpGateHovered(true)}
-              onMouseLeave={() => setWarpGateHovered(false)}
-            />
-            <StarSeaWarpGate
-              x={WARP_GATE_X}
-              y={WARP_GATE_Y}
-              active={
-                warpGateHovered ||
-                hoveredKey === "rekcah" ||
-                !isEarthSelected
-              }
-              targetPlanetName={shipTargetPlanetState.planet.name}
-              onActivate={() =>
-                handleVoyageClick(shipTargetPlanetState.planet.key)
-              }
-              onHoverChange={setWarpGateHovered}
-            />
-          </g>
+          <StarSeaWarpGate
+            x={WARP_GATE_X}
+            y={WARP_GATE_Y}
+            active={
+              warpGateHovered ||
+              hoveredKey === "rekcah" ||
+              !isEarthSelected
+            }
+            targetPlanetName={shipTargetPlanetState.planet.name}
+            onActivate={() =>
+              handleVoyageClick(shipTargetPlanetState.planet.key)
+            }
+            onHoverChange={setWarpGateHovered}
+          />
         </svg>
-        </div>
 
-        {/* Four Ornate Antique Brass Corner Brackets (pinned to viewport frame) */}
-        {(
-          [
-            "top-1.5 left-1.5 sm:top-2.5 sm:left-2.5",
-            "top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 -scale-x-100",
-            "bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 -scale-y-100",
-            "bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 -scale-x-100 -scale-y-100",
-          ] as const
-        ).map((posClass, idx) => (
-          <svg
-            key={idx}
-            aria-hidden="true"
-            viewBox="0 0 36 36"
-            className={`pointer-events-none absolute z-20 h-6 w-6 sm:h-8 sm:w-8 ${posClass}`}
-          >
-            <path
-              d="M 2 30 L 2 4 C 2 2.9 2.9 2 4 2 L 30 2"
-              fill="none"
-              stroke="#c9a252"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 6 22 L 6 6 L 22 6"
-              fill="none"
-              stroke="#f4ebd9"
-              strokeOpacity="0.65"
-              strokeWidth="1"
-            />
-            <circle
-              cx="6.5"
-              cy="6.5"
-              r="2.2"
-              fill="#c9a252"
-              stroke="#122633"
-              strokeWidth="0.8"
-            />
-          </svg>
-        ))}
+            {/* Four Ornate Antique Brass Corner Brackets (pinned to 16:9 stage frame) */}
+            {(
+              [
+                "top-1.5 left-1.5 sm:top-2.5 sm:left-2.5",
+                "top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 -scale-x-100",
+                "bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 -scale-y-100",
+                "bottom-1.5 right-1.5 sm:bottom-2.5 sm:right-2.5 -scale-x-100 -scale-y-100",
+              ] as const
+            ).map((posClass, idx) => (
+              <svg
+                key={idx}
+                aria-hidden="true"
+                viewBox="0 0 36 36"
+                className={`pointer-events-none absolute z-20 h-6 w-6 sm:h-8 sm:w-8 ${posClass}`}
+              >
+                <path
+                  d="M 2 30 L 2 4 C 2 2.9 2.9 2 4 2 L 30 2"
+                  fill="none"
+                  stroke="#c9a252"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 6 22 L 6 6 L 22 6"
+                  fill="none"
+                  stroke="#f4ebd9"
+                  strokeOpacity="0.65"
+                  strokeWidth="1"
+                />
+                <circle
+                  cx="6.5"
+                  cy="6.5"
+                  r="2.2"
+                  fill="#c9a252"
+                  stroke="#122633"
+                  strokeWidth="0.8"
+                />
+              </svg>
+            ))}
+          </div>
+        </div>
+        <div
+          aria-hidden="true"
+          className="portal-slg-vignette pointer-events-none absolute inset-0"
+        />
       </div>
 
-      {/* Mobile Quick Planet Selector Chip Bar (< 768px) */}
-      <div
-        role="tablist"
-        aria-label="행성 빠른 선택"
-        className="flex items-center gap-1.5 overflow-x-auto border-t border-[#c9a252]/30 bg-[#0f1f29] px-3 py-2 md:hidden"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={isEarthSelected}
-          onClick={() => handleSelect("earth")}
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-            isEarthSelected
-              ? "border-[#f0c97a] bg-[#f4ebd9] text-[#231911]"
-              : "border-[#c9a252]/40 bg-[#122633] text-[#ede2cc]"
-          }`}
-        >
-          <Globe2 className="h-3 w-3 text-[#2d6a5e]" />
-          <span>지구</span>
-        </button>
-        {visibleGuildPlanets.map(({ planet, openCount, totalCount }) => {
-          const isSelected = activeKey === planet.key;
-          return (
+      {/* Floating Top-Center Compact Astronomical Controls (positioned below PortalDashboard mode toggle, clear of left/right panels) */}
+      <div className="pointer-events-none absolute top-[106px] left-1/2 z-20 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center justify-center px-2">
+        <div className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#c9a252]/45 bg-[#0d1b24]/88 px-2.5 py-1 text-[10.5px] shadow-[0_8px_22px_rgba(0,0,0,0.55)] backdrop-blur-md">
+          <span
+            title="관리자 통제 기준 현재 개방된 대륙 수"
+            className="hidden items-center gap-1 rounded-full border border-[#48a894]/45 bg-[#102724]/90 px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[#8de8d2] md:inline-flex"
+          >
+            <span>운영 중 대륙</span>
+            <strong className="text-[#e7fff8]">
+              {totalOpenContinents}/{totalVisibleContinents}
+            </strong>
+          </span>
+
+          {/* Rekcah Crew Popover Trigger */}
+          <div className="relative">
             <button
-              key={planet.key}
+              ref={crewTriggerRef}
               type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => handleSelect(planet.key)}
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-                isSelected
-                  ? "border-[#f0c97a] bg-[#f4ebd9] text-[#231911]"
-                  : "border-[#c9a252]/40 bg-[#122633] text-[#ede2cc]"
+              data-qa="ui-portal-04-rekcah-crew-trigger"
+              aria-expanded={crewPopoverOpen}
+              aria-haspopup="dialog"
+              onClick={() => setCrewPopoverOpen((prev) => !prev)}
+              title="리카호 8파트너 승선 명부 열기"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-semibold transition cursor-pointer ${
+                crewPopoverOpen
+                  ? "border-[#f0c97a] bg-[#2a2013] text-[#fff3d2]"
+                  : "border-[#c9a252]/60 bg-[#1b150e]/95 text-[#f0c97a] hover:border-[#f0c97a] hover:bg-[#2a2013]"
               }`}
             >
-              <span>{planet.shortName}</span>
-              <span
-                className={`font-mono text-[9.5px] tabular-nums ${
-                  isSelected ? "text-[#5a4220]" : "text-[#c9b798]"
-                }`}
-              >
-                {openCount}/{totalCount}
+              <Sailboat className="h-3 w-3 text-[#7ee3ca]" />
+              <span className="font-mono tabular-nums">
+                리카호 ({crew.boardedCount}/{crew.totalCount})
               </span>
+              {crew.boardedCrew.length > 0 && (
+                <span className="hidden items-center -space-x-1.5 pl-0.5 sm:flex">
+                  {crew.boardedCrew.slice(0, 4).map((member) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={member.id}
+                      src={member.image}
+                      alt={member.name}
+                      title={`${member.name} 승선 완료`}
+                      className="h-3.5 w-3.5 rounded-full border border-[#f0c97a] bg-[#121c21] object-contain"
+                    />
+                  ))}
+                  {crew.boardedCrew.length > 4 && (
+                    <span className="inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-[#c9a252]/60 bg-[#261c11] px-1 font-mono text-[8px] font-bold text-[#f0c97a]">
+                      +{crew.boardedCrew.length - 4}
+                    </span>
+                  )}
+                </span>
+              )}
+              <ChevronDown
+                className={`h-3 w-3 transition-transform ${
+                  crewPopoverOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
-          );
-        })}
+
+            <RekcahCrewPopover
+              open={crewPopoverOpen}
+              onClose={() => setCrewPopoverOpen(false)}
+              crew={crew}
+              triggerRef={crewTriggerRef}
+              onLaunchVoyage={() =>
+                handleVoyageClick(
+                  activeGuildState?.planet.key ??
+                    shipTargetPlanetState.planet.key,
+                )
+              }
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleSelect("earth")}
+            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold transition cursor-pointer ${
+              isEarthSelected
+                ? "border-[#c9a252] bg-[#f4ebd9] text-[#231911] shadow-sm"
+                : "border-[#c9a252]/45 bg-[#122633]/90 text-[#ede2cc] hover:border-[#c9a252]"
+            }`}
+          >
+            <Globe2 className="h-3 w-3 text-[#2d6a5e]" />
+            <span>지구</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShelterClick}
+            className="inline-flex items-center gap-1 rounded-full border border-[#c9a252]/55 bg-[#1d160e]/92 px-2 py-0.5 font-semibold text-[#f4ebd9] transition hover:border-[#f0c97a] hover:bg-[#2a2014] cursor-pointer"
+          >
+            <Sparkles className="h-3 w-3 text-[#c9a252]" />
+            <span>쉘터</span>
+          </button>
+        </div>
       </div>
 
-      {/* Bottom Interactive Briefing Bar */}
-      <div className="rounded-b-[14px] border-t border-[#c9a252]/40 bg-gradient-to-b from-[#122633]/96 to-[#0d1b24] px-4 py-3.5 sm:px-5">
-        {activeGuildState ? (
-          (() => {
-            const { planet, continents } = activeGuildState;
-            const guildPlanetKey = planet.key as GuildPlanetKey;
-            const guildMasterName = getGuildMasterName(planet);
-            const mascot = planet.mascots[0] ?? null;
-            const isMascotBoarded = mascot
-              ? boardedMascotIds.has(mascot.id)
-              : false;
-            const guildRank = guildRanksByPlanet?.[guildPlanetKey];
+      {/* Standalone Zoom Controls (shown when StarSeaMap manages its own useAtlasZoomPan without external PortalDashboard controls) */}
+      {showInternalZoomControls && (
+        <div
+          data-qa="ui-starsea-zoom-controls"
+          className="absolute right-3.5 bottom-[78px] z-30 flex flex-col items-center gap-1 rounded-xl border border-[#c9a252]/50 bg-[#140f0b]/92 p-1.5 shadow-[0_10px_24px_rgba(0,0,0,0.6)] backdrop-blur-md"
+          role="group"
+          aria-label="성해 지도 확대 축소"
+        >
+          <button
+            type="button"
+            onClick={() => internalZoomPan.applyZoom(internalZoomPan.zoom + 0.25)}
+            disabled={internalZoomPan.zoom >= 2.5}
+            title="지도 확대 (+)"
+            aria-label="지도 확대"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#c9a252]/30 bg-white/[0.05] text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#c9a252]/20 disabled:opacity-40 cursor-pointer"
+          >
+            <ZoomIn className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={internalZoomPan.resetView}
+            title="지도 배율 100% 초기화"
+            aria-label="초기화"
+            className="w-10 rounded-md py-0.5 text-center font-mono text-[10px] font-bold text-[#f0c97a] hover:bg-white/[0.08] cursor-pointer"
+          >
+            {Math.round(internalZoomPan.zoom * 100)}%
+          </button>
+          <button
+            type="button"
+            onClick={() => internalZoomPan.applyZoom(internalZoomPan.zoom - 0.25)}
+            disabled={internalZoomPan.zoom <= 1}
+            title="지도 축소 (-)"
+            aria-label="지도 축소"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#c9a252]/30 bg-white/[0.05] text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#c9a252]/20 disabled:opacity-40 cursor-pointer"
+          >
+            <ZoomOut className="h-4 w-4" />
+          </button>
+          {internalZoomPan.zoom > 1 && (
+            <button
+              type="button"
+              onClick={internalZoomPan.resetView}
+              title="원래 화면으로 복귀 (100%)"
+              aria-label="원래 화면으로 복귀"
+              className="inline-flex h-7 w-8 items-center justify-center rounded-lg border border-[#48a894]/40 bg-[#245b50]/35 text-[#7ee3ca] transition hover:border-[#7ee3ca] cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      )}
 
+      {/* Bottom-Left Collapsible Compact Briefing Overlay Card (prevents viewport overflow & right-panel/dock overlap) */}
+      <aside
+        data-qa="ui-starsea-briefing-card"
+        aria-label="선택 행성 브리핑"
+        className="pointer-events-auto absolute left-3 bottom-[78px] z-20 w-[calc(100vw-80px)] max-w-[420px] sm:left-3.5 sm:w-[430px] md:max-w-[460px] rounded-xl border border-[#c9a252]/55 bg-gradient-to-b from-[#122633]/94 to-[#0d1b24]/95 shadow-[0_14px_36px_rgba(0,0,0,0.68)] ring-1 ring-[#f4ebd9]/10 backdrop-blur-md overflow-hidden"
+      >
+        {/* Mobile Quick Planet Selector Chip Bar (< 768px) */}
+        <div
+          role="tablist"
+          aria-label="행성 빠른 선택"
+          className="flex items-center gap-1 overflow-x-auto border-b border-[#c9a252]/28 bg-[#0b1720]/90 px-2.5 py-1.5 md:hidden"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isEarthSelected}
+            onClick={() => handleSelect("earth")}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-bold transition cursor-pointer ${
+              isEarthSelected
+                ? "border-[#f0c97a] bg-[#f4ebd9] text-[#231911]"
+                : "border-[#c9a252]/40 bg-[#122633] text-[#ede2cc]"
+            }`}
+          >
+            <Globe2 className="h-2.5 w-2.5 text-[#2d6a5e]" />
+            <span>지구</span>
+          </button>
+          {visibleGuildPlanets.map(({ planet, openCount, totalCount }) => {
+            const isSelected = activeKey === planet.key;
             return (
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
-                      style={{
-                        borderColor: planet.palette.accent,
-                        color: planet.palette.accent,
-                        backgroundColor: planet.palette.badgeBg,
-                      }}
+              <button
+                key={planet.key}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => handleSelect(planet.key)}
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-bold transition cursor-pointer ${
+                  isSelected
+                    ? "border-[#f0c97a] bg-[#f4ebd9] text-[#231911]"
+                    : "border-[#c9a252]/40 bg-[#122633] text-[#ede2cc]"
+                }`}
+              >
+                <span>{planet.shortName}</span>
+                <span
+                  className={`font-mono text-[9px] tabular-nums ${
+                    isSelected ? "text-[#5a4220]" : "text-[#c9b798]"
+                  }`}
+                >
+                  {openCount}/{totalCount}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="max-h-[min(50dvh,360px)] overflow-y-auto px-3 py-2.5">
+          {activeGuildState ? (
+            (() => {
+              const { planet, continents } = activeGuildState;
+              const guildPlanetKey = planet.key as GuildPlanetKey;
+              const guildMasterName = getGuildMasterName(planet);
+              const mascot = planet.mascots[0] ?? null;
+              const isMascotBoarded = mascot
+                ? boardedMascotIds.has(mascot.id)
+                : false;
+              const guildRank = guildRanksByPlanet?.[guildPlanetKey];
+
+              return (
+                <div className="space-y-2">
+                  {/* Compact Header Row */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                          style={{
+                            borderColor: planet.palette.accent,
+                            color: planet.palette.accent,
+                            backgroundColor: planet.palette.badgeBg,
+                          }}
+                        >
+                          <Orbit className="h-2.5 w-2.5" />
+                          {planet.guildName}
+                        </span>
+                        <h3 className="truncate font-display text-sm font-bold text-[#f4ebd9]">
+                          {planet.name}
+                        </h3>
+                        <span className="font-mono text-[10px] text-[#c9b798]">
+                          ({planet.englishName})
+                        </span>
+                      </div>
+                      {!briefingExpanded && (
+                        <p className="mt-1 line-clamp-1 text-[11px] text-[#d6c8ae]">
+                          길드장 {guildMasterName} · {planet.overview}
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      data-qa="ui-starsea-briefing-toggle"
+                      aria-expanded={briefingExpanded}
+                      onClick={() => setBriefingExpanded((prev) => !prev)}
+                      title={briefingExpanded ? "브리핑 접기" : "행성 상세 펼치기"}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#c9a252]/45 bg-[#172530]/90 px-2 py-1 text-[10.5px] font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] cursor-pointer"
                     >
-                      <Orbit className="h-3 w-3" />
-                      {planet.guildName}
+                      <span>{briefingExpanded ? "접기" : "상세"}</span>
+                      {briefingExpanded ? (
+                        <ChevronDown className="h-3 w-3" />
+                      ) : (
+                        <ChevronUp className="h-3 w-3" />
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Expanded Details */}
+                  {briefingExpanded && (
+                    <div className="space-y-2 border-t border-[#c9a252]/25 pt-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#c9a252]/45 bg-[#1e1710] px-2 py-0.5 text-[10.5px] font-semibold text-[#f0c97a]">
+                          <Users className="h-3 w-3" />
+                          길드장 {guildMasterName}
+                        </span>
+                        {guildRank && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#7ee3ca]/50 bg-[#122e28] px-2 py-0.5 text-[10.5px] font-semibold text-[#9bf1db]">
+                            <Shield className="h-3 w-3" />내 등급{" "}
+                            {GUILD_RANK_LABELS[guildRank]}
+                          </span>
+                        )}
+                        {mascot && (
+                          <span
+                            title={
+                              isMascotBoarded
+                                ? `${mascot.name} 리카호 승선 완료`
+                                : `${mascot.name} — ${mascot.unlockCondition}`
+                            }
+                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${
+                              isMascotBoarded
+                                ? "border-[#48a894]/65 bg-[#12302a] text-[#9df2dd]"
+                                : "border-[#c9a252]/40 bg-[#171f26] text-[#d9c9ae]"
+                            }`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={mascot.image}
+                              alt={mascot.name}
+                              className={`h-3.5 w-3.5 rounded-full border object-contain ${
+                                isMascotBoarded
+                                  ? "border-[#f0c97a]"
+                                  : "border-[#8c7a5f] grayscale opacity-75"
+                              }`}
+                            />
+                            <span>
+                              {mascot.name} ·{" "}
+                              {isMascotBoarded ? "승선" : "마중 중"}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-[11.5px] leading-relaxed text-[#ede2cc]">
+                        {planet.overview}
+                      </p>
+
+                      {/* Belonging Continents List */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {continents.map((c) => {
+                          const chipClass = `inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10.5px] font-semibold transition ${getContinentChipStyle(c)}`;
+                          const statusLabel = CONTINENT_STATUS_LABELS[c.status];
+                          const isLockedBlocked =
+                            c.status === "locked" && !c.accessible;
+                          const canOpen = c.accessible && Boolean(c.href);
+
+                          const content = (
+                            <>
+                              <span
+                                aria-hidden="true"
+                                className="text-[10.5px] leading-none"
+                              >
+                                {c.landformIcon}
+                              </span>
+                              <span>{c.name}</span>
+                              {isLockedBlocked && (
+                                <Lock className="h-2.5 w-2.5 shrink-0 opacity-80" />
+                              )}
+                              <span className="text-[9.5px] opacity-85">
+                                · {statusLabel}
+                              </span>
+                              {typeof c.progressPercent === "number" && (
+                                <span className="rounded bg-[#0d1b24]/70 px-1 py-0.5 font-mono text-[9px] tabular-nums text-[#f0c97a]">
+                                  {c.progressPercent}%
+                                </span>
+                              )}
+                              {c.noticeBanner && (
+                                <span
+                                  title={c.noticeBanner}
+                                  className="inline-flex items-center gap-0.5 text-[9.5px] text-[#f0c97a]"
+                                >
+                                  <Bell className="h-2.5 w-2.5 shrink-0" />
+                                </span>
+                              )}
+                            </>
+                          );
+
+                          if (canOpen && c.href) {
+                            return c.external ? (
+                              <a
+                                key={c.realmKey}
+                                href={c.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={c.noticeBanner ?? c.subject}
+                                className={chipClass}
+                              >
+                                {content}
+                                <ArrowUpRight className="h-2.5 w-2.5 shrink-0" />
+                              </a>
+                            ) : (
+                              <Link
+                                key={c.realmKey}
+                                href={c.href}
+                                title={c.noticeBanner ?? c.subject}
+                                className={chipClass}
+                              >
+                                {content}
+                                <ArrowUpRight className="h-2.5 w-2.5 shrink-0" />
+                              </Link>
+                            );
+                          }
+
+                          return (
+                            <span
+                              key={c.realmKey}
+                              title={c.noticeBanner ?? c.subject}
+                              className={chipClass}
+                            >
+                              {content}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Compact Action Buttons Row */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <Link
+                      href={planet.routePath}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#48a894]/60 bg-[#14322d] px-3 py-1.5 text-[11.5px] font-bold text-[#a7f2df] transition hover:border-[#7ee3ca] hover:bg-[#1b433c] whitespace-nowrap"
+                    >
+                      <Globe2 className="h-3.5 w-3.5" />
+                      <span>행성 지도 열기</span>
+                      <ArrowUpRight className="h-3 w-3" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleVoyageClick(guildPlanetKey)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#c9a252] bg-gradient-to-b from-[#b8873c] to-[#875e24] px-3 py-1.5 text-[11.5px] font-bold text-[#f4ebd9] shadow-sm transition hover:brightness-110 cursor-pointer whitespace-nowrap"
+                    >
+                      <Sailboat className="h-3.5 w-3.5" />
+                      <span>리카호로 출항</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })()
+          ) : (
+            <div className="space-y-2">
+              {/* Compact Earth Header Row */}
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#48a894]/55 bg-[#132f2a] px-2 py-0.5 text-[10px] font-bold text-[#7ee3ca]">
+                      <Anchor className="h-2.5 w-2.5" />
+                      공통 기초 · 운영 중
                     </span>
-                    <h3 className="font-display text-base font-bold text-[#f4ebd9] sm:text-lg">
-                      {planet.name}{" "}
-                      <span className="font-mono text-xs font-normal text-[#c9b798]">
-                        ({planet.englishName} · 어원: {planet.etymology})
-                      </span>
+                    <h3 className="truncate font-display text-sm font-bold text-[#f4ebd9]">
+                      지구 · Earth
                     </h3>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#c9a252]/45 bg-[#1e1710] px-2.5 py-0.5 text-[11px] font-semibold text-[#f0c97a]">
-                      <Users className="h-3 w-3" />
-                      길드장 {guildMasterName}
-                    </span>
-                    {guildRank && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#7ee3ca]/50 bg-[#122e28] px-2.5 py-0.5 text-[11px] font-semibold text-[#9bf1db]">
-                        <Shield className="h-3 w-3" />내 등급{" "}
-                        {GUILD_RANK_LABELS[guildRank]}
-                      </span>
+                  </div>
+                  {!briefingExpanded && (
+                    <p className="mt-1 line-clamp-1 text-[11px] text-[#d6c8ae]">
+                      비나리아 대양 · 아스트롤라베 환성 — {PLANETS_CONFIG.earth.overview}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  data-qa="ui-starsea-briefing-toggle"
+                  aria-expanded={briefingExpanded}
+                  onClick={() => setBriefingExpanded((prev) => !prev)}
+                  title={briefingExpanded ? "브리핑 접기" : "지구 상세 펼치기"}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#c9a252]/45 bg-[#172530]/90 px-2 py-1 text-[10.5px] font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] cursor-pointer"
+                >
+                  <span>{briefingExpanded ? "접기" : "상세"}</span>
+                  {briefingExpanded ? (
+                    <ChevronDown className="h-3 w-3" />
+                  ) : (
+                    <ChevronUp className="h-3 w-3" />
+                  )}
+                </button>
+              </div>
+
+              {/* Expanded Earth Details */}
+              {briefingExpanded && (
+                <div className="space-y-2 border-t border-[#c9a252]/25 pt-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${
+                      isEarthPartnersBoarded
+                        ? "border-[#48a894]/65 bg-[#12302a] text-[#9df2dd]"
+                        : "border-[#c9a252]/45 bg-[#1d170f] text-[#e7cf9e]"
+                    }`}
+                  >
+                    {isEarthPartnersBoarded ? (
+                      <CheckCircle2 className="h-3 w-3 text-[#7ee3ca]" />
+                    ) : (
+                      <Footprints className="h-3 w-3 text-[#c9a252]" />
                     )}
-                    {mascot && (
-                      <span
-                        title={
-                          isMascotBoarded
-                            ? `${mascot.name} 리카호 승선 완료`
-                            : `${mascot.name} — ${mascot.unlockCondition}`
-                        }
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
-                          isMascotBoarded
-                            ? "border-[#48a894]/65 bg-[#12302a] text-[#9df2dd]"
-                            : "border-[#c9a252]/40 bg-[#171f26] text-[#d9c9ae]"
-                        }`}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <span className="flex items-center -space-x-1">
+                      {PLANETS_CONFIG.earth.mascots.map((m) => (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={mascot.image}
-                          alt={mascot.name}
-                          className={`h-4 w-4 rounded-full border object-contain ${
-                            isMascotBoarded
+                          key={m.id}
+                          src={m.image}
+                          alt={m.name}
+                          className={`h-3.5 w-3.5 rounded-full border bg-[#121c21] object-contain ${
+                            boardedMascotIds.has(m.id)
                               ? "border-[#f0c97a]"
                               : "border-[#8c7a5f] grayscale opacity-75"
                           }`}
                         />
-                        <span>
-                          {mascot.name} ·{" "}
-                          {isMascotBoarded ? "승선 완료" : "항구 마중 중"}
-                        </span>
-                      </span>
-                    )}
-                  </div>
+                      ))}
+                    </span>
+                    <span>
+                      {isEarthPartnersBoarded
+                        ? "지구 탐사 완주 · 핑구·풀리 승선 완료"
+                        : "지구 탐사 진행 중 · 핑구·풀리 승선 대기"}
+                    </span>
+                  </span>
 
-                  <p className="text-xs leading-relaxed text-[#ede2cc] sm:text-[13px]">
-                    {planet.overview}
+                  <p className="text-[11.5px] leading-relaxed text-[#ede2cc]">
+                    {PLANETS_CONFIG.earth.overview}
                   </p>
 
-                  {/* Belonging Continents List (SSOT + Admin Manifest Override) */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    {continents.map((c) => {
-                      const chipClass = `inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${getContinentChipStyle(c)}`;
-                      const statusLabel = CONTINENT_STATUS_LABELS[c.status];
-                      const isLockedBlocked =
-                        c.status === "locked" && !c.accessible;
-                      const canOpen = c.accessible && Boolean(c.href);
-
-                      const content = (
-                        <>
-                          <span
-                            aria-hidden="true"
-                            className="text-[11px] leading-none"
-                          >
-                            {c.landformIcon}
-                          </span>
-                          <span>{c.name}</span>
-                          {isLockedBlocked && (
-                            <Lock className="h-3 w-3 shrink-0 opacity-80" />
-                          )}
-                          <span className="text-[10px] opacity-85">
-                            · {statusLabel}
-                          </span>
-                          {typeof c.progressPercent === "number" && (
-                            <span className="rounded bg-[#0d1b24]/70 px-1 py-0.5 font-mono text-[9.5px] tabular-nums text-[#f0c97a]">
-                              {c.progressPercent}%
-                            </span>
-                          )}
-                          {c.noticeBanner && (
-                            <span
-                              title={c.noticeBanner}
-                              className="inline-flex items-center gap-0.5 text-[10px] text-[#f0c97a]"
-                            >
-                              <Bell className="h-2.5 w-2.5 shrink-0" />
-                            </span>
-                          )}
-                        </>
-                      );
-
-                      if (canOpen && c.href) {
-                        return c.external ? (
-                          <a
-                            key={c.realmKey}
-                            href={c.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title={c.noticeBanner ?? c.subject}
-                            className={chipClass}
-                          >
-                            {content}
-                            <ArrowUpRight className="h-3 w-3 shrink-0" />
-                          </a>
-                        ) : (
+                  {/* Earth 7 Domains & 2 Polar Continents Quick Briefing Chips */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {earthQuickDomains.map((domain) => {
+                      if (domain.id === "scholar-archipelago" && domain.subLinks) {
+                        return domain.subLinks.map((sub) => (
                           <Link
-                            key={c.realmKey}
-                            href={c.href}
-                            title={c.noticeBanner ?? c.subject}
-                            className={chipClass}
+                            key={sub.id}
+                            href={sub.href}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#c9a252]/40 bg-[#15242e] px-2 py-0.5 text-[10.5px] font-semibold text-[#ede2cc] transition hover:border-[#f0c97a] hover:text-[#fff6e3]"
                           >
-                            {content}
-                            <ArrowUpRight className="h-3 w-3 shrink-0" />
+                            <span aria-hidden="true">{domain.landformIcon}</span>
+                            <span>{sub.name}</span>
+                            <ArrowUpRight className="h-2.5 w-2.5 opacity-80" />
                           </Link>
-                        );
+                        ));
                       }
-
+                      if (!domain.href) return null;
                       return (
-                        <span
-                          key={c.realmKey}
-                          title={c.noticeBanner ?? c.subject}
-                          className={chipClass}
+                        <Link
+                          key={domain.id}
+                          href={domain.href}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#c9a252]/40 bg-[#15242e] px-2 py-0.5 text-[10.5px] font-semibold text-[#ede2cc] transition hover:border-[#f0c97a] hover:text-[#fff6e3]"
                         >
-                          {content}
-                        </span>
+                          <span aria-hidden="true">{domain.landformIcon}</span>
+                          <span>{domain.name}</span>
+                          <ArrowUpRight className="h-2.5 w-2.5 opacity-80" />
+                        </Link>
                       );
                     })}
+
+                    {earthGitContinent &&
+                      earthGitContinent.accessible &&
+                      earthGitContinent.href && (
+                        <Link
+                          href={earthGitContinent.href}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#c9a252]/50 bg-[#1a150e] px-2 py-0.5 text-[10.5px] font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
+                        >
+                          <GitBranch className="h-2.5 w-2.5" />
+                          <span>{earthGitContinent.name}</span>
+                          <ArrowUpRight className="h-2.5 w-2.5" />
+                        </Link>
+                      )}
+
+                    {earthNetworkContinent &&
+                      earthNetworkContinent.accessible &&
+                      earthNetworkContinent.href && (
+                        <a
+                          href={earthNetworkContinent.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#48a894]/55 bg-[#132b26] px-2 py-0.5 text-[10.5px] font-semibold text-[#a7f2df] transition hover:border-[#7ee3ca]"
+                        >
+                          <Radio className="h-2.5 w-2.5" />
+                          <span>{earthNetworkContinent.name}</span>
+                          <ArrowUpRight className="h-2.5 w-2.5" />
+                        </a>
+                      )}
                   </div>
                 </div>
+              )}
 
-                {/* Action Buttons — Unified /planets/[planetKey] Route */}
-                <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-stretch xl:flex-row">
-                  <Link
-                    href={planet.routePath}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#48a894]/60 bg-[#14322d] px-4 py-2 text-xs font-bold text-[#a7f2df] transition hover:border-[#7ee3ca] hover:bg-[#1b433c]"
-                  >
-                    <Globe2 className="h-4 w-4" />
-                    <span>행성 지도 열기</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
+              {/* Compact Earth Action Buttons Row */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <Link
+                  href="/planets/earth"
+                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#48a894]/65 bg-[#14322d] px-2.5 py-1.5 text-[11px] font-bold text-[#a7f2df] transition hover:border-[#7ee3ca] hover:bg-[#1b433c] whitespace-nowrap"
+                >
+                  <Globe2 className="h-3.5 w-3.5" />
+                  <span>지구 지도</span>
+                </Link>
+                {handleEarthMapAction && (
                   <button
                     type="button"
-                    onClick={() => handleVoyageClick(guildPlanetKey)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#c9a252] bg-gradient-to-b from-[#b8873c] to-[#875e24] px-4 py-2 text-xs font-bold text-[#f4ebd9] shadow-md transition hover:brightness-110 cursor-pointer"
+                    onClick={handleEarthMapAction}
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#c9a252]/55 bg-[#17232c] px-2.5 py-1.5 text-[11px] font-bold text-[#ede2cc] transition hover:border-[#f0c97a] cursor-pointer whitespace-nowrap"
                   >
-                    <Sailboat className="h-4 w-4" />
-                    <span>리카호로 출항</span>
+                    <MapIcon className="h-3.5 w-3.5 text-[#c9a252]" />
+                    <span>2D 대양</span>
                   </button>
-                </div>
-              </div>
-            );
-          })()
-        ) : (
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="min-w-0 flex-1 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#48a894]/55 bg-[#132f2a] px-2.5 py-0.5 text-[11px] font-bold text-[#7ee3ca]">
-                  <Anchor className="h-3 w-3" />
-                  공통 기초 행성 · 운영 중
-                </span>
-                <h3 className="font-display text-base font-bold text-[#f4ebd9] sm:text-lg">
-                  지구 · Earth (비나리아 대양 · 아스트롤라베 환성)
-                </h3>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                    isEarthPartnersBoarded
-                      ? "border-[#48a894]/65 bg-[#12302a] text-[#9df2dd]"
-                      : "border-[#c9a252]/45 bg-[#1d170f] text-[#e7cf9e]"
-                  }`}
-                >
-                  {isEarthPartnersBoarded ? (
-                    <CheckCircle2 className="h-3 w-3 text-[#7ee3ca]" />
-                  ) : (
-                    <Footprints className="h-3 w-3 text-[#c9a252]" />
-                  )}
-                  <span className="flex items-center -space-x-1">
-                    {PLANETS_CONFIG.earth.mascots.map((m) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        key={m.id}
-                        src={m.image}
-                        alt={m.name}
-                        className={`h-4 w-4 rounded-full border bg-[#121c21] object-contain ${
-                          boardedMascotIds.has(m.id)
-                            ? "border-[#f0c97a]"
-                            : "border-[#8c7a5f] grayscale opacity-75"
-                        }`}
-                      />
-                    ))}
-                  </span>
-                  <span>
-                    {isEarthPartnersBoarded
-                      ? "지구 탐사 완주 · 핑구·풀리 승선 완료"
-                      : "지구 탐사 진행 중 · 핑구·풀리 승선 대기"}
-                  </span>
-                </span>
-              </div>
-
-              <p className="text-xs leading-relaxed text-[#ede2cc] sm:text-[13px]">
-                {PLANETS_CONFIG.earth.overview}
-              </p>
-
-              {/* Earth 7 Domains & 2 Polar Continents Quick Briefing Chips */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                {earthQuickDomains.map((domain) => {
-                  if (domain.id === "scholar-archipelago" && domain.subLinks) {
-                    return domain.subLinks.map((sub) => (
-                      <Link
-                        key={sub.id}
-                        href={sub.href}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#c9a252]/40 bg-[#15242e] px-2.5 py-1 text-[11px] font-semibold text-[#ede2cc] transition hover:border-[#f0c97a] hover:text-[#fff6e3]"
-                      >
-                        <span aria-hidden="true">{domain.landformIcon}</span>
-                        <span>{sub.name}</span>
-                        <ArrowUpRight className="h-3 w-3 opacity-80" />
-                      </Link>
-                    ));
-                  }
-                  if (!domain.href) return null;
-                  return (
-                    <Link
-                      key={domain.id}
-                      href={domain.href}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#c9a252]/40 bg-[#15242e] px-2.5 py-1 text-[11px] font-semibold text-[#ede2cc] transition hover:border-[#f0c97a] hover:text-[#fff6e3]"
-                    >
-                      <span aria-hidden="true">{domain.landformIcon}</span>
-                      <span>{domain.name}</span>
-                      <ArrowUpRight className="h-3 w-3 opacity-80" />
-                    </Link>
-                  );
-                })}
-
-                {earthGitContinent && earthGitContinent.accessible && earthGitContinent.href && (
-                  <Link
-                    href={earthGitContinent.href}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#c9a252]/50 bg-[#1a150e] px-2.5 py-1 text-[11px] font-semibold text-[#f0c97a] transition hover:border-[#f0c97a]"
-                  >
-                    <GitBranch className="h-3 w-3" />
-                    <span>{earthGitContinent.name}</span>
-                    <ArrowUpRight className="h-3 w-3" />
-                  </Link>
                 )}
-
-                {earthNetworkContinent &&
-                  earthNetworkContinent.accessible &&
-                  earthNetworkContinent.href && (
-                    <a
-                      href={earthNetworkContinent.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#48a894]/55 bg-[#132b26] px-2.5 py-1 text-[11px] font-semibold text-[#a7f2df] transition hover:border-[#7ee3ca]"
-                    >
-                      <Radio className="h-3 w-3" />
-                      <span>{earthNetworkContinent.name}</span>
-                      <ArrowUpRight className="h-3 w-3" />
-                    </a>
-                  )}
+                <Link
+                  href="/expedition/nearfield"
+                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#c9a252] bg-gradient-to-b from-[#b8873c] to-[#875e24] px-2.5 py-1.5 text-[11px] font-bold text-[#f4ebd9] transition hover:brightness-110 whitespace-nowrap"
+                >
+                  <Footprints className="h-3.5 w-3.5" />
+                  <span>근교 답사</span>
+                </Link>
               </div>
             </div>
-
-            <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-stretch xl:flex-row">
-              <Link
-                href="/planets/earth"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#48a894]/65 bg-[#14322d] px-3.5 py-2 text-xs font-bold text-[#a7f2df] transition hover:border-[#7ee3ca] hover:bg-[#1b433c]"
-              >
-                <Globe2 className="h-3.5 w-3.5" />
-                <span>지구 행성 지도</span>
-                <ArrowUpRight className="h-3 w-3" />
-              </Link>
-              {handleEarthMapAction && (
-                <button
-                  type="button"
-                  onClick={handleEarthMapAction}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#c9a252]/55 bg-[#17232c] px-3.5 py-2 text-xs font-bold text-[#ede2cc] transition hover:border-[#f0c97a] cursor-pointer"
-                >
-                  <MapIcon className="h-3.5 w-3.5 text-[#c9a252]" />
-                  <span>2D 대양 지도</span>
-                </button>
-              )}
-              <Link
-                href="/expedition/nearfield"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#c9a252] bg-gradient-to-b from-[#b8873c] to-[#875e24] px-3.5 py-2 text-xs font-bold text-[#f4ebd9] transition hover:brightness-110"
-              >
-                <Footprints className="h-3.5 w-3.5" />
-                <span>지구 탐사 시작</span>
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </aside>
     </section>
   );
 }

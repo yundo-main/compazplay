@@ -524,9 +524,9 @@ export function PlanetAtlas2DStage({
             transformOrigin: "center center",
           }}
         >
-          {/* Centered 1376/768 Aspect-Locked Stage (scrollable min-w-[680px] on mobile so continent pins & labels never overlap) */}
+          {/* Centered 1376/768 Aspect-Locked Stage (min-h-[52dvh] scrollable canvas on mobile so 16:9 atlas never shrinks into a thin strip) */}
           <div
-            className="relative shrink-0 aspect-[1376/768] min-w-[680px] w-[680px] sm:min-w-0 sm:w-[min(98vw,calc((100dvh-56px)*1376/768))] shadow-[0_18px_60px_rgba(0,0,0,0.65)] ring-1 ring-[#d4a657]/30"
+            className="relative shrink-0 aspect-[1376/768] min-h-[52dvh] w-[max(760px,calc(52dvh*1376/768))] sm:min-h-0 sm:min-w-0 sm:w-[min(98vw,calc((100dvh-56px)*1376/768))] shadow-[0_18px_60px_rgba(0,0,0,0.65)] ring-1 ring-[#d4a657]/30"
           >
             {/* Layer 1A: Painterly SVG Fallback (only when WebP image fails to load) */}
             {imgError && (
@@ -796,9 +796,9 @@ export function PlanetAtlas2DStage({
               <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#7ee3ca] bg-[#122e29]/95 text-[#7ee3ca] shadow-lg transition group-hover:scale-105">
                 <Anchor className="h-4 w-4" />
               </span>
-              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#7ee3ca]/60 bg-[#0e1917]/95 px-2 py-0.5 text-[10px] font-bold text-[#dffef6] shadow-lg">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#7ee3ca]/60 bg-[#0e1917]/95 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-bold text-[#dffef6] shadow-lg">
                 <span>{planet.harbor.name}</span>
-                <span className="text-[9px] text-[#9ee8d5]">리카호 정박</span>
+                <span className="hidden sm:inline text-[9px] text-[#9ee8d5]">리카호 정박</span>
               </span>
             </button>
 
@@ -822,9 +822,9 @@ export function PlanetAtlas2DStage({
               <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#f0c97a] bg-[#21180f]/95 text-[#f0c97a] shadow-lg transition group-hover:scale-105">
                 <Orbit className="h-4 w-4" />
               </span>
-              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#f0c97a]/70 bg-[#140f0b]/95 px-2 py-0.5 text-[10px] font-bold text-[#fff3d2] shadow-lg">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#f0c97a]/70 bg-[#140f0b]/95 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-bold text-[#fff3d2] shadow-lg">
                 <span>석조 워프게이트</span>
-                <span className="text-[9px] text-[#f0c97a]">리카호 출항</span>
+                <span className="hidden sm:inline text-[9px] text-[#f0c97a]">리카호 출항</span>
               </span>
             </button>
 
@@ -895,7 +895,7 @@ export function PlanetAtlas2DStage({
                   </span>
 
                   <span
-                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.82)] ${
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 sm:px-2 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.82)] ${
                       isHiddenPreview
                         ? "border-dashed border-[#c9b48c]/65 bg-[#17120c]/92"
                         : isSelected
@@ -904,22 +904,22 @@ export function PlanetAtlas2DStage({
                     }`}
                   >
                     <span
-                      className="text-[10px] leading-none text-[#e6c47e]"
+                      className="text-[9.5px] sm:text-[10px] leading-none text-[#e6c47e]"
                       aria-hidden="true"
                       title={c.landformLabel}
                     >
                       {c.landformIcon}
                     </span>
-                    <span className="font-display text-[11px] font-bold tracking-tight text-[#fffdf6]">
+                    <span className="font-display text-[10px] sm:text-[11px] font-bold tracking-tight text-[#fffdf6]">
                       {c.name}
                     </span>
                     {(isSelected || mapZoom >= 1.25) && mentor && (
-                      <span className="text-[9.5px] text-[#cbb89b]">
+                      <span className="hidden sm:inline text-[9.5px] text-[#cbb89b]">
                         · {mentor.name}
                       </span>
                     )}
                     <span
-                      className={`rounded px-1 py-0 text-[8.5px] font-extrabold tabular-nums ${statusMeta.markerBadgeClass}`}
+                      className={`rounded px-1 py-0 text-[8px] sm:text-[8.5px] font-extrabold tabular-nums ${statusMeta.markerBadgeClass}`}
                     >
                       {statusMeta.shortLabel}
                     </span>
@@ -1067,26 +1067,26 @@ export function PlanetAtlas2DStage({
         </div>
 
         {/* Right Header Controls */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <Link
             href={shelterHref}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#231b12]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#2f2317]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/45 bg-[#231b12]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#2f2317] whitespace-nowrap"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span>✦ 쉘터 소환</span>
           </Link>
           <button
             type="button"
             onClick={() => setBriefingVisible((v) => !v)}
-            className="hidden lg:inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white"
+            className="hidden lg:inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white whitespace-nowrap"
           >
             <span>{briefingVisible ? "지도 크게 보기" : "브리핑 열기"}</span>
           </button>
           <Link
             href="/?view=atlas2d"
-            className="inline-flex items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#17120d]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6d6bc] transition hover:border-[#f0c97a] hover:text-[#fff6e5]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#17120d]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6d6bc] transition hover:border-[#f0c97a] hover:text-[#fff6e5] whitespace-nowrap"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
             <span>지구 귀환</span>
           </Link>
         </div>
@@ -2075,7 +2075,7 @@ export function PlanetAtlas2DStage({
           {/* Left Circular Emblem: Shelter */}
           <Link
             href={shelterHref}
-            title="별도 차원 컴파즈 쉘터 소환 (잠시 숨 고르기 · 3단계 힌트 · 나의 서재)"
+            title="이면 차원 쉘터 소환 (잠시 숨 고르기 · 3단계 힌트 · 나의 서재)"
             className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#f0c97a] bg-gradient-to-b from-[#c99244] via-[#7c501d] to-[#3c240c] font-display text-xs sm:text-[13px] font-bold text-[#fff9eb] shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 hover:brightness-110"
           >
             <Compass className="mb-0.5 h-4 w-4" />

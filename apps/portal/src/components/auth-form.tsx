@@ -36,6 +36,15 @@ export function AuthForm({
 }: AuthFormProps) {
   const router = useRouter();
   const isLogin = mode === "login";
+  const githubOAuthEnabled = process.env.NEXT_PUBLIC_ENABLE_GITHUB_OAUTH === "true";
+
+  const visibleOAuthProviders = useMemo(
+    () =>
+      oauthProviders.filter((provider) =>
+        provider === "github" ? githubOAuthEnabled : true
+      ),
+    [oauthProviders, githubOAuthEnabled]
+  );
 
   const [introOpen, setIntroOpen] = useState(false);
   const [introChecked, setIntroChecked] = useState(false);
@@ -143,6 +152,10 @@ export function AuthForm({
       setError("Supabase 환경변수(.env.local) 설정 후 소셜 로그인을 사용할 수 있습니다.");
       return;
     }
+    if (provider === "github" && !githubOAuthEnabled) {
+      setError("현재 GitHub 소셜 로그인은 준비 중입니다. Google 또는 이메일로 로그인해 주세요.");
+      return;
+    }
 
     setLoading(true);
     try {
@@ -156,8 +169,19 @@ export function AuthForm({
         },
       });
       if (oauthError) {
-        setError(oauthError.message);
+        const lowerMsg = oauthError.message.toLowerCase();
+        if (lowerMsg.includes("unsupported provider") || lowerMsg.includes("provider is not enabled")) {
+          setError("선택한 소셜 로그인 제공자가 현재 비활성 상태입니다. Google 또는 이메일로 로그인해 주세요.");
+        } else {
+          setError(oauthError.message);
+        }
       }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "소셜 로그인 요청 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+      );
     } finally {
       setLoading(false);
     }
@@ -204,7 +228,7 @@ export function AuthForm({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d4a657]/35 bg-[#1a130d]/85 hover:border-[#f0c97a]/75 text-xs font-medium text-[#e6dac3] hover:text-[#fffaf0] transition cursor-pointer"
         >
           <Play className="w-3 h-3 text-[#f0c97a]" />
-          <span>인트로</span>
+          <span>프롤로그 다시보기</span>
         </button>
       </header>
 
@@ -501,12 +525,12 @@ export function AuthForm({
               </div>
 
               {/* Social Quick Entry Buttons */}
-              {oauthProviders.length > 0 && (
+              {visibleOAuthProviders.length > 0 && (
                 <>
                   <div
-                    className={`grid grid-cols-1 ${oauthProviders.length > 1 ? "sm:grid-cols-2" : ""} gap-2.5`}
+                    className={`grid grid-cols-1 ${visibleOAuthProviders.length > 1 ? "sm:grid-cols-2" : ""} gap-2.5`}
                   >
-                    {oauthProviders.map((provider) => (
+                    {visibleOAuthProviders.map((provider) => (
                       <button
                         key={provider}
                         type="button"

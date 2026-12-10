@@ -93,6 +93,7 @@ test("parseOAuthProviders filters unsupported providers", () => {
   assert.deepEqual(parseOAuthProviders("google,github"), ["google", "github"]);
   assert.deepEqual(parseOAuthProviders("google, kakao, GITHUB "), ["google", "github"]);
   assert.deepEqual(parseOAuthProviders(undefined), ["google"]);
+  assert.deepEqual(parseOAuthProviders("   "), ["google"]);
 });
 
 test("getSharedCookieDomain returns undefined when blank and preserves custom domain", () => {

@@ -11,12 +11,17 @@ import {
   CheckCircle2,
   Compass,
   FastForward,
+  Footprints,
   Lock,
   RotateCcw,
   Ship,
   Sparkles,
   X,
 } from "lucide-react";
+import {
+  loadNearfieldState,
+  NEARFIELD_SPOTS,
+} from "@/lib/nearfield-expedition";
 import {
   computeRekcahCrew,
   fetchRekcahCrewState,
@@ -383,17 +388,27 @@ function VoyageSceneVisual({
   selectedPlanet,
   onSelectPlanet,
   crew,
+  earthCompleted,
+  nearfieldDoneCount,
+  onPreviewVoyage,
   onCloseModal,
 }: {
   sceneId: VoyageSceneId;
   selectedPlanet: VoyagePlanetTarget;
   onSelectPlanet: (key: VoyagePlanetKey) => void;
   crew: RekcahCrewSummary;
+  earthCompleted: boolean;
+  nearfieldDoneCount: number;
+  onPreviewVoyage: () => void;
   onCloseModal: () => void;
 }) {
-  // Scene 1: Expedition Complete — Dawn Pier + Antique Brass Compass Seal
+  // Scene 1: Expedition Complete — Dawn Pier + Antique Brass Compass Seal (or Ready Check when Earth is incomplete)
   if (sceneId === "expedition-complete") {
-    const hasEarthCompletion = crew.boardedCrew.length > 0;
+    const totalSpots = NEARFIELD_SPOTS.length;
+    const progressPct = Math.min(
+      100,
+      Math.round((nearfieldDoneCount / Math.max(1, totalSpots)) * 100),
+    );
     return (
       <VoyageStageFrame
         backgroundSrc={VOYAGE_BACKGROUNDS.dawnPier}
@@ -402,93 +417,142 @@ function VoyageSceneVisual({
         {/* Top Stamp */}
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f0c97a]/60 bg-[#17100a]/85 px-2.5 py-1 font-mono text-[10.5px] font-bold tracking-wider text-[#f0c97a]">
-            <Award className="h-3.5 w-3.5 text-[#f0c97a]" />
+            {earthCompleted ? (
+              <Award className="h-3.5 w-3.5 text-[#f0c97a]" />
+            ) : (
+              <Footprints className="h-3.5 w-3.5 text-[#7ee3ca]" />
+            )}
             <span>
-              {hasEarthCompletion
+              {earthCompleted
                 ? "초보 탐험가 증명서 · 여행자 승급"
-                : "출항 시뮬레이션 미리보기 · 지구 탐사 진행 중"}
+                : `출항 준비 안내 · 지구 탐사 ${nearfieldDoneCount}/${totalSpots} 완료`}
             </span>
           </span>
           <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#57a998]/55 bg-[#122629]/85 px-2.5 py-1 font-mono text-[10px] font-bold text-[#7ee3ca]">
             <Compass className="h-3 w-3" />
             <span>
-              {hasEarthCompletion ? "WARP GATE CLEARANCE" : "VOYAGE PREVIEW MODE"}
+              {earthCompleted ? "WARP GATE CLEARANCE" : "READY CHECK · PREVIEW"}
             </span>
           </span>
         </div>
 
-        {/* Center Antique Brass Compass Seal Overlay */}
-        <div className="relative my-auto flex items-center justify-center">
-          <div
-            aria-hidden="true"
-            className="voyage-brass-pulse pointer-events-none absolute h-36 w-36 sm:h-40 sm:w-40 rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(240,201,122,0.34) 0%, rgba(209,159,84,0.08) 56%, transparent 74%)",
-            }}
-          />
-          <svg
-            viewBox="0 0 180 180"
-            className="relative z-10 h-32 w-32 sm:h-40 sm:w-40 drop-shadow-[0_10px_24px_rgba(12,8,5,0.85)]"
-            role="img"
-            aria-label="초보 탐험가 증명서 앤틱 황동 나침반 인장"
-          >
-            <circle
-              cx="90"
-              cy="90"
-              r="76"
-              fill="#15100c"
-              fillOpacity="0.82"
-              stroke="#d4a657"
-              strokeWidth="2.5"
+        {/* Center Content: Brass Seal (Completed) vs Expedition Readiness Card (Incomplete) */}
+        {earthCompleted ? (
+          <div className="relative my-auto flex items-center justify-center">
+            <div
+              aria-hidden="true"
+              className="voyage-brass-pulse pointer-events-none absolute h-36 w-36 sm:h-40 sm:w-40 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(240,201,122,0.34) 0%, rgba(209,159,84,0.08) 56%, transparent 74%)",
+              }}
             />
-            <circle
-              cx="90"
-              cy="90"
-              r="65"
-              fill="none"
-              stroke="#f0c97a"
-              strokeWidth="1"
-              strokeDasharray="4 4"
-              opacity="0.78"
-            />
-            <circle
-              cx="90"
-              cy="90"
-              r="49"
-              fill="none"
-              stroke="#57a998"
-              strokeWidth="1.2"
-              opacity="0.7"
-            />
-            {/* Compass Rose */}
-            <polygon points="90,26 98,81 90,90 82,81" fill="#f0c97a" />
-            <polygon points="90,154 98,99 90,90 82,99" fill="#9a6b2f" />
-            <polygon points="26,90 81,82 90,90 81,98" fill="#d19f54" />
-            <polygon points="154,90 99,82 90,90 99,98" fill="#d19f54" />
-            <circle
-              cx="90"
-              cy="90"
-              r="8.5"
-              fill="#15100c"
-              stroke="#f0c97a"
-              strokeWidth="2.4"
-            />
-            <circle cx="90" cy="90" r="3" fill="#f0c97a" />
-          </svg>
-        </div>
+            <svg
+              viewBox="0 0 180 180"
+              className="relative z-10 h-32 w-32 sm:h-40 sm:w-40 drop-shadow-[0_10px_24px_rgba(12,8,5,0.85)]"
+              role="img"
+              aria-label="초보 탐험가 증명서 앤틱 황동 나침반 인장"
+            >
+              <circle
+                cx="90"
+                cy="90"
+                r="76"
+                fill="#15100c"
+                fillOpacity="0.82"
+                stroke="#d4a657"
+                strokeWidth="2.5"
+              />
+              <circle
+                cx="90"
+                cy="90"
+                r="65"
+                fill="none"
+                stroke="#f0c97a"
+                strokeWidth="1"
+                strokeDasharray="4 4"
+                opacity="0.78"
+              />
+              <circle
+                cx="90"
+                cy="90"
+                r="49"
+                fill="none"
+                stroke="#57a998"
+                strokeWidth="1.2"
+                opacity="0.7"
+              />
+              {/* Compass Rose */}
+              <polygon points="90,26 98,81 90,90 82,81" fill="#f0c97a" />
+              <polygon points="90,154 98,99 90,90 82,99" fill="#9a6b2f" />
+              <polygon points="26,90 81,82 90,90 81,98" fill="#d19f54" />
+              <polygon points="154,90 99,82 90,90 99,98" fill="#d19f54" />
+              <circle
+                cx="90"
+                cy="90"
+                r="8.5"
+                fill="#15100c"
+                stroke="#f0c97a"
+                strokeWidth="2.4"
+              />
+              <circle cx="90" cy="90" r="3" fill="#f0c97a" />
+            </svg>
+          </div>
+        ) : (
+          <div className="relative z-10 my-auto mx-auto w-full max-w-md rounded-xl border border-[#d4a657]/55 bg-[#15100c]/90 p-3.5 sm:p-4 shadow-[0_12px_28px_rgba(0,0,0,0.65)] backdrop-blur-sm">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-display font-bold text-[#f0c97a]">
+                지구 탐사 진행률
+              </span>
+              <span className="font-mono font-bold tabular-nums text-[#7ee3ca]">
+                {nearfieldDoneCount} / {totalSpots} 거점 ({progressPct}%)
+              </span>
+            </div>
+            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#d4a657] to-[#7ee3ca] transition-all"
+                style={{ width: `${Math.max(progressPct, 4)}%` }}
+              />
+            </div>
+            <p className="mt-2 text-[11.5px] leading-relaxed text-[#e6dac3]">
+              아직 지구 탐사 {totalSpots}거점을 모두 마치지 않아 정식 여행자 승급 전 단계입니다.
+              지구 탐사를 이어가거나 자유 탐험 미리보기로 항해를 먼저 살펴볼 수 있습니다.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Link
+                href="/expedition/nearfield"
+                onClick={onCloseModal}
+                data-qa="ui-voyage-nearfield-cta"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#2d6a5e] to-[#1f4d44] px-3 py-1.5 text-[11.5px] font-bold text-[#fffaf0] shadow transition hover:brightness-110 whitespace-nowrap"
+              >
+                <Footprints className="h-3.5 w-3.5 text-[#7ee3ca]" />
+                <span>지구 탐사 이어하기</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={onPreviewVoyage}
+                data-qa="ui-voyage-preview-cta"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a]/70 bg-[#282019]/95 px-3 py-1.5 text-[11.5px] font-bold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#3a2a17] cursor-pointer whitespace-nowrap"
+              >
+                <Ship className="h-3.5 w-3.5" />
+                <span>자유 탐험 미리보기 출항</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Bottom Caption */}
         <div className="text-center">
-          <div className="font-display text-base sm:text-lg font-bold text-[#f4ebdc] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            {hasEarthCompletion
+          <div className="font-display text-sm sm:text-base font-bold text-[#f4ebdc] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            {earthCompleted
               ? "지구 탐사 완주 · 고대 워프게이트 출항 허가"
-              : "출항 시뮬레이션 미리보기 · 지구 탐사 완주 시 여행자 승급"}
+              : "지구 탐사 진행 중 · 자유 탐험 미리보기 출항 가능"}
           </div>
           <div className="font-mono text-[10px] tracking-[0.18em] text-[#f0c97a]/90">
-            {hasEarthCompletion
+            {earthCompleted
               ? "EARTH EXPEDITION COMPLETE · TRAVELER RANK SEALED"
-              : "VOYAGE PREVIEW · EARTH EXPEDITION IN PROGRESS"}
+              : "EARTH EXPEDITION IN PROGRESS · FREE EXPLORATION PREVIEW"}
           </div>
         </div>
       </VoyageStageFrame>
@@ -882,6 +946,7 @@ export function RekcahVoyageModal({
   const [crew, setCrew] = useState<RekcahCrewSummary>(() =>
     computeRekcahCrew({ earthCompleted: false, masteredGuildKeys: [] }),
   );
+  const [nearfieldDoneCount, setNearfieldDoneCount] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -890,6 +955,7 @@ export function RekcahVoyageModal({
     setHasCompletedFirst(done);
     setReplayFullIntro(forceFullIntro || !done);
     setSceneIndex(0);
+    setNearfieldDoneCount(loadNearfieldState().completedSpots.length);
     setCrew(loadLocalRekcahCrewState());
     void fetchRekcahCrewState().then((nextCrew) => {
       if (!cancelled) setCrew(nextCrew);
@@ -923,9 +989,11 @@ export function RekcahVoyageModal({
     getVoyageTarget(selectedPlanetKey) ?? VOYAGE_PLANET_TARGETS[0]!;
   const isFirstScene = safeIndex === 0;
   const isLastScene = safeIndex === scenes.length - 1;
-  const hasEarthCompletion = crew.boardedCrew.length > 0;
+  const earthCompleted = crew.roster.some(
+    (m) => m.unlockSource === "earth" && m.boarded,
+  );
   const isPreviewExpeditionScene =
-    currentScene.id === "expedition-complete" && !hasEarthCompletion;
+    currentScene.id === "expedition-complete" && !earthCompleted;
 
   useEffect(() => {
     if (!open) return;
@@ -1046,7 +1114,11 @@ export function RekcahVoyageModal({
                         : "border-[#3a2e23] bg-[#15100c] text-[#b09d85] hover:border-[#d4a657]/55"
                   }`}
                 >
-                  <span>{scene.title}</span>
+                  <span>
+                    {scene.id === "expedition-complete" && !earthCompleted
+                      ? "1. 출항 준비"
+                      : scene.title}
+                  </span>
                 </button>
                 {idx < scenes.length - 1 && (
                   <span
@@ -1129,6 +1201,9 @@ export function RekcahVoyageModal({
               setSelectedPlanetKey(planetKey);
             }}
             crew={crew}
+            earthCompleted={earthCompleted}
+            nearfieldDoneCount={nearfieldDoneCount}
+            onPreviewVoyage={handleNext}
             onCloseModal={onClose}
           />
 
@@ -1186,7 +1261,26 @@ export function RekcahVoyageModal({
           </button>
 
           <div className="flex items-center gap-2">
-            {!isLastScene ? (
+            {isPreviewExpeditionScene ? (
+              <>
+                <Link
+                  href="/expedition/nearfield"
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca] bg-gradient-to-b from-[#2d6a5e] to-[#1f4d44] px-3.5 py-1.5 text-xs font-bold text-[#f4ebdc] shadow-lg transition hover:brightness-110 whitespace-nowrap"
+                >
+                  <Footprints className="h-3.5 w-3.5 text-[#7ee3ca]" />
+                  <span>지구 탐사 이동</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a] bg-gradient-to-b from-[#d19f54] to-[#9a6b2f] px-3.5 py-1.5 text-xs font-bold text-[#1b130c] shadow-lg transition hover:brightness-110 cursor-pointer whitespace-nowrap"
+                >
+                  <span>자유 탐험 미리보기</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </>
+            ) : !isLastScene ? (
               <button
                 type="button"
                 onClick={handleNext}

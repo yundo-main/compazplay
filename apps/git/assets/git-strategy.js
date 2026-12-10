@@ -258,7 +258,7 @@ function renderTacticalPanel() {
           <span class="tactical-dot"></span>
           <span>
             <div class="tactical-item-title">컴파즈 포털</div>
-            <div class="tactical-item-sub">세계 지도 · 아스트롤라베 환성</div>
+            <div class="tactical-item-sub">컴파즈 성해 · 세계 지도</div>
           </span>
         </span>
         <span class="tactical-badge">메인</span>

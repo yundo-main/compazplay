@@ -112,7 +112,7 @@ export function PortalIntroOverlay({
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#110c08] text-[#f5efe3]"
       role="dialog"
       aria-modal="true"
-      aria-label="compazplay 시작 인트로"
+      aria-label="컴파즈 성해 프롤로그"
     >
       {/* Background atmosphere (compass in pre-login so world map stays hidden before auth) */}
       <img
@@ -222,7 +222,7 @@ export function PortalIntroOverlay({
               <button
                 key={s.act}
                 type="button"
-                aria-label={`인트로 ${idx + 1}단계`}
+                aria-label={`프롤로그 ${idx + 1}단계`}
                 onClick={() => setStep(idx)}
                 className={`h-2 rounded-full transition-all cursor-pointer ${
                   idx === step

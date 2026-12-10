@@ -30,13 +30,13 @@ export const NEARFIELD_SPOTS: readonly NearfieldSpot[] = [
     order: 1,
     name: "나침반 광장",
     shortLabel: "01 나침반 광장",
-    terrainLabel: "환성 석조 광장 · 도보",
+    terrainLabel: "지구 학문 군도 석조 광장 · 도보",
     x: 28,
     y: 49,
     rewardBadge: "탐험 수첩",
     headline: "나침반 광장 · 컴파즈 4대 기술 감각 워밍업",
     summary:
-      "아스트롤라베 환성의 석조 아치교를 건너 처음 밟는 땅입니다. 멀리 떠나기 전, 네트워크·터미널·설계·데이터가 현실에서 어떤 역할을 하는지 가볍게 몸풀기해 봅시다.",
+      "지구 학문 군도의 석조 아치교를 건너 처음 밟는 땅입니다. 멀리 떠나기 전, 네트워크·터미널·설계·데이터가 현실에서 어떤 역할을 하는지 가볍게 몸풀기해 봅시다.",
   },
   {
     id: "beacon-hill",
@@ -352,7 +352,7 @@ export const CONTINENT_RECOMMENDATIONS: Record<RecommendedTrackKey, ContinentRec
     url: "/sw",
     mentorName: "아르킴 수석 아키텍트 외 3인",
     reason:
-      "전체 구조를 설계하고 요구사항·일정·품질의 균형을 잡는 전략가 기질이 보입니다! 청사진 군도 설계 길드에서 실무 의사결정을 경험해 보세요.",
+      "전체 구조를 설계하고 요구사항·일정·품질의 균형을 잡는 전략가 기질이 보입니다! 청사진 군도(불리아 행성 풀스택 길드)에서 실무 의사결정을 경험해 보세요.",
   },
   data: {
     key: "data",
@@ -361,7 +361,7 @@ export const CONTINENT_RECOMMENDATIONS: Record<RecommendedTrackKey, ContinentRec
     url: "/data",
     mentorName: "케플러 관측대장 외 3인",
     reason:
-      "숫자 속 패턴과 근거를 찾아내는 관찰력이 돋보입니다! 메트리카 평원 관측 길드에서 EDA·통계·대시보드 여정을 시작해 보세요.",
+      "숫자 속 패턴과 근거를 찾아내는 관찰력이 돋보입니다! 메트리카 평원(로지카 행성 데이터 길드)에서 EDA·통계·대시보드 여정을 시작해 보세요.",
   },
 };
 

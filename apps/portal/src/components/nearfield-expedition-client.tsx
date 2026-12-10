@@ -119,6 +119,22 @@ export function NearfieldExpeditionClient({
     }
   }, [spots]);
 
+  // Keep hash navigation (#pythonia, #tabula, etc.) reactive even after initial mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    function syncFromHash() {
+      const rawHash = window.location.hash.replace(/^#/, "").trim().toLowerCase();
+      if (!rawHash) return;
+      const hashSpot = spots.find((s) => s.id === rawHash);
+      if (hashSpot) {
+        setActiveSpotId(hashSpot.id);
+        setDialogueOpen(true);
+      }
+    }
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [spots]);
+
   function handleSelectSpot(spotId: NearfieldSpotId) {
     setActiveSpotId(spotId);
     setDialogueOpen(true);
@@ -127,6 +143,11 @@ export function NearfieldExpeditionClient({
       showToast(`「${targetSpot.name}」 거점으로 이동했습니다.`);
     }
     if (typeof window !== "undefined") {
+      try {
+        window.history.replaceState(null, "", `#${spotId}`);
+      } catch {
+        // ignore history errors in restricted contexts
+      }
       window.requestAnimationFrame(() => {
         briefingRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
@@ -337,12 +358,16 @@ export function NearfieldExpeditionClient({
   }
 
   return (
-    <main className="portal-slg-stage" aria-label="컴파즈 성해 · 지구 탐사 (공통 기초)">
+    <main
+      className="portal-slg-stage"
+      data-active-spot={activeSpot.id}
+      aria-label="컴파즈 성해 · 지구 탐사 (공통 기초)"
+    >
       {/* Zone 1: Overland Earth Expedition Map */}
       <section className="absolute inset-0 overflow-hidden bg-[#1a2920]" aria-label="지구 탐사 지도">
         <img
           src="/images/nearfield-land-map.webp"
-          alt="아스트롤라베 환성 외곽 근교 답사 육상 탐험 지도"
+          alt="지구 탐사 (공통 기초) 육상 탐험 지도"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div className="portal-slg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -365,11 +390,13 @@ export function NearfieldExpeditionClient({
         {/* Walkable Overland Checkpoints */}
         {spots.map((spot) => {
           const done = progress.completedSpots.includes(spot.id);
-          const isActive = activeSpotId === spot.id;
+          const isActive = activeSpot.id === spot.id;
           return (
             <button
               key={spot.id}
               type="button"
+              data-spot-id={spot.id}
+              aria-pressed={isActive}
               onClick={() => handleSelectSpot(spot.id)}
               style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
               aria-label={`${spot.name} (${spot.terrainLabel}) 답사`}
@@ -519,7 +546,7 @@ export function NearfieldExpeditionClient({
 
       {/* Zone 3: Right Tactical Panel */}
       <aside
-        className="hidden md:block absolute top-[62px] right-3.5 z-20 w-[264px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/90 shadow-2xl backdrop-blur-md"
+        className="hidden md:block absolute top-[62px] right-3.5 z-[25] w-[264px] overflow-hidden rounded-xl border border-[#d4a657]/40 bg-[#16110d]/92 shadow-2xl backdrop-blur-md"
         aria-label="지구 탐사 거점 · 극지 기지 · 획득 장비"
       >
         <div className="grid grid-cols-3 border-b border-[#d4a657]/35 bg-[#0e0a07]/60">
@@ -562,11 +589,13 @@ export function NearfieldExpeditionClient({
           {rightTab === "spots"
             ? spots.map((spot) => {
                 const done = progress.completedSpots.includes(spot.id);
-                const active = activeSpotId === spot.id;
+                const active = activeSpot.id === spot.id;
                 return (
                   <button
                     key={spot.id}
                     type="button"
+                    data-panel-spot-id={spot.id}
+                    aria-pressed={active}
                     onClick={() => handleSelectSpot(spot.id)}
                     className={`w-full flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition cursor-pointer ${
                       active
@@ -683,7 +712,8 @@ export function NearfieldExpeditionClient({
 
           <div
             ref={briefingRef}
-            className={`relative z-10 flex-1 min-w-0 rounded-xl border border-[#d4a657]/45 bg-gradient-to-r from-[#110c09]/95 via-[#18120d]/93 to-[#140f0b]/88 p-4 sm:py-4 sm:pr-5 sm:pl-14 shadow-[0_18px_44px_rgba(0,0,0,0.65)] backdrop-blur-md flex flex-col gap-2.5 ${
+            data-active-spot={activeSpot.id}
+            className={`relative z-10 flex-1 min-w-0 max-h-[calc(100dvh-146px)] overflow-y-auto portal-slg-scroll rounded-xl border border-[#d4a657]/45 bg-gradient-to-r from-[#110c09]/95 via-[#18120d]/93 to-[#140f0b]/88 p-4 sm:py-4 sm:pr-5 sm:pl-14 shadow-[0_18px_44px_rgba(0,0,0,0.65)] backdrop-blur-md flex flex-col gap-2.5 ${
               dialogueOpen ? "pointer-events-auto" : "pointer-events-none"
             }`}
           >
@@ -727,7 +757,7 @@ export function NearfieldExpeditionClient({
             </div>
 
             {/* Interactive Micro-Practice Body by Spot */}
-            {activeSpotId === "plaza" && (
+            {activeSpot.id === "plaza" && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 <div className="rounded-lg border border-[#d4a657]/25 bg-black/25 p-2.5 space-y-1.5">
                   <div className="text-[11.5px] font-bold text-[#f0c97a]">
@@ -795,7 +825,7 @@ export function NearfieldExpeditionClient({
               </div>
             )}
 
-            {activeSpotId === "beacon-hill" && (
+            {activeSpot.id === "beacon-hill" && (
               <div className="rounded-lg border border-[#48a894]/40 bg-[#0b1315]/92 p-2.5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <span className="inline-flex items-center gap-1 font-mono text-[#7ee3ca]">
@@ -865,7 +895,7 @@ export function NearfieldExpeditionClient({
               </div>
             )}
 
-            {activeSpotId === "workshop" && (
+            {activeSpot.id === "workshop" && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 <div className="rounded-lg border border-[#d4a657]/25 bg-black/25 p-2.5 space-y-1.5">
                   <div className="text-[11.5px] font-bold text-[#f0c97a]">
@@ -933,7 +963,7 @@ export function NearfieldExpeditionClient({
               </div>
             )}
 
-            {activeSpotId === "pythonia" && (
+            {activeSpot.id === "pythonia" && (
               <div className="space-y-2.5">
                 <PythoniaWorkbench
                   missions={pythonMissions}
@@ -959,14 +989,14 @@ export function NearfieldExpeditionClient({
               </div>
             )}
 
-            {activeSpotId === "tabula" && (
+            {activeSpot.id === "tabula" && (
               <TabulaWorkbench
                 completedMissions={progress.completedSqlMissions ?? []}
                 onMissionPassed={markSqlMissionPassed}
               />
             )}
 
-            {activeSpotId === "dawn-pier" && (
+            {activeSpot.id === "dawn-pier" && (
               <div className="space-y-2">
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                   {(
@@ -1050,7 +1080,7 @@ export function NearfieldExpeditionClient({
             {/* Briefing Footer */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#d4a657]/20">
               <div className="text-[11px] text-[#b8a58b]">
-                {progress.completedSpots.includes(activeSpotId) ? (
+                {progress.completedSpots.includes(activeSpot.id) ? (
                   <span className="inline-flex items-center gap-1 text-[#7ee3ca] font-semibold">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     <span>이 거점 답사를 마쳤습니다! [{activeSpot.rewardBadge}] 획득 완료</span>
@@ -1116,12 +1146,14 @@ export function NearfieldExpeditionClient({
 
           <div className="flex items-center gap-1 rounded-xl border border-[#d4a657]/40 bg-[#120d0a]/94 p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md">
             {spots.map((spot) => {
-              const active = activeSpotId === spot.id;
+              const active = activeSpot.id === spot.id;
               const done = progress.completedSpots.includes(spot.id);
               return (
                 <button
                   key={`dock-${spot.id}`}
                   type="button"
+                  data-dock-spot-id={spot.id}
+                  aria-pressed={active}
                   onClick={() => handleSelectSpot(spot.id)}
                   className={`inline-flex items-center gap-1 rounded-lg border px-2.5 sm:px-3 py-2 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                     active
@@ -1184,7 +1216,7 @@ export function NearfieldExpeditionClient({
             </div>
             <div>
               <div className="font-mono text-[11px] tracking-widest text-[#7ee3ca]">
-                WORLD OF COMPAZ · ASTROLABE RING
+                WORLD OF COMPAZ · EARTH EXPEDITION
               </div>
               <h2 className="font-display text-2xl font-bold text-[#f0c97a] mt-1">
                 초보 탐험가 증명서

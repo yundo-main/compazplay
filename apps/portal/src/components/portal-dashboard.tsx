@@ -403,6 +403,7 @@ export function PortalDashboard({
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
   const [selectedRegion, setSelectedRegion] = useState<RealmRegionId>("all");
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>(initialMapView ?? "starsea");
+  const [atlasEarthOnly, setAtlasEarthOnly] = useState(true);
   const [openOnlyMode, setOpenOnlyMode] = useState(false);
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
@@ -418,7 +419,7 @@ export function PortalDashboard({
   useEffect(() => {
     setNearfieldDoneCount(loadNearfieldState().completedSpots.length);
     setSfxMutedState(isSfxMuted());
-    if (typeof window !== "undefined" && window.innerWidth < 640) {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
       setDialogueVisible(false);
     }
     try {
@@ -597,8 +598,11 @@ export function PortalDashboard({
   }, [openOnlyMode, openRealmStates, realmStates]);
 
   const atlasDisplayedRealmStates = useMemo(
-    () => realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key)),
-    [realmStates]
+    () =>
+      atlasEarthOnly
+        ? realmStates.filter((st) => EARTH_ONLY_REALM_KEYS.has(st.realm.key))
+        : displayedRealmStates,
+    [atlasEarthOnly, displayedRealmStates, realmStates]
   );
 
   const displayedRealmKeySet = useMemo(
@@ -819,14 +823,10 @@ export function PortalDashboard({
       {/* 1. Full-Bleed Main World Canvas: Star Sea Atlas / 2D Earth Atlas */}
       {mapViewMode === "starsea" ? (
         <section
-          className={`absolute inset-0 overflow-y-auto bg-[#0d1b24] ${
-            userTestMode ? "pt-[148px]" : "pt-[112px]"
-          } pb-[88px] px-2 sm:px-4 ${
-            rightPanelOpen ? "md:pr-[268px]" : ""
-          } flex flex-col items-center`}
+          className="absolute inset-0 overflow-hidden bg-[#0d1b24]"
           aria-label="컴파즈 성해 지도"
         >
-          <div className="w-full max-w-none my-auto">
+          <div className="relative h-full w-full">
             <StarSeaMap
               selectedPlanetKey={selectedStarSeaPlanet}
               realmManifest={realmManifest}
@@ -977,7 +977,8 @@ export function PortalDashboard({
               })}
 
               {/* Earth Territory Nautical Routes (Astrolabe -> 6 Surrounding Earth Domains) */}
-              {EARTH_SURROUNDING_DOMAINS.map((domain) => {
+              {atlasEarthOnly &&
+                EARTH_SURROUNDING_DOMAINS.map((domain) => {
                 const pos = EARTH_TERRITORY_2D_LAYOUT[domain.id];
                 const sx = toMapSvgX(pos.x);
                 const sy = toMapSvgY(pos.y);
@@ -1416,8 +1417,9 @@ export function PortalDashboard({
             </Link>
 
             {/* Earth 6 Surrounding Territories (06-earth.md SSOT) + Stone Warp Gate */}
-            <>
-              {EARTH_SURROUNDING_DOMAINS.map((domain) => {
+            {atlasEarthOnly && (
+              <>
+                {EARTH_SURROUNDING_DOMAINS.map((domain) => {
                 const pos = EARTH_TERRITORY_2D_LAYOUT[domain.id];
                 const isPlanned = domain.status === "coming_soon" || !domain.href;
                 const scaleStyle = {
@@ -1527,7 +1529,8 @@ export function PortalDashboard({
                   <span className="text-[9px] text-[#f0c97a]">리카호 출항</span>
                 </span>
               </button>
-            </>
+              </>
+            )}
 
             {/* Zoom-In Stage 1 Earth Expedition 5-Spot Badges around Astrolabe Ring */}
             {mapZoom >= 1.35 &&
@@ -1741,13 +1744,24 @@ export function PortalDashboard({
                 className="mx-1 h-4 w-px shrink-0 bg-[#d4a657]/30"
                 aria-hidden="true"
               />
-              <span
+              <button
+                type="button"
                 data-qa="ui-earth-map-scope-chip"
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#7ee3ca]/55 bg-[#15322d] px-2 py-1 text-[10.5px] font-semibold text-[#a7f2df] whitespace-nowrap"
-                title="지구 7대 영지 · 쉘터 달 · 남북 극지 기초 기지 표시"
+                aria-pressed={!atlasEarthOnly}
+                onClick={() => setAtlasEarthOnly((v) => !v)}
+                className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                  atlasEarthOnly
+                    ? "border-[#7ee3ca]/55 bg-[#15322d] text-[#a7f2df] hover:border-[#7ee3ca]"
+                    : "border-[#f0c97a]/65 bg-[#2a1f12] text-[#fff3d2] hover:border-[#f0c97a]"
+                }`}
+                title={
+                  atlasEarthOnly
+                    ? "지구 영지 7곳 · 남북 극지 표시 중 (클릭 시 전체 16대륙 확장)"
+                    : "전체 16대륙 표시 중 (클릭 시 지구 영지 7곳 · 극지 중심으로 복귀)"
+                }
               >
-                <span>지구 영지 · 극지</span>
-              </span>
+                <span>{atlasEarthOnly ? "지구 영지 · 극지" : "전체 16대륙"}</span>
+              </button>
             </>
           )}
         </div>
@@ -1949,10 +1963,10 @@ export function PortalDashboard({
             type="button"
             onClick={() => setIntroOpen(true)}
             className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#d4a657]/35 bg-[#1e1712]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#e6dac3] transition hover:border-[#f0c97a] hover:text-white cursor-pointer whitespace-nowrap"
-            title="프롤로그 다시 보기"
+            title="프롤로그 다시보기"
           >
             <Play className="h-3 w-3 text-[#f0c97a] shrink-0" />
-            <span className="hidden sm:inline">프롤로그</span>
+            <span className="hidden sm:inline">프롤로그 다시보기</span>
           </button>
           <button
             type="button"
@@ -1996,45 +2010,53 @@ export function PortalDashboard({
       </header>
 
       {/* 2.5 Left Interactive 2D Astrolabe Mini-Atlas Widget (available on both Star Sea & Earth Atlas) */}
-      <PortalLeftGlobe
-        realmStates={displayedRealmStates}
-        selectedRealmKey={selectedRealmKey}
-        selectedRegion={mapViewMode === "starsea" ? selectedRegion : "all"}
-        earthOnly={mapViewMode === "atlas2d"}
-        onSelectRealm={(key) => {
-          handleSelectRealm(key, true);
-          if (mapViewMode === "starsea") {
-            const derivedRegion = REALM_REGION_BY_KEY[key];
-            if (EARTH_ONLY_REALM_KEYS.has(key)) {
-              setSelectedStarSeaPlanet("earth");
-              setSelectedRegion("all");
-            } else if (derivedRegion) {
-              setSelectedStarSeaPlanet(derivedRegion);
-              setSelectedRegion(derivedRegion);
+      <div
+        className={
+          userTestMode
+            ? "pointer-events-none absolute inset-x-0 top-9 bottom-0 z-20 [&>*]:pointer-events-auto"
+            : "contents"
+        }
+      >
+        <PortalLeftGlobe
+          realmStates={displayedRealmStates}
+          selectedRealmKey={selectedRealmKey}
+          selectedRegion={mapViewMode === "starsea" ? selectedRegion : "all"}
+          earthOnly={mapViewMode === "atlas2d" && atlasEarthOnly}
+          onSelectRealm={(key) => {
+            handleSelectRealm(key, true);
+            if (mapViewMode === "starsea") {
+              const derivedRegion = REALM_REGION_BY_KEY[key];
+              if (EARTH_ONLY_REALM_KEYS.has(key)) {
+                setSelectedStarSeaPlanet("earth");
+                setSelectedRegion("all");
+              } else if (derivedRegion) {
+                setSelectedStarSeaPlanet(derivedRegion);
+                setSelectedRegion(derivedRegion);
+              }
             }
-          }
-        }}
-        onOpenFullGlobe={() => setActiveModal("globe")}
-        onOpenShelter={() => router.push("/shelter")}
-        onOpenLanglia={() => router.push("/langlia")}
-        onOpenStarSea={() => handleSetMapViewMode("starsea")}
-        onOpenVoyage={(planetKey) => {
-          const validKeys: readonly string[] = [
-            "secura",
-            "hexaris",
-            "asciia",
-            "boolia",
-            "logica",
-            "langlia",
-          ];
-          setVoyagePlanetKey(
-            planetKey && validKeys.includes(planetKey)
-              ? (planetKey as VoyagePlanetKey)
-              : null
-          );
-          setVoyageModalOpen(true);
-        }}
-      />
+          }}
+          onOpenFullGlobe={() => setActiveModal("globe")}
+          onOpenShelter={() => router.push("/shelter")}
+          onOpenLanglia={() => router.push("/langlia")}
+          onOpenStarSea={() => handleSetMapViewMode("starsea")}
+          onOpenVoyage={(planetKey) => {
+            const validKeys: readonly string[] = [
+              "secura",
+              "hexaris",
+              "asciia",
+              "boolia",
+              "logica",
+              "langlia",
+            ];
+            setVoyagePlanetKey(
+              planetKey && validKeys.includes(planetKey)
+                ? (planetKey as VoyagePlanetKey)
+                : null
+            );
+            setVoyageModalOpen(true);
+          }}
+        />
+      </div>
 
       {/* 3. Right Tactical Panel (열린 대륙 / 16대 권역) */}
       {rightPanelOpen ? (
@@ -2091,7 +2113,7 @@ export function PortalDashboard({
                   <LampDesk className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-bold text-[#fff3d2]">
-                      컴파즈 쉘터
+                      쉘터
                     </span>
                     <span className="block truncate text-[10px] text-[#cbb695]">
                       별도 차원 · 쉼터 &amp; 3단계 힌트
@@ -2299,6 +2321,28 @@ export function PortalDashboard({
       )}
 
       {/* 4. Bottom-Left Transparent Navigator Portrait (오리온) + Collapsible Briefing Bar (Star Sea & Earth Atlas) */}
+      {!dialogueVisible && (
+        <div
+          data-qa="ui-portal-orion-compact-bar"
+          className="absolute left-0 right-0 bottom-[74px] z-20 flex justify-center px-3 pointer-events-none"
+        >
+          <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-[#d4a657]/50 bg-[#140f0b]/94 px-3 py-1.5 shadow-[0_10px_24px_rgba(0,0,0,0.65)] backdrop-blur-md">
+            <span className="shrink-0 rounded border-l-2 border-[#f0c97a] bg-[#9a6b2f]/30 px-2 py-0.5 font-display text-xs font-bold text-[#f0c97a] whitespace-nowrap">
+              오리온
+            </span>
+            <span className="truncate text-xs font-semibold text-[#fdf7ea] max-w-[160px] sm:max-w-[260px]">
+              {selectedRealmState.realm.name} · {selectedRealmState.realm.subject}
+            </span>
+            <button
+              type="button"
+              onClick={() => setDialogueVisible(true)}
+              className="shrink-0 rounded-full border border-[#f0c97a]/60 bg-[#2a1f12] px-2.5 py-0.5 text-[11px] font-bold text-[#f0c97a] transition hover:border-[#f0c97a] hover:bg-[#3a2a17] cursor-pointer whitespace-nowrap"
+            >
+              브리핑 펼치기
+            </button>
+          </div>
+        </div>
+      )}
       <section
         data-qa="ui-portal-orion-briefing"
         aria-hidden={!dialogueVisible}
@@ -2315,7 +2359,7 @@ export function PortalDashboard({
           >
             <img
               src="/images/guide-orion.png"
-              alt="오리온 컴파즈 쉘터 수석 안내관"
+              alt="오리온 쉘터 수석 안내관"
               className="h-full w-full object-contain object-bottom drop-shadow-[0_12px_24px_rgba(0,0,0,0.68)]"
               style={{
                 WebkitMaskImage: "linear-gradient(to bottom, #000 82%, transparent 100%)",
@@ -2326,16 +2370,16 @@ export function PortalDashboard({
 
           {/* Dark Semi-Transparent Briefing & Launch Box */}
           <div
-            className={`relative z-10 flex-1 min-w-0 rounded-xl border border-[#d4a657]/45 bg-gradient-to-r from-[#110c09]/95 via-[#18120d]/92 to-[#140f0b]/86 p-4 sm:py-4 sm:pr-5 sm:pl-14 shadow-[0_18px_44px_rgba(0,0,0,0.65)] backdrop-blur-md flex flex-col gap-2.5 ${
+            className={`relative z-10 flex-1 min-w-0 max-h-[42dvh] sm:max-h-none overflow-y-auto portal-slg-scroll rounded-xl border border-[#d4a657]/45 bg-gradient-to-r from-[#110c09]/95 via-[#18120d]/92 to-[#140f0b]/86 p-3.5 sm:py-4 sm:pr-5 sm:pl-14 shadow-[0_18px_44px_rgba(0,0,0,0.65)] backdrop-blur-md flex flex-col gap-2.5 ${
               dialogueVisible ? "pointer-events-auto" : "pointer-events-none"
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="rounded px-2.5 py-0.5 border-l-3 border-[#f0c97a] bg-[#9a6b2f]/30 font-display text-sm sm:text-base font-bold text-[#f0c97a]">
+                <span className="rounded px-2.5 py-0.5 border-l-3 border-[#f0c97a] bg-[#9a6b2f]/30 font-display text-sm sm:text-base font-bold text-[#f0c97a] whitespace-nowrap">
                   오리온
                 </span>
-                <span className="text-[11.5px] text-[#b8a58b]">컴파즈 쉘터 수석 안내관</span>
+                <span className="text-[11.5px] text-[#b8a58b] whitespace-nowrap">쉘터 수석 안내관</span>
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -2481,8 +2525,8 @@ export function PortalDashboard({
             </div>
 
             {/* Quick open continent pills + Action CTAs */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-[#d4a657]/20">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 pt-1.5 border-t border-[#d4a657]/20">
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
                 {openRealmStates.map((st) => {
                   const active = selectedRealmKey === st.realm.key;
                   return (
@@ -2490,7 +2534,7 @@ export function PortalDashboard({
                       key={`pill-${st.realm.key}`}
                       type="button"
                       onClick={() => handleSelectRealm(st.realm.key, true)}
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition cursor-pointer ${
+                      className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition cursor-pointer ${
                         active
                           ? "border-[#7ee3ca] bg-[#245b50]/45 text-[#7ee3ca]"
                           : "border-[#d4a657]/30 bg-white/[0.04] text-[#d6c6ae] hover:border-[#f0c97a]"
@@ -2502,7 +2546,7 @@ export function PortalDashboard({
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0">
                 <Link
                   href="/shelter"
                   className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#f0c97a]/55 bg-[#2d2011]/92 px-3 py-1.5 text-xs font-semibold text-[#fff1cb] transition hover:border-[#f0c97a] whitespace-nowrap"
@@ -2620,19 +2664,19 @@ export function PortalDashboard({
           <button
             type="button"
             onClick={() => setActiveModal("shelter")}
-            title="별도 차원 컴파즈 쉘터 소환 (잠시 숨 고르기 · 3단계 힌트 · 나의 서재)"
+            title="이면 차원 쉘터 소환 (잠시 숨 고르기 · 3단계 힌트 · 나의 서재)"
             className="flex h-14 w-14 sm:h-[60px] sm:w-[60px] flex-col items-center justify-center rounded-full border-2 border-[#f0c97a] bg-gradient-to-b from-[#c99244] via-[#7c501d] to-[#3c240c] text-[#fff9eb] font-display text-xs sm:text-[13px] font-bold shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition hover:-translate-y-0.5 hover:brightness-110 cursor-pointer shrink-0"
           >
             <Compass className="h-4 w-4 mb-0.5" />
             <span>쉘터</span>
           </button>
 
-          <div className="flex items-center gap-1 rounded-xl border border-[#d4a657]/40 bg-[#120d0a]/94 p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md">
+          <div className="flex max-w-[calc(100vw-136px)] items-center gap-1 overflow-x-auto rounded-xl border border-[#d4a657]/40 bg-[#120d0a]/94 p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md">
             <Link
               href="/expedition/nearfield"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a]/45 bg-[#9a6b2f]/25 px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#fff2cc] transition hover:border-[#f0c97a] hover:bg-[#9a6b2f]/40 whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#f0c97a]/45 bg-[#9a6b2f]/25 px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#fff2cc] transition hover:border-[#f0c97a] hover:bg-[#9a6b2f]/40 whitespace-nowrap"
             >
-              <Footprints className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <Footprints className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
               <span>지구 탐사</span>
               <span className="hidden sm:inline rounded-full bg-[#48a894]/30 px-1.5 py-0.5 font-mono text-[10px] text-[#7ee3ca]">
                 {nearfieldDoneCount}/{NEARFIELD_SPOTS.length}
@@ -2647,9 +2691,9 @@ export function PortalDashboard({
                 setVoyagePlanetKey(regionAsPlanet);
                 setVoyageModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#7ee3ca]/45 bg-[#15322d]/85 px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#d8fff5] transition hover:border-[#7ee3ca] hover:bg-[#1e463f] cursor-pointer whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#7ee3ca]/45 bg-[#15322d]/85 px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#d8fff5] transition hover:border-[#7ee3ca] hover:bg-[#1e463f] cursor-pointer whitespace-nowrap"
             >
-              <Sailboat className="h-3.5 w-3.5 text-[#7ee3ca]" />
+              <Sailboat className="h-3.5 w-3.5 text-[#7ee3ca] shrink-0" />
               <span>리카호 출항</span>
             </button>
 
@@ -2658,16 +2702,16 @@ export function PortalDashboard({
               onClick={() =>
                 handleSetMapViewMode(mapViewMode === "starsea" ? "atlas2d" : "starsea")
               }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
               {mapViewMode === "starsea" ? (
                 <>
-                  <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <MapIcon className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
                   <span>지구 지도</span>
                 </>
               ) : (
                 <>
-                  <Orbit className="h-3.5 w-3.5 text-[#f0c97a]" />
+                  <Orbit className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
                   <span>성해 지도</span>
                 </>
               )}
@@ -2676,18 +2720,18 @@ export function PortalDashboard({
             <button
               type="button"
               onClick={() => setActiveModal("study")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#7ee3ca]" />
+              <BookOpen className="h-3.5 w-3.5 text-[#7ee3ca] shrink-0" />
               <span>나의 서재</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveModal("sites")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3.5 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-[#7ee3ca]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#7ee3ca] shrink-0" />
               <span>교육 사이트</span>
               <span className="hidden sm:inline rounded-full bg-[#48a894]/28 px-1.5 py-0.5 font-mono text-[10px] text-[#7ee3ca]">
                 {activeSites.length}
@@ -2697,27 +2741,27 @@ export function PortalDashboard({
             <button
               type="button"
               onClick={() => setActiveModal("ranking")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a]/35 bg-[#d4a657]/12 px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold text-[#fff1cb] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/25 cursor-pointer whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#f0c97a]/35 bg-[#d4a657]/12 px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold text-[#fff1cb] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/25 cursor-pointer whitespace-nowrap"
             >
-              <Trophy className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <Trophy className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
               <span>랭킹</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveModal("guilds")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-2.5 sm:px-3 py-2 text-xs sm:text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
-              <ScrollText className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <ScrollText className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
               <span>길드·등급</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveModal("roadmap")}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-3 py-2 text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
+              className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#d4a657]/20 bg-white/[0.06] px-3 py-2 text-[13px] font-bold text-[#f5efe3] transition hover:border-[#f0c97a] hover:bg-[#d4a657]/22 cursor-pointer whitespace-nowrap"
             >
-              <Award className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <Award className="h-3.5 w-3.5 text-[#f0c97a] shrink-0" />
               <span>로드맵</span>
             </button>
           </div>
