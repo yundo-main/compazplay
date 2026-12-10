@@ -12,7 +12,8 @@
     "test": "turbo run test",
     "lint": "turbo run lint",
     "harness": "node scripts/compaz-harness.mjs",
-    "harness:full": "node scripts/compaz-harness.mjs && turbo run typecheck test build"
+    "harness:full": "node scripts/compaz-harness.mjs && turbo run typecheck test build",
+    "office:export": "node scripts/export-office-logs.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.4"
