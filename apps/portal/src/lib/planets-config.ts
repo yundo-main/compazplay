@@ -122,6 +122,25 @@ export interface PlanetHarbor {
   readonly pinY: number;
 }
 
+export interface PlanetAtlasPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface PlanetAtlasOceanLabel {
+  readonly label: string;
+  readonly sub: string;
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface PlanetAtlas2DConfig {
+  readonly mapImage: string;
+  readonly harborPos: PlanetAtlasPoint;
+  readonly warpGatePos: PlanetAtlasPoint;
+  readonly oceanLabel: PlanetAtlasOceanLabel;
+}
+
 export interface PlanetConstellation {
   readonly name: string;
   readonly latinName: string;
@@ -195,6 +214,8 @@ export interface PlanetContinentConfig {
   readonly pinY: number;
   readonly labelX: number;
   readonly labelY: number;
+  readonly atlasX: number;
+  readonly atlasY: number;
 }
 
 export interface PlanetIntraRoute {
@@ -249,6 +270,7 @@ export interface PlanetConfig {
   readonly routePath: string;
   readonly palette: PlanetPalette;
   readonly starSea: PlanetStarSeaLayout;
+  readonly atlas2d: PlanetAtlas2DConfig;
   readonly harbor: PlanetHarbor;
   readonly constellation: PlanetConstellation | null;
   readonly characters: readonly PlanetCharacter[];
@@ -290,6 +312,8 @@ export interface ResolvedContinentState {
   readonly pinY: number;
   readonly labelX: number;
   readonly labelY: number;
+  readonly atlasX: number;
+  readonly atlasY: number;
   readonly progressPercent?: number;
 }
 
@@ -521,6 +545,8 @@ function makeContinent(params: {
   readonly pinY: number;
   readonly labelX: number;
   readonly labelY: number;
+  readonly atlasX: number;
+  readonly atlasY: number;
 }): PlanetContinentConfig {
   const realm = EXPLORER_REALMS[params.realmKey];
   const landformKey = REALM_LANDFORM_BY_KEY[params.realmKey].landform;
@@ -558,6 +584,8 @@ function makeContinent(params: {
     pinY: params.pinY,
     labelX: params.labelX,
     labelY: params.labelY,
+    atlasX: params.atlasX,
+    atlasY: params.atlasY,
   };
 }
 
@@ -721,6 +749,17 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       ringTilt: 0,
       routeCtrlOffset: { dx: 0, dy: 0 },
     },
+    atlas2d: {
+      mapImage: "/images/portal-world-map-v2.jpg",
+      harborPos: { x: 50, y: 50 },
+      warpGatePos: { x: 50, y: 58 },
+      oceanLabel: {
+        label: "BINARIA OCEAN",
+        sub: "비나리아 대양 · 공통 기초",
+        x: 50,
+        y: 22,
+      },
+    },
     harbor: {
       name: "아스트롤라베 환성 출항 부두 · 여명 출항 부두",
       location: "비나리아 대양 중심 · 앞바다 석조 워프게이트",
@@ -792,6 +831,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 132,
         labelX: 254,
         labelY: 174,
+        atlasX: 50,
+        atlasY: 11,
       }),
       makeContinent({
         realmKey: "network",
@@ -813,6 +854,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 382,
         labelX: 254,
         labelY: 422,
+        atlasX: 50,
+        atlasY: 89,
       }),
     ],
     intraRoutes: [],
@@ -858,6 +901,17 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       radius: 29,
       ringTilt: -18,
       routeCtrlOffset: { dx: -26, dy: 52 },
+    },
+    atlas2d: {
+      mapImage: "/images/planets/planet-map-secura.jpg",
+      harborPos: { x: 23, y: 46 },
+      warpGatePos: { x: 20, y: 62 },
+      oceanLabel: {
+        label: "SECURA",
+        sub: "Security · 황동열쇠자리 (Clavis)",
+        x: 65,
+        y: 26,
+      },
     },
     harbor: {
       name: "시큐라 검문 항구",
@@ -912,6 +966,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 202,
         labelX: 204,
         labelY: 266,
+        atlasX: 39,
+        atlasY: 34,
       }),
       makeContinent({
         realmKey: "crypto",
@@ -933,6 +989,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 310,
         labelX: 320,
         labelY: 374,
+        atlasX: 66,
+        atlasY: 54,
       }),
     ],
     intraRoutes: [{ from: "linux", to: "crypto", label: "보안 심화 항로" }],
@@ -977,6 +1035,17 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       radius: 31,
       ringTilt: 16,
       routeCtrlOffset: { dx: -22, dy: -56 },
+    },
+    atlas2d: {
+      mapImage: "/images/planets/planet-map-hexaris.jpg",
+      harborPos: { x: 75, y: 30 },
+      warpGatePos: { x: 76, y: 58 },
+      oceanLabel: {
+        label: "HEXARIS",
+        sub: "Hexadecimal · 육각함대자리 (Hexa)",
+        x: 48,
+        y: 44,
+      },
     },
     harbor: {
       name: "컨테이너 자유항 외항",
@@ -1051,6 +1120,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 186,
         labelX: 184,
         labelY: 236,
+        atlasX: 30,
+        atlasY: 31,
       }),
       makeContinent({
         realmKey: "docker",
@@ -1072,6 +1143,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 188,
         labelX: 302,
         labelY: 242,
+        atlasX: 62,
+        atlasY: 31,
       }),
       makeContinent({
         realmKey: "kubernetes",
@@ -1093,6 +1166,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 314,
         labelX: 190,
         labelY: 372,
+        atlasX: 36,
+        atlasY: 57,
       }),
       makeContinent({
         realmKey: "cloud",
@@ -1114,6 +1189,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 314,
         labelX: 312,
         labelY: 372,
+        atlasX: 64,
+        atlasY: 56,
       }),
     ],
     intraRoutes: [
@@ -1162,6 +1239,17 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       radius: 28,
       ringTilt: -22,
       routeCtrlOffset: { dx: -44, dy: -26 },
+    },
+    atlas2d: {
+      mapImage: "/images/planets/planet-map-asciia.jpg",
+      harborPos: { x: 22, y: 44 },
+      warpGatePos: { x: 22, y: 60 },
+      oceanLabel: {
+        label: "ASCIIA",
+        sub: "ASCII · 문자격자자리 (Glyphos)",
+        x: 66,
+        y: 26,
+      },
     },
     harbor: {
       name: "히페리아 제도 부두",
@@ -1216,6 +1304,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 200,
         labelX: 204,
         labelY: 264,
+        atlasX: 38,
+        atlasY: 35,
       }),
       makeContinent({
         realmKey: "componenta",
@@ -1237,6 +1327,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 310,
         labelX: 320,
         labelY: 374,
+        atlasX: 66,
+        atlasY: 52,
       }),
     ],
     intraRoutes: [{ from: "hyperia", to: "componenta", label: "컴포넌트 항로" }],
@@ -1281,6 +1373,17 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       radius: 30,
       ringTilt: 20,
       routeCtrlOffset: { dx: 46, dy: -26 },
+    },
+    atlas2d: {
+      mapImage: "/images/planets/planet-map-boolia.jpg",
+      harborPos: { x: 50, y: 42 },
+      warpGatePos: { x: 23, y: 56 },
+      oceanLabel: {
+        label: "BOOLIA",
+        sub: "Boolean · 청사진천칭자리 (Libra)",
+        x: 50,
+        y: 23,
+      },
     },
     harbor: {
       name: "불리아 청사진 항구",
@@ -1375,6 +1478,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 194,
         labelX: 198,
         labelY: 254,
+        atlasX: 34,
+        atlasY: 32,
       }),
       makeContinent({
         realmKey: "cicd",
@@ -1396,6 +1501,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 194,
         labelX: 312,
         labelY: 252,
+        atlasX: 68,
+        atlasY: 33,
       }),
       makeContinent({
         realmKey: "serva",
@@ -1417,6 +1524,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 322,
         labelX: 244,
         labelY: 382,
+        atlasX: 51,
+        atlasY: 59,
       }),
     ],
     intraRoutes: [
@@ -1464,6 +1573,17 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       radius: 28,
       ringTilt: -15,
       routeCtrlOffset: { dx: 24, dy: -48 },
+    },
+    atlas2d: {
+      mapImage: "/images/planets/planet-map-logica.jpg",
+      harborPos: { x: 27, y: 56 },
+      warpGatePos: { x: 75, y: 52 },
+      oceanLabel: {
+        label: "LOGICA",
+        sub: "Logic · 측량컴퍼스자리 (Metrica)",
+        x: 50,
+        y: 24,
+      },
     },
     harbor: {
       name: "측량 본부 연안 부두",
@@ -1538,6 +1658,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 248,
         labelX: 254,
         labelY: 356,
+        atlasX: 51,
+        atlasY: 43,
       }),
     ],
     intraRoutes: [],
@@ -1582,6 +1704,17 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
       radius: 30,
       ringTilt: 19,
       routeCtrlOffset: { dx: 36, dy: 44 },
+    },
+    atlas2d: {
+      mapImage: "/images/planets/planet-map-langlia.jpg",
+      harborPos: { x: 24, y: 56 },
+      warpGatePos: { x: 22, y: 34 },
+      oceanLabel: {
+        label: "LANGLIA",
+        sub: "Language · 신탁고리자리 (Oraculum)",
+        x: 66,
+        y: 26,
+      },
     },
     harbor: {
       name: "랑글리아 항구",
@@ -1677,6 +1810,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 202,
         labelX: 204,
         labelY: 266,
+        atlasX: 39,
+        atlasY: 34,
       }),
       makeContinent({
         realmKey: "agent",
@@ -1698,6 +1833,8 @@ export const PLANETS_CONFIG: Record<PlanetKey, PlanetConfig> = {
         pinY: 310,
         labelX: 320,
         labelY: 374,
+        atlasX: 66,
+        atlasY: 53,
       }),
     ],
     intraRoutes: [{ from: "ml", to: "agent", label: "에이전트 개척 항로" }],
@@ -1873,6 +2010,8 @@ function resolveSingleContinent(
     pinY: continent.pinY,
     labelX: continent.labelX,
     labelY: continent.labelY,
+    atlasX: continent.atlasX,
+    atlasY: continent.atlasY,
     ...(typeof progressPercent === "number" ? { progressPercent } : {}),
   };
 }

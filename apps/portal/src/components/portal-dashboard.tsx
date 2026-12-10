@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -99,6 +99,7 @@ import {
 } from "@/lib/roadmap-types";
 import type { EffectiveRealmManifest } from "@/lib/realm-control";
 import { disableUserTestMode } from "@/lib/view-mode";
+import { useAtlasZoomPan } from "@/hooks/use-atlas-zoom-pan";
 
 interface PortalDashboardProps {
   sites: PortalSite[];
@@ -110,6 +111,7 @@ interface PortalDashboardProps {
   isTeacher?: boolean;
   userTestMode?: boolean;
   supabaseConfigured: boolean;
+  initialMapView?: MapViewMode;
 }
 
 type ModalKind = null | "hq" | "shelter" | "guilds" | "ranking" | "globe" | "study" | "sites" | "roadmap";
@@ -378,6 +380,7 @@ export function PortalDashboard({
   isTeacher = false,
   userTestMode = false,
   supabaseConfigured,
+  initialMapView,
 }: PortalDashboardProps) {
   const router = useRouter();
   const previewSeed = useMemo(() => buildExplorerPreviewData(), []);
@@ -395,7 +398,7 @@ export function PortalDashboard({
   );
   const [selectedRealmKey, setSelectedRealmKey] = useState<RealmKey>("network");
   const [selectedRegion, setSelectedRegion] = useState<RealmRegionId>("all");
-  const [mapViewMode, setMapViewMode] = useState<MapViewMode>("starsea");
+  const [mapViewMode, setMapViewMode] = useState<MapViewMode>(initialMapView ?? "starsea");
   const [atlasEarthOnly, setAtlasEarthOnly] = useState<boolean>(false);
   const [openOnlyMode, setOpenOnlyMode] = useState(false);
   const [rightTab, setRightTab] = useState<RightPanelTab>("open");
@@ -411,13 +414,18 @@ export function PortalDashboard({
   useEffect(() => {
     setNearfieldDoneCount(loadNearfieldState().completedSpots.length);
     try {
-      const savedView = window.localStorage.getItem(MAP_VIEW_STORAGE_KEY);
-      if (savedView === "atlas2d") {
-        setMapViewMode("atlas2d");
-      } else if (savedView === "starsea" || savedView === "globe3d") {
-        setMapViewMode("starsea");
-        if (savedView === "globe3d") {
-          window.localStorage.setItem(MAP_VIEW_STORAGE_KEY, "starsea");
+      if (initialMapView) {
+        setMapViewMode(initialMapView);
+        window.localStorage.setItem(MAP_VIEW_STORAGE_KEY, initialMapView);
+      } else {
+        const savedView = window.localStorage.getItem(MAP_VIEW_STORAGE_KEY);
+        if (savedView === "atlas2d") {
+          setMapViewMode("atlas2d");
+        } else if (savedView === "starsea" || savedView === "globe3d") {
+          setMapViewMode("starsea");
+          if (savedView === "globe3d") {
+            window.localStorage.setItem(MAP_VIEW_STORAGE_KEY, "starsea");
+          }
         }
       }
       const savedOpenOnly = window.localStorage.getItem(OPEN_ONLY_STORAGE_KEY);
@@ -427,7 +435,7 @@ export function PortalDashboard({
     } catch {
       // Ignore storage access errors
     }
-  }, []);
+  }, [initialMapView]);
 
   const handleSetMapViewMode = useCallback((mode: MapViewMode) => {
     setMapViewMode(mode);
@@ -439,121 +447,17 @@ export function PortalDashboard({
   }, []);
 
   // Interactive Map Zoom & Pan (1.0x ~ 2.5x)
-  const [mapZoom, setMapZoom] = useState(1);
-  const [mapPan, setMapPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [isPanning, setIsPanning] = useState(false);
-  const mapViewportRef = useRef<HTMLElement | null>(null);
-  const panDragRef = useRef<{
-    active: boolean;
-    startX: number;
-    startY: number;
-    origX: number;
-    origY: number;
-    moved: boolean;
-  }>({ active: false, startX: 0, startY: 0, origX: 0, origY: 0, moved: false });
-
-  const clampPan = useCallback((x: number, y: number, zoom: number) => {
-    if (zoom <= 1) return { x: 0, y: 0 };
-    const rect = mapViewportRef.current?.getBoundingClientRect();
-    const w = rect?.width ?? 1280;
-    const h = rect?.height ?? 800;
-    const maxX = (w * (zoom - 1)) / 2;
-    const maxY = (h * (zoom - 1)) / 2;
-    return {
-      x: Math.max(-maxX, Math.min(maxX, x)),
-      y: Math.max(-maxY, Math.min(maxY, y)),
-    };
-  }, []);
-
-  const applyZoom = useCallback(
-    (nextRawZoom: number, focalClientX?: number, focalClientY?: number) => {
-      const nextZoom = Math.round(Math.max(1, Math.min(2.5, nextRawZoom)) * 100) / 100;
-      setMapZoom((prevZoom) => {
-        if (nextZoom <= 1) {
-          setMapPan({ x: 0, y: 0 });
-          return 1;
-        }
-        const rect = mapViewportRef.current?.getBoundingClientRect();
-        if (rect && focalClientX !== undefined && focalClientY !== undefined) {
-          const cx = focalClientX - rect.left - rect.width / 2;
-          const cy = focalClientY - rect.top - rect.height / 2;
-          setMapPan((prevPan) => {
-            const nx = cx - ((cx - prevPan.x) / prevZoom) * nextZoom;
-            const ny = cy - ((cy - prevPan.y) / prevZoom) * nextZoom;
-            return clampPan(nx, ny, nextZoom);
-          });
-        } else {
-          setMapPan((prevPan) => {
-            const ratio = nextZoom / prevZoom;
-            return clampPan(prevPan.x * ratio, prevPan.y * ratio, nextZoom);
-          });
-        }
-        return nextZoom;
-      });
-    },
-    [clampPan]
-  );
-
-  const resetMapView = useCallback(() => {
-    setMapZoom(1);
-    setMapPan({ x: 0, y: 0 });
-  }, []);
-
-  const handleMapWheel = useCallback(
-    (e: React.WheelEvent<HTMLElement>) => {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-      applyZoom(mapZoom * factor, e.clientX, e.clientY);
-    },
-    [applyZoom, mapZoom]
-  );
-
-  const handleMapPointerDown = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
-      if (e.button !== 0 || mapZoom <= 1) return;
-      panDragRef.current = {
-        active: true,
-        startX: e.clientX,
-        startY: e.clientY,
-        origX: mapPan.x,
-        origY: mapPan.y,
-        moved: false,
-      };
-    },
-    [mapPan.x, mapPan.y, mapZoom]
-  );
-
-  const handleMapPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
-      if (!panDragRef.current.active) return;
-      const dx = e.clientX - panDragRef.current.startX;
-      const dy = e.clientY - panDragRef.current.startY;
-      if (!panDragRef.current.moved) {
-        if (Math.hypot(dx, dy) <= 5) return;
-        panDragRef.current.moved = true;
-        setIsPanning(true);
-        try {
-          e.currentTarget.setPointerCapture(e.pointerId);
-        } catch {
-          // ignore
-        }
-      }
-      setMapPan(clampPan(panDragRef.current.origX + dx, panDragRef.current.origY + dy, mapZoom));
-    },
-    [clampPan, mapZoom]
-  );
-
-  const handleMapPointerUp = useCallback((e: React.PointerEvent<HTMLElement>) => {
-    if (!panDragRef.current.active) return;
-    panDragRef.current.active = false;
-    setIsPanning(false);
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    window.setTimeout(() => {
-      panDragRef.current.moved = false;
-    }, 0);
-  }, []);
+  const {
+    viewportRef: mapViewportRef,
+    zoom: mapZoom,
+    pan: mapPan,
+    isPanning,
+    applyZoom,
+    resetView: resetMapView,
+    focusPoint: focusMapPoint,
+    wasDragged: wasMapDragged,
+    handlers: mapZoomPanHandlers,
+  } = useAtlasZoomPan();
 
   // Site Directory Filters (inside modal)
   const [selectedCategory, setSelectedCategory] = useState<"all" | SiteCategory>("all");
@@ -726,25 +630,6 @@ export function PortalDashboard({
       (st) => REALM_REGION_BY_KEY[st.realm.key] === selectedRegion
     );
   }, [displayedRealmStates, selectedRegion]);
-
-  const focusMapPoint = useCallback(
-    (pctX: number, pctY: number, zoom: number) => {
-      if (zoom <= 1.01) {
-        setMapZoom(1);
-        setMapPan({ x: 0, y: 0 });
-        return;
-      }
-      const rect = mapViewportRef.current?.getBoundingClientRect();
-      const w = rect?.width ?? 1280;
-      const h = rect?.height ?? 800;
-      const clampedZoom = Math.max(1, Math.min(2.5, Number(zoom.toFixed(2))));
-      const rawX = ((50 - pctX) / 100) * w * clampedZoom;
-      const rawY = ((50 - pctY) / 100) * h * clampedZoom;
-      setMapZoom(clampedZoom);
-      setMapPan(clampPan(rawX, rawY, clampedZoom));
-    },
-    [clampPan]
-  );
 
   const selectedRealmState =
     realmStates.find((r) => r.realm.key === selectedRealmKey) ?? realmStates[0];
@@ -979,16 +864,7 @@ export function PortalDashboard({
       ) : (
       <section
         ref={mapViewportRef}
-        onWheel={handleMapWheel}
-        onPointerDown={handleMapPointerDown}
-        onPointerMove={handleMapPointerMove}
-        onPointerUp={handleMapPointerUp}
-        onPointerCancel={handleMapPointerUp}
-        onDoubleClick={(e) => {
-          if ((e.target as HTMLElement).closest("button")) return;
-          if (mapZoom > 1.15) resetMapView();
-          else applyZoom(1.75, e.clientX, e.clientY);
-        }}
+        {...mapZoomPanHandlers}
         className={`absolute inset-0 overflow-hidden bg-[#122021] touch-none select-none ${
           mapZoom > 1 ? (isPanning ? "cursor-grabbing" : "cursor-grab") : ""
         }`}
@@ -1351,7 +1227,7 @@ export function PortalDashboard({
             <button
               type="button"
               onClick={() => {
-                if (panDragRef.current.moved) return;
+                if (wasMapDragged()) return;
                 setActiveModal("hq");
               }}
               style={{
@@ -1375,7 +1251,7 @@ export function PortalDashboard({
             <button
               type="button"
               onClick={() => {
-                if (panDragRef.current.moved) return;
+                if (wasMapDragged()) return;
                 setActiveModal("shelter");
               }}
               style={{
@@ -1517,7 +1393,7 @@ export function PortalDashboard({
                 <button
                   type="button"
                   onClick={() => {
-                    if (panDragRef.current.moved) return;
+                    if (wasMapDragged()) return;
                     setVoyagePlanetKey(null);
                     setVoyageModalOpen(true);
                   }}
@@ -1603,7 +1479,7 @@ export function PortalDashboard({
                   key={st.realm.key}
                   type="button"
                   onClick={() => {
-                    if (panDragRef.current.moved) return;
+                    if (wasMapDragged()) return;
                     handleSelectRealm(st.realm.key, true);
                   }}
                   style={{

@@ -302,3 +302,49 @@ test("resolvePlanetRealmsWithManifest applies admin overrides (hidden, locked, b
   assert.equal(logicaAdmin.continents[0]?.isHidden, true);
   assert.equal(logicaAdmin.openCount, 0);
 });
+
+test("all 7 planets define atlas2d metadata and continents have valid 2D atlas coordinates (10~90)", () => {
+  const assertInRange = (val: number, min: number, max: number, label: string) => {
+    assert.ok(
+      Number.isFinite(val) && val >= min && val <= max,
+      `${label} (${val}) must be within [${min}, ${max}]`,
+    );
+  };
+
+  for (const planet of PLANETS_LIST) {
+    const { atlas2d } = planet;
+    assert.ok(atlas2d, `${planet.key} missing atlas2d`);
+
+    if (planet.isEarth) {
+      assert.equal(atlas2d.mapImage, "/images/portal-world-map-v2.jpg");
+    } else {
+      assert.equal(atlas2d.mapImage, `/images/planets/planet-map-${planet.key}.jpg`);
+    }
+
+    assertInRange(atlas2d.harborPos.x, 10, 90, `${planet.key}.harborPos.x`);
+    assertInRange(atlas2d.harborPos.y, 10, 90, `${planet.key}.harborPos.y`);
+    assertInRange(atlas2d.warpGatePos.x, 10, 90, `${planet.key}.warpGatePos.x`);
+    assertInRange(atlas2d.warpGatePos.y, 10, 90, `${planet.key}.warpGatePos.y`);
+
+    assert.ok(atlas2d.oceanLabel.label.trim().length > 0, `${planet.key}.oceanLabel.label empty`);
+    assert.ok(atlas2d.oceanLabel.sub.trim().length > 0, `${planet.key}.oceanLabel.sub empty`);
+    assertInRange(atlas2d.oceanLabel.x, 10, 90, `${planet.key}.oceanLabel.x`);
+    assertInRange(atlas2d.oceanLabel.y, 10, 90, `${planet.key}.oceanLabel.y`);
+
+    for (const c of planet.continents) {
+      assertInRange(c.atlasX, 10, 90, `${planet.key}.${c.realmKey}.atlasX`);
+      assertInRange(c.atlasY, 10, 90, `${planet.key}.${c.realmKey}.atlasY`);
+      if (!planet.isEarth) {
+        assertInRange(c.atlasX, 22, 76, `${planet.key}.${c.realmKey}.atlasX safe area`);
+        assertInRange(c.atlasY, 22, 64, `${planet.key}.${c.realmKey}.atlasY safe area`);
+      }
+    }
+
+    const resolved = resolvePlanetRealmsWithManifest(planet.key, null);
+    for (const rc of resolved.continents) {
+      const src = planet.continents.find((c) => c.realmKey === rc.realmKey);
+      assert.equal(rc.atlasX, src?.atlasX);
+      assert.equal(rc.atlasY, src?.atlasY);
+    }
+  }
+});

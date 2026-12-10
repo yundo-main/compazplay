@@ -20,8 +20,19 @@ import { isUserTestModeCookie, VIEW_MODE_COOKIE_NAME } from "@/lib/view-mode";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+interface HomePageProps {
+  searchParams?: Promise<{ view?: string | string[] }>;
+}
+
+export default async function HomePage({ searchParams }: HomePageProps) {
   const configured = isSupabaseConfigured();
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const rawView = Array.isArray(resolvedSearchParams?.view)
+    ? resolvedSearchParams.view[0]
+    : resolvedSearchParams?.view;
+  const initialMapView: "atlas2d" | "starsea" | undefined =
+    rawView === "atlas2d" || rawView === "starsea" ? rawView : undefined;
+
   const cookieStore = await cookies();
   const isUserTestMode = isUserTestModeCookie(
     cookieStore.get(VIEW_MODE_COOKIE_NAME)?.value
@@ -39,6 +50,7 @@ export default async function HomePage() {
         isTeacher={!isUserTestMode}
         userTestMode={isUserTestMode}
         supabaseConfigured={false}
+        initialMapView={initialMapView}
       />
     );
   }
@@ -90,6 +102,7 @@ export default async function HomePage() {
       isTeacher={userTestMode ? false : Boolean(teacherFlag)}
       userTestMode={userTestMode}
       supabaseConfigured={true}
+      initialMapView={initialMapView}
     />
   );
 }

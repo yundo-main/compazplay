@@ -15,6 +15,7 @@ import {
   Globe2,
   Info,
   Lock,
+  Map as MapIcon,
   MapPin,
   Orbit,
   Quote,
@@ -28,6 +29,7 @@ import {
   X,
 } from "lucide-react";
 import { CompassLogo } from "@/components/compass-logo";
+import { PlanetAtlas2DStage } from "@/components/planet-atlas-2d-stage";
 import {
   PlanetObservatorySvg,
   type ObservatoryLandform,
@@ -1106,6 +1108,9 @@ export function PlanetGlobeClient({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [voyageModalOpen, setVoyageModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"atlas2d" | "observatory">(() =>
+    planet.isEarth ? "observatory" : "atlas2d",
+  );
 
   const [guildState, setGuildState] = useState<GuildHallState>(
     EMPTY_GUILD_HALL_STATE,
@@ -1114,12 +1119,13 @@ export function PlanetGlobeClient({
     computeRekcahCrew({ earthCompleted: false, masteredGuildKeys: [] }),
   );
 
-  // Sync selectedId when planetKey changes
+  // Sync selectedId & default viewMode when planetKey changes
   useEffect(() => {
     setSelectedId(defaultSelectedId);
     setHoveredId(null);
     setMobileDrawerOpen(false);
-  }, [defaultSelectedId, planetKey]);
+    setViewMode(planet.isEarth ? "observatory" : "atlas2d");
+  }, [defaultSelectedId, planet.isEarth, planetKey]);
 
   // Hydrate guild mastery & Rekcah mascot crew state (Fallback-First)
   useEffect(() => {
@@ -1272,6 +1278,44 @@ function toObservatoryLandform(landform: RealmLandform): ObservatoryLandform {
     );
   };
 
+  if (viewMode === "atlas2d" && !planet.isEarth) {
+    return (
+      <>
+        <PlanetAtlas2DStage
+          planetKey={planetKey}
+          resolvedPlanet={resolvedPlanet}
+          allPlanetsResolved={allPlanetsResolved}
+          selectedContinent={selectedContinent}
+          openFallbackContinent={openFallbackContinent}
+          selectedId={selectedId}
+          hoveredId={hoveredId}
+          onSelectNode={(nodeId) => {
+            setSelectedId(nodeId);
+            syncUrlContinent(nodeId);
+          }}
+          onHoverNode={setHoveredId}
+          displayName={displayName}
+          isAdmin={isAdmin}
+          guildState={guildState}
+          crewSummary={crewSummary}
+          observatoryNodes={observatoryNodes}
+          observatoryRoutes={observatoryRoutes}
+          astrolabeRotation={astrolabeRotation}
+          constellationLabel={constellationLabel}
+          onSwitchToObservatory={() => setViewMode("observatory")}
+          onOpenVoyage={() => setVoyageModalOpen(true)}
+        />
+
+        {/* Rekcah Warp Gate Voyage Modal */}
+        <RekcahVoyageModal
+          open={voyageModalOpen}
+          onClose={() => setVoyageModalOpen(false)}
+          initialPlanetKey={planetKey === "earth" ? null : planetKey}
+        />
+      </>
+    );
+  }
+
   return (
     <div
       className="min-h-screen text-[#f4ebdc]"
@@ -1317,8 +1361,18 @@ function toObservatoryLandform(landform: RealmLandform): ObservatoryLandform {
             </div>
           </div>
 
-          {/* Fixed Right Actions: Shelter Summon + Return to Earth / Star Sea */}
+          {/* Fixed Right Actions: 2D Atlas Toggle + Shelter Summon + Return to Earth / Star Sea */}
           <div className="flex items-center gap-2">
+            {!planet.isEarth && (
+              <button
+                type="button"
+                onClick={() => setViewMode("atlas2d")}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#7ee3ca]/55 bg-[#15322d]/90 px-3 py-1.5 text-xs font-semibold text-[#c5fff0] transition-colors hover:border-[#7ee3ca] hover:bg-[#1e463f]"
+              >
+                <MapIcon className="h-3.5 w-3.5 text-[#7ee3ca]" />
+                <span>2D 고지도</span>
+              </button>
+            )}
             <Link
               href={shelterHref}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a657]/45 bg-[#231b12] px-3 py-1.5 text-xs font-semibold text-[#f0c97a] transition-colors hover:border-[#f0c97a] hover:bg-[#2f2317]"
@@ -1327,7 +1381,7 @@ function toObservatoryLandform(landform: RealmLandform): ObservatoryLandform {
               <span>쉘터 소환</span>
             </Link>
             <Link
-              href="/"
+              href="/?view=atlas2d"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a657]/30 bg-[#17120d] px-3 py-1.5 text-xs font-semibold text-[#e6d6bc] transition-colors hover:border-[#f0c97a]/60 hover:text-[#fff6e5]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -1342,11 +1396,18 @@ function toObservatoryLandform(landform: RealmLandform): ObservatoryLandform {
         <div className="border-t border-[#d4a657]/15 bg-[#0e0b08]/80">
           <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6">
             <Link
-              href="/"
+              href="/?view=starsea"
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d4a657]/30 bg-[#17120d]/90 px-3 py-1 text-xs font-semibold text-[#e6d6bc] transition-colors hover:border-[#f0c97a]/65 hover:text-[#fff6e5]"
             >
               <Orbit className="h-3.5 w-3.5 text-[#f0c97a]" />
               <span>성해 지도</span>
+            </Link>
+            <Link
+              href="/?view=atlas2d"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d4a657]/30 bg-[#17120d]/90 px-3 py-1 text-xs font-semibold text-[#e6d6bc] transition-colors hover:border-[#f0c97a]/65 hover:text-[#fff6e5]"
+            >
+              <MapIcon className="h-3.5 w-3.5 text-[#f0c97a]" />
+              <span>지구 지도</span>
             </Link>
             <span
               className="mx-0.5 h-4 w-px shrink-0 bg-[#d4a657]/25"
@@ -1354,7 +1415,8 @@ function toObservatoryLandform(landform: RealmLandform): ObservatoryLandform {
             />
             {PLANET_ORDER.filter(
               (key) =>
-                !allPlanetsResolved[key].isPlanetHidden || key === planetKey,
+                key !== "earth" &&
+                (!allPlanetsResolved[key].isPlanetHidden || key === planetKey),
             ).map((key) => {
               const item = allPlanetsResolved[key];
               const isCurrent = key === planetKey;
@@ -1435,7 +1497,7 @@ function toObservatoryLandform(landform: RealmLandform): ObservatoryLandform {
                 </button>
               )}
               <Link
-                href="/planets/earth"
+                href="/?view=atlas2d"
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                   planet.isEarth
                     ? "hidden"
@@ -1443,7 +1505,7 @@ function toObservatoryLandform(landform: RealmLandform): ObservatoryLandform {
                 }`}
               >
                 <Compass className="h-3.5 w-3.5" />
-                지구 영지 지도
+                지구 2D 지도
               </Link>
             </div>
           </div>

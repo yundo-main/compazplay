@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PlanetGlobeClient } from "@/components/planet-globe-client";
 import { enforcePortalApproval } from "@/lib/approval-guard";
 import { isValidPlanetKey, PLANETS_CONFIG } from "@/lib/planets-config";
@@ -39,6 +39,9 @@ export default async function PlanetGlobePage({
   const { planetKey } = await params;
   if (!isValidPlanetKey(planetKey)) {
     notFound();
+  }
+  if (planetKey === "earth") {
+    redirect("/?view=atlas2d");
   }
 
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
