@@ -20,19 +20,229 @@ import {
   type TierCStepCode,
 } from "@/lib/tier-c-lessons";
 
-const MODE_LABELS: Record<TierCLesson["mode"], string> = {
-  quiz: "기초 퀴즈",
-  decision: "전략 판단",
-  debug: "디버그 실습",
-  build: "원정 빌드",
+const MODE_META: Record<
+  TierCLesson["mode"],
+  { label: string; desc: string }
+> = {
+  quiz: {
+    label: "기초 퀴즈",
+    desc: "핵심 개념을 짧은 객관식 문제로 확인하는 입문 단계입니다.",
+  },
+  decision: {
+    label: "전략 판단",
+    desc: "실무 상황에서 최적의 Git 전략을 고르고 4대 지표 변화를 확인합니다.",
+  },
+  debug: {
+    label: "디버그 실습",
+    desc: "잘못된 Git 명령이나 충돌 파일을 직접 수정해 자동 채점으로 검증합니다.",
+  },
+  build: {
+    label: "원정 빌드",
+    desc: "여러 Git 명령을 올바른 순서대로 작성해 전체 워크플로를 완수합니다.",
+  },
 };
 
-const METRIC_LABELS: ReadonlyArray<{ key: keyof GitMetrics; label: string }> = [
-  { key: "stability", label: "안정성" },
-  { key: "collaboration", label: "협업" },
-  { key: "traceability", label: "추적성" },
-  { key: "speed", label: "속도" },
+const METRIC_LABELS: ReadonlyArray<{
+  key: keyof GitMetrics;
+  label: string;
+  desc: string;
+}> = [
+  {
+    key: "stability",
+    label: "안정성",
+    desc: "운영 브랜치 보호, 안전한 복구(revert/stash), 사고 방지 수준을 나타냅니다.",
+  },
+  {
+    key: "collaboration",
+    label: "협업",
+    desc: "공유 이력 보존, 충돌 합의 해결, 팀원과의 원활한 원격 동기화 역량입니다.",
+  },
+  {
+    key: "traceability",
+    label: "추적성",
+    desc: "의미 단위 커밋, 명확한 커밋 메시지, 깔끔한 이력 관리 수준입니다.",
+  },
+  {
+    key: "speed",
+    label: "속도",
+    desc: "불필요한 재작업 없이 안전하고 빠르게 개발·병합·배포를 진행하는 효율입니다.",
+  },
 ];
+
+const GIT_TERM_GLOSSARY: ReadonlyArray<{
+  term: string;
+  title: string;
+  desc: string;
+}> = [
+  {
+    term: "git restore --staged",
+    title: "git restore --staged <파일>",
+    desc: "작업 디렉터리의 수정 내용은 유지한 채 스테이징 영역(add)에서만 파일을 내립니다.",
+  },
+  {
+    term: "detached HEAD",
+    title: "detached HEAD (분리된 HEAD)",
+    desc: "브랜치가 아니라 특정 커밋 해시를 직접 가리키는 상태입니다. 새 브랜치를 만들어야 커밋이 유실되지 않습니다.",
+  },
+  {
+    term: "git pull --rebase",
+    title: "git pull --rebase",
+    desc: "원격 변경을 가져온 뒤 내 로컬 커밋을 그 위에 깔끔하게 재배치해 불필요한 병합 커밋을 줄입니다.",
+  },
+  {
+    term: "reset --hard",
+    title: "git reset --hard",
+    desc: "커밋 이력과 작업 디렉터리 변경을 모두 지정 시점으로 강제 되돌립니다. 공유 브랜치에서는 금지됩니다.",
+  },
+  {
+    term: "git diff --staged",
+    title: "git diff --staged",
+    desc: "현재 스테이징 영역에 올라가 다음 커밋에 포함될 정확한 변경 내용을 미리 확인합니다.",
+  },
+  {
+    term: "git branch -d",
+    title: "git branch -d <브랜치>",
+    desc: "병합이 완료된 브랜치만 안전하게 삭제합니다. (-D는 병합 여부와 무관하게 강제 삭제)",
+  },
+  {
+    term: "git add -p",
+    title: "git add -p (패치 스테이징)",
+    desc: "파일 내부의 변경 조각(hunk)을 하나씩 보며 필요한 부분만 골라 스테이징합니다.",
+  },
+  {
+    term: ".gitignore",
+    title: ".gitignore",
+    desc: ".env, 빌드 산출물 등 Git이 추적하지 않아야 할 파일 패턴을 등록하는 규칙 파일입니다.",
+  },
+  {
+    term: "스테이징 영역",
+    title: "스테이징 영역 (Staging Area / Index)",
+    desc: "작업 디렉터리에서 다음 커밋에 담을 변경만 선별해 올려두는 임시 접수대입니다.",
+  },
+  {
+    term: "작업 디렉터리",
+    title: "작업 디렉터리 (Working Directory)",
+    desc: "현재 내 컴퓨터에서 실제로 파일을 편집하고 있는 작업 공간입니다.",
+  },
+  {
+    term: "충돌 마커",
+    title: "충돌 마커 (<<<<<<< · ======= · >>>>>>>)",
+    desc: "두 브랜치가 같은 줄을 다르게 수정했을 때 Git이 파일에 삽입하는 경계 표시입니다. 해결 후 모두 지워야 합니다.",
+  },
+  {
+    term: "git add",
+    title: "git add <파일>",
+    desc: "작업 디렉터리의 변경 사항을 다음 커밋 후보로 스테이징 영역에 올립니다.",
+  },
+  {
+    term: "git commit",
+    title: "git commit -m \"메시지\"",
+    desc: "스테이징 영역에 올라간 변경만 하나의 스냅샷으로 로컬 저장소에 영구 기록합니다.",
+  },
+  {
+    term: "git switch",
+    title: "git switch [-c] <브랜치>",
+    desc: "다른 브랜치로 이동하거나(-c 옵션으로 새 브랜치를 만들며 이동) 할 때 사용합니다.",
+  },
+  {
+    term: "git stash",
+    title: "git stash / pop",
+    desc: "커밋하기 이른 진행 중 작업을 임시 서랍에 보관하고, 나중에 pop으로 다시 꺼냅니다.",
+  },
+  {
+    term: "revert",
+    title: "git revert <커밋>",
+    desc: "기존 커밋을 지우지 않고 반대 변경을 담은 새 커밋을 추가해 공유 브랜치에서도 안전하게 되돌립니다.",
+  },
+  {
+    term: "rebase",
+    title: "git rebase",
+    desc: "내 브랜치의 커밋들을 대상 브랜치 최신 커밋 위로 재배치해 직선형 이력을 만듭니다. 이미 공유된 커밋에는 주의하세요.",
+  },
+  {
+    term: "merge",
+    title: "git merge <브랜치>",
+    desc: "다른 브랜치의 이력을 현재 브랜치로 통합합니다. 기존 커밋 해시를 보존합니다.",
+  },
+  {
+    term: "HEAD",
+    title: "HEAD 포인터",
+    desc: "현재 내가 작업 중인 브랜치 또는 커밋 위치를 가리키는 기준 이정표입니다.",
+  },
+];
+
+const GIT_TERM_MAP = new Map(
+  GIT_TERM_GLOSSARY.map((g) => [g.term.toLowerCase(), g])
+);
+
+const GIT_TERM_REGEX = new RegExp(
+  `(${GIT_TERM_GLOSSARY.map((g) =>
+    g.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  ).join("|")})`,
+  "gi"
+);
+
+function HoverTooltip({
+  title,
+  description,
+  align = "center",
+  children,
+}: {
+  title: string;
+  description: string;
+  align?: "left" | "center" | "right";
+  children: React.ReactNode;
+}) {
+  const alignCls =
+    align === "left"
+      ? "left-0"
+      : align === "right"
+        ? "right-0"
+        : "left-1/2 -translate-x-1/2";
+  return (
+    <span className="group/tip relative inline-flex items-center">
+      {children}
+      <span
+        role="tooltip"
+        className={`pointer-events-none invisible absolute top-full z-40 mt-2 w-64 rounded-lg border border-[#d4a35a]/65 bg-[#140f0b]/98 p-2.5 text-left opacity-0 shadow-xl transition duration-150 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100 ${alignCls}`}
+      >
+        <span className="block font-mono text-[11px] font-bold text-[#f6dfa8]">
+          {title}
+        </span>
+        <span className="mt-1 block text-[11px] font-normal leading-relaxed text-[#e6d6bc]">
+          {description}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+function GitTermText({ text }: { text: string }) {
+  const parts = text.split(GIT_TERM_REGEX);
+  return (
+    <>
+      {parts.map((part, idx) => {
+        const entry = GIT_TERM_MAP.get(part.toLowerCase());
+        if (!entry) return <span key={idx}>{part}</span>;
+        return (
+          <HoverTooltip
+            key={idx}
+            title={entry.title}
+            description={entry.desc}
+            align="center"
+          >
+            <span
+              tabIndex={0}
+              className="cursor-help border-b border-dotted border-[#d4a35a]/80 font-medium text-[#f7e2b2] transition hover:text-[#fff3d4]"
+            >
+              {part}
+            </span>
+          </HoverTooltip>
+        );
+      })}
+    </>
+  );
+}
 
 function clampMetric(v: number): number {
   return Math.max(0, Math.min(100, v));
@@ -266,12 +476,18 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
                 {xp} XP
               </span>
             )}
-            <span
-              className="hidden text-[11px] text-[#9f8f75] md:inline"
-              title={userEmail}
+            <HoverTooltip
+              title={MODE_META[activeLesson.mode].label}
+              description={MODE_META[activeLesson.mode].desc}
+              align="right"
             >
-              {MODE_LABELS[activeLesson.mode]}
-            </span>
+              <span
+                tabIndex={0}
+                className="hidden cursor-help border-b border-dotted border-[#d4a35a]/50 text-[11px] text-[#b9a789] md:inline"
+              >
+                {MODE_META[activeLesson.mode].label}
+              </span>
+            </HoverTooltip>
           </div>
         </div>
 
@@ -286,15 +502,22 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 {METRIC_LABELS.map((m) => (
-                  <span
+                  <HoverTooltip
                     key={m.key}
-                    className="rounded border border-[#d4a35a]/25 bg-[#201811] px-2 py-0.5"
+                    title={`Git ${m.label} 지표 (${metrics[m.key]}/100)`}
+                    description={m.desc}
+                    align="right"
                   >
-                    <span className="text-[#ad9b7e]">{m.label} </span>
-                    <strong className="font-mono text-[#f4d084]">
-                      {metrics[m.key]}
-                    </strong>
-                  </span>
+                    <span
+                      tabIndex={0}
+                      className="cursor-help rounded border border-[#d4a35a]/25 bg-[#201811] px-2 py-0.5 transition hover:border-[#f4d084]/70"
+                    >
+                      <span className="text-[#ad9b7e]">{m.label} </span>
+                      <strong className="font-mono text-[#f4d084]">
+                        {metrics[m.key]}
+                      </strong>
+                    </span>
+                  </HoverTooltip>
                 ))}
               </div>
             </div>
@@ -378,7 +601,7 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
                                     : "text-[#8e7f68]"
                                 }`}
                               >
-                                {isDone ? "✓" : MODE_LABELS[lesson.mode]}
+                                {isDone ? "✓" : MODE_META[lesson.mode].label}
                               </span>
                             </button>
                           );
@@ -408,22 +631,44 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
             {/* Compact Lesson Title + Step Dots */}
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs text-[#b8a586]">
-                <span>
-                  Lesson {activeLessonIndex + 1} ·{" "}
-                  {MODE_LABELS[activeLesson.mode]}
-                </span>
+                <HoverTooltip
+                  title={`Lesson ${activeLessonIndex + 1} · ${MODE_META[activeLesson.mode].label}`}
+                  description={`${activeLesson.summary} (${MODE_META[activeLesson.mode].desc})`}
+                  align="left"
+                >
+                  <span
+                    tabIndex={0}
+                    className="cursor-help border-b border-dotted border-[#d4a35a]/55"
+                  >
+                    Lesson {activeLessonIndex + 1} ·{" "}
+                    {MODE_META[activeLesson.mode].label}
+                  </span>
+                </HoverTooltip>
                 <div className="flex items-center gap-1.5">
                   {activeLesson.steps.map((s, idx) => (
-                    <span
+                    <HoverTooltip
                       key={s.step}
-                      className={`h-2 rounded-full transition-all ${
-                        !lessonCompletedView && idx === stepIdx
-                          ? "w-6 bg-[#f4d084]"
-                          : idx < stepIdx || lessonCompletedView
-                            ? "w-2 bg-[#57a998]"
-                            : "w-2 bg-[#382d22]"
-                      }`}
-                    />
+                      title={`Step ${s.step} · ${s.short}`}
+                      description={
+                        idx < stepIdx || lessonCompletedView
+                          ? "완료한 단계입니다."
+                          : idx === stepIdx
+                            ? "현재 진행 중인 단계입니다."
+                            : "다음으로 진행할 단계입니다."
+                      }
+                      align="right"
+                    >
+                      <span
+                        tabIndex={0}
+                        className={`block h-2 cursor-help rounded-full transition-all ${
+                          !lessonCompletedView && idx === stepIdx
+                            ? "w-6 bg-[#f4d084]"
+                            : idx < stepIdx || lessonCompletedView
+                              ? "w-2 bg-[#57a998]"
+                              : "w-2 bg-[#382d22]"
+                        }`}
+                      />
+                    </HoverTooltip>
                   ))}
                 </div>
               </div>
@@ -470,7 +715,7 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
                         북극 보관관
                       </div>
                       <p className="text-base leading-relaxed text-[#f6ecd9]">
-                        {activeStep.text}
+                        <GitTermText text={activeStep.text} />
                       </p>
                       <div className="flex justify-end pt-1">
                         <button
@@ -488,7 +733,7 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
                   {activeStep.type === "quiz" && (
                     <div className="space-y-4">
                       <p className="text-base font-medium leading-relaxed text-[#f8efde]">
-                        {activeStep.prompt}
+                        <GitTermText text={activeStep.prompt} />
                       </p>
                       <div className="space-y-2.5">
                         {orderedQuizIndices.map((origIdx, displayIdx) => {
@@ -557,7 +802,7 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
                   {activeStep.type === "decision" && (
                     <div className="space-y-4">
                       <p className="text-base font-medium leading-relaxed text-[#f8efde]">
-                        {activeStep.prompt}
+                        <GitTermText text={activeStep.prompt} />
                       </p>
 
                       {!selectedDecisionChoice ? (
@@ -667,7 +912,7 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
                       </div>
 
                       <p className="text-sm leading-relaxed text-[#f5ebd8]">
-                        {activeStep.text}
+                        <GitTermText text={activeStep.text} />
                       </p>
 
                       {activeStep.callout && (
