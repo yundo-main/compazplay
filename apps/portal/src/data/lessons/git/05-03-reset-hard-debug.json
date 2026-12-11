@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "git-05-reset-hard-debug",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "05_undo",
+  "order": 3,
+  "title": "지워질 뻔한 항해일지 — reset --hard를 revert로",
+  "summary": "공유된 main에서 reset --hard와 강제 push로 커밋을 지우려는 명령을 revert로 바로잡습니다.",
+  "level": "intermediate",
+  "mode": "debug",
+  "minutes": 8,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "git revert",
+    "reset --hard",
+    "force push"
+  ],
+  "goals": [
+    {
+      "text": "공유 브랜치에서 reset --hard의 위험을 진단한다",
+      "step": 1
+    },
+    {
+      "text": "revert로 안전하게 되돌린다",
+      "step": 2
+    }
+  ],
+  "hints": [
+    "1단계 힌트: a1b2c3d는 이미 원격 main에 올라간 커밋입니다.",
+    "2단계 힌트: 이력을 지우는 reset --hard와 --force push를 모두 없애야 합니다.",
+    "3단계 힌트: git revert a1b2c3d → git push origin main 두 줄이면 됩니다."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "지우개 경보",
+      "text": "누군가 잘못 올라간 a1b2c3d 커밋을 지우려고 reset --hard와 강제 push를 준비하고 있습니다. 공유 서고의 일지를 찢는 행동입니다."
+    },
+    {
+      "step": 2,
+      "type": "decision",
+      "speakerId": "orion",
+      "short": "진단",
+      "prompt": "이 명령의 가장 큰 문제는?",
+      "choices": [
+        {
+          "label": "공유된 이력을 다시 써서 동료들의 저장소와 어긋나게 만든다",
+          "tag": "원인 정확",
+          "quality": "best",
+          "delta": {
+            "stability": 10,
+            "collaboration": 10,
+            "traceability": 10,
+            "speed": 0
+          },
+          "xp": 120,
+          "responseSpeakerId": "orion",
+          "response": "정확합니다. 공유 이력은 revert로 되돌려야 합니다."
+        },
+        {
+          "label": "HEAD~1 대신 HEAD~2를 써야 한다",
+          "tag": "핵심 아님",
+          "quality": "risky",
+          "delta": {
+            "stability": -4,
+            "collaboration": -2,
+            "traceability": -2,
+            "speed": 0
+          },
+          "xp": 30,
+          "responseSpeakerId": "orion",
+          "response": "숫자가 아니라 이력을 지우는 방식 자체가 문제입니다."
+        },
+        {
+          "label": "--force 대신 -f를 써야 한다",
+          "tag": "핵심 아님",
+          "quality": "risky",
+          "delta": {
+            "stability": -6,
+            "collaboration": -4,
+            "traceability": -2,
+            "speed": 0
+          },
+          "xp": 20,
+          "responseSpeakerId": "orion",
+          "response": "둘은 같은 옵션입니다. 강제 push 자체를 피해야 합니다."
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "type": "debug",
+      "speakerId": "orion",
+      "short": "되돌리기 명령 수정",
+      "inputKind": "cli",
+      "text": "이미 push된 a1b2c3d 커밋을 이력을 지우지 않고 되돌린 뒤 원격에 반영하도록 고치세요.",
+      "starterCode": "# 현재 브랜치: main (a1b2c3d는 이미 push됨)\ngit reset --hard HEAD~1\ngit push --force origin main",
+      "callout": {
+        "kind": "warn",
+        "text": "reset --hard는 커밋과 작업 내용을 함께 지웁니다."
+      }
+    }
+  ],
+  "checks": [
+    {
+      "kind": "regex_absent",
+      "pattern": "git\\s+reset\\s+.*--hard",
+      "message": "공유된 main에서 reset --hard를 사용하지 마세요."
+    },
+    {
+      "kind": "regex_absent",
+      "pattern": "git\\s+push\\b.*\\s(-f|--force(-with-lease)?)\\b",
+      "message": "강제 push(-f, --force)를 사용하지 마세요."
+    },
+    {
+      "kind": "regex_present",
+      "pattern": "git\\s+revert\\s+(--no-edit\\s+)?(a1b2c3d|HEAD)\\b",
+      "message": "git revert a1b2c3d로 되돌리는 커밋을 만들어야 합니다."
+    },
+    {
+      "kind": "command_sequence",
+      "patterns": [
+        "git\\s+revert\\b",
+        "git\\s+push\\b"
+      ],
+      "message": "revert 후에 push해야 합니다."
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "공유된 브랜치에서는 reset --hard와 강제 push 대신 git revert로 되돌리고 일반 push로 반영합니다.",
+    "guideUrl": "/git/05_undo/index.html"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "id": "git-01-add-all-debug",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "01_basics",
+  "order": 3,
+  "title": "봉인 문서 유출 직전 — 잘못 스테이징된 .env 되돌리기",
+  "summary": "git add .로 비밀 설정 파일(.env)이 스테이징된 상황을 진단하고 커밋 전에 바로잡습니다.",
+  "level": "beginner",
+  "mode": "debug",
+  "minutes": 8,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "git restore",
+    "gitignore",
+    "보안"
+  ],
+  "goals": [
+    {
+      "text": "스테이징된 파일을 커밋 전에 내리는 명령을 안다",
+      "step": 1
+    },
+    {
+      "text": ".gitignore로 같은 실수를 예방한다",
+      "step": 2
+    },
+    {
+      "text": "올바른 파일만 골라 커밋한다",
+      "step": 3
+    }
+  ],
+  "hints": [
+    "1단계 힌트: .env는 아직 커밋되지 않았습니다. 스테이징 영역에서 내리기만 하면 됩니다.",
+    "2단계 힌트: git restore --staged <파일>은 작업 내용은 두고 스테이징만 취소합니다. 재발 방지는 .gitignore에 등록하세요.",
+    "3단계 힌트: git restore --staged .env → echo \".env\" >> .gitignore → git add .gitignore src/login.js → git commit -m \"feat: add login\" 순서입니다."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "봉인 경보",
+      "text": "잠깐! 접수대에 봉인 문서 .env가 올라가 있습니다. 서고에 기록되면 비밀 열쇠가 영원히 이력에 남습니다."
+    },
+    {
+      "step": 2,
+      "type": "decision",
+      "speakerId": "orion",
+      "short": "대응 선택",
+      "prompt": "아직 커밋 전입니다. 가장 안전한 조치는 무엇입니까?",
+      "choices": [
+        {
+          "label": ".env를 스테이징에서 내리고 .gitignore에 등록한 뒤 필요한 파일만 커밋한다",
+          "tag": "커밋 전 차단",
+          "quality": "best",
+          "delta": {
+            "stability": 12,
+            "collaboration": 6,
+            "traceability": 8,
+            "speed": 2
+          },
+          "xp": 130,
+          "responseSpeakerId": "orion",
+          "response": "정확합니다. 이력에 남기 전에 막는 것이 가장 비용이 적습니다."
+        },
+        {
+          "label": "일단 커밋하고 다음 커밋에서 .env를 삭제한다",
+          "tag": "이력 잔존",
+          "quality": "risky",
+          "delta": {
+            "stability": -12,
+            "collaboration": -4,
+            "traceability": -6,
+            "speed": 2
+          },
+          "xp": 30,
+          "responseSpeakerId": "orion",
+          "response": "삭제해도 이전 커밋에 비밀값이 남습니다. 커밋 전에 내려야 합니다."
+        },
+        {
+          "label": ".env 파일을 디스크에서 지워 버린다",
+          "tag": "설정 손실",
+          "quality": "partial",
+          "delta": {
+            "stability": -4,
+            "collaboration": 0,
+            "traceability": 0,
+            "speed": -4
+          },
+          "xp": 50,
+          "responseSpeakerId": "orion",
+          "response": "커밋은 막지만 로컬 설정까지 잃습니다. 스테이징만 취소하면 충분합니다."
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "type": "debug",
+      "speakerId": "orion",
+      "short": "명령 수정 실습",
+      "inputKind": "cli",
+      "text": "아래 잘못된 명령을 고쳐 .env를 제외하고 src/login.js만 커밋하세요. 같은 실수를 막도록 .gitignore도 갱신하세요.",
+      "starterCode": "# Changes to be committed:\n#   new file:   .env\n#   new file:   src/login.js\ngit add .\ngit commit -m \"add login\"",
+      "callout": {
+        "kind": "warn",
+        "text": "git add .는 .gitignore에 없는 모든 파일을 스테이징합니다."
+      }
+    }
+  ],
+  "checks": [
+    {
+      "kind": "regex_present",
+      "pattern": "git\\s+(restore\\s+--staged|rm\\s+--cached|reset(\\s+HEAD)?)\\s+(--\\s+)?\\.env\\b",
+      "message": ".env를 스테이징에서 내리는 명령(git restore --staged .env)이 필요합니다."
+    },
+    {
+      "kind": "regex_present",
+      "pattern": "\\.env[\\\"']?\\s*>>\\s*\\.gitignore",
+      "message": ".env를 .gitignore에 추가해야 합니다."
+    },
+    {
+      "kind": "regex_absent",
+      "pattern": "^git\\s+add\\s+(\\.|-A|--all)\\s*$",
+      "message": "git add . / -A 대신 커밋할 파일을 직접 지정하세요."
+    },
+    {
+      "kind": "command_sequence",
+      "patterns": [
+        "git\\s+(restore\\s+--staged|rm\\s+--cached|reset(\\s+HEAD)?)\\s+(--\\s+)?\\.env\\b",
+        "git\\s+commit\\b"
+      ],
+      "message": ".env를 내린 뒤에 커밋해야 합니다."
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "커밋 전이라면 git restore --staged로 스테이징만 취소하고, 비밀 파일은 .gitignore로 원천 차단합니다.",
+    "guideUrl": "/git/01_basics/index.html"
+  }
+}

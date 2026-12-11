@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "id": "git-03-conflict-marker-debug",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "03_merge",
+  "order": 3,
+  "title": "해도 위의 겹친 선 — 충돌 마커 정리",
+  "summary": "충돌 마커가 남은 파일을 의도에 맞게 정리해 병합을 완료할 수 있는 상태로 만듭니다.",
+  "level": "intermediate",
+  "mode": "debug",
+  "minutes": 8,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "conflict",
+    "충돌 해결",
+    "merge"
+  ],
+  "goals": [
+    {
+      "text": "충돌 마커의 양쪽 내용을 비교한다",
+      "step": 1
+    },
+    {
+      "text": "의도에 맞는 내용만 남기고 마커를 제거한다",
+      "step": 2
+    }
+  ],
+  "hints": [
+    "1단계 힌트: <<<<<<<, =======, >>>>>>> 줄은 모두 지워야 합니다.",
+    "2단계 힌트: 부두 이름은 feature/dock 쪽 표기를 쓰고, DOCK_COUNT도 남겨야 합니다.",
+    "3단계 힌트: 최종 파일은 const PORT_NAME = \"북극 Git 보관소 부두\"; 와 const DOCK_COUNT = 8; 두 줄입니다."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "겹친 해도",
+      "text": "main과 feature/dock이 같은 줄의 부두 이름을 다르게 적었습니다. 공식 명칭은 feature/dock 쪽 표기입니다."
+    },
+    {
+      "step": 2,
+      "type": "decision",
+      "speakerId": "orion",
+      "short": "해결 원칙",
+      "prompt": "충돌 해결 시 올바른 태도는?",
+      "choices": [
+        {
+          "label": "양쪽 의도를 확인해 필요한 내용을 합치고 마커를 지운다",
+          "tag": "의도 확인",
+          "quality": "best",
+          "delta": {
+            "stability": 12,
+            "collaboration": 8,
+            "traceability": 6,
+            "speed": -2
+          },
+          "xp": 120,
+          "responseSpeakerId": "orion",
+          "response": "좋습니다. 충돌 해결은 기계적 선택이 아니라 의도 판단입니다."
+        },
+        {
+          "label": "무조건 내 브랜치(HEAD) 내용만 남긴다",
+          "tag": "일방 선택",
+          "quality": "risky",
+          "delta": {
+            "stability": -8,
+            "collaboration": -8,
+            "traceability": -2,
+            "speed": 4
+          },
+          "xp": 30,
+          "responseSpeakerId": "orion",
+          "response": "DOCK_COUNT처럼 상대가 추가한 내용까지 사라집니다."
+        },
+        {
+          "label": "마커는 그대로 두고 일단 커밋한다",
+          "tag": "마커 잔존",
+          "quality": "risky",
+          "delta": {
+            "stability": -14,
+            "collaboration": -6,
+            "traceability": -4,
+            "speed": 4
+          },
+          "xp": 10,
+          "responseSpeakerId": "orion",
+          "response": "마커가 코드에 남으면 빌드가 깨집니다."
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "type": "debug",
+      "speakerId": "orion",
+      "short": "충돌 파일 정리",
+      "inputKind": "file",
+      "fileName": "src/port.js",
+      "text": "src/port.js의 충돌을 정리하세요. 공식 부두 이름과 DOCK_COUNT를 모두 남기고 마커는 제거합니다.",
+      "starterCode": "<<<<<<< HEAD\nconst PORT_NAME = \"북극 보관소 부두\";\n=======\nconst PORT_NAME = \"북극 Git 보관소 부두\";\nconst DOCK_COUNT = 8;\n>>>>>>> feature/dock",
+      "callout": {
+        "kind": "info",
+        "text": "정리 후에는 git add src/port.js → git commit으로 병합을 마칩니다."
+      }
+    }
+  ],
+  "checks": [
+    {
+      "kind": "regex_absent",
+      "pattern": "^(<{7}|={7}|>{7})",
+      "message": "충돌 마커(<<<<<<<, =======, >>>>>>>)를 모두 제거해야 합니다."
+    },
+    {
+      "kind": "regex_present",
+      "pattern": "PORT_NAME\\s*=\\s*\\\"북극 Git 보관소 부두\\\"",
+      "message": "공식 부두 이름(\"북극 Git 보관소 부두\")을 사용해야 합니다."
+    },
+    {
+      "kind": "regex_absent",
+      "pattern": "\\\"북극 보관소 부두\\\"",
+      "message": "옛 부두 이름이 남아 있습니다."
+    },
+    {
+      "kind": "regex_present",
+      "pattern": "DOCK_COUNT\\s*=\\s*8",
+      "message": "feature/dock에서 추가한 DOCK_COUNT = 8을 남겨야 합니다."
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "충돌 해결은 양쪽 의도를 확인해 내용을 합치고 마커를 모두 지운 뒤 add → commit하는 과정입니다.",
+    "guideUrl": "/git/03_merge/index.html"
+  }
+}

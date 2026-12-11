@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "git-05-hotfix-revert-build",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "05_undo",
+  "order": 4,
+  "title": "긴급 회항 원정 — 작업을 지키며 배포 커밋 되돌리기",
+  "summary": "미완성 작업을 stash로 보관한 채 main의 문제 커밋을 revert하고 다시 작업으로 복귀합니다.",
+  "level": "advanced",
+  "mode": "build",
+  "minutes": 12,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "git stash",
+    "git revert",
+    "종합 실습"
+  ],
+  "goals": [
+    {
+      "text": "미완성 작업을 stash로 보관한다",
+      "step": 1
+    },
+    {
+      "text": "main을 최신화하고 문제 커밋을 revert해 push한다",
+      "step": 2
+    },
+    {
+      "text": "원래 브랜치로 돌아가 작업을 복원한다",
+      "step": 3
+    }
+  ],
+  "hints": [
+    "1단계 힌트: 순서는 작업 보관 → main 이동·최신화 → 되돌리기 → push → 원래 브랜치 복귀 → 작업 복원입니다.",
+    "2단계 힌트: 커밋하기 애매한 미완성 변경은 git stash로 잠시 보관하고, 돌아와서 git stash pop으로 꺼냅니다.",
+    "3단계 힌트: git stash → git switch main → git pull origin main → git revert 9e8f7a6 → git push origin main → git switch feature/map → git stash pop"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "긴급 회항",
+      "text": "feature/map에서 해도를 그리는 중에, main에 배포된 9e8f7a6 커밋이 항로 계산을 망가뜨렸다는 보고가 왔습니다. 그리던 해도를 잃지 않고 먼저 회항시키세요."
+    },
+    {
+      "step": 2,
+      "type": "build",
+      "speakerId": "orion",
+      "short": "회항 명령 작성",
+      "inputKind": "cli",
+      "text": "현재 feature/map 브랜치이고 커밋하지 않은 src/map.js 수정이 있습니다. 이 작업을 보관한 뒤 main의 9e8f7a6을 되돌려 push하고, 다시 feature/map으로 돌아와 작업을 복원하는 명령을 순서대로 작성하세요.",
+      "starterCode": "# 현재 브랜치: feature/map (src/map.js 수정 중, 커밋 전)\n# 여기에 명령을 한 줄씩 작성하세요\n",
+      "callout": {
+        "kind": "info",
+        "text": "main은 공유 브랜치입니다. 이력을 지우는 명령은 쓰지 마세요."
+      }
+    }
+  ],
+  "checks": [
+    {
+      "kind": "command_sequence",
+      "patterns": [
+        "^git\\s+stash(\\s+(push|save)\\b.*)?$",
+        "git\\s+(switch|checkout)\\s+main\\b",
+        "git\\s+pull\\b",
+        "git\\s+revert\\s+(--no-edit\\s+)?9e8f7a6\\b",
+        "git\\s+push\\b",
+        "git\\s+(switch|checkout)\\s+feature/map\\b",
+        "git\\s+stash\\s+(pop|apply)\\b"
+      ],
+      "message": "보관 → main 이동 → pull → revert → push → feature/map 복귀 → stash 복원 순서를 지켜야 합니다."
+    },
+    {
+      "kind": "regex_absent",
+      "pattern": "git\\s+reset\\s+.*--hard",
+      "message": "reset --hard는 미완성 작업과 공유 이력을 지울 수 있습니다."
+    },
+    {
+      "kind": "regex_absent",
+      "pattern": "git\\s+push\\b.*\\s(-f|--force(-with-lease)?)\\b",
+      "message": "강제 push는 필요하지 않습니다."
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "급한 수정이 오면 미완성 작업은 stash로 보관하고, 공유 커밋은 revert로 되돌린 뒤 stash pop으로 작업에 복귀합니다.",
+    "guideUrl": "/git/05_undo/index.html"
+  }
+}

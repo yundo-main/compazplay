@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "git-02-detached-head-debug",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "02_branch",
+  "order": 3,
+  "title": "이정표 없는 표류 — detached HEAD에서 커밋 구하기",
+  "summary": "과거 커밋으로 이동해 작업한 커밋이 사라지기 전에 브랜치로 붙잡는 방법을 익힙니다.",
+  "level": "beginner",
+  "mode": "debug",
+  "minutes": 8,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "detached HEAD",
+    "git switch",
+    "branch"
+  ],
+  "goals": [
+    {
+      "text": "detached HEAD 상태를 인식한다",
+      "step": 1
+    },
+    {
+      "text": "표류 커밋에 브랜치를 만들어 보존한다",
+      "step": 2
+    },
+    {
+      "text": "main으로 안전하게 돌아간다",
+      "step": 3
+    }
+  ],
+  "hints": [
+    "1단계 힌트: 'HEAD detached at …'은 이정표(브랜치) 없이 특정 커밋 위에 서 있다는 뜻입니다.",
+    "2단계 힌트: 다른 곳으로 이동하기 전에 지금 위치에 브랜치를 만들면 커밋이 보존됩니다.",
+    "3단계 힌트: 커밋 후 git switch -c fix/lighthouse를 실행하고 그다음 git switch main으로 이동하세요."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "표류 경보",
+      "text": "과거 기록 3f2a1c9로 이동해 등대 좌표를 고치고 커밋했는데, 그 커밋에는 이정표가 없습니다. 이대로 떠나면 기록이 표류합니다."
+    },
+    {
+      "step": 2,
+      "type": "decision",
+      "speakerId": "orion",
+      "short": "구조 전략",
+      "prompt": "main으로 돌아가기 전에 무엇을 해야 합니까?",
+      "choices": [
+        {
+          "label": "현재 위치에 새 브랜치를 만들어 커밋을 붙잡은 뒤 main으로 이동한다",
+          "tag": "브랜치로 보존",
+          "quality": "best",
+          "delta": {
+            "stability": 12,
+            "collaboration": 4,
+            "traceability": 12,
+            "speed": 0
+          },
+          "xp": 130,
+          "responseSpeakerId": "orion",
+          "response": "정확합니다. 브랜치가 커밋을 가리키는 한 기록은 사라지지 않습니다."
+        },
+        {
+          "label": "커밋 해시를 메모해 두고 main으로 이동한다",
+          "tag": "수동 보관",
+          "quality": "partial",
+          "delta": {
+            "stability": 2,
+            "collaboration": 0,
+            "traceability": 4,
+            "speed": 0
+          },
+          "xp": 60,
+          "responseSpeakerId": "orion",
+          "response": "reflog로 되찾을 수는 있지만 결국 브랜치를 만들어야 하고, 시간이 지나면 정리될 수 있습니다."
+        },
+        {
+          "label": "그냥 main으로 이동한다",
+          "tag": "기록 표류",
+          "quality": "risky",
+          "delta": {
+            "stability": -12,
+            "collaboration": -4,
+            "traceability": -12,
+            "speed": 2
+          },
+          "xp": 20,
+          "responseSpeakerId": "orion",
+          "response": "이정표 없는 커밋은 찾기 어렵고 가비지 컬렉션으로 사라질 수 있습니다."
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "type": "debug",
+      "speakerId": "orion",
+      "short": "표류 커밋 구조 실습",
+      "inputKind": "cli",
+      "text": "아래 명령 순서를 고쳐, 등대 좌표 수정 커밋을 브랜치로 보존한 뒤 main으로 돌아가세요.",
+      "starterCode": "git checkout 3f2a1c9\n# 등대 좌표 수정\ngit commit -am \"fix: lighthouse coords\"\ngit checkout main",
+      "callout": {
+        "kind": "warn",
+        "text": "detached HEAD에서 만든 커밋은 브랜치가 가리키지 않으면 쉽게 잃어버립니다."
+      }
+    }
+  ],
+  "checks": [
+    {
+      "kind": "regex_present",
+      "pattern": "git\\s+(switch\\s+(-c|--create)|checkout\\s+-b|branch)\\s+[\\w./-]+",
+      "message": "표류 커밋을 붙잡을 새 브랜치를 만들어야 합니다."
+    },
+    {
+      "kind": "command_sequence",
+      "patterns": [
+        "git\\s+commit\\b",
+        "git\\s+(switch\\s+(-c|--create)|checkout\\s+-b|branch)\\s+[\\w./-]+",
+        "git\\s+(switch|checkout)\\s+main\\b"
+      ],
+      "message": "커밋 → 브랜치 생성 → main 이동 순서여야 합니다."
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "detached HEAD에서 만든 커밋은 다른 곳으로 이동하기 전에 git switch -c로 브랜치를 만들어 보존합니다.",
+    "guideUrl": "/git/02_branch/index.html"
+  }
+}

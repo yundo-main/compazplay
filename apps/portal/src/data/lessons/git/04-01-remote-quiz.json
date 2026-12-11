@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "id": "git-04-remote-quiz",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "04_remote",
+  "order": 1,
+  "title": "원양 서고와의 교신 — fetch · pull · push",
+  "summary": "원격 저장소와 기록을 주고받는 fetch·pull·push의 차이와 origin/main의 의미를 확인합니다.",
+  "level": "intermediate",
+  "mode": "quiz",
+  "minutes": 6,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "remote",
+    "fetch",
+    "pull",
+    "push"
+  ],
+  "goals": [
+    {
+      "text": "fetch와 pull의 차이를 설명한다",
+      "step": 1
+    },
+    {
+      "text": "원격 추적 브랜치를 이해한다",
+      "step": 2
+    },
+    {
+      "text": "push 거절 메시지의 의미를 안다",
+      "step": 3
+    }
+  ],
+  "hints": [
+    "1단계 힌트: fetch는 '소식만 받아 오기', pull은 '받아 와서 내 항로에 합치기'입니다.",
+    "2단계 힌트: origin/main은 마지막으로 교신했을 때 원격 main이 어디 있었는지 기억하는 표지입니다.",
+    "3단계 힌트: push가 거절되면 원격에 내가 없는 커밋이 있다는 뜻이니 먼저 받아 와서 합쳐야 합니다."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "원양 교신",
+      "text": "보관소의 기록은 원양 서고(origin)와도 주고받아야 합니다. 교신 방법을 헷갈리면 동료의 기록을 덮어쓸 수 있습니다."
+    },
+    {
+      "step": 2,
+      "type": "quiz",
+      "speakerId": "orion",
+      "short": "fetch와 pull",
+      "prompt": "`git fetch`와 `git pull`의 차이는?",
+      "choices": [
+        {
+          "label": "fetch는 원격 기록만 받아 오고, pull은 받아 온 뒤 현재 브랜치에 합친다",
+          "correct": true,
+          "response": "맞습니다. pull = fetch + merge(또는 rebase)입니다."
+        },
+        {
+          "label": "fetch는 업로드, pull은 다운로드다",
+          "correct": false,
+          "response": "업로드는 push입니다."
+        },
+        {
+          "label": "둘은 완전히 같은 명령이다",
+          "correct": false,
+          "response": "fetch는 내 작업 브랜치를 바꾸지 않습니다."
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "type": "quiz",
+      "speakerId": "orion",
+      "short": "원격 추적 브랜치",
+      "prompt": "`origin/main`은 무엇입니까?",
+      "choices": [
+        {
+          "label": "마지막 fetch 시점의 원격 main 위치를 기억하는 원격 추적 브랜치",
+          "correct": true,
+          "response": "정확합니다. fetch할 때마다 갱신됩니다."
+        },
+        {
+          "label": "원격 서버에서 실시간으로 바뀌는 main",
+          "correct": false,
+          "response": "교신(fetch)하기 전에는 갱신되지 않습니다."
+        },
+        {
+          "label": "내 로컬 main의 백업 복사본",
+          "correct": false,
+          "response": "원격 상태를 비추는 표지입니다."
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "quiz",
+      "speakerId": "orion",
+      "short": "push 거절",
+      "prompt": "`! [rejected] main -> main (fetch first)`의 의미는?",
+      "choices": [
+        {
+          "label": "원격에 내 로컬에 없는 커밋이 있어 먼저 받아 와 합쳐야 한다",
+          "correct": true,
+          "response": "맞습니다. 강제로 덮어쓰지 말고 pull 후 다시 push하세요."
+        },
+        {
+          "label": "인터넷 연결이 끊겼다",
+          "correct": false,
+          "response": "연결 문제라면 다른 오류가 표시됩니다."
+        },
+        {
+          "label": "push 권한이 없다",
+          "correct": false,
+          "response": "권한 문제는 403·permission denied로 나타납니다."
+        }
+      ]
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "fetch는 받아 오기만, pull은 받아서 합치기이며, push가 거절되면 먼저 원격 변경을 합친 뒤 다시 push합니다.",
+    "guideUrl": "/git/04_remote/index.html"
+  }
+}

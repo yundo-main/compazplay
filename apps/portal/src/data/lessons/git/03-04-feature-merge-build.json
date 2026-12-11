@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "git-03-feature-merge-build",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "03_merge",
+  "order": 4,
+  "title": "부두 증축 원정 — 기능 브랜치 개발부터 병합까지",
+  "summary": "기능 브랜치 생성, 커밋, main 병합, 브랜치 정리까지 한 번의 흐름으로 직접 작성합니다.",
+  "level": "intermediate",
+  "mode": "build",
+  "minutes": 10,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "branch",
+    "merge",
+    "종합 실습"
+  ],
+  "goals": [
+    {
+      "text": "기능 브랜치를 만들고 커밋한다",
+      "step": 1
+    },
+    {
+      "text": "main으로 돌아가 병합한다",
+      "step": 2
+    },
+    {
+      "text": "병합된 브랜치를 안전하게 삭제한다",
+      "step": 3
+    }
+  ],
+  "hints": [
+    "1단계 힌트: 순서는 브랜치 생성 → add → commit → main 이동 → merge → 브랜치 삭제입니다.",
+    "2단계 힌트: 병합이 끝난 브랜치는 git branch -d로 지웁니다. -D는 병합 여부를 확인하지 않습니다.",
+    "3단계 힌트: git switch -c feature/dock → git add src/port.js → git commit -m \"feat: add dock\" → git switch main → git merge feature/dock → git branch -d feature/dock"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "원정 명령",
+      "text": "보관소 부두를 증축합니다. feature/dock 브랜치에서 src/port.js를 고친 뒤 main에 합치고 항로를 정리하세요."
+    },
+    {
+      "step": 2,
+      "type": "build",
+      "speakerId": "orion",
+      "short": "원정 명령 작성",
+      "inputKind": "cli",
+      "text": "main 브랜치에서 시작합니다. feature/dock 브랜치를 만들어 src/port.js 변경을 커밋하고, main에 병합한 뒤 feature/dock을 삭제하는 명령을 순서대로 작성하세요.",
+      "starterCode": "# 현재 브랜치: main\n# 여기에 명령을 한 줄씩 작성하세요\n",
+      "callout": {
+        "kind": "info",
+        "text": "커밋 메시지는 따옴표로 감싸 한 줄로 작성합니다."
+      }
+    }
+  ],
+  "checks": [
+    {
+      "kind": "command_sequence",
+      "patterns": [
+        "git\\s+(switch\\s+(-c|--create)|checkout\\s+-b)\\s+feature/dock\\b",
+        "git\\s+add\\s+\\S+",
+        "git\\s+commit\\s+(-\\w*m|--message)\\s*[\\\"'].+[\\\"']",
+        "git\\s+(switch|checkout)\\s+main\\b",
+        "git\\s+merge\\s+feature/dock\\b",
+        "git\\s+branch\\s+(-d|--delete)\\s+feature/dock\\b"
+      ],
+      "message": "브랜치 생성 → add → commit → main 이동 → merge → 브랜치 삭제 순서를 지켜야 합니다."
+    },
+    {
+      "kind": "regex_absent",
+      "pattern": "git\\s+branch\\s+-D\\b",
+      "message": "병합 확인 없이 지우는 -D 대신 -d를 사용하세요."
+    },
+    {
+      "kind": "regex_absent",
+      "pattern": "push\\s+(-f|--force)\\b",
+      "message": "강제 푸시는 필요하지 않습니다."
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "기능 브랜치 흐름은 생성 → 커밋 → main 병합 → git branch -d 정리로 마무리합니다.",
+    "guideUrl": "/git/03_merge/index.html"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "git-02-branch-strategy-decision",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "02_branch",
+  "order": 2,
+  "title": "출항 전야의 항로 배분 — 브랜치 전략 선택",
+  "summary": "여러 기능 개발과 긴급 수정이 겹칠 때 main을 지키는 브랜치 전략을 고릅니다.",
+  "level": "beginner",
+  "mode": "decision",
+  "minutes": 6,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "branch strategy",
+    "pull request",
+    "main 보호"
+  ],
+  "goals": [
+    {
+      "text": "기능 브랜치와 main 보호의 필요성을 설명한다",
+      "step": 1
+    },
+    {
+      "text": "상황에 맞는 브랜치 전략을 고른다",
+      "step": 2
+    }
+  ],
+  "hints": [
+    "1단계 힌트: main은 언제든 출항(배포) 가능한 상태여야 합니다.",
+    "2단계 힌트: 기능마다 브랜치를 나누면 한 기능의 문제가 다른 기능을 막지 않습니다.",
+    "3단계 힌트: 기능별 브랜치 → PR 리뷰 → main 병합, 긴급 수정은 hotfix 브랜치로 처리합니다."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "출항 전야",
+      "text": "출항 일주일 전입니다. 세 명이 각자 기능을 만드는 중에 등대 좌표 버그까지 터졌습니다."
+    },
+    {
+      "step": 2,
+      "type": "decision",
+      "speakerId": "orion",
+      "short": "브랜치 전략",
+      "prompt": "팀은 어떻게 작업을 나누는 것이 좋습니까?",
+      "choices": [
+        {
+          "label": "main은 보호하고 기능별·hotfix 브랜치에서 작업한 뒤 PR 리뷰를 거쳐 병합한다",
+          "tag": "기능 브랜치",
+          "quality": "best",
+          "delta": {
+            "stability": 12,
+            "collaboration": 12,
+            "traceability": 10,
+            "speed": -2
+          },
+          "xp": 130,
+          "responseSpeakerId": "orion",
+          "response": "좋습니다. main은 늘 출항 가능하고, 긴급 수정도 따로 빠르게 나갈 수 있습니다."
+        },
+        {
+          "label": "develop 브랜치 하나에 모두 커밋하고 출항 직전에 main에 한 번에 병합한다",
+          "tag": "한꺼번에 병합",
+          "quality": "partial",
+          "delta": {
+            "stability": -2,
+            "collaboration": 4,
+            "traceability": 0,
+            "speed": 2
+          },
+          "xp": 70,
+          "responseSpeakerId": "orion",
+          "response": "main은 지켰지만 한 기능의 문제가 전체 병합을 막고 충돌이 한꺼번에 몰립니다."
+        },
+        {
+          "label": "모두 main에 직접 커밋하고 바로 push한다",
+          "tag": "main 직행",
+          "quality": "risky",
+          "delta": {
+            "stability": -14,
+            "collaboration": -8,
+            "traceability": -6,
+            "speed": 8
+          },
+          "xp": 30,
+          "responseSpeakerId": "orion",
+          "response": "미완성 기능과 버그가 그대로 출항합니다. main에는 검토된 변경만 들어가야 합니다."
+        }
+      ]
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "main은 항상 배포 가능하게 보호하고, 기능·긴급 수정은 별도 브랜치에서 리뷰 후 병합합니다.",
+    "guideUrl": "/git/02_branch/index.html"
+  }
+}

@@ -385,11 +385,18 @@ function renderDialogue() {
       )
       .join("");
 
+    const retryBtnHtml = afterChoice.quality !== "best"
+      ? `<button type="button" class="delta-pill" data-retry-decision="1" style="cursor:pointer;border:1px solid rgba(212,163,90,.65);background:rgba(212,163,90,.16);color:#f5d393;font-weight:700;">↺ 다시 판단하기</button>`
+      : "";
     el.outcomeStrip.innerHTML = `
       <span class="outcome-grade ${afterChoice.quality}">${gradeText}</span>
+      <span class="delta-pill">${escapeHtml(afterChoice.tag)}</span>
       <span class="delta-pill pos">명성 +${afterChoice.xp}</span>
       ${deltasHtml}
+      ${retryBtnHtml}
     `;
+    const retryBtn = el.outcomeStrip.querySelector("[data-retry-decision]");
+    if (retryBtn) retryBtn.addEventListener("click", retryCurrentDecision);
 
     const isLastStep = safeIdx >= totalSteps - 1;
     el.dialogueNextBtn.hidden = false;
@@ -417,18 +424,20 @@ function renderDialogue() {
     el.dialogueText.innerHTML = formatDialogueHtml(step.prompt);
     el.dialogueNextBtn.hidden = true;
     el.dialogueHint.textContent = "버전 관리 전략을 클릭하거나 숫자 키(1~3)로 결정하세요.";
-    el.choiceList.innerHTML = step.choices
-      .map(
-        (c, idx) => `
-        <button type="button" class="choice-btn" data-choice-idx="${idx}">
+    const orderedChoiceIndices = getShuffledChoiceIndices(territory.id, safeIdx, step.choices.length);
+    el.choiceList.innerHTML = orderedChoiceIndices
+      .map((origIdx, displayIdx) => {
+        const c = step.choices[origIdx];
+        return `
+        <button type="button" class="choice-btn" data-choice-idx="${origIdx}">
           <span class="choice-left">
-            <span class="choice-num">${idx + 1}</span>
+            <span class="choice-num">${displayIdx + 1}</span>
             <span class="choice-label">${escapeHtml(c.label)}</span>
           </span>
-          <span class="choice-tag">${escapeHtml(c.tag)}</span>
+          <span class="choice-tag">전략안 ${String.fromCharCode(65 + displayIdx)}</span>
         </button>
-      `
-      )
+      `;
+      })
       .join("");
 
     el.choiceList.querySelectorAll("[data-choice-idx]").forEach((btn) => {
@@ -446,12 +455,49 @@ function selectTerritory(territoryId, openDialogue = true) {
   renderAll();
 }
 
+
+const shuffledChoiceOrderMap = new Map();
+let lastPreChoiceSnapshot = null;
+
+function getShuffledChoiceIndices(territoryId, stepIdx, choiceCount) {
+  const key = `${territoryId}:${stepIdx}:${choiceCount}`;
+  let order = shuffledChoiceOrderMap.get(key);
+  if (!order || order.length !== choiceCount) {
+    order = Array.from({ length: choiceCount }, (_, i) => i);
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    shuffledChoiceOrderMap.set(key, order);
+  }
+  return order;
+}
+
+function retryCurrentDecision() {
+  if (!state.awaitingNextAfterChoice) return;
+  if (lastPreChoiceSnapshot) {
+    state.resources = { ...lastPreChoiceSnapshot.resources };
+    state.xp = lastPreChoiceSnapshot.xp;
+    state.history = lastPreChoiceSnapshot.history.slice();
+    lastPreChoiceSnapshot = null;
+  }
+  state.awaitingNextAfterChoice = null;
+  saveState(state);
+  renderAll();
+}
+
 function chooseOption(choiceIdx) {
   const territory = getTerritory(state.activeTerritoryId);
   const step = territory.steps[state.stepIndex];
   if (!step || step.type !== "decision") return;
   const choice = step.choices[choiceIdx];
   if (!choice) return;
+
+  lastPreChoiceSnapshot = {
+    resources: { ...state.resources },
+    xp: state.xp,
+    history: state.history.slice(),
+  };
 
   for (const key of RESOURCE_KEYS) {
     state.resources[key] = clamp(state.resources[key] + (choice.delta[key] || 0));
@@ -746,9 +792,10 @@ window.addEventListener("keydown", (ev) => {
     const step = territory.steps[state.stepIndex];
     if (step && step.type === "decision") {
       const idx = Number(ev.key) - 1;
-      if (idx < step.choices.length) {
+      const ordered = getShuffledChoiceIndices(territory.id, state.stepIndex, step.choices.length);
+      if (idx < ordered.length) {
         ev.preventDefault();
-        chooseOption(idx);
+        chooseOption(ordered[idx]);
       }
     }
   }

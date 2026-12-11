@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "git-04-push-rejected-decision",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "04_remote",
+  "order": 2,
+  "title": "엇갈린 교신 — push 거절 대응 전략",
+  "summary": "동료가 먼저 push해 내 push가 거절됐을 때 이력을 지키며 반영하는 방법을 고릅니다.",
+  "level": "intermediate",
+  "mode": "decision",
+  "minutes": 6,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "push",
+    "pull --rebase",
+    "force push"
+  ],
+  "goals": [
+    {
+      "text": "push 거절의 원인을 진단한다",
+      "step": 1
+    },
+    {
+      "text": "동료의 기록을 지키는 대응을 고른다",
+      "step": 2
+    }
+  ],
+  "hints": [
+    "1단계 힌트: 거절은 오류가 아니라 '동료 기록을 덮어쓰지 않도록' 막아 준 것입니다.",
+    "2단계 힌트: 내 커밋이 아직 공유되지 않았다면 원격 위로 다시 쌓아도 됩니다.",
+    "3단계 힌트: git pull --rebase origin main으로 내 커밋을 원격 위에 올린 뒤 git push origin main 하세요."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "교신 거절",
+      "text": "봉화 신호 기능을 커밋하고 push했지만 거절됐습니다. 그사이 동료가 main에 다른 기록을 올렸습니다."
+    },
+    {
+      "step": 2,
+      "type": "decision",
+      "speakerId": "orion",
+      "short": "대응 선택",
+      "prompt": "가장 적절한 대응은 무엇입니까?",
+      "choices": [
+        {
+          "label": "git pull --rebase로 원격 기록을 받아 내 커밋을 그 위에 올린 뒤 push한다",
+          "tag": "동기화 후 push",
+          "quality": "best",
+          "delta": {
+            "stability": 12,
+            "collaboration": 12,
+            "traceability": 10,
+            "speed": 0
+          },
+          "xp": 130,
+          "responseSpeakerId": "orion",
+          "response": "좋습니다. 동료 기록은 그대로 두고 내 커밋만 위에 깔끔하게 올라갑니다."
+        },
+        {
+          "label": "git pull(merge)로 병합 커밋을 만든 뒤 push한다",
+          "tag": "병합 커밋",
+          "quality": "partial",
+          "delta": {
+            "stability": 8,
+            "collaboration": 8,
+            "traceability": 2,
+            "speed": 0
+          },
+          "xp": 90,
+          "responseSpeakerId": "orion",
+          "response": "안전하지만 이런 일이 잦으면 의미 없는 병합 커밋이 이력에 쌓입니다."
+        },
+        {
+          "label": "git push --force로 원격을 내 로컬로 덮어쓴다",
+          "tag": "동료 기록 삭제",
+          "quality": "risky",
+          "delta": {
+            "stability": -14,
+            "collaboration": -14,
+            "traceability": -12,
+            "speed": 6
+          },
+          "xp": 10,
+          "responseSpeakerId": "orion",
+          "response": "동료가 올린 커밋이 원격에서 사라집니다. 공유 브랜치 강제 푸시는 금물입니다."
+        }
+      ]
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "push가 거절되면 강제로 덮지 말고, 원격 변경을 받아 합친(pull --rebase 또는 merge) 뒤 다시 push합니다.",
+    "guideUrl": "/git/04_remote/index.html"
+  }
+}

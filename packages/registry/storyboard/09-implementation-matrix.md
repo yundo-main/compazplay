@@ -27,7 +27,7 @@
 
 | 행성 (길드) | 대륙 (`realm_key`) | 구현 상태 | 앱 / 도메인 | 관리자 콘텐츠 통제 |
 | :--- | :--- | :---: | :--- | :--- |
-| **지구** (공통 기초) | **북극 Git 보관소** (`git`) | `정식 운영` | `apps/git` (`www.compazplay.com/git` · 6거점 SLG + 심화 도감 6종 + `/north-pole` 테스트 UI · SPEC-002) | `/admin/realms/git` (6개 거점 숨김·권역 잠금·도감 URL 오버라이드·공지 게이트) |
+| **지구** (공통 기초) | **북극 Git 보관소** (`git`) | `정식 운영` | `apps/git` (`www.compazplay.com/git` · 6거점 SLG + 심화 도감 6종 + `/north-pole` 시뮬레이터 + `/north-pole/lessons` Tier C 17레슨 자동 채점 실습 · SPEC-002) | `/admin/realms/git` (6개 거점 숨김·권역 잠금·도감 URL 오버라이드·공지 게이트) |
 | **지구** (공통 기초) | **남극 Ping9 기지** (`network`) | `운영 중` | `apps/ping9` (`ping9.compazplay.com`) | `/admin/ping9` (트랙·레슨 일괄 반별 공개) + `/admin/realms` |
 | **시큐라 행성** (보안) | **쉘리아 대륙** (`linux`) | `운영 중` | `apps/linux` (`linux.compazplay.com`) | `/admin/realms/linux` (10개 챕터별 숨김·권역 잠금 게이트) |
 | **시큐라 행성** (보안) | **크립토스 요새섬** (`crypto`) | `예정` | — | `/admin/realms/crypto` (상태·티저·URL 오버라이드) |

@@ -108,7 +108,7 @@ export const TACTICS_CODEX = [
     category: "아키텍처",
     territoryId: "pattern-arch",
     summary: "확장에는 열려 있고 수정에는 닫혀 있는 OCP 원칙을 전략 패턴과 높은 응집도·낮은 결합도로 구현합니다.",
-    guideUrl: "/dev-methodology/sdlc-guide.html#patterns",
+    guideUrl: "./dev-methodology/sdlc-guide.html#patterns",
     guideLabel: "디자인 패턴 보기",
   },
   {
@@ -475,7 +475,7 @@ export const TERRITORIES = [
     mentorId: "archim",
     deliverable: "모듈 아키텍처 & 패턴 명세",
     tacticIds: ["strategy-solid"],
-    guideUrl: "/dev-methodology/sdlc-guide.html#patterns",
+    guideUrl: "./dev-methodology/sdlc-guide.html#patterns",
     steps: [
       {
         type: "dialogue",

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "git-05-undo-shared-decision",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "05_undo",
+  "order": 2,
+  "title": "출항한 기록의 회수 — 공유된 커밋 되돌리기",
+  "summary": "이미 main에 push된 잘못된 커밋을 팀 이력을 해치지 않고 되돌리는 방법을 고릅니다.",
+  "level": "intermediate",
+  "mode": "decision",
+  "minutes": 6,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "git revert",
+    "git reset",
+    "공유 이력"
+  ],
+  "goals": [
+    {
+      "text": "공유 이력을 다시 쓰는 것의 위험을 설명한다",
+      "step": 1
+    },
+    {
+      "text": "공유된 커밋에 맞는 되돌리기 방법을 고른다",
+      "step": 2
+    }
+  ],
+  "hints": [
+    "1단계 힌트: 이 커밋은 이미 동료들이 받아 갔습니다.",
+    "2단계 힌트: 이력을 지우는 대신 '되돌렸다'는 기록을 새로 남기는 방법이 있습니다.",
+    "3단계 힌트: git revert <커밋>으로 반대 커밋을 만들고 일반 push로 올리세요."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "잘못된 출항",
+      "text": "어제 main에 올라간 좌표 변환 커밋 때문에 지도가 틀어졌습니다. 동료 셋이 이미 이 커밋을 받아 갔습니다."
+    },
+    {
+      "step": 2,
+      "type": "decision",
+      "speakerId": "orion",
+      "short": "회수 방법",
+      "prompt": "어떻게 되돌리는 것이 가장 좋습니까?",
+      "choices": [
+        {
+          "label": "git revert로 되돌리는 새 커밋을 만들어 push한다",
+          "tag": "이력 보존 회수",
+          "quality": "best",
+          "delta": {
+            "stability": 12,
+            "collaboration": 12,
+            "traceability": 14,
+            "speed": 0
+          },
+          "xp": 130,
+          "responseSpeakerId": "orion",
+          "response": "좋습니다. 무엇을 왜 되돌렸는지 이력에 남고 누구의 저장소도 깨지지 않습니다."
+        },
+        {
+          "label": "reset --hard 후 --force-with-lease로 push하고 팀에 재동기화를 요청한다",
+          "tag": "조율된 재작성",
+          "quality": "partial",
+          "delta": {
+            "stability": 0,
+            "collaboration": -6,
+            "traceability": -6,
+            "speed": 2
+          },
+          "xp": 60,
+          "responseSpeakerId": "orion",
+          "response": "이력은 깔끔하지만 모든 동료가 저장소를 다시 맞춰야 하고 되돌린 기록도 남지 않습니다."
+        },
+        {
+          "label": "reset --hard 후 --force로 push한다",
+          "tag": "이력 파괴",
+          "quality": "risky",
+          "delta": {
+            "stability": -14,
+            "collaboration": -14,
+            "traceability": -14,
+            "speed": 4
+          },
+          "xp": 10,
+          "responseSpeakerId": "orion",
+          "response": "동료의 저장소와 원격 이력이 어긋나고, 그사이 올라온 다른 커밋까지 사라질 수 있습니다."
+        }
+      ]
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "이미 공유된 커밋은 이력을 지우지 말고 git revert로 되돌리는 커밋을 추가합니다.",
+    "guideUrl": "/git/05_undo/index.html"
+  }
+}

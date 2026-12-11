@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "git-04-force-push-debug",
+  "planetKey": "earth",
+  "realmKey": "git",
+  "unit": "04_remote",
+  "order": 3,
+  "title": "덮어쓰기 직전의 교신 — 강제 push 바로잡기",
+  "summary": "거절된 push를 --force로 밀어붙이려는 명령을 진단하고 동기화 후 push하도록 고칩니다.",
+  "level": "intermediate",
+  "mode": "debug",
+  "minutes": 8,
+  "mentorId": "orion",
+  "mascotId": "orion",
+  "tags": [
+    "push",
+    "pull --rebase",
+    "force push"
+  ],
+  "goals": [
+    {
+      "text": "강제 push의 위험을 진단한다",
+      "step": 1
+    },
+    {
+      "text": "원격 변경을 먼저 반영하는 명령으로 고친다",
+      "step": 2
+    },
+    {
+      "text": "안전하게 다시 push한다",
+      "step": 3
+    }
+  ],
+  "hints": [
+    "1단계 힌트: 문제의 줄은 거절 직후의 git push --force입니다.",
+    "2단계 힌트: push 전에 원격 기록을 받아 합치는 단계가 빠져 있습니다.",
+    "3단계 힌트: git push --force 대신 git pull --rebase origin main → git push origin main으로 고치세요."
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "type": "dialogue",
+      "speakerId": "orion",
+      "short": "위험한 명령",
+      "text": "신입 항해사가 거절된 push를 --force로 밀어붙이려 합니다. 실행되면 동료의 기록이 원양 서고에서 사라집니다."
+    },
+    {
+      "step": 2,
+      "type": "decision",
+      "speakerId": "orion",
+      "short": "진단",
+      "prompt": "이 명령 흐름의 핵심 문제는?",
+      "choices": [
+        {
+          "label": "원격 변경을 받아 오지 않고 --force로 덮어쓰는 것",
+          "tag": "원인 정확",
+          "quality": "best",
+          "delta": {
+            "stability": 10,
+            "collaboration": 10,
+            "traceability": 6,
+            "speed": 0
+          },
+          "xp": 120,
+          "responseSpeakerId": "orion",
+          "response": "정확합니다. 받아서 합친 뒤 일반 push로 충분합니다."
+        },
+        {
+          "label": "커밋 메시지 형식이 틀린 것",
+          "tag": "핵심 아님",
+          "quality": "risky",
+          "delta": {
+            "stability": -4,
+            "collaboration": -2,
+            "traceability": 0,
+            "speed": 0
+          },
+          "xp": 30,
+          "responseSpeakerId": "orion",
+          "response": "메시지는 문제가 없습니다. 원격 기록을 덮어쓰는 것이 문제입니다."
+        },
+        {
+          "label": "origin 대신 upstream을 써야 하는 것",
+          "tag": "핵심 아님",
+          "quality": "risky",
+          "delta": {
+            "stability": -4,
+            "collaboration": -2,
+            "traceability": 0,
+            "speed": 0
+          },
+          "xp": 30,
+          "responseSpeakerId": "orion",
+          "response": "원격 이름은 올바릅니다."
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "type": "debug",
+      "speakerId": "orion",
+      "short": "교신 명령 수정",
+      "inputKind": "cli",
+      "text": "강제 push 없이 동료의 기록을 반영한 뒤 내 커밋을 올리도록 명령을 고치세요.",
+      "starterCode": "git commit -m \"feat: beacon signal\"\ngit push origin main\n# ! [rejected] main -> main (fetch first)\ngit push --force origin main",
+      "callout": {
+        "kind": "warn",
+        "text": "--force와 -f는 원격 이력을 내 로컬 상태로 덮어씁니다."
+      }
+    }
+  ],
+  "checks": [
+    {
+      "kind": "regex_absent",
+      "pattern": "git\\s+push\\b.*\\s(-f|--force(-with-lease)?)\\b",
+      "message": "강제 push(-f, --force)를 사용하지 마세요."
+    },
+    {
+      "kind": "regex_present",
+      "pattern": "git\\s+pull\\b|git\\s+(rebase|merge)\\s+origin/main\\b",
+      "message": "push 전에 원격 변경을 받아 합쳐야 합니다(git pull --rebase origin main)."
+    },
+    {
+      "kind": "command_sequence",
+      "patterns": [
+        "git\\s+commit\\b",
+        "git\\s+pull\\b|git\\s+(rebase|merge)\\s+origin/main\\b",
+        "git\\s+push\\b"
+      ],
+      "message": "커밋 → 원격 변경 반영 → push 순서여야 합니다."
+    }
+  ],
+  "codex": {
+    "keyTakeaway": "거절된 push는 --force가 아니라 원격 변경을 먼저 반영(pull --rebase)한 뒤 일반 push로 해결합니다.",
+    "guideUrl": "/git/04_remote/index.html"
+  }
+}
