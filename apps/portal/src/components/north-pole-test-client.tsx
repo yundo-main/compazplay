@@ -1037,6 +1037,12 @@ export function NorthPoleTestClient({ userEmail }: NorthPoleTestClientProps) {
 
           <div className="flex shrink-0 items-center gap-2">
             <Link
+              href="/north-pole/workbench"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#48b0a2]/75 bg-[#122628]/90 px-2.5 py-1.5 text-xs font-bold text-[#84ece0] transition hover:border-[#84ece0] hover:bg-[#193538]"
+            >
+              <span>응답식 워크벤치 ▸</span>
+            </Link>
+            <Link
               href="/north-pole/lessons"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a]/70 bg-[#c99546]/20 px-2.5 py-1.5 text-xs font-bold text-[#f6dfa8] transition hover:bg-[#c99546]/35"
             >

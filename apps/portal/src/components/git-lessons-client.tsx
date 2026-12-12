@@ -471,6 +471,13 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
           </div>
 
           <div className="flex items-center gap-2 text-xs">
+            <Link
+              href="/north-pole/workbench"
+              className="rounded-lg border border-[#48b0a2]/55 bg-[#122628] px-2.5 py-1 text-xs font-semibold text-[#84ece0] transition hover:border-[#84ece0] hover:bg-[#193538]"
+              title="실시간 Git 4영역·DAG 응답식 워크벤치로 이동"
+            >
+              응답식 워크벤치 ▸
+            </Link>
             {uiTier >= 2 && (
               <span className="rounded-md border border-[#d4a35a]/30 bg-[#221a13] px-2 py-0.5 font-mono text-[11px] text-[#f4d084]">
                 {xp} XP
