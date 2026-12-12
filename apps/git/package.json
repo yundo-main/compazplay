@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node --check assets/git-campaign-data.js && node --check assets/git-strategy.js && node --check assets/compazplay-sso.js",
-    "typecheck": "node --check assets/git-campaign-data.js && node --check assets/git-strategy.js && node --check assets/compazplay-sso.js",
-    "test": "node --check assets/git-campaign-data.js && node --check assets/git-strategy.js && node --check assets/compazplay-sso.js"
+    "build": "node --check assets/git-campaign-data.js && node --check assets/git-tier-c-grader.js && node --check assets/git-encounters-data.js && node --check assets/git-strategy.js && node --check assets/compazplay-sso.js",
+    "typecheck": "node --check assets/git-campaign-data.js && node --check assets/git-tier-c-grader.js && node --check assets/git-encounters-data.js && node --check assets/git-strategy.js && node --check assets/compazplay-sso.js",
+    "test": "node --check assets/git-campaign-data.js && node --check assets/git-tier-c-grader.js && node --check assets/git-encounters-data.js && node --check assets/git-strategy.js && node --check assets/compazplay-sso.js"
   }
 }

@@ -1043,10 +1043,10 @@ export function NorthPoleTestClient({ userEmail }: NorthPoleTestClientProps) {
               <span>응답식 워크벤치 ▸</span>
             </Link>
             <Link
-              href="/north-pole/lessons"
+              href="/git"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#f0c97a]/70 bg-[#c99546]/20 px-2.5 py-1.5 text-xs font-bold text-[#f6dfa8] transition hover:bg-[#c99546]/35"
             >
-              <span>17레슨 실습 ▸</span>
+              <span>북극 Git 보관소 ▸</span>
             </Link>
             <button
               type="button"

@@ -732,16 +732,44 @@ a { color: inherit; }
   flex: 1;
   min-width: 0;
   min-height: 184px;
-  padding: 18px 24px 16px 64px;
+  max-height: calc(100dvh - 168px);
+  padding: 16px 22px 14px 62px;
   border-radius: 12px;
-  background: linear-gradient(95deg, rgba(11, 18, 25, 0.94) 0%, rgba(18, 28, 38, 0.91) 72%, rgba(14, 22, 30, 0.84) 100%);
+  background: linear-gradient(95deg, rgba(11, 18, 25, 0.94) 0%, rgba(18, 28, 38, 0.92) 72%, rgba(14, 22, 30, 0.88) 100%);
   border: 1px solid var(--border-gold);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(242, 207, 132, 0.16);
   backdrop-filter: blur(10px);
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 9px;
+  overflow: hidden;
+}
+
+.dialogue-scroll-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 166, 87, 0.45) rgba(10, 16, 22, 0.42);
+}
+
+.dialogue-scroll-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dialogue-scroll-body::-webkit-scrollbar-track {
+  background: rgba(10, 16, 22, 0.42);
+  border-radius: 999px;
+}
+
+.dialogue-scroll-body::-webkit-scrollbar-thumb {
+  background: rgba(212, 166, 87, 0.48);
+  border-radius: 999px;
 }
 
 .dialogue-header {
@@ -918,7 +946,10 @@ a { color: inherit; }
 
 /* 선택 결과 피드백 바 — [hidden] 덮어쓰기 방지 필수 */
 .outcome-strip[hidden],
-.dialogue-next-btn[hidden] {
+.dialogue-next-btn[hidden],
+.wave-strip[hidden],
+.hint-drawer[hidden],
+.hint-toggle-btn[hidden] {
   display: none !important;
 }
 
@@ -1623,4 +1654,505 @@ a { color: inherit; }
 @media (max-width: 900px) {
   .advisor-debate { grid-template-columns: 1fr; }
   .tactical-order-grid { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   SPEC-006 무경계 조우(Wave) · 3단계 힌트 · 인라인 CLI/파일 작전 패드
+   ========================================================================== */
+
+.encounter-pill {
+  border-color: rgba(72, 176, 162, 0.45);
+  background: rgba(30, 89, 84, 0.24);
+}
+.encounter-pill b {
+  color: var(--patina-bright);
+}
+
+.shelter-btn {
+  text-decoration: none;
+  border-color: rgba(212, 166, 87, 0.58);
+  background: linear-gradient(180deg, rgba(143, 100, 44, 0.34), rgba(24, 34, 44, 0.9));
+  color: var(--brass-bright);
+  font-weight: 700;
+}
+.shelter-btn:hover {
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, rgba(184, 132, 59, 0.44), rgba(34, 48, 60, 0.96));
+  color: #fff8e6;
+}
+
+.inline-cmd {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(7, 13, 19, 0.85);
+  border: 1px solid rgba(212, 166, 87, 0.28);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: var(--patina-bright);
+}
+
+/* ── 웨이브(턴) 진행 스트립 ── */
+.wave-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(8, 14, 20, 0.72);
+  border: 1px solid rgba(212, 166, 87, 0.24);
+  flex: none;
+}
+
+.wave-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wave-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wave-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 166, 87, 0.36);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--parchment-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s, border-color 0.15s, background 0.15s;
+}
+
+.wave-dot:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.wave-dot:not(:disabled):hover {
+  transform: scale(1.08);
+  border-color: var(--brass-bright);
+}
+
+.wave-dot.done {
+  border-color: var(--patina-bright);
+  background: rgba(30, 89, 84, 0.55);
+  color: var(--patina-bright);
+}
+
+.wave-dot.current {
+  border-color: var(--brass-bright);
+  background: linear-gradient(135deg, rgba(212, 166, 87, 0.42), rgba(143, 100, 44, 0.65));
+  color: #fff9e6;
+  box-shadow: 0 0 10px rgba(242, 207, 132, 0.48);
+}
+
+.wave-dot.checkpoint {
+  box-shadow: inset 0 0 0 1px rgba(242, 207, 132, 0.72);
+}
+
+.wave-turn-label {
+  font-size: 11.5px;
+  color: var(--parchment-soft);
+  font-family: var(--font-mono);
+}
+
+.wave-turn-label b {
+  color: var(--brass-bright);
+}
+
+.wave-chapter-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(72, 176, 162, 0.22);
+  border: 1px solid rgba(72, 176, 162, 0.48);
+  color: var(--patina-bright);
+}
+
+.wave-checkpoint-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(212, 166, 87, 0.2);
+  border: 1px solid rgba(242, 207, 132, 0.56);
+  color: var(--brass-bright);
+}
+
+.wave-encounter-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--parchment);
+  max-width: 340px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 3단계 인라인 힌트 드로어 ── */
+.hint-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(212, 166, 87, 0.52);
+  background: rgba(143, 100, 44, 0.24);
+  color: var(--brass-bright);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.hint-toggle-btn:hover,
+.hint-toggle-btn.active {
+  background: rgba(184, 132, 59, 0.42);
+  border-color: var(--brass-bright);
+  color: #fff8e6;
+}
+
+.hint-drawer {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(24, 21, 14, 0.92);
+  border: 1px solid rgba(212, 166, 87, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: none;
+}
+
+.hint-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hint-drawer-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--brass-bright);
+  letter-spacing: 0.02em;
+}
+
+.hint-more-btn {
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(242, 207, 132, 0.62);
+  background: rgba(143, 100, 44, 0.35);
+  color: #fff5d9;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hint-more-btn:hover {
+  background: rgba(184, 132, 59, 0.55);
+}
+
+.hint-shelter-link {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--patina-bright);
+  text-decoration: none;
+}
+
+.hint-shelter-link:hover {
+  text-decoration: underline;
+}
+
+.hint-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hint-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--parchment-soft);
+}
+
+.hint-stage-badge {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(212, 166, 87, 0.22);
+  border: 1px solid rgba(212, 166, 87, 0.42);
+  color: var(--brass-bright);
+  margin-top: 2px;
+}
+
+/* ── 퀴즈 피드백 & 재판단 버튼 ── */
+.outcome-feedback-text {
+  color: var(--parchment);
+  font-size: 12px;
+  line-height: 1.45;
+  flex: 1 1 220px;
+}
+
+.retry-pill-btn {
+  cursor: pointer;
+  border: 1px solid rgba(212, 163, 90, 0.65);
+  background: rgba(212, 163, 90, 0.16);
+  color: #f5d393;
+  font-weight: 700;
+}
+
+.retry-pill-btn:hover {
+  background: rgba(212, 163, 90, 0.32);
+}
+
+.choice-btn.quiz-correct {
+  border-color: var(--patina-bright);
+  background: rgba(30, 89, 84, 0.36);
+}
+
+.choice-btn.quiz-wrong {
+  border-color: rgba(217, 107, 89, 0.72);
+  background: rgba(120, 34, 28, 0.24);
+}
+
+.choice-btn:disabled {
+  cursor: default;
+  transform: none;
+}
+
+.choice-tag.correct-tag {
+  background: rgba(72, 176, 162, 0.28);
+  border-color: var(--patina-bright);
+  color: var(--patina-bright);
+}
+
+.choice-tag.wrong-tag {
+  background: rgba(217, 107, 89, 0.25);
+  border-color: rgba(217, 107, 89, 0.6);
+  color: #ffb3a7;
+}
+
+/* ── 인라인 CLI / 파일 작전 입력 패드 (debug / build) ── */
+.encounter-workbench {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(8, 14, 20, 0.86);
+  border: 1px solid rgba(212, 166, 87, 0.36);
+}
+
+.workbench-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.workbench-file-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.workbench-file-tag.cli-kind {
+  background: rgba(30, 89, 84, 0.34);
+  border: 1px solid rgba(72, 176, 162, 0.5);
+  color: var(--patina-bright);
+}
+
+.workbench-file-tag.file-kind {
+  background: rgba(143, 100, 44, 0.32);
+  border: 1px solid rgba(242, 207, 132, 0.52);
+  color: var(--brass-bright);
+}
+
+.workbench-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb-reset-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 166, 87, 0.32);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--parchment-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wb-reset-btn:hover {
+  border-color: var(--brass);
+  background: rgba(212, 166, 87, 0.16);
+  color: #fff;
+}
+
+.wb-run-btn {
+  padding: 5px 13px;
+  border-radius: 6px;
+  border: 1px solid var(--patina-bright);
+  background: linear-gradient(180deg, #2d8479 0%, #1d5952 100%);
+  color: #ebfffd;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: filter 0.15s, transform 0.12s;
+}
+
+.wb-run-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.workbench-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.workbench-callout.info {
+  background: rgba(72, 176, 162, 0.14);
+  border: 1px solid rgba(72, 176, 162, 0.38);
+  color: #c8f5ef;
+}
+
+.workbench-callout.warn {
+  background: rgba(226, 157, 71, 0.16);
+  border: 1px solid rgba(226, 157, 71, 0.46);
+  color: #ffe2b3;
+}
+
+.workbench-callout.danger {
+  background: rgba(217, 107, 89, 0.18);
+  border: 1px solid rgba(217, 107, 89, 0.5);
+  color: #ffc2b8;
+}
+
+.callout-icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.workbench-textarea {
+  width: 100%;
+  min-height: 112px;
+  max-height: 190px;
+  resize: vertical;
+  padding: 9px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(212, 166, 87, 0.38);
+  background: #091017;
+  color: #f3f1ea;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  tab-size: 2;
+  user-select: text;
+}
+
+.workbench-textarea:focus {
+  outline: none;
+  border-color: var(--brass-bright);
+  box-shadow: 0 0 0 2px rgba(242, 207, 132, 0.22);
+}
+
+.check-results-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.check-result-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.42;
+}
+
+.check-result-item.pass {
+  background: rgba(30, 89, 84, 0.28);
+  border: 1px solid rgba(72, 176, 162, 0.45);
+  color: var(--patina-bright);
+}
+
+.check-result-item.fail {
+  background: rgba(120, 34, 28, 0.26);
+  border: 1px solid rgba(217, 107, 89, 0.48);
+  color: #ffb8ac;
+}
+
+.check-icon {
+  flex: none;
+  font-weight: 800;
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 820px) {
+  .dialogue-box {
+    max-height: calc(100dvh - 184px);
+    padding: 12px 12px 10px 24px;
+  }
+  .wave-encounter-title {
+    max-width: 100%;
+    font-size: 11px;
+  }
+  .workbench-textarea {
+    min-height: 92px;
+    font-size: 12px;
+  }
 }

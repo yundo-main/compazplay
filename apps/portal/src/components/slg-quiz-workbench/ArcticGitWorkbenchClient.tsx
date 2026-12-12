@@ -528,8 +528,8 @@ export function ArcticGitWorkbenchClient({
       brandSubtitle="북극 Git 보관소"
       rankLabel={`견습 기록관 · ${userEmail.split("@")[0]}`}
       mapBgSrc="/git/assets/git-tactical-map.jpg"
-      backHref="/north-pole/lessons"
-      backLabel="17레슨 목록"
+      backHref="/git"
+      backLabel="북극 Git 보관소"
       missionLabel={`Mission ${activeIndex + 1}/${ARCTIC_MISSIONS.length}`}
       missionSteps={ARCTIC_MISSIONS.map((m) => ({
         id: m.id,

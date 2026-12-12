@@ -1,6 +1,8 @@
 /**
  * compazplay 북극 Git 보관소 (git.compazplay.com)
- * 전략 시뮬레이션 대화형 버전 관리 교육 엔진
+ * 전략 시뮬레이션 대화형 버전 관리 교육 통합 엔진 (SPEC-006)
+ * - 6대 거점 100dvh 전략판 + 17개 무경계 조우(Wave) 상태머신
+ * - quiz / decision / debug / build 4모드 인라인 실행 & 3단계 힌트
  */
 
 import {
@@ -10,6 +12,17 @@ import {
   TERRITORIES,
   getRankInfo,
 } from "./git-campaign-data.js";
+import {
+  ALL_ENCOUNTERS,
+  ENCOUNTER_MODE_LABELS,
+  TERRITORY_ENCOUNTERS,
+  TOTAL_ENCOUNTER_COUNT,
+} from "./git-encounters-data.js";
+import {
+  getDeterministicChoiceOrder,
+  gradeTierCSubmission,
+  mapEncounterDeltaToSlg,
+} from "./git-tier-c-grader.js";
 
 const STORAGE_KEY = "compaz_git_slg_v1";
 const RESOURCE_KEYS = ["history", "safety", "branching", "collab"];
@@ -25,8 +38,11 @@ const DEFAULT_STATE = {
   xp: 0,
   conquered: [],
   activeTerritoryId: "01_init_stage",
+  waveIndex: 0,
   stepIndex: 0,
   awaitingNextAfterChoice: null,
+  encounterProgress: {},
+  territoryWaveResume: {},
   history: [],
   dialogueVisible: true,
 };
@@ -44,6 +60,14 @@ function loadState() {
         ...(parsed.resources || {}),
       },
       conquered: Array.isArray(parsed.conquered) ? parsed.conquered : [],
+      encounterProgress:
+        parsed.encounterProgress && typeof parsed.encounterProgress === "object"
+          ? parsed.encounterProgress
+          : {},
+      territoryWaveResume:
+        parsed.territoryWaveResume && typeof parsed.territoryWaveResume === "object"
+          ? parsed.territoryWaveResume
+          : {},
       history: Array.isArray(parsed.history) ? parsed.history : [],
     };
   } catch {
@@ -51,9 +75,9 @@ function loadState() {
   }
 }
 
-function saveState(state) {
+function saveState(nextState) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
   } catch {
     // ignore storage errors
   }
@@ -63,21 +87,33 @@ function clamp(val, min = 10, max = 100) {
   return Math.max(min, Math.min(max, val));
 }
 
-function formatDialogueHtml(raw) {
-  return raw.replace(/<hl>(.*?)<\/hl>/g, '<span class="hl">$1</span>');
-}
-
 function escapeHtml(str) {
-  return String(str)
+  return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
 
+function formatDialogueHtml(raw) {
+  const safe = escapeHtml(raw)
+    .replace(/&lt;hl&gt;(.*?)&lt;\/hl&gt;/g, '<span class="hl">$1</span>')
+    .replace(/`([^`]+)`/g, '<code class="inline-cmd">$1</code>');
+  return safe;
+}
+
 let state = loadState();
 let rightTab = "territories";
 let toastTimer = null;
+
+// Transient encounter UI state (not persisted)
+let hintOpen = false;
+let hintLevel = 1;
+let quizWrongFeedback = null;
+let quizPassedFeedback = null;
+let codeGradeState = null;
+let currentCodeDraft = null;
+let lastPreChoiceSnapshot = null;
 
 const el = {
   mapRoutes: document.getElementById("mapRoutes"),
@@ -86,6 +122,7 @@ const el = {
   commanderLevel: document.getElementById("commanderLevel"),
   xpValue: document.getElementById("xpValue"),
   conqueredValue: document.getElementById("conqueredValue"),
+  encounterValue: document.getElementById("encounterValue"),
   tacticalBody: document.getElementById("tacticalBody"),
   tacticalTabs: document.querySelectorAll(".tactical-tab"),
   dialogueLayer: document.getElementById("dialogueLayer"),
@@ -93,7 +130,11 @@ const el = {
   speakerName: document.getElementById("speakerName"),
   speakerRole: document.getElementById("speakerRole"),
   territoryCrumb: document.getElementById("territoryCrumb"),
+  hintToggleBtn: document.getElementById("hintToggleBtn"),
   guideShortcut: document.getElementById("guideShortcut"),
+  waveStrip: document.getElementById("waveStrip"),
+  hintDrawer: document.getElementById("hintDrawer"),
+  dialogueScrollBody: document.getElementById("dialogueScrollBody"),
   dialogueText: document.getElementById("dialogueText"),
   outcomeStrip: document.getElementById("outcomeStrip"),
   choiceList: document.getElementById("choiceList"),
@@ -113,6 +154,74 @@ function getTerritory(id) {
   return TERRITORIES.find((t) => t.id === id) || TERRITORIES[0];
 }
 
+function getTerritoryEncounters(territoryId) {
+  const list = TERRITORY_ENCOUNTERS[territoryId];
+  return Array.isArray(list) && list.length > 0 ? list : null;
+}
+
+function getCompletedEncounterCount() {
+  return ALL_ENCOUNTERS.filter((enc) => Boolean(state.encounterProgress[enc.id]?.completed)).length;
+}
+
+function getTerritoryEncounterStats(territoryId) {
+  const list = getTerritoryEncounters(territoryId);
+  if (!list) return null;
+  const completed = list.filter((enc) => Boolean(state.encounterProgress[enc.id]?.completed)).length;
+  return { completed, total: list.length };
+}
+
+function getFirstIncompleteWaveIndex(territoryId) {
+  const list = getTerritoryEncounters(territoryId);
+  if (!list) return 0;
+  const idx = list.findIndex((enc) => !state.encounterProgress[enc.id]?.completed);
+  return idx === -1 ? 0 : idx;
+}
+
+function getCurrentContext() {
+  const territory = getTerritory(state.activeTerritoryId);
+  const encounters = getTerritoryEncounters(territory.id);
+  if (encounters) {
+    const safeWaveIdx = Math.max(0, Math.min(state.waveIndex || 0, encounters.length - 1));
+    const encounter = encounters[safeWaveIdx];
+    const totalSteps = encounter.steps.length;
+    const safeStepIdx = Math.max(0, Math.min(state.stepIndex || 0, totalSteps - 1));
+    const step = encounter.steps[safeStepIdx];
+    return {
+      mode: "encounter",
+      territory,
+      encounters,
+      waveIdx: safeWaveIdx,
+      encounter,
+      stepIdx: safeStepIdx,
+      totalSteps,
+      step,
+    };
+  }
+  const totalSteps = territory.steps.length;
+  const safeStepIdx = Math.max(0, Math.min(state.stepIndex || 0, totalSteps - 1));
+  const step = territory.steps[safeStepIdx];
+  return {
+    mode: "legacy",
+    territory,
+    encounters: null,
+    waveIdx: 0,
+    encounter: null,
+    stepIdx: safeStepIdx,
+    totalSteps,
+    step,
+  };
+}
+
+function resetTransientEncounterUi() {
+  hintOpen = false;
+  hintLevel = 1;
+  quizWrongFeedback = null;
+  quizPassedFeedback = null;
+  codeGradeState = null;
+  currentCodeDraft = null;
+  clearResourceSignals();
+}
+
 function getNextUnconqueredTerritory() {
   return TERRITORIES.find((t) => !state.conquered.includes(t.id)) || TERRITORIES[0];
 }
@@ -123,7 +232,7 @@ function showToast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     el.captureToast.classList.remove("show");
-  }, 3200);
+  }, 3400);
 }
 
 function flashResourceDeltas(delta) {
@@ -189,6 +298,9 @@ function renderHud() {
   el.commanderLevel.textContent = `Lv.${rank.level} · 지구 · 북극 (공통 기초)`;
   el.xpValue.textContent = String(state.xp);
   el.conqueredValue.textContent = `${state.conquered.length}/${TERRITORIES.length}`;
+  if (el.encounterValue) {
+    el.encounterValue.textContent = `${getCompletedEncounterCount()}/${TOTAL_ENCOUNTER_COUNT}`;
+  }
 
   for (const key of RESOURCE_KEYS) {
     const val = state.resources[key];
@@ -233,9 +345,20 @@ function renderMap() {
   for (const t of TERRITORIES) {
     const isConquered = state.conquered.includes(t.id);
     const isActive = state.activeTerritoryId === t.id;
+    const stats = getTerritoryEncounterStats(t.id);
     const mentor = MENTORS[t.mentorId] || MENTORS.branca;
-    const statusClass = isConquered ? "conquered" : isActive ? "active" : "pending";
-    const statusLabel = isConquered ? "점령" : isActive ? "기록 중" : `0${t.order}`;
+    const statusClass = isConquered
+      ? "conquered"
+      : isActive || (stats && stats.completed > 0)
+      ? "active"
+      : "pending";
+    const statusLabel = isConquered
+      ? "점령"
+      : stats
+      ? `${stats.completed}/${stats.total}`
+      : isActive
+      ? "기록 중"
+      : `0${t.order}`;
 
     const btn = document.createElement("button");
     btn.type = "button";
@@ -270,6 +393,20 @@ function renderTacticalPanel() {
     el.tacticalBody.innerHTML = TERRITORIES.map((t) => {
       const conquered = state.conquered.includes(t.id);
       const active = state.activeTerritoryId === t.id;
+      const stats = getTerritoryEncounterStats(t.id);
+      let badgeText = conquered ? "점령" : active ? "진행" : "대기";
+      if (stats) {
+        if (conquered || stats.completed >= stats.total) {
+          badgeText = `${stats.total}/${stats.total} 완료`;
+        } else if (stats.completed > 0) {
+          badgeText = `${stats.completed}/${stats.total} 진행 중`;
+        } else if (active) {
+          badgeText = `0/${stats.total} 진행`;
+        } else {
+          badgeText = `${stats.total}턴 대기`;
+        }
+      }
+
       return `
         <button
           type="button"
@@ -285,7 +422,7 @@ function renderTacticalPanel() {
               <div class="tactical-item-sub">${escapeHtml(t.shortName)} · ${escapeHtml(t.coords)}</div>
             </span>
           </span>
-          <span class="tactical-badge">${conquered ? "점령" : active ? "진행" : "대기"}</span>
+          <span class="tactical-badge">${escapeHtml(badgeText)}</span>
         </button>
       `;
     }).join("");
@@ -345,27 +482,17 @@ function renderTacticalPanel() {
         </span>
         <span class="tactical-badge">이동</span>
       </a>
-      <a class="tactical-item" href="/north-pole">
-        <span class="tactical-item-left">
-          <span class="tactical-dot"></span>
-          <span>
-            <div class="tactical-item-title">북극 테스트 UI</div>
-            <div class="tactical-item-sub">포털 /north-pole 실험실</div>
-          </span>
-        </span>
-        <span class="tactical-badge">열기</span>
-      </a>
       ${DEEP_GUIDES.map(
         (g) => `
-        <a class="tactical-item conquered" href="${chapterResourceOverrides.get(g.id) || g.href}">
+        <a class="tactical-item conquered" href="${chapterResourceOverrides.get(g.id) || g.href}" target="_blank" rel="noopener noreferrer">
           <span class="tactical-item-left">
             <span class="tactical-dot"></span>
             <span>
               <div class="tactical-item-title">${escapeHtml(g.title)}</div>
-              <div class="tactical-item-sub">심화 도감 · ${escapeHtml(g.badge)}</div>
+              <div class="tactical-item-sub">전법 두루마리 · ${escapeHtml(g.badge)}</div>
             </span>
           </span>
-          <span class="tactical-badge">열기</span>
+          <span class="tactical-badge">참고 ↗</span>
         </a>
       `
       ).join("")}
@@ -379,20 +506,136 @@ function isSafeResourceUrl(url) {
   return typeof url === "string" && /^(https?:\/\/|\.?\/)/i.test(url.trim());
 }
 
-function renderDialogue() {
-  el.dialogueLayer.classList.toggle("hidden", !state.dialogueVisible);
+function renderHintDrawer(encounter) {
+  if (!el.hintToggleBtn || !el.hintDrawer) return;
+  const hints = Array.isArray(encounter?.hints) ? encounter.hints : [];
+  if (hints.length === 0) {
+    el.hintToggleBtn.hidden = true;
+    el.hintDrawer.hidden = true;
+    el.hintDrawer.innerHTML = "";
+    return;
+  }
 
-  const territory = getTerritory(state.activeTerritoryId);
-  const totalSteps = territory.steps.length;
-  const safeIdx = Math.min(state.stepIndex, totalSteps - 1);
-  const step = territory.steps[safeIdx];
-  const afterChoice = state.awaitingNextAfterChoice;
+  el.hintToggleBtn.hidden = false;
+  el.hintToggleBtn.classList.toggle("active", hintOpen);
+  el.hintToggleBtn.textContent = hintOpen
+    ? `힌트 접기 (${hintLevel}/${hints.length})`
+    : `힌트 (${hints.length}단계)`;
 
-  const speakingMentorId = afterChoice
-    ? afterChoice.responseMentorId
-    : step.mentorId;
-  const mentor = MENTORS[speakingMentorId] || MENTORS.branca;
+  if (!hintOpen) {
+    el.hintDrawer.hidden = true;
+    el.hintDrawer.innerHTML = "";
+    return;
+  }
 
+  const visibleHints = hints.slice(0, hintLevel);
+  const hasMore = hintLevel < hints.length;
+
+  el.hintDrawer.hidden = false;
+  el.hintDrawer.innerHTML = `
+    <div class="hint-drawer-head">
+      <span class="hint-drawer-title">전술 힌트 · ${hintLevel}/${hints.length}단계 공개</span>
+      <div class="hint-drawer-actions">
+        ${
+          hasMore
+            ? `<button type="button" class="hint-more-btn" id="hintRevealNextBtn">+ ${hintLevel + 1}단계 힌트 펼치기</button>`
+            : `<a class="hint-shelter-link" href="/shelter?from=git">더 깊은 도움 · 쉘터 지원 ↗</a>`
+        }
+      </div>
+    </div>
+    <ol class="hint-list">
+      ${visibleHints
+        .map(
+          (text, idx) => `
+          <li class="hint-item">
+            <span class="hint-stage-badge">${idx + 1}단계</span>
+            <span>${formatDialogueHtml(text.replace(/^\d+단계\s*힌트:\s*/, ""))}</span>
+          </li>
+        `
+        )
+        .join("")}
+    </ol>
+  `;
+
+  const nextBtn = document.getElementById("hintRevealNextBtn");
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      hintLevel = Math.min(hints.length, hintLevel + 1);
+      renderHintDrawer(encounter);
+    });
+  }
+}
+
+function renderWaveStrip(ctx) {
+  if (!el.waveStrip) return;
+  if (ctx.mode !== "encounter" || !ctx.encounters) {
+    el.waveStrip.hidden = true;
+    el.waveStrip.innerHTML = "";
+    return;
+  }
+
+  const { encounters, waveIdx, encounter } = ctx;
+  const firstIncomplete = encounters.findIndex((e) => !state.encounterProgress[e.id]?.completed);
+  const maxUnlocked = firstIncomplete === -1 ? encounters.length - 1 : firstIncomplete;
+  const modeLabel = ENCOUNTER_MODE_LABELS[encounter.mode] || encounter.mode;
+
+  const dotsHtml = encounters
+    .map((enc, idx) => {
+      const done = Boolean(state.encounterProgress[enc.id]?.completed);
+      const isCurrent = idx === waveIdx;
+      const unlocked = done || idx <= maxUnlocked;
+      const cls = [
+        "wave-dot",
+        done ? "done" : "",
+        isCurrent ? "current" : "",
+        enc.checkpoint ? "checkpoint" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const title = `${idx + 1}턴 · ${enc.title}${enc.checkpoint ? " (중간 교두보)" : ""}`;
+      return `<button type="button" class="${cls}" data-wave-idx="${idx}" ${
+        unlocked ? "" : "disabled"
+      } title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">${
+        done ? "✓" : idx + 1
+      }</button>`;
+    })
+    .join("");
+
+  const chapterBadgeHtml = encounter.chapter
+    ? `<span class="wave-chapter-badge">${escapeHtml(encounter.chapter)}</span>`
+    : "";
+
+  const checkpointBadgeHtml = encounter.checkpoint
+    ? `<span class="wave-checkpoint-badge">⚑ 교두보 체크포인트 (${waveIdx + 1}/${encounters.length})</span>`
+    : "";
+
+  el.waveStrip.hidden = false;
+  el.waveStrip.innerHTML = `
+    <div class="wave-strip-left">
+      <span class="wave-dots" role="group" aria-label="거점 공략 턴 진행">${dotsHtml}</span>
+      <span class="wave-turn-label">턴 ${waveIdx + 1}/${encounters.length} · <b>${escapeHtml(modeLabel)}</b></span>
+      ${chapterBadgeHtml}
+      ${checkpointBadgeHtml}
+    </div>
+    <div class="wave-encounter-title" title="${escapeHtml(encounter.title)}">${escapeHtml(encounter.title)}</div>
+  `;
+
+  el.waveStrip.querySelectorAll("[data-wave-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetIdx = Number(btn.dataset.waveIdx);
+      if (Number.isNaN(targetIdx) || targetIdx === waveIdx) return;
+      state.waveIndex = targetIdx;
+      state.stepIndex = 0;
+      state.awaitingNextAfterChoice = null;
+      resetTransientEncounterUi();
+      saveState(state);
+      renderAll();
+    });
+  });
+}
+
+function updateSpeakerHeader(mentorId, territory, crumbText) {
+  const mentor = MENTORS[mentorId] || MENTORS.branca;
   if (el.mentorPortrait.dataset.mentor !== mentor.id) {
     el.mentorPortrait.dataset.mentor = mentor.id;
     el.mentorPortrait.src = mentor.portrait;
@@ -401,12 +644,54 @@ function renderDialogue() {
     void el.mentorPortrait.offsetWidth;
     el.mentorPortrait.style.animation = "";
   }
-
   el.speakerName.textContent = mentor.name;
   el.speakerRole.textContent = mentor.title;
-  el.territoryCrumb.textContent = `${territory.name} · ${safeIdx + 1}/${totalSteps}`;
+  el.territoryCrumb.textContent = crumbText;
   el.guideShortcut.href = chapterResourceOverrides.get(territory.id) || territory.guideUrl;
+}
 
+function getAdvanceButtonLabel(ctx) {
+  if (ctx.mode === "encounter") {
+    const isLastStep = ctx.stepIdx >= ctx.totalSteps - 1;
+    const isLastWave = ctx.waveIdx >= ctx.encounters.length - 1;
+    if (!isLastStep) return "다음 단계 ▸";
+    if (!isLastWave) {
+      return ctx.encounter.checkpoint ? "교두보 확보 · 후반전 출정 ▸" : "다음 턴 ▸";
+    }
+    return state.conquered.includes(ctx.territory.id)
+      ? "다음 거점으로 출정 ▸"
+      : `${ctx.territory.name} 거점 점령 완료 ⚑`;
+  }
+  const isLastStep = ctx.stepIdx >= ctx.totalSteps - 1;
+  return isLastStep
+    ? state.conquered.includes(ctx.territory.id)
+      ? "다음 거점으로 출정 ▸"
+      : `${ctx.territory.name} 점령 완료 ⚑`
+    : "다음 보고 듣기 ▸";
+}
+
+function renderDialogue() {
+  el.dialogueLayer.classList.toggle("hidden", !state.dialogueVisible);
+
+  const ctx = getCurrentContext();
+  const { territory, step, stepIdx, totalSteps } = ctx;
+  const afterChoice = state.awaitingNextAfterChoice;
+
+  renderWaveStrip(ctx);
+  renderHintDrawer(ctx.encounter);
+
+  const speakingMentorId = afterChoice
+    ? afterChoice.responseMentorId || afterChoice.responseSpeakerId || step.speakerId || step.mentorId || territory.mentorId
+    : step.speakerId || step.mentorId || territory.mentorId;
+
+  const crumbText =
+    ctx.mode === "encounter"
+      ? `${territory.name} · 턴 ${ctx.waveIdx + 1}/${ctx.encounters.length} (${stepIdx + 1}/${totalSteps})`
+      : `${territory.name} · ${stepIdx + 1}/${totalSteps}`;
+
+  updateSpeakerHeader(speakingMentorId, territory, crumbText);
+
+  // 1) After decision choice feedback state
   if (afterChoice) {
     el.dialogueText.innerHTML = formatDialogueHtml(afterChoice.response);
     el.choiceList.innerHTML = "";
@@ -419,7 +704,8 @@ function renderDialogue() {
         ? "절충 선택"
         : "이력 위험";
 
-    const deltasHtml = Object.entries(afterChoice.delta)
+    const slgDelta = mapEncounterDeltaToSlg(afterChoice.delta);
+    const deltasHtml = Object.entries(slgDelta)
       .filter(([, v]) => v !== 0)
       .map(
         ([k, v]) =>
@@ -427,87 +713,173 @@ function renderDialogue() {
       )
       .join("");
 
-    const retryBtnHtml = afterChoice.quality !== "best"
-      ? `<button type="button" class="delta-pill" data-retry-decision="1" style="cursor:pointer;border:1px solid rgba(212,163,90,.65);background:rgba(212,163,90,.16);color:#f5d393;font-weight:700;">↺ 다시 판단하기</button>`
-      : "";
+    const retryBtnHtml =
+      afterChoice.quality !== "best"
+        ? `<button type="button" class="delta-pill retry-pill-btn" data-retry-decision="1">↺ 다시 판단하기</button>`
+        : "";
+
     el.outcomeStrip.innerHTML = `
       <span class="outcome-grade ${afterChoice.quality}">${gradeText}</span>
-      <span class="delta-pill">${escapeHtml(afterChoice.tag)}</span>
-      <span class="delta-pill pos">명성 +${afterChoice.xp}</span>
+      <span class="delta-pill">${escapeHtml(afterChoice.tag || "작전 결정")}</span>
+      <span class="delta-pill pos">명성 +${afterChoice.xp || 0}</span>
       ${deltasHtml}
       ${retryBtnHtml}
     `;
     const retryBtn = el.outcomeStrip.querySelector("[data-retry-decision]");
     if (retryBtn) retryBtn.addEventListener("click", retryCurrentDecision);
 
-    const isLastStep = safeIdx >= totalSteps - 1;
+    const isFinalCapture =
+      ctx.mode === "encounter"
+        ? stepIdx >= totalSteps - 1 && ctx.waveIdx >= ctx.encounters.length - 1
+        : stepIdx >= totalSteps - 1;
+
     el.dialogueNextBtn.hidden = false;
-    el.dialogueNextBtn.classList.toggle("capture", isLastStep);
-    el.dialogueNextBtn.textContent = isLastStep
-      ? state.conquered.includes(territory.id)
-        ? "다음 거점으로 출정 ▸"
-        : `${territory.name} 점령 완료 ▸`
-      : "다음 보고 듣기 ▸";
+    el.dialogueNextBtn.classList.toggle("capture", isFinalCapture);
+    el.dialogueNextBtn.textContent = getAdvanceButtonLabel(ctx);
     el.dialogueHint.textContent = "Enter 또는 버튼 클릭으로 계속 진행합니다.";
     return;
   }
 
-  el.outcomeStrip.hidden = true;
-  el.outcomeStrip.innerHTML = "";
-
+  // 2) Step type: dialogue
   if (step.type === "dialogue") {
+    el.outcomeStrip.hidden = true;
+    el.outcomeStrip.innerHTML = "";
     el.dialogueText.innerHTML = formatDialogueHtml(step.text);
     el.choiceList.innerHTML = "";
     el.dialogueNextBtn.hidden = false;
     el.dialogueNextBtn.classList.remove("capture");
     el.dialogueNextBtn.textContent = "계속 ▸";
     el.dialogueHint.textContent = "대사 클릭 또는 Space/Enter로 다음 브리핑을 봅니다.";
-  } else {
+    return;
+  }
+
+  // 3) Step type: quiz (encounter mode)
+  if (step.type === "quiz") {
     clearResourceSignals();
+    el.dialogueText.innerHTML = formatDialogueHtml(step.prompt);
+
+    if (quizPassedFeedback) {
+      el.outcomeStrip.hidden = false;
+      el.outcomeStrip.innerHTML = `
+        <span class="outcome-grade best">정찰 완료</span>
+        ${quizPassedFeedback.xp > 0 ? `<span class="delta-pill pos">명성 +${quizPassedFeedback.xp}</span>` : ""}
+        <span class="outcome-feedback-text">${formatDialogueHtml(quizPassedFeedback.response)}</span>
+      `;
+      const isFinalCapture =
+        ctx.mode === "encounter" &&
+        stepIdx >= totalSteps - 1 &&
+        ctx.waveIdx >= ctx.encounters.length - 1;
+      el.dialogueNextBtn.hidden = false;
+      el.dialogueNextBtn.classList.toggle("capture", isFinalCapture);
+      el.dialogueNextBtn.textContent = getAdvanceButtonLabel(ctx);
+      el.dialogueHint.textContent = "정답을 확인했습니다. Enter 또는 버튼으로 계속 진행하세요.";
+    } else if (quizWrongFeedback) {
+      el.outcomeStrip.hidden = false;
+      el.outcomeStrip.innerHTML = `
+        <span class="outcome-grade risky">재확인 필요</span>
+        <span class="outcome-feedback-text">${formatDialogueHtml(quizWrongFeedback.response)}</span>
+      `;
+      el.dialogueNextBtn.hidden = true;
+      el.dialogueHint.textContent = "멘토 조언을 참고해 다른 선택지를 골라 다시 시도하세요. (1~4)";
+    } else {
+      el.outcomeStrip.hidden = true;
+      el.outcomeStrip.innerHTML = "";
+      el.dialogueNextBtn.hidden = true;
+      el.dialogueHint.textContent = "정답을 선택하거나 숫자 키(1~4)로 정찰 결과를 보고하세요.";
+    }
+
+    const seed = `${ctx.encounter?.id || territory.id}:${step.step || stepIdx}`;
+    const orderedIndices = getDeterministicChoiceOrder(seed, step.choices.length);
+
+    el.choiceList.innerHTML = orderedIndices
+      .map((origIdx, displayIdx) => {
+        const c = step.choices[origIdx];
+        const isPassedChoice = quizPassedFeedback && quizPassedFeedback.choiceIdx === origIdx;
+        const isWrongChoice = quizWrongFeedback && quizWrongFeedback.choiceIdx === origIdx;
+        const stateCls = isPassedChoice ? " quiz-correct" : isWrongChoice ? " quiz-wrong" : "";
+        return `
+          <button type="button" class="choice-btn${stateCls}" data-quiz-idx="${origIdx}" ${
+            quizPassedFeedback ? "disabled" : ""
+          }>
+            <span class="choice-left">
+              <span class="choice-num">${displayIdx + 1}</span>
+              <span class="choice-label">${formatDialogueHtml(c.label)}</span>
+            </span>
+            ${
+              isPassedChoice
+                ? `<span class="choice-tag correct-tag">✓ 정답</span>`
+                : isWrongChoice
+                ? `<span class="choice-tag wrong-tag">↺ 재시도</span>`
+                : ""
+            }
+          </button>
+        `;
+      })
+      .join("");
+
+    if (!quizPassedFeedback) {
+      el.choiceList.querySelectorAll("[data-quiz-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          chooseQuizOption(Number(btn.dataset.quizIdx));
+        });
+      });
+    }
+    return;
+  }
+
+  // 4) Step type: decision (both encounter & legacy)
+  if (step.type === "decision") {
+    clearResourceSignals();
+    el.outcomeStrip.hidden = true;
+    el.outcomeStrip.innerHTML = "";
     el.dialogueText.innerHTML = formatDialogueHtml(step.prompt);
     el.dialogueNextBtn.hidden = true;
     el.dialogueHint.textContent = "전술 작전 카드를 선택하거나 숫자 키(1~3)로 작전을 하달하세요.";
 
-    const advisorsHtml = Array.isArray(step.advisors) && step.advisors.length > 0
-      ? `<div class="advisor-debate">
-          ${step.advisors
-            .map((adv) => {
-              const m = MENTORS[adv.mentorId] || MENTORS.branca;
-              return `
-                <div class="advisor-quote">
-                  <img class="advisor-mini-avatar" src="${escapeHtml(m.portrait)}" alt="${escapeHtml(m.name)}" />
-                  <div class="advisor-quote-body">
-                    <span class="advisor-quote-name">${escapeHtml(m.name)}:</span>
-                    <span class="advisor-quote-text">${escapeHtml(adv.text)}</span>
+    const advisorsHtml =
+      Array.isArray(step.advisors) && step.advisors.length > 0
+        ? `<div class="advisor-debate">
+            ${step.advisors
+              .map((adv) => {
+                const m = MENTORS[adv.mentorId] || MENTORS.branca;
+                return `
+                  <div class="advisor-quote">
+                    <img class="advisor-mini-avatar" src="${escapeHtml(m.portrait)}" alt="${escapeHtml(m.name)}" />
+                    <div class="advisor-quote-body">
+                      <span class="advisor-quote-name">${escapeHtml(m.name)}:</span>
+                      <span class="advisor-quote-text">${escapeHtml(adv.text)}</span>
+                    </div>
                   </div>
-                </div>
-              `;
-            })
-            .join("")}
-        </div>`
-      : "";
+                `;
+              })
+              .join("")}
+          </div>`
+        : "";
 
-    const orderedChoiceIndices = getShuffledChoiceIndices(territory.id, safeIdx, step.choices.length);
+    const seed = `${ctx.encounter?.id || territory.id}:${step.step || stepIdx}`;
+    const orderedChoiceIndices = getDeterministicChoiceOrder(seed, step.choices.length);
+
     const cardsHtml = orderedChoiceIndices
       .map((origIdx, displayIdx) => {
         const c = step.choices[origIdx];
+        const slgDelta = mapEncounterDeltaToSlg(c.delta);
         const title = c.orderTitle || c.tag || `작전안 ${String.fromCharCode(65 + displayIdx)}`;
         const cmd = c.cmd || "";
         const traits = c.traits || c.tag || "";
-        const signalsHtml = formatOrderImpactSignals(c.delta);
+        const signalsHtml = formatOrderImpactSignals(slgDelta);
         return `
-        <button type="button" class="tactical-order-card" data-choice-idx="${origIdx}" title="${escapeHtml(c.label)}">
-          <span class="order-card-head">
-            <span class="order-key">${displayIdx + 1}</span>
-            <span class="order-title">${escapeHtml(title)}</span>
-            <span class="order-stamp" aria-hidden="true">印</span>
-          </span>
-          ${cmd ? `<code class="order-cmd">${escapeHtml(cmd)}</code>` : ""}
-          <span class="order-traits">${escapeHtml(traits)}</span>
-          <span class="order-desc">${escapeHtml(c.label)}</span>
-          <span class="order-signals">${signalsHtml}</span>
-        </button>
-      `;
+          <button type="button" class="tactical-order-card" data-choice-idx="${origIdx}" title="${escapeHtml(c.label)}">
+            <span class="order-card-head">
+              <span class="order-key">${displayIdx + 1}</span>
+              <span class="order-title">${escapeHtml(title)}</span>
+              <span class="order-stamp" aria-hidden="true">印</span>
+            </span>
+            ${cmd ? `<code class="order-cmd">${escapeHtml(cmd)}</code>` : ""}
+            <span class="order-traits">${escapeHtml(traits)}</span>
+            <span class="order-desc">${formatDialogueHtml(c.label)}</span>
+            <span class="order-signals">${signalsHtml}</span>
+          </button>
+        `;
       })
       .join("");
 
@@ -516,43 +888,152 @@ function renderDialogue() {
     el.choiceList.querySelectorAll("[data-choice-idx]").forEach((btn) => {
       const idx = Number(btn.dataset.choiceIdx);
       const choiceObj = step.choices[idx];
-      btn.addEventListener("mouseenter", () => previewResourceSignals(choiceObj?.delta));
-      btn.addEventListener("focus", () => previewResourceSignals(choiceObj?.delta));
+      const slgDelta = mapEncounterDeltaToSlg(choiceObj?.delta);
+      btn.addEventListener("mouseenter", () => previewResourceSignals(slgDelta));
+      btn.addEventListener("focus", () => previewResourceSignals(slgDelta));
       btn.addEventListener("mouseleave", clearResourceSignals);
       btn.addEventListener("blur", clearResourceSignals);
       btn.addEventListener("click", () => {
         clearResourceSignals();
-        chooseOption(idx);
+        chooseDecisionOption(idx);
       });
     });
+    return;
+  }
+
+  // 5) Step type: debug / build (inline CLI or File workbench)
+  if (step.type === "debug" || step.type === "build") {
+    clearResourceSignals();
+    const enc = ctx.encounter;
+    const savedProgress = enc ? state.encounterProgress[enc.id] : null;
+    if (currentCodeDraft === null) {
+      currentCodeDraft =
+        typeof savedProgress?.lastCode === "string" ? savedProgress.lastCode : step.starterCode || "";
+    }
+
+    el.dialogueText.innerHTML = formatDialogueHtml(step.text);
+
+    if (codeGradeState && codeGradeState.passed) {
+      el.outcomeStrip.hidden = false;
+      el.outcomeStrip.innerHTML = `
+        <span class="outcome-grade best">작전 검증 통과</span>
+        ${codeGradeState.xp > 0 ? `<span class="delta-pill pos">명성 +${codeGradeState.xp}</span>` : ""}
+        <span class="outcome-feedback-text">${formatDialogueHtml(codeGradeState.takeaway || "모든 작전 검증 조건을 충족했습니다.")}</span>
+      `;
+      const isFinalCapture =
+        ctx.mode === "encounter" &&
+        stepIdx >= totalSteps - 1 &&
+        ctx.waveIdx >= ctx.encounters.length - 1;
+      el.dialogueNextBtn.hidden = false;
+      el.dialogueNextBtn.classList.toggle("capture", isFinalCapture);
+      el.dialogueNextBtn.textContent = getAdvanceButtonLabel(ctx);
+      el.dialogueHint.textContent = "검증이 완료되었습니다. 버튼을 눌러 다음 단계로 이동하세요.";
+    } else {
+      el.outcomeStrip.hidden = true;
+      el.outcomeStrip.innerHTML = "";
+      el.dialogueNextBtn.hidden = true;
+      el.dialogueHint.textContent = "명령/코드를 작성하고 [작전 실행(채점)] 또는 Ctrl/Cmd+Enter를 누르세요.";
+    }
+
+    const headerLabel =
+      step.inputKind === "file"
+        ? `파일 복구 · ${step.fileName || "target-file"}`
+        : step.type === "build"
+        ? "북극 보관소 CLI · 원정 명령 작성"
+        : "북극 보관소 CLI · 현장 복구 패드";
+
+    const calloutHtml = step.callout
+      ? `<div class="workbench-callout ${escapeHtml(step.callout.kind || "info")}">
+           <span class="callout-icon">${step.callout.kind === "danger" ? "⚠" : step.callout.kind === "warn" ? "!" : "i"}</span>
+           <span>${formatDialogueHtml(step.callout.text)}</span>
+         </div>`
+      : "";
+
+    const resultsHtml = codeGradeState
+      ? `<ul class="check-results-list" aria-live="polite">
+          ${codeGradeState.results
+            .map(
+              (r) => `
+              <li class="check-result-item ${r.passed ? "pass" : "fail"}">
+                <span class="check-icon">${r.passed ? "✓" : "✕"}</span>
+                <span>${formatDialogueHtml(r.message)}</span>
+              </li>
+            `
+            )
+            .join("")}
+        </ul>`
+      : "";
+
+    el.choiceList.innerHTML = `
+      <div class="encounter-workbench">
+        <div class="workbench-head">
+          <span class="workbench-file-tag ${step.inputKind === "file" ? "file-kind" : "cli-kind"}">${escapeHtml(headerLabel)}</span>
+          <div class="workbench-actions">
+            <button type="button" class="wb-reset-btn" id="wbResetBtn">초기화</button>
+            <button type="button" class="wb-run-btn" id="wbRunBtn">작전 실행 (채점) ▸</button>
+          </div>
+        </div>
+        ${calloutHtml}
+        <textarea
+          id="wbCodeInput"
+          class="workbench-textarea"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          rows="6"
+          aria-label="${escapeHtml(headerLabel)}"
+        >${escapeHtml(currentCodeDraft)}</textarea>
+        ${resultsHtml}
+      </div>
+    `;
+
+    const textarea = document.getElementById("wbCodeInput");
+    const resetBtn = document.getElementById("wbResetBtn");
+    const runBtn = document.getElementById("wbRunBtn");
+
+    if (textarea) {
+      textarea.addEventListener("input", () => {
+        currentCodeDraft = textarea.value;
+      });
+      textarea.addEventListener("keydown", (ev) => {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+          ev.preventDefault();
+          runCodeCheck();
+        }
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        currentCodeDraft = step.starterCode || "";
+        codeGradeState = null;
+        renderDialogue();
+      });
+    }
+
+    if (runBtn) {
+      runBtn.addEventListener("click", () => {
+        runCodeCheck();
+      });
+    }
   }
 }
 
 function selectTerritory(territoryId, openDialogue = true) {
   state.activeTerritoryId = territoryId;
+  const encounters = getTerritoryEncounters(territoryId);
+  if (encounters) {
+    state.waveIndex = getFirstIncompleteWaveIndex(territoryId);
+  } else {
+    state.waveIndex = 0;
+  }
   state.stepIndex = 0;
   state.awaitingNextAfterChoice = null;
+  resetTransientEncounterUi();
   if (openDialogue) state.dialogueVisible = true;
   saveState(state);
   renderAll();
-}
-
-
-const shuffledChoiceOrderMap = new Map();
-let lastPreChoiceSnapshot = null;
-
-function getShuffledChoiceIndices(territoryId, stepIdx, choiceCount) {
-  const key = `${territoryId}:${stepIdx}:${choiceCount}`;
-  let order = shuffledChoiceOrderMap.get(key);
-  if (!order || order.length !== choiceCount) {
-    order = Array.from({ length: choiceCount }, (_, i) => i);
-    for (let i = order.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-    shuffledChoiceOrderMap.set(key, order);
-  }
-  return order;
 }
 
 function retryCurrentDecision() {
@@ -568,11 +1049,51 @@ function retryCurrentDecision() {
   renderAll();
 }
 
-function chooseOption(choiceIdx) {
-  const territory = getTerritory(state.activeTerritoryId);
-  const step = territory.steps[state.stepIndex];
-  if (!step || step.type !== "decision") return;
-  const choice = step.choices[choiceIdx];
+function chooseQuizOption(choiceIdx) {
+  const ctx = getCurrentContext();
+  if (!ctx.step || ctx.step.type !== "quiz") return;
+  const choice = ctx.step.choices[choiceIdx];
+  if (!choice) return;
+
+  const encId = ctx.encounter?.id;
+  if (encId) {
+    const prev = state.encounterProgress[encId] || { completed: false, xpEarned: 0, attempts: 0 };
+    prev.attempts = (prev.attempts || 0) + 1;
+    state.encounterProgress[encId] = prev;
+  }
+
+  if (!choice.correct) {
+    quizWrongFeedback = { choiceIdx, response: choice.response };
+    quizPassedFeedback = null;
+    saveState(state);
+    renderDialogue();
+    return;
+  }
+
+  let xpGain = 0;
+  if (encId) {
+    const prev = state.encounterProgress[encId];
+    if (!prev.completed) {
+      xpGain = 60;
+      state.xp += xpGain;
+      prev.xpEarned = (prev.xpEarned || 0) + xpGain;
+    }
+  } else {
+    xpGain = 60;
+    state.xp += xpGain;
+  }
+
+  quizWrongFeedback = null;
+  quizPassedFeedback = { choiceIdx, response: choice.response, xp: xpGain };
+  saveState(state);
+  renderHud();
+  renderDialogue();
+}
+
+function chooseDecisionOption(choiceIdx) {
+  const ctx = getCurrentContext();
+  if (!ctx.step || ctx.step.type !== "decision") return;
+  const choice = ctx.step.choices[choiceIdx];
   if (!choice) return;
 
   lastPreChoiceSnapshot = {
@@ -581,60 +1102,224 @@ function chooseOption(choiceIdx) {
     history: state.history.slice(),
   };
 
+  const slgDelta = mapEncounterDeltaToSlg(choice.delta);
   for (const key of RESOURCE_KEYS) {
-    state.resources[key] = clamp(state.resources[key] + (choice.delta[key] || 0));
+    state.resources[key] = clamp(state.resources[key] + (slgDelta[key] || 0));
   }
-  state.xp += choice.xp;
+  const xpGain = Number(choice.xp || 0);
+  state.xp += xpGain;
+
+  const encId = ctx.encounter?.id;
+  if (encId) {
+    const prev = state.encounterProgress[encId] || { completed: false, xpEarned: 0, attempts: 0 };
+    prev.attempts = (prev.attempts || 0) + 1;
+    prev.xpEarned = Math.max(prev.xpEarned || 0, xpGain);
+    state.encounterProgress[encId] = prev;
+  }
+
   state.awaitingNextAfterChoice = choice;
   state.history.unshift({
-    territoryName: territory.name,
+    territoryName: ctx.encounter
+      ? `${ctx.territory.name} · 턴 ${ctx.waveIdx + 1}`
+      : ctx.territory.name,
     choiceLabel: choice.label,
-    tag: choice.tag,
-    quality: choice.quality,
-    xp: choice.xp,
+    tag: choice.tag || "작전 결정",
+    quality: choice.quality || "best",
+    xp: xpGain,
     at: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }),
   });
   state.history = state.history.slice(0, 24);
 
   saveState(state);
-  flashResourceDeltas(choice.delta);
+  flashResourceDeltas(slgDelta);
   renderAll();
 }
 
-function advanceDialogue() {
-  const territory = getTerritory(state.activeTerritoryId);
-  const totalSteps = territory.steps.length;
+function runCodeCheck() {
+  const ctx = getCurrentContext();
+  if (ctx.mode !== "encounter" || !ctx.encounter) return;
+  const { step, encounter } = ctx;
+  if (step.type !== "debug" && step.type !== "build") return;
 
-  if (state.awaitingNextAfterChoice) {
-    state.awaitingNextAfterChoice = null;
-    if (state.stepIndex < totalSteps - 1) {
-      state.stepIndex += 1;
-    } else {
-      const newlyConquered = !state.conquered.includes(territory.id);
-      if (newlyConquered) {
-        state.conquered.push(territory.id);
-        showToast(`${territory.name} 점령 완료! 산출물 [${territory.deliverable}] 확보`);
+  const textarea = document.getElementById("wbCodeInput");
+  const rawInput = textarea ? textarea.value : currentCodeDraft || "";
+  currentCodeDraft = rawInput;
+
+  const grade = gradeTierCSubmission(rawInput, encounter.checks || []);
+  const prev = state.encounterProgress[encounter.id] || {
+    completed: false,
+    xpEarned: 0,
+    attempts: 0,
+  };
+  prev.attempts = (prev.attempts || 0) + 1;
+  prev.lastCode = rawInput;
+
+  let xpGain = 0;
+  if (grade.passed && !prev.completed) {
+    xpGain = step.type === "build" ? 180 : 150;
+    state.xp += xpGain;
+    prev.xpEarned = (prev.xpEarned || 0) + xpGain;
+  }
+  state.encounterProgress[encounter.id] = prev;
+
+  codeGradeState = {
+    passed: grade.passed,
+    results: grade.results,
+    xp: xpGain,
+    takeaway: encounter.codex?.keyTakeaway || "",
+  };
+
+  if (grade.passed) {
+    state.history.unshift({
+      territoryName: `${ctx.territory.name} · 턴 ${ctx.waveIdx + 1}`,
+      choiceLabel: encounter.title,
+      tag: ENCOUNTER_MODE_LABELS[encounter.mode] || "작전 통과",
+      quality: "best",
+      xp: xpGain,
+      at: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }),
+    });
+    state.history = state.history.slice(0, 24);
+  }
+
+  saveState(state);
+  renderHud();
+  renderDialogue();
+}
+
+function completeCurrentWaveOrTerritory(ctx) {
+  const { territory } = ctx;
+
+  if (ctx.mode === "encounter" && ctx.encounter) {
+    const enc = ctx.encounter;
+    const prev = state.encounterProgress[enc.id] || { completed: false, xpEarned: 0, attempts: 1 };
+    prev.completed = true;
+    state.encounterProgress[enc.id] = prev;
+
+    const isLastWave = ctx.waveIdx >= ctx.encounters.length - 1;
+    if (!isLastWave) {
+      if (enc.checkpoint) {
+        showToast(
+          `⚑ 교두보 확보! [${territory.name} · ${enc.chapter || "전반전"}] 체크포인트가 저장되었습니다.`
+        );
       }
-      const next = getNextUnconqueredTerritory();
-      if (state.conquered.length >= TERRITORIES.length) {
-        if (newlyConquered) {
-          showToast("북극 Git 보관소 6대 거점 통일 완료! 하단 '서고실'과 '전법 · 도감'에서 결과를 확인하세요.");
-        }
-        state.dialogueVisible = false;
-        openModal("hq");
-      } else {
-        state.activeTerritoryId = next.id;
-        state.stepIndex = 0;
-      }
+      state.waveIndex = ctx.waveIdx + 1;
+      state.territoryWaveResume[territory.id] = state.waveIndex;
+      state.stepIndex = 0;
+      resetTransientEncounterUi();
+      saveState(state);
+      renderAll();
+      return;
     }
+
+    // Final wave of territory completed -> conquer territory!
+    state.territoryWaveResume[territory.id] = 0;
+    const newlyConquered = !state.conquered.includes(territory.id);
+    if (newlyConquered) {
+      state.conquered.push(territory.id);
+      showToast(`${territory.name} 점령 완료! 산출물 [${territory.deliverable}] 확보`);
+    }
+    const next = getNextUnconqueredTerritory();
+    if (state.conquered.length >= TERRITORIES.length) {
+      if (newlyConquered) {
+        showToast("북극 Git 보관소 6대 거점 통일 완료! 하단 '서고실'과 '전법 · 도감'에서 결과를 확인하세요.");
+      }
+      state.dialogueVisible = false;
+      resetTransientEncounterUi();
+      saveState(state);
+      renderAll();
+      openModal("hq");
+      return;
+    }
+
+    state.activeTerritoryId = next.id;
+    state.waveIndex = getFirstIncompleteWaveIndex(next.id);
+    state.stepIndex = 0;
+    resetTransientEncounterUi();
     saveState(state);
     renderAll();
     return;
   }
 
-  const step = territory.steps[state.stepIndex];
-  if (step && step.type === "dialogue" && state.stepIndex < totalSteps - 1) {
-    state.stepIndex += 1;
+  // Legacy territory completion
+  const newlyConquered = !state.conquered.includes(territory.id);
+  if (newlyConquered) {
+    state.conquered.push(territory.id);
+    showToast(`${territory.name} 점령 완료! 산출물 [${territory.deliverable}] 확보`);
+  }
+  const next = getNextUnconqueredTerritory();
+  if (state.conquered.length >= TERRITORIES.length) {
+    if (newlyConquered) {
+      showToast("북극 Git 보관소 6대 거점 통일 완료! 하단 '서고실'과 '전법 · 도감'에서 결과를 확인하세요.");
+    }
+    state.dialogueVisible = false;
+    resetTransientEncounterUi();
+    saveState(state);
+    renderAll();
+    openModal("hq");
+    return;
+  }
+
+  state.activeTerritoryId = next.id;
+  state.waveIndex = getFirstIncompleteWaveIndex(next.id);
+  state.stepIndex = 0;
+  resetTransientEncounterUi();
+  saveState(state);
+  renderAll();
+}
+
+function advanceDialogue() {
+  const ctx = getCurrentContext();
+  const { step, stepIdx, totalSteps } = ctx;
+
+  // After decision feedback
+  if (state.awaitingNextAfterChoice) {
+    state.awaitingNextAfterChoice = null;
+    lastPreChoiceSnapshot = null;
+    if (stepIdx < totalSteps - 1) {
+      state.stepIndex = stepIdx + 1;
+      quizWrongFeedback = null;
+      quizPassedFeedback = null;
+      codeGradeState = null;
+      currentCodeDraft = null;
+      saveState(state);
+      renderAll();
+    } else {
+      completeCurrentWaveOrTerritory(ctx);
+    }
+    return;
+  }
+
+  // After quiz correct
+  if (step.type === "quiz" && quizPassedFeedback) {
+    quizPassedFeedback = null;
+    quizWrongFeedback = null;
+    if (stepIdx < totalSteps - 1) {
+      state.stepIndex = stepIdx + 1;
+      saveState(state);
+      renderAll();
+    } else {
+      completeCurrentWaveOrTerritory(ctx);
+    }
+    return;
+  }
+
+  // After debug/build passed
+  if ((step.type === "debug" || step.type === "build") && codeGradeState?.passed) {
+    codeGradeState = null;
+    currentCodeDraft = null;
+    if (stepIdx < totalSteps - 1) {
+      state.stepIndex = stepIdx + 1;
+      saveState(state);
+      renderAll();
+    } else {
+      completeCurrentWaveOrTerritory(ctx);
+    }
+    return;
+  }
+
+  // Normal dialogue step
+  if (step.type === "dialogue" && stepIdx < totalSteps - 1) {
+    state.stepIndex = stepIdx + 1;
     saveState(state);
     renderAll();
   }
@@ -665,21 +1350,21 @@ function openModal(kind) {
       </div>
     `;
   } else if (kind === "codex") {
-    el.modalTitle.textContent = "전법 도감 & Git 6단계 심화 실습 도감";
+    el.modalTitle.textContent = "전법 두루마리 & Git 6단계 심화 참고 도감";
     el.modalBody.innerHTML = `
       <div>
-        <div class="section-kicker">심화 실습 도감 6단계 (01 ~ 06 Linux CLI 워크스루)</div>
+        <div class="section-kicker">전법 두루마리 · 참고용 심화 도감 6단계 (선택 열람)</div>
         <div class="deep-guide-grid">
           ${DEEP_GUIDES.map(
             (g) => `
-            <a class="deep-guide-card" href="${chapterResourceOverrides.get(g.id) || g.href}">
+            <a class="deep-guide-card" href="${chapterResourceOverrides.get(g.id) || g.href}" target="_blank" rel="noopener noreferrer">
               <div class="deep-guide-top">
                 <span>STAGE ${g.num}</span>
                 <span>${g.badge}</span>
               </div>
               <h3>${escapeHtml(g.title)}</h3>
               <p>${escapeHtml(g.desc)}</p>
-              <div class="deep-guide-cta">심화 도감 열기 →</div>
+              <div class="deep-guide-cta">전법 두루마리 열기 ↗</div>
             </a>
           `
           ).join("")}
@@ -707,18 +1392,23 @@ function openModal(kind) {
     `;
   } else if (kind === "hq") {
     const rank = getRankInfo(state.xp, state.conquered.length);
-    el.modalTitle.textContent = `서고실 · ${rank.title} (영지 ${state.conquered.length}/${TERRITORIES.length})`;
+    const encDone = getCompletedEncounterCount();
+    el.modalTitle.textContent = `서고실 · ${rank.title} (영지 ${state.conquered.length}/${TERRITORIES.length} · 조우 ${encDone}/${TOTAL_ENCOUNTER_COUNT})`;
     el.modalBody.innerHTML = `
       <div>
         <div class="section-kicker">확보한 버전 관리 산출물</div>
         <div class="deliverable-grid">
           ${TERRITORIES.map((t) => {
             const done = state.conquered.includes(t.id);
+            const stats = getTerritoryEncounterStats(t.id);
+            const sub = stats
+              ? `${t.name} · ${stats.completed}/${stats.total} 조우 완료`
+              : `${t.name} · ${t.subtitle}`;
             return `
               <div class="deliverable-card${done ? " done" : ""}">
                 <div>
                   <div style="font-size:13px;font-weight:700;color:var(--parchment)">${escapeHtml(t.deliverable)}</div>
-                  <div style="font-size:11px;color:var(--parchment-muted)">${escapeHtml(t.name)} · ${escapeHtml(t.subtitle)}</div>
+                  <div style="font-size:11px;color:var(--parchment-muted)">${escapeHtml(sub)}</div>
                 </div>
                 <span class="territory-status ${done ? "conquered" : "pending"}">${done ? "확보" : "미확보"}</span>
               </div>
@@ -727,10 +1417,10 @@ function openModal(kind) {
         </div>
       </div>
       <div>
-        <div class="section-kicker">최근 버전 관리 의사결정 기록 (${state.history.length}건)</div>
+        <div class="section-kicker">최근 버전 관리 작전 기록 (${state.history.length}건)</div>
         ${
           state.history.length === 0
-            ? `<p style="margin:0;font-size:12.5px;color:var(--parchment-muted)">아직 기록된 의사결정이 없습니다. 지도 위의 거점을 클릭해 첫 항해일지를 열어 보세요.</p>`
+            ? `<p style="margin:0;font-size:12.5px;color:var(--parchment-muted)">아직 기록된 작전이 없습니다. 지도 위의 거점을 클릭해 첫 항해일지를 열어 보세요.</p>`
             : `<div class="log-list">
                 ${state.history
                   .slice(0, 8)
@@ -755,8 +1445,9 @@ function openModal(kind) {
     const resetBtn = document.getElementById("resetCampaignBtn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        if (!window.confirm("점령한 거점과 버전 관리 지표를 초기 상태로 되돌리시겠습니까?")) return;
+        if (!window.confirm("점령한 거점과 17개 조우 진행 기록을 초기 상태로 되돌리시겠습니까?")) return;
         state = structuredClone(DEFAULT_STATE);
+        resetTransientEncounterUi();
         saveState(state);
         closeModal();
         renderAll();
@@ -768,20 +1459,20 @@ function openModal(kind) {
     el.modalBody.innerHTML = `
       <div class="log-list">
         <div class="log-row">
-          <div class="log-row-head"><span>1. 거점 선택 & 전략 브리핑</span><span>STAGE 01 → STAGE 06</span></div>
-          <div>지도의 6대 거점(빙하 서고 입구 · 항해일지 열람실 · 시간의 빙벽 · 쌍갈래 쇄빙 수로 · 원격 교신 등대 · 자체 보관소 요새)을 클릭하면 브랑카와 풀리가 실무 Git 시나리오를 제시합니다.</div>
+          <div class="log-row-head"><span>1. 무경계 거점 공략전 (17개 조우 통합)</span><span>STAGE 01 → STAGE 06</span></div>
+          <div>지도의 6대 거점을 클릭하면 별도 페이지로 이동하지 않고 전략판 안에서 <strong>전황 정찰(퀴즈) · 작전 판단(의사결정) · 현장 복구(디버깅) · 원정 완수(명령 작성)</strong> 턴을 연속 공략합니다.</div>
         </div>
         <div class="log-row">
-          <div class="log-row-head"><span>2. 의사결정 & 4대 지표</span><span>이력 · 안정성 · 분기력 · 협업</span></div>
-          <div>선택에 따라 상단 4대 지표와 명성이 실시간으로 변화하며, 3대 영역·이력 감사·Revert/Reset·브랜치 병합·GitHub/GitLab 운영 원리를 해설합니다.</div>
+          <div class="log-row-head"><span>2. 3단계 힌트 & 중간 교두보</span><span>HINT · CHECKPOINT</span></div>
+          <div>막히는 턴에서는 조우창 상단 <strong>힌트 (3단계)</strong>를 펼쳐 단계별 조언을 확인하세요. 7턴 구성인 <strong>쌍갈래 쇄빙 수로</strong>는 3턴 완료 시 중간 교두보가 자동 저장됩니다.</div>
         </div>
         <div class="log-row">
-          <div class="log-row-head"><span>3. 심화 실습 도감 6단계 연동</span><span>하단 [전법 · 도감]</span></div>
-          <div>하단 <strong>전법 · 도감</strong> 또는 대화창 <strong>심화 도감 ↗</strong>에서 Linux CLI 실습 명령어와 출력 예시, 현대 <code>main</code>/<code>switch</code> 병기 정리본을 열람할 수 있습니다.</div>
+          <div class="log-row-head"><span>3. 전법 두루마리 & 쉘터 지원</span><span>선택 참고서</span></div>
+          <div>깊은 명령어 해설이 필요할 때만 <strong>전법 두루마리 ↗</strong>를 열어 참고하고, 해결이 어려우면 상단 <strong>쉘터 지원</strong>으로 이동할 수 있습니다.</div>
         </div>
         <div class="log-row">
           <div class="log-row-head"><span>4. 단축키</span><span>KEYBOARD</span></div>
-          <div><strong>Space / Enter</strong>: 다음 대사 · <strong>1 / 2 / 3</strong>: 선택지 결정 · <strong>Esc</strong>: 모달 닫기</div>
+          <div><strong>Space / Enter</strong>: 다음 대사 · <strong>1 ~ 4</strong>: 선택지 결정 · <strong>Ctrl/Cmd + Enter</strong>: 작전 실행(채점) · <strong>Esc</strong>: 모달 닫기</div>
         </div>
       </div>
     `;
@@ -803,12 +1494,26 @@ function renderAll() {
 
 el.dialogueNextBtn.addEventListener("click", advanceDialogue);
 el.dialogueText.addEventListener("click", () => {
-  const territory = getTerritory(state.activeTerritoryId);
-  const step = territory.steps[state.stepIndex];
-  if (state.awaitingNextAfterChoice || (step && step.type === "dialogue")) {
+  const ctx = getCurrentContext();
+  if (
+    state.awaitingNextAfterChoice ||
+    quizPassedFeedback ||
+    codeGradeState?.passed ||
+    (ctx.step && ctx.step.type === "dialogue")
+  ) {
     advanceDialogue();
   }
 });
+
+if (el.hintToggleBtn) {
+  el.hintToggleBtn.addEventListener("click", () => {
+    const ctx = getCurrentContext();
+    if (!ctx.encounter) return;
+    hintOpen = !hintOpen;
+    if (hintOpen && hintLevel < 1) hintLevel = 1;
+    renderHintDrawer(ctx.encounter);
+  });
+}
 
 el.toggleDialogueBtn.addEventListener("click", () => {
   state.dialogueVisible = !state.dialogueVisible;
@@ -862,22 +1567,38 @@ window.addEventListener("keydown", (ev) => {
   }
   if (!state.dialogueVisible) return;
 
+  // Never hijack typing inside textarea/input
+  const tag = (ev.target?.tagName || "").toUpperCase();
+  if (tag === "TEXTAREA" || tag === "INPUT") return;
+
+  const ctx = getCurrentContext();
+  const step = ctx.step;
+
   if (ev.key === "Enter" || ev.key === " ") {
-    const territory = getTerritory(state.activeTerritoryId);
-    const step = territory.steps[state.stepIndex];
-    if (state.awaitingNextAfterChoice || (step && step.type === "dialogue")) {
+    if (
+      state.awaitingNextAfterChoice ||
+      quizPassedFeedback ||
+      codeGradeState?.passed ||
+      (step && step.type === "dialogue")
+    ) {
       ev.preventDefault();
       advanceDialogue();
     }
-  } else if (["1", "2", "3"].includes(ev.key) && !state.awaitingNextAfterChoice) {
-    const territory = getTerritory(state.activeTerritoryId);
-    const step = territory.steps[state.stepIndex];
+  } else if (["1", "2", "3", "4"].includes(ev.key) && !state.awaitingNextAfterChoice) {
+    const idx = Number(ev.key) - 1;
     if (step && step.type === "decision") {
-      const idx = Number(ev.key) - 1;
-      const ordered = getShuffledChoiceIndices(territory.id, state.stepIndex, step.choices.length);
+      const seed = `${ctx.encounter?.id || ctx.territory.id}:${step.step || ctx.stepIdx}`;
+      const ordered = getDeterministicChoiceOrder(seed, step.choices.length);
       if (idx < ordered.length) {
         ev.preventDefault();
-        chooseOption(ordered[idx]);
+        chooseDecisionOption(ordered[idx]);
+      }
+    } else if (step && step.type === "quiz" && !quizPassedFeedback) {
+      const seed = `${ctx.encounter?.id || ctx.territory.id}:${step.step || ctx.stepIdx}`;
+      const ordered = getDeterministicChoiceOrder(seed, step.choices.length);
+      if (idx < ordered.length) {
+        ev.preventDefault();
+        chooseQuizOption(ordered[idx]);
       }
     }
   }
