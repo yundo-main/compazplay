@@ -141,6 +141,48 @@ function flashResourceDeltas(delta) {
   }
 }
 
+function clearResourceSignals() {
+  document.querySelectorAll(".res-chip").forEach((chip) => {
+    chip.classList.remove("signal-up", "signal-down");
+    const sig = chip.querySelector(".res-signal-arrow");
+    if (sig) sig.remove();
+  });
+}
+
+function previewResourceSignals(delta) {
+  clearResourceSignals();
+  if (!delta) return;
+  for (const key of RESOURCE_KEYS) {
+    const val = delta[key] || 0;
+    if (val === 0) continue;
+    const chip = document.querySelector(`.res-chip[data-res="${key}"]`);
+    if (!chip) continue;
+    const isUp = val > 0;
+    chip.classList.add(isUp ? "signal-up" : "signal-down");
+    const valEl = chip.querySelector(".res-val");
+    if (valEl) {
+      const arrow = document.createElement("span");
+      arrow.className = `res-signal-arrow ${isUp ? "up" : "down"}`;
+      arrow.textContent = Math.abs(val) >= 12 ? (isUp ? " ▲▲" : " ▼▼") : (isUp ? " ▲" : " ▼");
+      valEl.appendChild(arrow);
+    }
+  }
+}
+
+function formatOrderImpactSignals(delta) {
+  if (!delta) return "";
+  return Object.entries(delta)
+    .filter(([, v]) => v !== 0)
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .slice(0, 2)
+    .map(([k, v]) => {
+      const label = RESOURCE_LABELS[k] || k;
+      const arrows = Math.abs(v) >= 12 ? (v > 0 ? "▲▲" : "▼▼") : (v > 0 ? "▲" : "▼");
+      return `<span class="order-sig ${v > 0 ? "up" : "down"}">${escapeHtml(label)} ${arrows}</span>`;
+    })
+    .join("");
+}
+
 function renderHud() {
   const rank = getRankInfo(state.xp, state.conquered.length);
   el.commanderRank.textContent = rank.title;
@@ -421,27 +463,67 @@ function renderDialogue() {
     el.dialogueNextBtn.textContent = "계속 ▸";
     el.dialogueHint.textContent = "대사 클릭 또는 Space/Enter로 다음 브리핑을 봅니다.";
   } else {
+    clearResourceSignals();
     el.dialogueText.innerHTML = formatDialogueHtml(step.prompt);
     el.dialogueNextBtn.hidden = true;
-    el.dialogueHint.textContent = "버전 관리 전략을 클릭하거나 숫자 키(1~3)로 결정하세요.";
+    el.dialogueHint.textContent = "전술 작전 카드를 선택하거나 숫자 키(1~3)로 작전을 하달하세요.";
+
+    const advisorsHtml = Array.isArray(step.advisors) && step.advisors.length > 0
+      ? `<div class="advisor-debate">
+          ${step.advisors
+            .map((adv) => {
+              const m = MENTORS[adv.mentorId] || MENTORS.branca;
+              return `
+                <div class="advisor-quote">
+                  <img class="advisor-mini-avatar" src="${escapeHtml(m.portrait)}" alt="${escapeHtml(m.name)}" />
+                  <div class="advisor-quote-body">
+                    <span class="advisor-quote-name">${escapeHtml(m.name)}:</span>
+                    <span class="advisor-quote-text">${escapeHtml(adv.text)}</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>`
+      : "";
+
     const orderedChoiceIndices = getShuffledChoiceIndices(territory.id, safeIdx, step.choices.length);
-    el.choiceList.innerHTML = orderedChoiceIndices
+    const cardsHtml = orderedChoiceIndices
       .map((origIdx, displayIdx) => {
         const c = step.choices[origIdx];
+        const title = c.orderTitle || c.tag || `작전안 ${String.fromCharCode(65 + displayIdx)}`;
+        const cmd = c.cmd || "";
+        const traits = c.traits || c.tag || "";
+        const signalsHtml = formatOrderImpactSignals(c.delta);
         return `
-        <button type="button" class="choice-btn" data-choice-idx="${origIdx}">
-          <span class="choice-left">
-            <span class="choice-num">${displayIdx + 1}</span>
-            <span class="choice-label">${escapeHtml(c.label)}</span>
+        <button type="button" class="tactical-order-card" data-choice-idx="${origIdx}" title="${escapeHtml(c.label)}">
+          <span class="order-card-head">
+            <span class="order-key">${displayIdx + 1}</span>
+            <span class="order-title">${escapeHtml(title)}</span>
+            <span class="order-stamp" aria-hidden="true">印</span>
           </span>
-          <span class="choice-tag">전략안 ${String.fromCharCode(65 + displayIdx)}</span>
+          ${cmd ? `<code class="order-cmd">${escapeHtml(cmd)}</code>` : ""}
+          <span class="order-traits">${escapeHtml(traits)}</span>
+          <span class="order-desc">${escapeHtml(c.label)}</span>
+          <span class="order-signals">${signalsHtml}</span>
         </button>
       `;
       })
       .join("");
 
+    el.choiceList.innerHTML = `${advisorsHtml}<div class="tactical-order-grid">${cardsHtml}</div>`;
+
     el.choiceList.querySelectorAll("[data-choice-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => chooseOption(Number(btn.dataset.choiceIdx)));
+      const idx = Number(btn.dataset.choiceIdx);
+      const choiceObj = step.choices[idx];
+      btn.addEventListener("mouseenter", () => previewResourceSignals(choiceObj?.delta));
+      btn.addEventListener("focus", () => previewResourceSignals(choiceObj?.delta));
+      btn.addEventListener("mouseleave", clearResourceSignals);
+      btn.addEventListener("blur", clearResourceSignals);
+      btn.addEventListener("click", () => {
+        clearResourceSignals();
+        chooseOption(idx);
+      });
     });
   }
 }

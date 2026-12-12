@@ -1441,3 +1441,186 @@ a { color: inherit; }
   .dock-btn { padding: 8px 10px; font-size: 12px; }
   .mentor-grid, .deep-guide-grid, .tactics-grid, .deliverable-grid { grid-template-columns: 1fr; }
 }
+
+/* ── 지휘관 작전 결재창 (참모 의견 대립 + 3열 전술 작전 카드 + 호버 지표 프리뷰) ── */
+.res-chip.signal-up {
+  border-color: rgba(132, 236, 224, 0.78) !important;
+  box-shadow: 0 0 12px rgba(72, 176, 162, 0.32);
+}
+.res-chip.signal-down {
+  border-color: rgba(217, 107, 89, 0.78) !important;
+  box-shadow: 0 0 12px rgba(217, 107, 89, 0.28);
+}
+.res-signal-arrow {
+  font-size: 10px;
+  font-weight: 800;
+}
+.res-signal-arrow.up { color: var(--patina-bright); }
+.res-signal-arrow.down { color: #ff9c8a; }
+
+.advisor-debate {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.advisor-quote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(9, 16, 23, 0.72);
+  border: 1px solid rgba(212, 166, 87, 0.26);
+}
+.advisor-mini-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 1.5px solid var(--brass);
+  background: #14222f;
+  flex: none;
+}
+.advisor-quote-body {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--parchment-soft);
+  min-width: 0;
+}
+.advisor-quote-name {
+  font-weight: 700;
+  color: var(--brass-bright);
+  margin-right: 4px;
+}
+
+.tactical-order-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.tactical-order-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px 9px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(212, 166, 87, 0.34);
+  background: linear-gradient(180deg, rgba(18, 30, 40, 0.92) 0%, rgba(11, 19, 26, 0.96) 100%);
+  color: var(--parchment);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.tactical-order-card:hover,
+.tactical-order-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, rgba(44, 34, 21, 0.94) 0%, rgba(18, 25, 32, 0.98) 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(212, 166, 87, 0.28);
+  outline: none;
+}
+.order-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.order-key {
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(212, 166, 87, 0.18);
+  border: 1px solid rgba(212, 166, 87, 0.5);
+  color: var(--brass-bright);
+  flex: none;
+}
+.order-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff6e2;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.order-stamp {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  border: 1.5px solid rgba(212, 166, 87, 0.5);
+  color: var(--brass-bright);
+  background: rgba(212, 166, 87, 0.12);
+  opacity: 0.45;
+  transform: rotate(-10deg) scale(0.92);
+  transition: 0.16s ease;
+  flex: none;
+}
+.tactical-order-card:hover .order-stamp,
+.tactical-order-card:focus-visible .order-stamp {
+  opacity: 1;
+  background: linear-gradient(135deg, #f2cf84, #b58034);
+  color: #1c1308;
+  border-color: #fff0c2;
+  transform: rotate(0deg) scale(1.04);
+  box-shadow: 0 0 10px rgba(242, 207, 132, 0.55);
+}
+.order-cmd {
+  display: block;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(7, 13, 19, 0.85);
+  border: 1px solid rgba(212, 166, 87, 0.22);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--patina-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.order-traits {
+  font-size: 10.5px;
+  color: var(--parchment-muted);
+}
+.order-desc {
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(243, 241, 234, 0.84);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.order-signals {
+  margin-top: auto;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(212, 166, 87, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.order-sig.up { color: var(--patina-bright); }
+.order-sig.down { color: #ff9c8a; }
+
+@media (max-width: 900px) {
+  .advisor-debate { grid-template-columns: 1fr; }
+  .tactical-order-grid { grid-template-columns: 1fr; }
+}
