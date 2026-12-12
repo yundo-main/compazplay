@@ -517,21 +517,6 @@ function buildLessonVisualState(
   };
 }
 
-/**
- * Progressive UI Complexity Tiers:
- * - Tier 1 (Focus): dialogue / quiz -> clean single-column canvas, no metric clutter, drawer collapsed
- * - Tier 2 (Strategy): decision -> unlocks 4-metric Git strategy HUD & step breadcrumbs
- * - Tier 3 (Workbench): debug / build -> widens to coding/CLI workbench + live check inspector
- */
-function resolveUiTier(
-  step: TierCStep | undefined,
-  lessonMode: TierCLesson["mode"]
-): 1 | 2 | 3 {
-  if (step?.type === "debug" || step?.type === "build") return 3;
-  if (step?.type === "decision" || lessonMode === "decision") return 2;
-  return 1;
-}
-
 export function GitLessonsClient({ userEmail }: { userEmail: string }) {
   const [activeLessonId, setActiveLessonId] = useState<string>(
     GIT_TIER_C_LESSONS[0]?.id ?? ""
@@ -588,7 +573,6 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
   const activeLesson =
     GIT_TIER_C_LESSONS[activeLessonIndex] ?? GIT_TIER_C_LESSONS[0];
   const activeStep: TierCStep | undefined = activeLesson?.steps[stepIdx];
-  const uiTier = resolveUiTier(activeStep, activeLesson?.mode ?? "quiz");
 
   const selectLesson = (lessonId: string) => {
     const next = GIT_TIER_C_LESSONS.find((l) => l.id === lessonId);
