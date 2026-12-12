@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
+  GitRepoVisualizer,
+  type GitDagNode,
+  type GitFlowFile,
+} from "@/components/slg-quiz-workbench/GitRepoVisualizer";
+import {
   GIT_TIER_C_LESSONS,
   GIT_UNIT_META,
   INITIAL_GIT_METRICS,
@@ -248,6 +253,270 @@ function clampMetric(v: number): number {
   return Math.max(0, Math.min(100, v));
 }
 
+function buildLessonVisualState(
+  lesson: TierCLesson,
+  isPassed: boolean,
+  isDanger: boolean
+): {
+  files: GitFlowFile[];
+  dagNodes: GitDagNode[];
+  headBranch: string;
+  goalLabel: string;
+  lastActionLabel?: string;
+  lastActionDirection?: "unstage" | "stage" | "commit" | "danger" | null;
+} {
+  const unit = lesson.unit;
+  if (unit === "01_basics") {
+    return {
+      files: isPassed
+        ? [{ name: "ice-log.md", zone: "local", status: "committed" }]
+        : isDanger
+          ? [{ name: "ice-log.md", zone: "working", status: "lost" }]
+          : [
+              { name: "README.md", zone: "working", status: "normal" },
+              { name: "ice-log.md", zone: "staging", status: "staged" },
+            ],
+      dagNodes: [
+        { id: "c1", hash: "7a3f10c", label: "init", lane: 0, parents: [] },
+        {
+          id: "c2",
+          hash: "b42e89a",
+          label: "stage",
+          lane: 0,
+          isHead: !isPassed,
+          parents: ["c1"],
+        },
+        ...(isPassed
+          ? [
+              {
+                id: "c3",
+                hash: "e4f5g6h",
+                label: "commit",
+                lane: 0 as const,
+                isHead: true,
+                parents: ["c2"],
+              },
+            ]
+          : [
+              {
+                id: "g1",
+                hash: "goal",
+                label: "commit",
+                lane: 0 as const,
+                isGoalGhost: true,
+                parents: ["c2"],
+              },
+            ]),
+      ],
+      headBranch: "main",
+      goalLabel: lesson.title,
+      lastActionLabel: isPassed
+        ? "✓ 목표 상태 달성"
+        : isDanger
+          ? "⚠ 위험 선택 감지 — 안전 전략으로 재시도"
+          : undefined,
+      lastActionDirection: isPassed ? "commit" : isDanger ? "danger" : null,
+    };
+  }
+
+  if (unit === "05_undo") {
+    return {
+      files: isPassed
+        ? [
+            { name: "coords.json", zone: "working", status: "normal" },
+            { name: "ice-log.md", zone: "working", status: "moved" },
+          ]
+        : isDanger
+          ? [{ name: "ice-log.md", zone: "working", status: "lost" }]
+          : [
+              { name: "coords.json", zone: "working", status: "normal" },
+              { name: "ice-log.md", zone: "staging", status: "staged" },
+            ],
+      dagNodes: [
+        { id: "c1", hash: "7a3f10c", label: "init", lane: 0, parents: [] },
+        {
+          id: "c2",
+          hash: "b42e89a",
+          label: "safe",
+          lane: 0,
+          isHead: true,
+          parents: ["c1"],
+        },
+        ...(!isPassed
+          ? [
+              {
+                id: "g3",
+                hash: "goal",
+                label: "safe undo",
+                lane: 0 as const,
+                isGoalGhost: true,
+                parents: ["c2"],
+              },
+            ]
+          : []),
+      ],
+      headBranch: "main",
+      goalLabel: "안전 복구 완료",
+      lastActionLabel: isPassed
+        ? "unstage/revert · 안전 복구 완료"
+        : isDanger
+          ? "경고 · reset --hard / 강제 삭제 위험"
+          : undefined,
+      lastActionDirection: isPassed ? "unstage" : isDanger ? "danger" : null,
+    };
+  }
+
+  if (unit === "02_branch" || unit === "03_merge") {
+    return {
+      files: [
+        {
+          name: "map-route.ts",
+          zone: isPassed ? "local" : "staging",
+          status: isPassed ? "committed" : isDanger ? "lost" : "staged",
+        },
+      ],
+      dagNodes: [
+        { id: "c1", hash: "7a3f10c", label: "init", lane: 0, parents: [] },
+        { id: "c2", hash: "b42e89a", label: "main", lane: 0, parents: ["c1"] },
+        {
+          id: "c3",
+          hash: "f91a2c0",
+          label: "feature",
+          lane: 1,
+          isHead: !isPassed,
+          parents: ["c2"],
+        },
+        ...(isPassed
+          ? [
+              {
+                id: "c4",
+                hash: "9d2c4a1",
+                label: "merge",
+                lane: 0 as const,
+                isHead: true,
+                parents: ["c2", "c3"],
+              },
+            ]
+          : [
+              {
+                id: "g4",
+                hash: "goal",
+                label: "merge",
+                lane: 0 as const,
+                isGoalGhost: true,
+                parents: ["c2", "c3"],
+              },
+            ]),
+      ],
+      headBranch: isPassed ? "main" : "feature/map",
+      goalLabel: "브랜치 분기·병합 완료",
+      lastActionLabel: isPassed
+        ? "merge · feature/map → main"
+        : isDanger
+          ? "경고 · 충돌/브랜치 손상 위험"
+          : undefined,
+      lastActionDirection: isPassed ? "commit" : isDanger ? "danger" : null,
+    };
+  }
+
+  if (unit === "04_remote") {
+    return {
+      files: isPassed
+        ? [{ name: "release.yml", zone: "remote", status: "committed" }]
+        : [
+            {
+              name: "release.yml",
+              zone: "local",
+              status: isDanger ? "lost" : "staged",
+            },
+          ],
+      dagNodes: [
+        { id: "c1", hash: "7a3f10c", label: "init", lane: 0, parents: [] },
+        {
+          id: "c2",
+          hash: "b42e89a",
+          label: "origin/main",
+          lane: 0,
+          isHead: !isPassed,
+          parents: ["c1"],
+        },
+        ...(isPassed
+          ? [
+              {
+                id: "c3",
+                hash: "a88e3f2",
+                label: "pushed",
+                lane: 0 as const,
+                isHead: true,
+                parents: ["c2"],
+              },
+            ]
+          : [
+              {
+                id: "g5",
+                hash: "goal",
+                label: "sync",
+                lane: 0 as const,
+                isGoalGhost: true,
+                parents: ["c2"],
+              },
+            ]),
+      ],
+      headBranch: "main (origin)",
+      goalLabel: "원격 동기화 완료",
+      lastActionLabel: isPassed
+        ? "push · Local Repo → Remote"
+        : isDanger
+          ? "경고 · force push / 원격 이력 손상 위험"
+          : undefined,
+      lastActionDirection: isPassed ? "commit" : isDanger ? "danger" : null,
+    };
+  }
+
+  // 02_history default
+  return {
+    files: [
+      {
+        name: "polar-log.md",
+        zone: isPassed ? "local" : "staging",
+        status: isPassed ? "committed" : isDanger ? "lost" : "normal",
+      },
+    ],
+    dagNodes: [
+      { id: "c1", hash: "7a3f10c", label: "init", lane: 0, parents: [] },
+      { id: "c2", hash: "b42e89a", label: "diff", lane: 0, parents: ["c1"] },
+      {
+        id: "c3",
+        hash: "c74d91e",
+        label: "log",
+        lane: 0,
+        isHead: true,
+        parents: ["c2"],
+      },
+      ...(!isPassed
+        ? [
+            {
+              id: "g2",
+              hash: "goal",
+              label: "trace",
+              lane: 0 as const,
+              isGoalGhost: true,
+              parents: ["c3"],
+            },
+          ]
+        : []),
+    ],
+    headBranch: "main",
+    goalLabel: "이력 추적 완료",
+    lastActionLabel: isPassed
+      ? "✓ 이력 추적 검증 완료"
+      : isDanger
+        ? "⚠ 잘못된 이력 조회/수정"
+        : undefined,
+    lastActionDirection: isPassed ? "stage" : isDanger ? "danger" : null,
+  };
+}
+
 /**
  * Progressive UI Complexity Tiers:
  * - Tier 1 (Focus): dialogue / quiz -> clean single-column canvas, no metric clutter, drawer collapsed
@@ -277,6 +546,7 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
   // Progressive disclosure controls
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedUnit, setExpandedUnit] = useState<GitUnitKey>("01_basics");
+  const [mobileTab, setMobileTab] = useState<"visualizer" | "quiz">("quiz");
 
   // Per-lesson runtime state
   const [stepIdx, setStepIdx] = useState(0);
@@ -429,108 +699,149 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
     );
   }, [activeLesson, activeStep]);
 
-  const stageMaxWidth = uiTier === 3 ? "max-w-4xl" : "max-w-2xl";
   const progressPct = Math.round(
     (completedIds.length / GIT_TIER_C_LESSONS.length) * 100
   );
 
+  const isStepPassed =
+    lessonCompletedView ||
+    Boolean(selectedQuizChoice?.correct) ||
+    selectedDecisionChoice?.quality === "best" ||
+    Boolean(gradeResult?.passed);
+  const isStepDanger =
+    Boolean(selectedQuizChoice && !selectedQuizChoice.correct) ||
+    selectedDecisionChoice?.quality === "risky" ||
+    Boolean(gradeResult && !gradeResult.passed);
+
+  const visualState = useMemo(() => {
+    if (!activeLesson) return null;
+    return buildLessonVisualState(activeLesson, isStepPassed, isStepDanger);
+  }, [activeLesson, isStepPassed, isStepDanger]);
+
   return (
-    <div className="min-h-screen bg-[#14100c] text-[#f3ead8]">
-      {/* Slim Minimal Header — expands progressively by UI tier */}
-      <header className="sticky top-0 z-20 border-b border-[#d4a35a]/25 bg-[#19130e]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
+    <div className="relative flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-[#0d151c] text-[#f3f1ea] lg:h-[100dvh] lg:overflow-hidden">
+      {/* In-game Arctic Tactical Map Background + Vignette */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <img
+          src="/git/assets/git-tactical-map.jpg"
+          alt=""
+          className="h-full w-full object-cover opacity-50"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 45%, rgba(13,21,28,0.44) 0%, rgba(10,17,24,0.88) 100%)",
+          }}
+        />
+      </div>
+
+      {/* Top In-Game Arctic Strategy SLG HUD Bar */}
+      <header className="relative z-20 border-b border-[#d4a657]/40 bg-[#0b1219]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5">
           <div className="flex items-center gap-2.5">
             <Link
               href="/git"
-              className="rounded-lg border border-[#d4a35a]/30 bg-[#231b13] px-2.5 py-1 text-xs font-medium text-[#e5d5b7] transition hover:border-[#f4d084]"
+              className="rounded-lg border border-[#d4a657]/40 bg-[#121d27] px-2.5 py-1.5 text-xs font-semibold text-[#f3f1ea] transition hover:border-[#f2cf84]"
             >
               ← 북극 Git
             </Link>
             <button
               type="button"
               onClick={() => setDrawerOpen((v) => !v)}
-              className="rounded-lg border border-[#d4a35a]/40 bg-[#271e15] px-2.5 py-1 text-xs font-semibold text-[#f4d084] transition hover:border-[#f4d084]"
+              className="rounded-lg border border-[#d4a657]/60 bg-[#d4a657]/15 px-3 py-1.5 text-xs font-bold text-[#f2cf84] transition hover:bg-[#d4a657]/25"
             >
               {drawerOpen
                 ? "목록 닫기"
-                : `레슨 목록 (${activeLessonIndex + 1}/${GIT_TIER_C_LESSONS.length})`}
+                : `17레슨 목록 (${activeLessonIndex + 1}/${GIT_TIER_C_LESSONS.length})`}
             </button>
-          </div>
-
-          {/* Slim progress bar (always light) */}
-          <div className="hidden flex-1 items-center gap-2.5 px-4 sm:flex">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#2a2118]">
-              <div
-                className="h-full rounded-full bg-[#d4a35a] transition-all duration-300"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            <span className="font-mono text-[11px] text-[#bfa989]">
-              {completedIds.length}/{GIT_TIER_C_LESSONS.length}
+            <span className="hidden font-mono text-[11px] text-[#9db0be] xl:inline">
+              {userEmail.split("@")[0]} · {xp} XP
             </span>
           </div>
 
+          {/* 4-Metric SLG Strategy Bars */}
+          <div className="hidden items-center gap-2.5 md:flex">
+            {METRIC_LABELS.map((m) => (
+              <HoverTooltip
+                key={m.key}
+                title={`Git ${m.label} 지표 (${metrics[m.key]}/100)`}
+                description={m.desc}
+                align="right"
+              >
+                <div
+                  tabIndex={0}
+                  className="min-w-[96px] cursor-help rounded-lg border border-[#d4a657]/25 bg-[#101a24]/90 px-2.5 py-1 transition hover:border-[#f2cf84]/70"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-[#b8c7d4]">{m.label}</span>
+                    <strong className="font-mono tabular-nums text-[#f2cf84]">
+                      {metrics[m.key]}
+                    </strong>
+                  </div>
+                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${metrics[m.key]}%`,
+                        background:
+                          m.key === "stability" || m.key === "collaboration"
+                            ? "linear-gradient(90deg, #48b0a2, #84ece0)"
+                            : "linear-gradient(90deg, #9c7231, #f2cf84)",
+                      }}
+                    />
+                  </div>
+                </div>
+              </HoverTooltip>
+            ))}
+          </div>
+
           <div className="flex items-center gap-2 text-xs">
+            <span className="hidden rounded-full border border-[#d4a657]/45 bg-[#d4a657]/12 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#f2cf84] sm:inline">
+              완료 {completedIds.length}/{GIT_TIER_C_LESSONS.length} ({progressPct}%)
+            </span>
             <Link
               href="/north-pole/workbench"
-              className="rounded-lg border border-[#48b0a2]/55 bg-[#122628] px-2.5 py-1 text-xs font-semibold text-[#84ece0] transition hover:border-[#84ece0] hover:bg-[#193538]"
-              title="실시간 Git 4영역·DAG 응답식 워크벤치로 이동"
+              className="rounded-lg border border-[#48b0a2]/65 bg-[#122628] px-2.5 py-1.5 text-xs font-semibold text-[#84ece0] transition hover:border-[#84ece0] hover:bg-[#193538]"
+              title="블록 조립·터미널 실전 워크벤치로 이동"
             >
-              응답식 워크벤치 ▸
+              블록 워크벤치 ▸
             </Link>
-            {uiTier >= 2 && (
-              <span className="rounded-md border border-[#d4a35a]/30 bg-[#221a13] px-2 py-0.5 font-mono text-[11px] text-[#f4d084]">
-                {xp} XP
-              </span>
-            )}
-            <HoverTooltip
-              title={MODE_META[activeLesson.mode].label}
-              description={MODE_META[activeLesson.mode].desc}
-              align="right"
-            >
-              <span
-                tabIndex={0}
-                className="hidden cursor-help border-b border-dotted border-[#d4a35a]/50 text-[11px] text-[#b9a789] md:inline"
-              >
-                {MODE_META[activeLesson.mode].label}
-              </span>
-            </HoverTooltip>
           </div>
         </div>
-
-        {/* Tier 2+ Unlock: 4-Metric Strategy Bar (hidden during simple Tier 1 quiz/dialogue) */}
-        {uiTier >= 2 && (
-          <div className="border-t border-[#d4a35a]/15 bg-[#15100c]">
-            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-[11px]">
-              <span className="text-[#b8a586]">
-                {uiTier === 3
-                  ? "실전 워크벤치 모드 · 명령/파일 직접 검증"
-                  : "전략 판단 모드 · 선택이 4대 지표에 반영됩니다"}
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                {METRIC_LABELS.map((m) => (
-                  <HoverTooltip
-                    key={m.key}
-                    title={`Git ${m.label} 지표 (${metrics[m.key]}/100)`}
-                    description={m.desc}
-                    align="right"
-                  >
-                    <span
-                      tabIndex={0}
-                      className="cursor-help rounded border border-[#d4a35a]/25 bg-[#201811] px-2 py-0.5 transition hover:border-[#f4d084]/70"
-                    >
-                      <span className="text-[#ad9b7e]">{m.label} </span>
-                      <strong className="font-mono text-[#f4d084]">
-                        {metrics[m.key]}
-                      </strong>
-                    </span>
-                  </HoverTooltip>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </header>
+
+      {/* Mobile Compact Status Bar & Tab Switcher */}
+      <div className="relative z-20 flex items-center justify-between gap-2 border-b border-[#d4a657]/35 bg-[#0d161e]/95 px-4 py-2 lg:hidden">
+        <div className="truncate font-mono text-xs text-[#dce3e8]">
+          Lesson {activeLessonIndex + 1}/{GIT_TIER_C_LESSONS.length} ·{" "}
+          {visualState?.headBranch ?? "main"}
+        </div>
+        <div className="flex shrink-0 rounded-lg border border-white/15 bg-black/30 p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setMobileTab("visualizer")}
+            className={`rounded-md px-2.5 py-1 font-semibold transition ${
+              mobileTab === "visualizer"
+                ? "bg-[#d4a657] text-[#14100a]"
+                : "text-[#dce3e8]"
+            }`}
+          >
+            저장소 뷰
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab("quiz")}
+            className={`rounded-md px-2.5 py-1 font-semibold transition ${
+              mobileTab === "quiz"
+                ? "bg-[#d4a657] text-[#14100a]"
+                : "text-[#dce3e8]"
+            }`}
+          >
+            레슨 응답
+          </button>
+        </div>
+      </div>
 
       {/* Collapsible Curriculum Drawer (only shown on demand, accordion per unit) */}
       {drawerOpen && (
@@ -629,59 +940,108 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
         </div>
       )}
 
-      {/* Centered Focused Stage (widens naturally only on Tier 3 Debug/Build) */}
-      <main
-        className={`mx-auto ${stageMaxWidth} px-4 py-8 transition-all duration-300`}
-      >
+      {/* Main 2-Column In-Game SLG Split Workbench */}
+      <main className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 p-4 lg:min-h-0 lg:grid-cols-12">
+        {/* Left Panel (7/12): Live Git Repository Visualizer */}
+        {activeLesson && visualState && (
+          <section
+            className={`flex flex-col rounded-xl border border-[#d4a657]/40 bg-[#0e171f]/90 p-4 shadow-2xl backdrop-blur-md lg:col-span-7 lg:min-h-0 lg:overflow-y-auto ${
+              mobileTab === "visualizer" ? "flex" : "hidden lg:flex"
+            }`}
+            style={{
+              boxShadow:
+                "0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(242, 207, 132, 0.14)",
+            }}
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-[#d4a657]/25 pb-2.5">
+              <h2 className="font-serif text-sm font-bold uppercase tracking-wider text-[#f2cf84]">
+                LIVE GIT REPOSITORY STATE
+              </h2>
+              <span className="rounded border border-[#d4a657]/35 bg-[#13202b] px-2 py-0.5 font-mono text-[11px] text-[#dce3e8]">
+                {GIT_UNIT_META.find((u) => u.key === activeLesson.unit)?.title ??
+                  activeLesson.unit}
+              </span>
+            </div>
+            <GitRepoVisualizer
+              files={visualState.files}
+              lastActionLabel={visualState.lastActionLabel}
+              lastActionDirection={visualState.lastActionDirection}
+              dagNodes={visualState.dagNodes}
+              headBranch={visualState.headBranch}
+              goalLabel={visualState.goalLabel}
+              goalCleared={isStepPassed}
+            />
+          </section>
+        )}
+
+        {/* Right Panel (5/12): Mentor Briefing & Interactive 17-Lesson Panel */}
+        <section
+          className={`flex flex-col rounded-xl border border-[#d4a657]/40 bg-[#0e171f]/92 p-4 shadow-2xl backdrop-blur-md lg:col-span-5 lg:min-h-0 lg:overflow-y-auto ${
+            mobileTab === "quiz" ? "flex" : "hidden lg:flex"
+          }`}
+          style={{
+            boxShadow:
+              "0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(242, 207, 132, 0.14)",
+          }}
+        >
         {activeLesson && (
-          <div className="space-y-5">
-            {/* Compact Lesson Title + Step Dots */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 text-xs text-[#b8a586]">
-                <HoverTooltip
-                  title={`Lesson ${activeLessonIndex + 1} · ${MODE_META[activeLesson.mode].label}`}
-                  description={`${activeLesson.summary} (${MODE_META[activeLesson.mode].desc})`}
-                  align="left"
-                >
-                  <span
-                    tabIndex={0}
-                    className="cursor-help border-b border-dotted border-[#d4a35a]/55"
-                  >
-                    Lesson {activeLessonIndex + 1} ·{" "}
-                    {MODE_META[activeLesson.mode].label}
-                  </span>
-                </HoverTooltip>
-                <div className="flex items-center gap-1.5">
-                  {activeLesson.steps.map((s, idx) => (
-                    <HoverTooltip
-                      key={s.step}
-                      title={`Step ${s.step} · ${s.short}`}
-                      description={
-                        idx < stepIdx || lessonCompletedView
-                          ? "완료한 단계입니다."
-                          : idx === stepIdx
-                            ? "현재 진행 중인 단계입니다."
-                            : "다음으로 진행할 단계입니다."
-                      }
-                      align="right"
-                    >
-                      <span
-                        tabIndex={0}
-                        className={`block h-2 cursor-help rounded-full transition-all ${
-                          !lessonCompletedView && idx === stepIdx
-                            ? "w-6 bg-[#f4d084]"
-                            : idx < stepIdx || lessonCompletedView
-                              ? "w-2 bg-[#57a998]"
-                              : "w-2 bg-[#382d22]"
-                        }`}
-                      />
-                    </HoverTooltip>
-                  ))}
-                </div>
+          <div className="space-y-4">
+            {/* Compact Lesson Title + Mentor Branca Portrait + Step Dots */}
+            <div className="flex items-start gap-3 rounded-lg border border-[#d4a657]/30 bg-[#091017]/80 p-3">
+              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 border-[#d4a657] bg-[#142330]">
+                <img
+                  src="/git/assets/mentor-branca.png"
+                  alt="브랑카 버전 기록 보관관"
+                  className="h-full w-full object-cover object-top"
+                />
               </div>
-              <h1 className="text-xl font-bold tracking-tight text-[#faeccb]">
-                {activeLesson.title}
-              </h1>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center justify-between gap-2 text-xs text-[#9db0be]">
+                  <HoverTooltip
+                    title={`Lesson ${activeLessonIndex + 1} · ${MODE_META[activeLesson.mode].label}`}
+                    description={`${activeLesson.summary} (${MODE_META[activeLesson.mode].desc})`}
+                    align="left"
+                  >
+                    <span
+                      tabIndex={0}
+                      className="cursor-help border-b border-dotted border-[#d4a657]/55 font-semibold text-[#f2cf84]"
+                    >
+                      Lesson {activeLessonIndex + 1} ·{" "}
+                      {MODE_META[activeLesson.mode].label}
+                    </span>
+                  </HoverTooltip>
+                  <div className="flex items-center gap-1.5">
+                    {activeLesson.steps.map((s, idx) => (
+                      <HoverTooltip
+                        key={s.step}
+                        title={`Step ${s.step} · ${s.short}`}
+                        description={
+                          idx < stepIdx || lessonCompletedView
+                            ? "완료한 단계입니다."
+                            : idx === stepIdx
+                              ? "현재 진행 중인 단계입니다."
+                              : "다음으로 진행할 단계입니다."
+                        }
+                        align="right"
+                      >
+                        <span
+                          tabIndex={0}
+                          className={`block h-2 cursor-help rounded-full transition-all ${
+                            !lessonCompletedView && idx === stepIdx
+                              ? "w-6 bg-[#f2cf84]"
+                              : idx < stepIdx || lessonCompletedView
+                                ? "w-2 bg-[#48b0a2]"
+                                : "w-2 bg-white/15"
+                          }`}
+                        />
+                      </HoverTooltip>
+                    ))}
+                  </div>
+                </div>
+                <h1 className="text-base font-bold tracking-tight text-[#f3f1ea]">
+                  {activeLesson.title}
+                </h1>
+              </div>
             </div>
 
             {/* Completion Screen */}
@@ -1046,6 +1406,7 @@ export function GitLessonsClient({ userEmail }: { userEmail: string }) {
             )}
           </div>
         )}
+        </section>
       </main>
     </div>
   );
